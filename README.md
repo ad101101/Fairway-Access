@@ -54,6 +54,8 @@ It does two things:
 - **Past rounds** are saved, so you can look back at old scores or pick up where you left off
 
 ### Course finder
+- **Courses near you**: open *Find courses* and allow location, and it lists every golf course within 10, 25 or 50 miles, closest first, with the distance, phone number and a **Directions** link. You can also type a town or ZIP code instead
+- **Access ratings on nearby courses**: courses other players have rated show which access features they have. Not rated yet? Tap **Rate access** to be the first
 - **Add courses** with their city, notes for other players, and which of these they have:
   - Single-rider adaptive cart
   - Paved paths close to greens
@@ -65,6 +67,8 @@ It does two things:
 - **Play here**: one tap starts a new scorecard at that course
 
 ### Built to be accessible
+- **Water and snack reminders**: tap the **Reminders** button on the side of the screen and choose how often to be reminded to drink water (every 15 minutes to 1 hour) and eat a snack (every 45 minutes to 3 hours). Reminders pop up and are read out loud while the app is open
+
 - **Atkinson Hyperlegible** font, designed by the Braille Institute to be easy to read for people with low vision
 - **High contrast** colors and extra-large buttons (most are 48–96 pixels tall)
 - **Screen reader friendly**: every button is labeled, and new scores are announced automatically
@@ -90,6 +94,7 @@ Fairway Access is a single web page. There's no server and no account.
 - **Voice input** uses your browser's built-in speech recognition (the Web Speech API)
 - **Reading scores out loud** uses your device's built-in voice (speech synthesis)
 - **Understanding what you say**: a small parser turns phrases like "double bogey on the 12th" into a hole number and a score. It knows golf words (birdie, bogey, eagle, hole in one…), number words ("six") and ordinals ("12th")
+- **Finding nearby courses** uses your location (only when you allow it) to search [OpenStreetMap](https://www.openstreetmap.org/) for golf courses around you. Typed towns and ZIP codes are looked up with OpenStreetMap's Nominatim search. Your location is never saved anywhere except your own browser
 - **Saving**: your rounds and courses are saved in your own browser (localStorage), so they stay after you close the page but only on that device. Nothing is sent anywhere
 
 ## Built with

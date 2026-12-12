@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fairway Access</title>
-<meta name="claude:search" content="An accessible golf app that combines a shared finder for courses rated on wheelchair and mobility access with a voice-controlled scorecard. Players say a score like bogey on hole five and hear it read back, or tap extra-large buttons. Big high-contrast text on a fairway-green header with a flag illustration. Similar to a golf GPS scorecard app built for adaptive golfers.">
+<meta name="claude:search" content="An accessible golf app that uses your location to list nearby golf courses with their wheelchair and mobility access ratings, and a voice-controlled scorecard with water and snack reminders. Players say a score like bogey on hole five and hear it read back, or tap extra-large buttons. Big high-contrast text on a fairway-green header with a flag illustration. Similar to a golf GPS scorecard app built for adaptive golfers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -168,7 +168,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chips button{min-height:44px;font-weight:400;border-color:var(--line);font-size:15px}
 .chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
-#clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
 .course{border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start}
 .course h3{font-size:22px}
 .course .city{color:var(--mute)}
@@ -181,10 +181,41 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #cform fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px}
 #cform legend{font-weight:700;margin-bottom:6px}
 .empty{background:var(--card);border-radius:16px;padding:20px}
+.nearbox{background:var(--grass);border-radius:20px;padding:20px;margin-top:12px;display:grid;gap:12px}
+.nearhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.nearhead h3{font-size:24px}
+.nearhead .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nearhead select{width:auto}
+#locate{display:flex;align-items:center;gap:8px}
+#townf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#near-msg{margin:0;font-weight:700}
+#near-msg a{color:inherit}
+.nearbox .course{background:var(--bg)}
+.dist{font-weight:700;color:var(--green)}
+.unrated{color:var(--mute);font-style:italic;margin:0}
+#rated-h{font-size:24px;margin-top:28px}
 </style>
 <section id="courses" class="wrap" aria-labelledby="courses-h" hidden>
-  <h2 id="courses-h">Courses rated for access</h2>
-  <p style="margin:6px 0 0;color:var(--mute)">Add courses you know and what they have. Call ahead to confirm before you go.</p>
+  <h2 id="courses-h">Find courses</h2>
+  <div class="nearbox" aria-labelledby="near-h">
+    <div class="nearhead">
+      <h3 id="near-h">Golf courses near you</h3>
+      <div class="ctl">
+        <label for="rad">Within</label>
+        <select id="rad"><option value="10">10 miles</option><option value="25" selected>25 miles</option><option value="50">50 miles</option></select>
+        <button id="locate" class="pri" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="currentColor"/><circle cx="12" cy="9" r="2.6" fill="var(--green)"/></svg>Use my location</button>
+      </div>
+    </div>
+    <form id="townf">
+      <label class="sr" for="town">Town or ZIP code</label>
+      <input id="town" placeholder="Or type a town or ZIP code" autocomplete="postal-code">
+      <button type="submit">Search</button>
+    </form>
+    <p id="near-msg" role="status">Tap “Use my location” to see golf courses around you.</p>
+    <div id="nlist" class="clist"></div>
+    <p style="margin:0;font-size:14px;color:var(--mute)">Course locations come from OpenStreetMap. Access ratings come from other players, so call ahead to confirm before you go.</p>
+  </div>
+  <h3 id="rated-h">Courses rated by players</h3>
   <div class="tools">
     <label class="sr" for="q">Search courses</label>
     <input id="q" placeholder="Search by name or city" autocomplete="off">
@@ -203,9 +234,34 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <button type="button" id="f-del" hidden style="margin-inline-start:auto;border-color:var(--flag);color:var(--flag)">Delete</button>
     </div>
   </form>
-  <div id="clist"></div>
+  <div id="clist" class="clist"></div>
 </section>
 </main>
+
+<style>
+#rem-btn{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;border-radius:16px 0 0 16px;border-right:0;background:var(--deep);border-color:var(--deep);color:#fff;padding:14px 10px;display:grid;justify-items:center;gap:4px;font-size:14px;line-height:1.1;box-shadow:0 4px 16px #0003}
+#rem-btn svg{width:26px;height:26px}
+@media(max-width:600px){#rem-btn{top:auto;bottom:16px;transform:none}}
+#rem-panel{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:21;width:min(340px,calc(100vw - 24px));background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;gap:12px;box-shadow:0 10px 40px #0004}
+@media(max-width:600px){#rem-panel{top:auto;bottom:12px;transform:none}}
+#rem-panel h2{font-size:22px}
+#rem-panel label{display:grid;gap:4px;font-weight:700}
+#rem-panel .row{display:flex;gap:8px;flex-wrap:wrap}
+#rem-next{margin:0;color:var(--mute);font-size:15px}
+#rem-toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:30;width:min(520px,calc(100vw - 24px));background:var(--flag);color:#fff;border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 10px 40px #0005;font-size:20px;font-weight:700}
+#rem-toast span{flex:1 1 200px}
+#rem-toast button{background:#fff;color:var(--flag);border-color:#fff}
+</style>
+<button id="rem-btn" aria-haspopup="dialog" aria-controls="rem-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.4 16.2A2 2 0 0 1 13.6 21h-3.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8l-.7 8.5a1 1 0 0 1-1 .9H9.7a1 1 0 0 1-1-.9z" fill="currentColor"/></svg>Reminders</button>
+<div id="rem-panel" role="dialog" aria-labelledby="rem-h" hidden>
+  <h2 id="rem-h">Water &amp; snack reminders</h2>
+  <label>Drink water every<select id="rem-water"><option value="0">Off</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option></select></label>
+  <label>Eat a snack every<select id="rem-snack"><option value="0">Off</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="180">3 hours</option></select></label>
+  <p id="rem-next"></p>
+  <p style="margin:0;font-size:14px;color:var(--mute)">Reminders pop up and are read out loud while Fairway Access is open.</p>
+  <div class="row"><button class="pri" id="rem-done">Done</button><button id="rem-test" type="button">Test a reminder</button></div>
+</div>
+<div id="rem-toast" role="alert" hidden><span id="rem-text"></span><button id="rem-ok">Got it</button></div>
 
 <script>
 /* Outside Claude (GitHub Pages): browser voice, browser read-aloud, and saving on this device */
@@ -245,7 +301,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const FEATS=[['cart','Single-rider adaptive cart'],['paths','Paved paths close to greens'],['ramp','Step-free tees & ramps'],['restroom','Accessible restrooms'],['flat','Mostly flat'],['program','Adaptive lessons or program']];
 
 let db=null,uid=null,tts=null,dict=null,courses=[],rounds=[],adopted=false,localOnly=false;
-let undo=[],readAloud=true,filters=new Set(),editing=null,delArm=false;
+let undo=[],readAloud=true,filters=new Set(),editing=null,delArm=false,formExtra={};
+let near=[],here=null,askedLoc=false,nearBusy=0;
 
 const mkRound=(n,course,courseId)=>({id:'r'+Date.now().toString(36),course:course||'',courseId:courseId||'',holes:n,par:Array(n).fill(4),strokes:Array(n).fill(null),cur:0,mull:0,mullMax:2,cap:'off',started:Date.now(),done:false});
 let round=mkRound(18);
@@ -399,40 +456,59 @@ try{readAloud=localStorage.getItem('fa-read')!=='0';$('s-read').checked=readAlou
 /* ---------- rendering: courses ---------- */
 $('chips').innerHTML=FEATS.map(([k,l])=>`<button aria-pressed="false" data-f="${k}">${l}</button>`).join('');
 $('f-feats').insertAdjacentHTML('beforeend',FEATS.map(([k,l])=>`<label class="chk"><input type="checkbox" value="${k}"> ${l}</label>`).join(''));
-function renderCourses(){
+const card=(c,rated,extra)=>{const have=FEATS.filter(([k])=>c.feats?.[k]).length;
+    return`<article class="course"><div><h3>${esc(c.name)}</h3><div class="city">${extra||esc(c.city)}</div></div>
+    ${rated?`<div class="score">${have} of ${FEATS.length} access features</div>
+    <ul class="feats">${FEATS.map(([k,l])=>`<li class="${c.feats?.[k]?'':'no'}">${c.feats?.[k]?'✓':'✗'} ${l}<span class="sr">${c.feats?.[k]?' yes':' no or unknown'}</span></li>`).join('')}</ul>
+    ${c.notes?`<p style="margin:0">${esc(c.notes)}</p>`:''}`:`<p class="unrated">Not rated for access yet. Played here? Rate it for other players.</p>`}`};
+function ratedFor(n){return courses.find(x=>n.osm&&x.osm===n.osm)||courses.find(x=>x.name.toLowerCase()===n.name.toLowerCase())}
+function renderNear(){
   const q=$('q').value.trim().toLowerCase();
-  const list=courses.filter(c=>(!q||(c.name+' '+c.city).toLowerCase().includes(q))&&[...filters].every(f=>c.feats?.[f])).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!near.length){$('nlist').innerHTML='';return}
+  const list=near.filter(n=>{const r=ratedFor(n);return(!q||(n.name+' '+n.city).toLowerCase().includes(q))&&[...filters].every(f=>r?.feats?.[f])});
+  if(!list.length){$('nlist').innerHTML=`<div class="empty"><p>No nearby courses match. Try fewer filters or a bigger distance.</p></div>`;return}
+  $('nlist').innerHTML=list.map(n=>{const r=ratedFor(n);
+    const where=`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles away</span>${n.city?' · '+esc(n.city):''}${n.holes?' · '+esc(n.holes)+' holes':''}`;
+    const dir=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(n.lat+','+n.lon)}`;
+    return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
+    `${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
+    <div class="row"><button class="pri" data-nplay="${esc(n.osm)}">Play here</button><button data-rate="${esc(n.osm)}">${r?'Edit access':'Rate access'}</button><a href="${esc(dir)}" target="_blank" rel="noopener" style="align-self:center;font-weight:700;color:var(--green)">Directions<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('');
+}
+function renderCourses(){
+  renderNear();
+  const q=$('q').value.trim().toLowerCase();
+  const list=courses.filter(c=>(!q||(c.name+' '+c.city).toLowerCase().includes(q))&&[...filters].every(f=>c.feats?.[f])).map(c=>({...c,mi:here&&c.lat!=null?dist(here.lat,here.lon,c.lat,c.lon):null})).sort((a,b)=>a.mi!=null&&b.mi!=null?a.mi-b.mi:a.mi!=null?-1:b.mi!=null?1:a.name.localeCompare(b.name));
   if(!courses.length){$('clist').innerHTML=`<div class="empty"><h3>No courses yet</h3><p>Add the first one: a course you've played and what it's like to get around.</p></div>`;return}
   if(!list.length){$('clist').innerHTML=`<div class="empty"><p>No courses match. Try fewer filters.</p></div>`;return}
-  $('clist').innerHTML=list.map(c=>{const have=FEATS.filter(([k])=>c.feats?.[k]).length;
-    return`<article class="course"><div><h3>${esc(c.name)}</h3><div class="city">${esc(c.city)}</div></div>
-    <div class="score">${have} of ${FEATS.length} access features</div>
-    <ul class="feats">${FEATS.map(([k,l])=>`<li class="${c.feats?.[k]?'':'no'}">${c.feats?.[k]?'✓':'✗'} ${l}<span class="sr">${c.feats?.[k]?' yes':' no or unknown'}</span></li>`).join('')}</ul>
-    ${c.notes?`<p style="margin:0">${esc(c.notes)}</p>`:''}
+  $('clist').innerHTML=list.map(c=>{
+    return card(c,true,c.mi!=null?`<span class="dist">${c.mi<10?c.mi.toFixed(1):Math.round(c.mi)} miles away</span>${c.city?' · '+esc(c.city):''}`:'').replace(/<\/article>$/,'')+`
     <div class="row"><button class="pri" data-play="${esc(c.id)}">Play here</button><button data-edit="${esc(c.id)}">Edit</button></div></article>`}).join('');
 }
 $('q').oninput=renderCourses;
 $('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;filters.has(f)?filters.delete(f):filters.add(f);b.setAttribute('aria-pressed',filters.has(f));renderCourses()};
 function openForm(c){
-  editing=c?c.id:null;delArm=false;
-  $('cform-h').textContent=c?'Edit course':'Add a course';
+  editing=c?.id||null;delArm=false;
+  formExtra={osm:c?.osm||'',lat:c?.lat??null,lon:c?.lon??null};
+  $('cform-h').textContent=c?.id?'Edit course':c?'Rate access: '+c.name:'Add a course';
   $('f-name').value=c?.name||'';$('f-city').value=c?.city||'';$('f-notes').value=c?.notes||'';
   for(const b of $('f-feats').querySelectorAll('input'))b.checked=!!c?.feats?.[b.value];
-  $('f-del').hidden=!c;$('f-del').textContent='Delete';
+  $('f-del').hidden=!c?.id;$('f-del').textContent='Delete';
   $('cform').hidden=false;$('f-name').focus();
 }
 $('addc').onclick=()=>openForm(null);
 $('f-cancel').onclick=()=>{$('cform').hidden=true};
-$('clist').onclick=e=>{
-  const p=e.target.closest('[data-play]'),ed=e.target.closest('[data-edit]');
+$('clist').onclick=$('nlist').onclick=e=>{
+  const p=e.target.closest('[data-play]'),ed=e.target.closest('[data-edit]'),np=e.target.closest('[data-nplay]'),ra=e.target.closest('[data-rate]');
   if(p){const c=courses.find(x=>x.id===p.dataset.play);location.hash='play';startRound(c.name,c.id)}
   if(ed)openForm(courses.find(x=>x.id===ed.dataset.edit));
+  if(np){const n=near.find(x=>x.osm===np.dataset.nplay),r=ratedFor(n);location.hash='play';startRound(n.name,r?.id||n.osm)}
+  if(ra){const n=near.find(x=>x.osm===ra.dataset.rate),r=ratedFor(n);openForm(r?{...r,osm:r.osm||n.osm,lat:r.lat??n.lat,lon:r.lon??n.lon}:n);$('cform').scrollIntoView({block:'start'})}
 };
 $('cform').onsubmit=async e=>{
   e.preventDefault();
   const id=editing||'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const feats={};for(const b of $('f-feats').querySelectorAll('input'))feats[b.value]=b.checked;
-  const doc={id,name:$('f-name').value.trim(),city:$('f-city').value.trim(),notes:$('f-notes').value.trim(),feats,updated:Date.now()};
+  const doc={id,name:$('f-name').value.trim(),city:$('f-city').value.trim(),notes:$('f-notes').value.trim(),feats,updated:Date.now(),osm:formExtra.osm||'',lat:formExtra.lat,lon:formExtra.lon};
   if(!doc.name)return;
   const k=courses.findIndex(c=>c.id===id);k>=0?courses[k]=doc:courses.push(doc);
   $('cform').hidden=true;renderCourses();say(`Saved ${doc.name}.`);
@@ -444,12 +520,95 @@ $('f-del').onclick=async()=>{
   if(db)try{await db.doc('courses/'+id).delete()}catch{status('Couldn’t delete that course.')}
 };
 
+/* ---------- courses near you (OpenStreetMap) ---------- */
+const SITE='https://ad101101.github.io/Fairway-Access/';
+const canNet=!!window.claude?.local; // inside Claude, pages can't use location or reach the map
+function dist(a,b,c,d){const r=x=>x*Math.PI/180,R=3958.8;const h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function nearMsg(t,speak){$('near-msg').textContent=t;if(speak)say(t)}
+function offline(){$('near-msg').innerHTML=`Finding courses near you works on the <a href="${SITE}" target="_blank" rel="noopener">Fairway Access website</a>. Open it there, or search the rated list below.`}
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+async function overpass(q){
+  for(const u of OVERPASS){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q)});if(r.ok)return await r.json()}catch{}}
+  throw new Error('offline');
+}
+async function findNear(lat,lon,label){
+  here={lat,lon};const mi=+$('rad').value,job=++nearBusy;
+  try{localStorage.setItem('fa-here',JSON.stringify({lat,lon,label}))}catch{}
+  nearMsg(`Looking for golf courses within ${mi} miles${label?' of '+label:''}…`);
+  try{
+    const j=await overpass(`[out:json][timeout:25];nwr["leisure"="golf_course"](around:${Math.round(mi*1609.34)},${lat},${lon});out center tags;`);
+    if(job!==nearBusy)return;
+    const seen=new Set();
+    near=(j.elements||[]).map(e=>{const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
+      return{osm:e.type+'/'+e.id,name:(t.name||'').trim(),city:t['addr:city']||'',lat:la,lon:lo,holes:t.holes||'',phone:t.phone||t['contact:phone']||''}})
+      .filter(n=>n.name&&n.lat!=null).map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon)})).sort((a,b)=>a.mi-b.mi)
+      .filter(n=>{const k=n.name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,40);
+    renderCourses();
+    if(!near.length)return nearMsg(`No golf courses found within ${mi} miles. Try a bigger distance.`,true);
+    const c=near[0];
+    nearMsg(`Found ${near.length} golf course${near.length>1?'s':''} within ${mi} miles. Closest is ${c.name}, ${c.mi<10?c.mi.toFixed(1):Math.round(c.mi)} miles away.`,true);
+  }catch{if(job===nearBusy)nearMsg('Couldn’t reach the course map. Check your internet and try again.',true)}
+}
+function locate(){
+  if(!canNet)return offline();
+  if(!navigator.geolocation)return nearMsg('This browser can’t share your location. Type a town or ZIP code instead.');
+  nearMsg('Finding where you are…');
+  navigator.geolocation.getCurrentPosition(
+    p=>findNear(+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4),''),
+    e=>{nearMsg(e.code===1?'Location is off for this site. Type a town or ZIP code above, or allow location and tap “Use my location”.':'Couldn’t get your location. Type a town or ZIP code instead.',true);$('town').focus()},
+    {enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+}
+$('locate').onclick=locate;
+$('rad').onchange=()=>{if(here)findNear(here.lat,here.lon,'')};
+$('townf').onsubmit=async e=>{
+  e.preventDefault();const q=$('town').value.trim();if(!q)return;
+  if(!canNet)return offline();
+  nearMsg(`Looking up ${q}…`);
+  try{
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));
+    const j=await r.json();
+    if(!j[0])return nearMsg(`Couldn’t find “${q}”. Try a city and state, like Cupertino, CA.`,true);
+    findNear(+(+j[0].lat).toFixed(4),+(+j[0].lon).toFixed(4),String(j[0].display_name||q).split(',').slice(0,2).join(','));
+  }catch{nearMsg('Couldn’t look up that place. Check your internet and try again.',true)}
+};
+function autoNear(){
+  if(askedLoc)return;askedLoc=true;
+  if(!canNet)return offline();
+  locate();
+}
+
+/* ---------- water & snack reminders ---------- */
+const REM={water:{every:20,last:Date.now(),msg:'Time for a drink of water.'},snack:{every:0,last:Date.now(),msg:'Time for a snack to keep your energy up.'}};
+try{const r=JSON.parse(localStorage.getItem('fa-remind')||'{}');for(const k in REM)if(r[k]&&Number.isFinite(+r[k].every))REM[k].every=+r[k].every}catch{}
+const saveRem=()=>{try{localStorage.setItem('fa-remind',JSON.stringify({water:{every:REM.water.every},snack:{every:REM.snack.every}}))}catch{}};
+const mins=m=>m<60?m+' minutes':m%60?(m/60).toFixed(1).replace('.5','½').replace('½0','½')+' hours':m/60+(m===60?' hour':' hours');
+function remNext(){
+  const t=Object.entries(REM).filter(([,r])=>r.every).map(([k,r])=>`${k==='water'?'Water':'Snack'} in ${Math.max(1,Math.ceil((r.last+r.every*60000-Date.now())/60000))} min`);
+  $('rem-next').textContent=t.length?'Next: '+t.join(' · '):'All reminders are off.';
+}
+function remind(k){
+  $('rem-text').textContent=REM[k].msg;$('rem-toast').hidden=false;
+  if(tts&&readAloud)tts.speak(REM[k].msg).catch(()=>{});else $('live').textContent=REM[k].msg;
+  try{navigator.vibrate?.([200,100,200])}catch{}
+}
+function remTick(){const now=Date.now();for(const k in REM){const r=REM[k];if(r.every&&now-r.last>=r.every*60000){r.last=now;remind(k)}}if(!$('rem-panel').hidden)remNext()}
+setInterval(remTick,20000);
+$('rem-water').value=REM.water.every;$('rem-snack').value=REM.snack.every;
+const openRem=o=>{$('rem-panel').hidden=!o;$('rem-btn').setAttribute('aria-expanded',o);if(o){remNext();$('rem-water').focus()}else $('rem-btn').focus()};
+$('rem-btn').onclick=()=>openRem($('rem-panel').hidden);
+$('rem-done').onclick=()=>openRem(false);
+$('rem-panel').onkeydown=e=>{if(e.key==='Escape')openRem(false)};
+for(const k of ['water','snack'])$('rem-'+k).onchange=e=>{REM[k].every=+e.target.value;REM[k].last=Date.now();saveRem();remNext();
+  say(REM[k].every?`${k==='water'?'Water':'Snack'} reminder every ${mins(REM[k].every)}.`:`${k==='water'?'Water':'Snack'} reminder off.`)};
+$('rem-test').onclick=()=>remind(REM.snack.every&&!REM.water.every?'snack':'water');
+$('rem-ok').onclick=()=>{$('rem-toast').hidden=true};
+
 /* ---------- routing ---------- */
 function route(){
   const v=location.hash==='#courses'?'courses':'play';
   $('play').hidden=v!=='play';$('courses').hidden=v!=='courses';
   $('tab-play').toggleAttribute('aria-current',v==='play');$('tab-courses').toggleAttribute('aria-current',v==='courses');
-  if(v==='play')$('tab-play').setAttribute('aria-current','page');else $('tab-courses').setAttribute('aria-current','page');
+  if(v==='play')$('tab-play').setAttribute('aria-current','page');else{$('tab-courses').setAttribute('aria-current','page');autoNear()}
 }
 addEventListener('hashchange',route);route();render();renderCourses();
 addEventListener('pagehide',()=>{clearTimeout(saveT);flush()});
