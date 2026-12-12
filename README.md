@@ -1,1 +1,103 @@
-# Fairway-Access
+<h1 align="center">Fairway Access</h1>
+
+<p align="center">
+  <a href="https://ad101101.github.io/Fairway-Access/">
+    <img src="https://img.shields.io/badge/%E2%96%B6%20Open%20Fairway%20Access-17603a?style=for-the-badge&labelColor=c8231b" alt="Open Fairway Access" height="48">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://ad101101.github.io/Fairway-Access/">
+    <img src="Fairway%20Access%20screenshot.png" alt="Fairway Access website: click to open" width="100%">
+  </a>
+</p>
+
+<p align="center"><b>Click the picture or the button to open the website.</b></p>
+
+---
+
+## What is Fairway Access?
+
+**Fairway Access** is a free website that helps people with disabilities play golf. All you need is your phone: no extra equipment, no app to install.
+
+It does two things:
+
+1. **Keeps score with your voice.** Say "bogey on 5" and it writes the score down and reads it back to you. Great for golfers with limited hand movement, tremors or low vision, who find tiny scorecard buttons and pencils hard to use.
+2. **Finds courses you can actually play.** Save golf courses and check off the access features each one has, like single-rider adaptive carts, paved paths and accessible restrooms, then filter for the ones you need.
+
+## Features
+
+### Voice scorecard
+- **Say your score**: tap the big microphone button and talk. It understands golf words and plain numbers:
+
+  | You say | What happens |
+  |---|---|
+  | "bogey on 5" | Hole 5 gets par + 1 |
+  | "6 on hole 7" | Hole 7 gets 6 strokes |
+  | "par" / "birdie" / "eagle" | Scores the hole you're on |
+  | "hole in one" | Scores 1 (congrats!) |
+  | "next hole" / "previous hole" / "go to hole 4" | Moves between holes |
+  | "undo" | Takes back the last change |
+  | "mulligan" | Uses one of your mulligans |
+  | "what's my score" | Reads out your total and how you're doing against par |
+
+- **Reads it back out loud**: every score is spoken back so you know it's right, without looking at the screen
+- **Type instead**: prefer not to talk? Type the same words in the box, or use the extra-large **+** and **−** buttons
+- **Moves on for you**: after you score a hole, it jumps to the next one
+- **Live totals**: strokes, score to par, holes played and mulligans used, always on screen
+- **Tap any hole** on the scorecard grid to jump to it or fix a score
+
+### Adaptive rules
+- **Max strokes per hole**: cap each hole at par + 2, par + 3 or double par, so one tough hole doesn't ruin the round
+- **Mulligans**: choose how many do-overs each round gets (0 to 9)
+- **9 or 18 holes**, and change the par of any hole
+- **Past rounds** are saved, so you can look back at old scores or pick up where you left off
+
+### Course finder
+- **Add courses** with their city, notes for other players, and which of these they have:
+  - Single-rider adaptive cart
+  - Paved paths close to greens
+  - Step-free tees and ramps
+  - Accessible restrooms
+  - Mostly flat terrain
+  - Adaptive lessons or program
+- **Filter** to only show courses with the features you need, and **search** by name or city
+- **Play here**: one tap starts a new scorecard at that course
+
+### Built to be accessible
+- **Atkinson Hyperlegible** font, designed by the Braille Institute to be easy to read for people with low vision
+- **High contrast** colors and extra-large buttons (most are 48–96 pixels tall)
+- **Screen reader friendly**: every button is labeled, and new scores are announced automatically
+- **Keyboard friendly**: everything works without a mouse, with a clear red outline showing where you are
+- **Light and dark mode**: follows your phone or computer's setting
+- **Works on phones**: the layout stacks neatly on small screens
+
+## How to use it
+
+1. Open **[Fairway Access](https://ad101101.github.io/Fairway-Access/)**.
+2. Go to **Find courses** and add the course you're playing (or pick one you saved before), then tap **Play here**.
+3. After each hole, tap **Tap and say your score** and say something like "par" or "bogey on 3".
+4. Listen for it to read the score back. If it's wrong, say **"undo"**.
+5. Say **"what's my score"** any time to hear how you're doing.
+6. When you're done, tap **New round**. Your finished round is saved under **Past rounds**.
+
+> **Tip:** Voice input works best in **Google Chrome** (on Android, Windows, Mac or Chromebook) and Safari on iPhone. The first time you tap the microphone, your browser will ask for permission.
+
+## How it works
+
+Fairway Access is a single web page. There's no server and no account.
+
+- **Voice input** uses your browser's built-in speech recognition (the Web Speech API)
+- **Reading scores out loud** uses your device's built-in voice (speech synthesis)
+- **Understanding what you say**: a small parser turns phrases like "double bogey on the 12th" into a hole number and a score. It knows golf words (birdie, bogey, eagle, hole in one…), number words ("six") and ordinals ("12th")
+- **Saving**: your rounds and courses are saved in your own browser (localStorage), so they stay after you close the page but only on that device. Nothing is sent anywhere
+
+## Built with
+
+- HTML, CSS and JavaScript in a single page, hosted on GitHub Pages
+- [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API) for voice input and reading scores aloud
+- [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) font from Google Fonts
+
+## Author
+
+Made by **Aditya Srivastava**. Released under the [MIT License](LICENSE).

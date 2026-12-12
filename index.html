@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fairway Access</title>
+<meta name="claude:search" content="An accessible golf app that combines a shared finder for courses rated on wheelchair and mobility access with a voice-controlled scorecard. Players say a score like bogey on hole five and hear it read back, or tap extra-large buttons. Big high-contrast text on a fairway-green header with a flag illustration. Similar to a golf GPS scorecard app built for adaptive golfers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1810);--ink:light-dark(#0d1f14,#eef6f0);--mute:light-dark(#4b5c52,#a9bdb0);--green:light-dark(#17603a,#2e8c55);--deep:light-dark(#0f4428,#0f2e1c);--grass:light-dark(#e2f1e6,#143323);--flag:light-dark(#c8231b,#ff6157);--line:light-dark(#c5d6cb,#2a4a37);--card:light-dark(#f5faf6,#10241a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}h2{font-size:26px}
+button,input,select,textarea{font:inherit;font-size:17px;color:inherit}
+button{min-height:48px;border-radius:12px;border:2px solid var(--green);background:var(--bg);padding:0 16px;cursor:pointer;font-weight:700}
+button.pri{background:var(--green);border-color:var(--green);color:#fff}
+input,select,textarea{min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;width:100%}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff}
+header .wrap{display:flex;align-items:center;gap:16px;padding-block:18px 0;flex-wrap:wrap}
+header h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:4px 0 0;color:#cfe6d6}
+header svg{margin-inline-start:auto;width:150px;height:auto}
+nav{display:flex;gap:8px;width:100%;margin-top:14px}
+nav a{flex:1;text-align:center;padding:14px 8px;font-weight:700;font-size:19px;color:#fff;text-decoration:none;border-radius:14px 14px 0 0}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+#status{font-size:14px;color:var(--mute);padding:8px 0 0}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Fairway Access</h1>
+      <p>Find courses you can play. Keep score with your voice.</p>
+    </div>
+    <svg viewBox="0 0 150 90" aria-hidden="true">
+      <ellipse cx="80" cy="70" rx="66" ry="16" fill="#2e8c55"/>
+      <ellipse cx="88" cy="68" rx="34" ry="9" fill="#4fb377"/>
+      <path d="M4 86 C40 78 60 82 150 74" stroke="#d9cfae" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <line x1="96" y1="68" x2="96" y2="10" stroke="#fff" stroke-width="3"/>
+      <path d="M97 10 L128 20 L97 30 Z" fill="#ff6157"/>
+      <ellipse cx="96" cy="68" rx="5" ry="2" fill="#0b1810"/>
+      <circle cx="70" cy="66" r="3.5" fill="#fff"/>
+    </svg>
+    <nav aria-label="Sections">
+      <a href="#play" id="tab-play">Play &amp; score</a>
+      <a href="#courses" id="tab-courses">Find courses</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap"><div id="status" role="status">Connecting…</div></div>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<style>
+#play{padding-block:12px 40px}
+.roundbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.roundbar b{font-size:20px}
+.board{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
+.hole{background:var(--grass);border-radius:20px;padding:20px;display:grid;gap:14px}
+.hole .top{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+.hole .num{font-size:clamp(44px,9vw,64px);font-weight:700;line-height:1}
+.par{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700}
+.par button{min-width:48px;padding:0}
+.strokes{display:grid;grid-template-columns:88px minmax(0,1fr) 88px;align-items:center;gap:10px}
+.strokes button{height:88px;font-size:44px;border-radius:20px;padding:0}
+.strokes output{text-align:center;font-size:clamp(64px,14vw,96px);font-weight:700;line-height:1}
+.vs{text-align:center;font-size:22px;font-weight:700;min-height:1.4em}
+.nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.voice{border:2px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:12px;align-content:start}
+#mic{min-height:96px;font-size:22px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:12px}
+#mic.on{background:var(--flag);border-color:var(--flag);color:#fff}
+#heard{min-height:1.6em;color:var(--mute);font-style:italic}
+#said{font-size:20px;font-weight:700;background:var(--card);border-radius:12px;padding:12px;min-height:3.2em}
+.typed{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ex{font-size:15px;color:var(--mute);margin:0}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+@media(max-width:560px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum div{background:var(--card);border-radius:14px;padding:12px}
+.sum b{display:block;font-size:30px;line-height:1.1}
+.sum span{font-size:14px;color:var(--mute)}
+.sum button{margin-top:6px;min-height:40px;font-size:15px}
+.card{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:16px}
+.card button{min-height:70px;padding:4px;display:grid;line-height:1.15;font-weight:400;font-size:14px;border-color:var(--line)}
+.card button b{font-size:22px}
+.card button.cur{border-color:var(--flag);border-width:3px}
+.card .u{background:var(--grass)}.card .o{background:light-dark(#fdecea,#3a1815)}
+details{margin-top:18px;border-top:2px solid var(--line);padding-top:12px}
+summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px}
+.set label{display:grid;gap:4px;font-weight:700}
+.chk{display:flex!important;align-items:center;gap:10px;min-height:48px}
+.chk input{width:24px;min-height:24px;height:24px}
+#hist{display:grid;gap:8px;margin-top:8px}
+#hist div{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:10px 12px}
+</style>
+<main>
+<section id="play" class="wrap" aria-labelledby="play-h">
+  <h2 id="play-h" class="sr">Play and score</h2>
+  <div class="roundbar">
+    <div><span id="course-lbl">Course:</span> <b id="course-name">No course picked</b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="pick">Pick a course</button>
+      <button id="newr">New round</button>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="hole" aria-label="Current hole">
+      <div class="top">
+        <div><div class="num" id="hnum">Hole 1</div></div>
+        <div class="par"><button id="parm" aria-label="Lower par">−</button><span id="par">Par 4</span><button id="parp" aria-label="Raise par">+</button></div>
+      </div>
+      <div class="strokes">
+        <button id="sm" aria-label="One fewer stroke">−</button>
+        <output id="sv" aria-label="Strokes on this hole">–</output>
+        <button id="sp" aria-label="One more stroke">+</button>
+      </div>
+      <div class="vs" id="vs"></div>
+      <div class="nav2"><button id="prev">◀ Previous hole</button><button id="next" class="pri">Next hole ▶</button></div>
+    </div>
+
+    <div class="voice">
+      <button id="mic" class="pri" hidden><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span id="miclbl">Tap and say your score</span></button>
+      <div id="heard" aria-hidden="true"></div>
+      <form class="typed" id="typed">
+        <label class="sr" for="cmd">Type a score</label>
+        <input id="cmd" placeholder="Or type: bogey on 5" autocomplete="off">
+        <button class="pri">Enter</button>
+      </form>
+      <p class="ex">Try: “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “what's my score”</p>
+      <div id="said" aria-hidden="true">Ready. Say or type a score.</div>
+    </div>
+  </div>
+
+  <div class="sum" id="sum"></div>
+  <div class="card" id="card" aria-label="Scorecard, all holes"></div>
+
+  <details>
+    <summary>Adaptive rules &amp; settings</summary>
+    <div class="set">
+      <label>Holes<select id="s-holes"><option value="9">9 holes</option><option value="18">18 holes</option></select></label>
+      <label>Max strokes per hole<select id="s-cap"><option value="off">No limit</option><option value="p2">Par + 2</option><option value="p3">Par + 3</option><option value="dbl">Double par</option></select></label>
+      <label>Mulligans allowed<select id="s-mull"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>9</option></select></label>
+      <label class="chk"><input type="checkbox" id="s-read" checked> Read scores out loud</label>
+    </div>
+  </details>
+
+  <details>
+    <summary>Past rounds</summary>
+    <div id="hist"><p>No past rounds yet.</p></div>
+  </details>
+</section>
+
+<style>
+#courses{padding-block:12px 40px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:44px;font-weight:400;border-color:var(--line);font-size:15px}
+.chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+#clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+.course{border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start}
+.course h3{font-size:22px}
+.course .city{color:var(--mute)}
+.feats{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.feats li{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--grass)}
+.feats li.no{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+.course .row{display:flex;gap:8px;flex-wrap:wrap}
+.score{font-weight:700;color:var(--green)}
+#cform{border:3px solid var(--green);border-radius:20px;padding:20px;margin-top:16px;display:grid;gap:12px}
+#cform fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px}
+#cform legend{font-weight:700;margin-bottom:6px}
+.empty{background:var(--card);border-radius:16px;padding:20px}
+</style>
+<section id="courses" class="wrap" aria-labelledby="courses-h" hidden>
+  <h2 id="courses-h">Courses rated for access</h2>
+  <p style="margin:6px 0 0;color:var(--mute)">Add courses you know and what they have. Call ahead to confirm before you go.</p>
+  <div class="tools">
+    <label class="sr" for="q">Search courses</label>
+    <input id="q" placeholder="Search by name or city" autocomplete="off">
+    <button class="pri" id="addc">Add a course</button>
+  </div>
+  <div class="chips" id="chips" aria-label="Only show courses with"></div>
+  <form id="cform" hidden>
+    <h3 id="cform-h">Add a course</h3>
+    <label style="display:grid;gap:4px;font-weight:700">Course name<input id="f-name" required></label>
+    <label style="display:grid;gap:4px;font-weight:700">City<input id="f-city"></label>
+    <fieldset id="f-feats"><legend>What does it have?</legend></fieldset>
+    <label style="display:grid;gap:4px;font-weight:700">Notes for other players<textarea id="f-notes" rows="3" placeholder="e.g. Ask for the SoloRider cart at the pro shop. Hole 7 tee is up a steep hill."></textarea></label>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="pri" type="submit">Save course</button>
+      <button type="button" id="f-cancel">Cancel</button>
+      <button type="button" id="f-del" hidden style="margin-inline-start:auto;border-color:var(--flag);color:var(--flag)">Delete</button>
+    </div>
+  </form>
+  <div id="clist"></div>
+</section>
+</main>
+
+<script>
+/* Outside Claude (GitHub Pages): browser voice, browser read-aloud, and saving on this device */
+if(!window.claude){
+  const K='fairway:';
+  const get=k=>{try{return JSON.parse(localStorage.getItem(K+k)||'{}')}catch{return{}}};
+  const put=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch{}};
+  const subs={};
+  const fire=c=>{const docs=Object.values(get(c)).map(v=>({data:()=>v}));(subs[c]||[]).forEach(cb=>cb({docs,metadata:{fromCache:false}}))};
+  const db={
+    collection:c=>({onSnapshot(cb){(subs[c]=subs[c]||[]).push(cb);fire(c);return()=>{}}}),
+    doc:p=>{const i=p.lastIndexOf('/'),c=p.slice(0,i),id=p.slice(i+1);
+      return{async set(v){const m=get(c);m[id]=v;put(c,m);fire(c)},async delete(){const m=get(c);delete m[id];put(c,m);fire(c)}}}
+  };
+  const tts='speechSynthesis' in window?{
+    speak:t=>new Promise((ok,no)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onend=ok;u.onerror=no;speechSynthesis.speak(u)}),
+    stop:()=>speechSynthesis.cancel()}:null;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let rec=null,onP,onF,onS;
+  const dictation=SR?{
+    onPartial:cb=>{onP=cb},onFinal:cb=>{onF=cb},onState:cb=>{onS=cb},
+    start(){rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;
+      rec.onstart=()=>onS&&onS({state:'listening'});
+      rec.onend=()=>onS&&onS({state:'idle',reason:'stopped'});
+      rec.onresult=e=>{const r=e.results[e.results.length-1];const cb=r.isFinal?onF:onP;cb&&cb({text:r[0].transcript})};
+      return new Promise((ok,no)=>{rec.onerror=e=>{onS&&onS({state:'idle',reason:e.error});if(e.error==='not-allowed')no({code:'not_granted'})};rec.start();ok()})},
+    stop(){try{rec&&rec.stop()}catch{}return Promise.resolve()}
+  }:null;
+  const caps={db,user:{id:async()=>'me'},tts,dictation};
+  window.claude={local:true,use:async n=>caps[n]||null};
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FEATS=[['cart','Single-rider adaptive cart'],['paths','Paved paths close to greens'],['ramp','Step-free tees & ramps'],['restroom','Accessible restrooms'],['flat','Mostly flat'],['program','Adaptive lessons or program']];
+
+let db=null,uid=null,tts=null,dict=null,courses=[],rounds=[],adopted=false,localOnly=false;
+let undo=[],readAloud=true,filters=new Set(),editing=null,delArm=false;
+
+const mkRound=(n,course,courseId)=>({id:'r'+Date.now().toString(36),course:course||'',courseId:courseId||'',holes:n,par:Array(n).fill(4),strokes:Array(n).fill(null),cur:0,mull:0,mullMax:2,cap:'off',started:Date.now(),done:false});
+let round=mkRound(18);
+
+/* ---------- scoring math ---------- */
+const played=()=>round.strokes.map((s,i)=>[s,round.par[i]]).filter(([s])=>s!=null);
+const total=()=>played().reduce((a,[s])=>a+s,0);
+const toPar=()=>played().reduce((a,[s,p])=>a+s-p,0);
+const fmtPar=d=>d===0?'even':d>0?'+'+d:String(d);
+const sayPar=d=>d===0?'even par':d>0?d+' over par':(-d)+' under par';
+const NAMES={'-3':'albatross','-2':'eagle','-1':'birdie','0':'par','1':'bogey','2':'double bogey','3':'triple bogey'};
+const nameOf=(s,p)=>s===1?'hole in one':NAMES[s-p]||(s>p?(s-p)+' over':(p-s)+' under');
+const capFor=p=>({p2:p+2,p3:p+3,dbl:p*2})[round.cap]||99;
+
+/* ---------- speaking ---------- */
+function say(msg){
+  $('said').textContent=msg;$('live').textContent=msg;
+  if(tts&&readAloud)tts.speak(msg).catch(()=>{});
+}
+
+/* ---------- saving ---------- */
+let saveT=null,saving=false,again=false;
+function save(){clearTimeout(saveT);saveT=setTimeout(flush,600)}
+async function flush(){
+  if(!db||!uid)return;
+  if(saving){again=true;return}
+  saving=true;
+  try{await db.doc('data/users/'+uid+'/'+round.id).set(JSON.parse(JSON.stringify(round)))}
+  catch(e){status('Couldn’t save the round. It’s still on screen.')}
+  saving=false;if(again){again=false;flush()}
+}
+function status(t){$('status').textContent=t}
+
+function change(fn){
+  undo.push(JSON.stringify(round));if(undo.length>60)undo.shift();
+  fn();render();save();
+}
+
+/* ---------- applying a score ---------- */
+function setScore(i,s,spoken){
+  const p=round.par[i];let capped=false;
+  s=Math.max(1,Math.min(20,s));
+  if(s>capFor(p)){s=capFor(p);capped=true}
+  change(()=>{round.strokes[i]=s;if(spoken&&i===round.cur&&i<round.holes-1)round.cur++});
+  say(`Hole ${i+1}: ${s} stroke${s>1?'s':''}, ${nameOf(s,p)}.${capped?' Capped at your max.':''} Total ${total()}, ${sayPar(toPar())}.`);
+}
+
+/* ---------- voice / text parser ---------- */
+const NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10};
+const TERMS=[[/\b(albatross|double eagle)\b/,-3],[/\beagle\b/,-2],[/\bbirdie\b/,-1],[/\b(quadruple|quad) bogey\b/,4],[/\btriple bogey\b/,3],[/\bdouble bogey\b/,2],[/\bbogey\b/,1],[/\bpar\b/,0]];
+function parse(raw){
+  let t=' '+raw.toLowerCase().replace(/(\d+)(st|nd|rd|th)\b/g,'$1').replace(/[^a-z0-9 ]/g,' ')+' ';
+  t=t.replace(/[a-z]+/g,w=>w in NUM?String(NUM[w]):w).replace(/\s+/g,' ');
+  if(/\bundo\b|\btake (that|it) back\b/.test(t))return{cmd:'undo'};
+  if(/\bmulligan\b/.test(t))return{cmd:'mull'};
+  let ace=false;
+  if(/\b(hole in 1|ace)\b/.test(t)){ace=true;t=t.replace(/\b(hole in 1|ace)\b/,' ')}
+  let hole=null,m;
+  if(m=t.match(/\b(?:hole|on|at|number)\s+(\d+)\b/)){hole=+m[1];t=t.replace(m[0],' ')}
+  if(!ace&&hole==null&&!/\d/.test(t)){
+    if(/\bnext\b/.test(t))return{cmd:'next'};
+    if(/\b(previous|back|last hole)\b/.test(t))return{cmd:'prev'};
+    if(/\b(score|total|how am i|summary|doing)\b/.test(t))return{cmd:'sum'};
+  }
+  let term=ace?'ace':null;
+  if(!ace)for(const[re,v]of TERMS)if(re.test(t)){term=v;t=t.replace(re,' ');break}
+  const nums=(t.match(/\b\d+\b/g)||[]).map(Number);
+  let strokes=null;
+  if(term==null){if(nums.length){strokes=nums[0];if(hole==null&&nums.length>1)hole=nums[1]}}
+  else if(hole==null&&nums.length)hole=nums[0];
+  if(term==null&&strokes==null)return hole!=null?{cmd:'goto',hole}:{cmd:'?'};
+  return{cmd:'score',hole,term,strokes};
+}
+function run(text){
+  const r=parse(text);
+  if(r.cmd==='undo')return doUndo();
+  if(r.cmd==='next')return move(1);
+  if(r.cmd==='prev')return move(-1);
+  if(r.cmd==='mull')return useMull();
+  if(r.cmd==='sum'){const n=played().length;return say(n?`${n} hole${n>1?'s':''} played. ${total()} strokes, ${sayPar(toPar())}. Mulligans left: ${Math.max(0,round.mullMax-round.mull)}.`:'No scores yet. Say something like: par on 1.')}
+  if(r.cmd==='?')return say(`I didn’t catch a score in “${text}”. Try “bogey on 5” or “6 on hole 7”.`);
+  const i=r.hole!=null?r.hole-1:round.cur;
+  if(i<0||i>=round.holes)return say(`This round has ${round.holes} holes. Hole ${r.hole} isn’t one of them.`);
+  if(r.cmd==='goto'){change(()=>round.cur=i);return say(`Hole ${i+1}, par ${round.par[i]}.`)}
+  const p=round.par[i];
+  const s=r.term==='ace'?1:r.term!=null?p+r.term:r.strokes;
+  if(s<1)return say(`That would be under 1 stroke on a par ${p}. Say “hole in one” if you aced it.`);
+  setScore(i,s,true);
+}
+function doUndo(){
+  if(!undo.length)return say('Nothing to undo.');
+  round=JSON.parse(undo.pop());render();save();say('Undone.');
+}
+function move(d){
+  const n=Math.max(0,Math.min(round.holes-1,round.cur+d));
+  if(n===round.cur)return say(d>0?'That’s the last hole.':'That’s the first hole.');
+  change(()=>round.cur=n);say(`Hole ${n+1}, par ${round.par[n]}.`);
+}
+function useMull(){
+  if(round.mull>=round.mullMax)return say('No mulligans left this round.');
+  change(()=>round.mull++);say(`Mulligan used. ${round.mullMax-round.mull} left.`);
+}
+
+/* ---------- rendering: play ---------- */
+function render(){
+  const i=round.cur,p=round.par[i],s=round.strokes[i];
+  $('course-name').textContent=round.course||'No course picked';
+  $('hnum').textContent='Hole '+(i+1);
+  $('par').textContent='Par '+p;
+  $('sv').textContent=s??'–';
+  $('vs').textContent=s==null?'Not scored yet':nameOf(s,p).replace(/^./,c=>c.toUpperCase());
+  $('prev').disabled=i===0;$('next').disabled=i===round.holes-1;
+  const n=played().length;
+  $('sum').innerHTML=`<div><b>${total()}</b><span>Strokes</span></div><div><b>${n?fmtPar(toPar()):'–'}</b><span>To par</span></div><div><b>${n}/${round.holes}</b><span>Holes played</span></div><div><b>${round.mull}/${round.mullMax}</b><span>Mulligans used</span><br><button id="mullb">Use one</button></div>`;
+  $('card').innerHTML=round.strokes.map((v,k)=>{const d=v==null?null:v-round.par[k];return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${round.par[k]}, ${v==null?'not scored':v+' strokes'}"><span>Hole ${k+1} · P${round.par[k]}</span><b>${v??'–'}</b></button>`}).join('');
+  $('s-holes').value=round.holes;$('s-cap').value=round.cap;$('s-mull').value=round.mullMax;
+  renderHist();
+}
+function renderHist(){
+  const list=rounds.filter(r=>r.id!==round.id).sort((a,b)=>b.started-a.started).slice(0,12);
+  if(!list.length){$('hist').innerHTML='<p>No past rounds yet.</p>';return}
+  $('hist').innerHTML=list.map(r=>{const pl=r.strokes.map((s,k)=>[s,r.par[k]]).filter(([s])=>s!=null);const t=pl.reduce((a,[s])=>a+s,0),d=pl.reduce((a,[s,p])=>a+s-p,0);
+    return`<div><span><b>${esc(r.course||'No course')}</b> · ${esc(new Date(r.started).toLocaleDateString())} · ${pl.length}/${esc(r.holes)} holes · ${t} strokes (${pl.length?fmtPar(d):'–'})</span><button data-r="${esc(r.id)}">Open</button></div>`}).join('');
+}
+
+/* ---------- play events ---------- */
+$('sp').onclick=()=>{const i=round.cur;setScore(i,(round.strokes[i]??round.par[i]-1)+1,false)};
+$('sm').onclick=()=>{const i=round.cur,s=round.strokes[i];if(s==null)return say('No score on this hole yet.');if(s<=1){change(()=>round.strokes[i]=null);return say(`Hole ${i+1} cleared.`)}setScore(i,s-1,false)};
+$('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);
+$('parp').onclick=()=>{if(round.par[round.cur]<6){change(()=>round.par[round.cur]++);say('Par '+round.par[round.cur])}};
+$('parm').onclick=()=>{if(round.par[round.cur]>3){change(()=>round.par[round.cur]--);say('Par '+round.par[round.cur])}};
+$('sum').onclick=e=>{if(e.target.id==='mullb')useMull()};
+$('card').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=+b.dataset.h;change(()=>round.cur=k);say(`Hole ${k+1}, par ${round.par[k]}.`)};
+$('typed').onsubmit=e=>{e.preventDefault();const v=$('cmd').value.trim();if(v){run(v);$('cmd').value=''}};
+$('s-cap').onchange=e=>change(()=>round.cap=e.target.value);
+$('s-mull').onchange=e=>change(()=>round.mullMax=+e.target.value);
+$('s-read').onchange=e=>{readAloud=e.target.checked;try{localStorage.setItem('fa-read',readAloud?'1':'0')}catch{}};
+$('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);round=r})};
+$('newr').onclick=()=>startRound(round.course,round.courseId);
+$('pick').onclick=()=>{location.hash='courses'};
+$('hist').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=rounds.find(x=>x.id===b.dataset.r);if(r){flush();round=JSON.parse(JSON.stringify(r));undo=[];render();say(`Opened your round at ${r.course||'no course'}.`);scrollTo({top:0})}};
+function startRound(course,courseId){
+  if(played().length){round.done=true;flush()}
+  const keep={cap:round.cap,mullMax:round.mullMax,holes:round.holes};
+  round=Object.assign(mkRound(keep.holes,course,courseId),{cap:keep.cap,mullMax:keep.mullMax});
+  undo=[];render();save();
+  say(course?`New round at ${course}. Hole 1, par 4.`:'New round. Hole 1, par 4.');
+}
+try{readAloud=localStorage.getItem('fa-read')!=='0';$('s-read').checked=readAloud}catch{}
+
+/* ---------- rendering: courses ---------- */
+$('chips').innerHTML=FEATS.map(([k,l])=>`<button aria-pressed="false" data-f="${k}">${l}</button>`).join('');
+$('f-feats').insertAdjacentHTML('beforeend',FEATS.map(([k,l])=>`<label class="chk"><input type="checkbox" value="${k}"> ${l}</label>`).join(''));
+function renderCourses(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=courses.filter(c=>(!q||(c.name+' '+c.city).toLowerCase().includes(q))&&[...filters].every(f=>c.feats?.[f])).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!courses.length){$('clist').innerHTML=`<div class="empty"><h3>No courses yet</h3><p>Add the first one: a course you've played and what it's like to get around.</p></div>`;return}
+  if(!list.length){$('clist').innerHTML=`<div class="empty"><p>No courses match. Try fewer filters.</p></div>`;return}
+  $('clist').innerHTML=list.map(c=>{const have=FEATS.filter(([k])=>c.feats?.[k]).length;
+    return`<article class="course"><div><h3>${esc(c.name)}</h3><div class="city">${esc(c.city)}</div></div>
+    <div class="score">${have} of ${FEATS.length} access features</div>
+    <ul class="feats">${FEATS.map(([k,l])=>`<li class="${c.feats?.[k]?'':'no'}">${c.feats?.[k]?'✓':'✗'} ${l}<span class="sr">${c.feats?.[k]?' yes':' no or unknown'}</span></li>`).join('')}</ul>
+    ${c.notes?`<p style="margin:0">${esc(c.notes)}</p>`:''}
+    <div class="row"><button class="pri" data-play="${esc(c.id)}">Play here</button><button data-edit="${esc(c.id)}">Edit</button></div></article>`}).join('');
+}
+$('q').oninput=renderCourses;
+$('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;filters.has(f)?filters.delete(f):filters.add(f);b.setAttribute('aria-pressed',filters.has(f));renderCourses()};
+function openForm(c){
+  editing=c?c.id:null;delArm=false;
+  $('cform-h').textContent=c?'Edit course':'Add a course';
+  $('f-name').value=c?.name||'';$('f-city').value=c?.city||'';$('f-notes').value=c?.notes||'';
+  for(const b of $('f-feats').querySelectorAll('input'))b.checked=!!c?.feats?.[b.value];
+  $('f-del').hidden=!c;$('f-del').textContent='Delete';
+  $('cform').hidden=false;$('f-name').focus();
+}
+$('addc').onclick=()=>openForm(null);
+$('f-cancel').onclick=()=>{$('cform').hidden=true};
+$('clist').onclick=e=>{
+  const p=e.target.closest('[data-play]'),ed=e.target.closest('[data-edit]');
+  if(p){const c=courses.find(x=>x.id===p.dataset.play);location.hash='play';startRound(c.name,c.id)}
+  if(ed)openForm(courses.find(x=>x.id===ed.dataset.edit));
+};
+$('cform').onsubmit=async e=>{
+  e.preventDefault();
+  const id=editing||'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const feats={};for(const b of $('f-feats').querySelectorAll('input'))feats[b.value]=b.checked;
+  const doc={id,name:$('f-name').value.trim(),city:$('f-city').value.trim(),notes:$('f-notes').value.trim(),feats,updated:Date.now()};
+  if(!doc.name)return;
+  const k=courses.findIndex(c=>c.id===id);k>=0?courses[k]=doc:courses.push(doc);
+  $('cform').hidden=true;renderCourses();say(`Saved ${doc.name}.`);
+  if(db)try{await db.doc('courses/'+id).set(doc)}catch{status('Couldn’t save that course to the shared list.')}
+};
+$('f-del').onclick=async()=>{
+  if(!delArm){delArm=true;$('f-del').textContent='Tap again to delete';return}
+  const id=editing;courses=courses.filter(c=>c.id!==id);$('cform').hidden=true;renderCourses();
+  if(db)try{await db.doc('courses/'+id).delete()}catch{status('Couldn’t delete that course.')}
+};
+
+/* ---------- routing ---------- */
+function route(){
+  const v=location.hash==='#courses'?'courses':'play';
+  $('play').hidden=v!=='play';$('courses').hidden=v!=='courses';
+  $('tab-play').toggleAttribute('aria-current',v==='play');$('tab-courses').toggleAttribute('aria-current',v==='courses');
+  if(v==='play')$('tab-play').setAttribute('aria-current','page');else $('tab-courses').setAttribute('aria-current','page');
+}
+addEventListener('hashchange',route);route();render();renderCourses();
+addEventListener('pagehide',()=>{clearTimeout(saveT);flush()});
+
+/* ---------- platform capabilities ---------- */
+const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const timer=setTimeout(()=>{if(!db){localOnly=true;status('Saving is off here, so scores and courses last only while this page is open.')}},10000);
+
+use('tts').then(t=>{tts=t;if(!t)$('s-read').closest('label').hidden=true});
+use('dictation').then(d=>{
+  dict=d;if(!d)return;
+  const mic=$('mic');mic.hidden=false;let busy=false;
+  d.onPartial(({text})=>{$('heard').textContent=text});
+  d.onFinal(({text})=>{if(busy||!text.trim())return;busy=true;$('heard').textContent='“'+text+'”';
+    d.stop().catch(()=>{}).finally(()=>{busy=false;run(text)})});
+  d.onState(({state})=>{const on=state==='listening';mic.classList.toggle('on',on);$('miclbl').textContent=on?'Listening… tap to stop':'Tap and say your score'});
+  mic.onclick=()=>{
+    if(mic.classList.contains('on')){d.stop().catch(()=>{});return}
+    tts?.stop?.();$('heard').textContent='';
+    d.start().catch(e=>{if(e?.code==='not_granted'||e==='not_granted'){mic.hidden=true;say('Voice input is off. You can type scores instead.')}});
+  };
+});
+
+Promise.all([use('db'),use('user')]).then(async([d,u])=>{
+  if(!d)return;
+  try{uid=u?await u.id():null}catch{uid=null}
+  db=d;clearTimeout(timer);
+  status(window.claude.local?'Your rounds and courses are saved on this device.':uid?'Signed in. Your rounds save automatically; the course list is shared.':'The course list is shared. Sign in to save your rounds.');
+  let gotCourses=false;
+  db.collection('courses').onSnapshot(snap=>{
+    courses=snap.docs.map(x=>x.data()).filter(c=>c&&c.name).map(c=>({...c,feats:{...(c.feats||{})}}));
+    gotCourses=true;renderCourses();
+  },()=>status('Couldn’t load the shared course list.'));
+  if(uid)db.collection('data/users/'+uid).onSnapshot(snap=>{
+    rounds=snap.docs.map(x=>x.data()).filter(r=>r&&Array.isArray(r.strokes));
+    if(!adopted&&!snap.metadata?.fromCache){
+      adopted=true;
+      const open=rounds.filter(r=>!r.done).sort((a,b)=>b.started-a.started)[0];
+      if(open&&!played().length&&!undo.length){round=JSON.parse(JSON.stringify(open));}
+    }
+    render();
+  },()=>{});
+});
+}
+</script>
+</body>
+</html>
