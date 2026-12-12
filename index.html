@@ -242,7 +242,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #rem-btn{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;border-radius:16px 0 0 16px;border-right:0;background:var(--deep);border-color:var(--deep);color:#fff;padding:14px 10px;display:grid;justify-items:center;gap:4px;font-size:14px;line-height:1.1;box-shadow:0 4px 16px #0003}
 #rem-btn svg{width:26px;height:26px}
 @media(max-width:600px){#rem-btn{top:auto;bottom:16px;transform:none}}
-#rem-panel{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:21;width:min(340px,calc(100vw - 24px));background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;gap:12px;box-shadow:0 10px 40px #0004}
+#rem-panel{position:fixed;right:12px;max-height:calc(100dvh - 24px);overflow:auto;top:50%;transform:translateY(-50%);z-index:21;width:min(340px,calc(100vw - 24px));background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;gap:12px;box-shadow:0 10px 40px #0004}
 @media(max-width:600px){#rem-panel{top:auto;bottom:12px;transform:none}}
 #rem-panel h2{font-size:22px}
 #rem-panel label{display:grid;gap:4px;font-weight:700}
@@ -255,8 +255,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 <button id="rem-btn" aria-haspopup="dialog" aria-controls="rem-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.4 16.2A2 2 0 0 1 13.6 21h-3.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8l-.7 8.5a1 1 0 0 1-1 .9H9.7a1 1 0 0 1-1-.9z" fill="currentColor"/></svg>Reminders</button>
 <div id="rem-panel" role="dialog" aria-labelledby="rem-h" hidden>
   <h2 id="rem-h">Water &amp; snack reminders</h2>
-  <label>Drink water every<select id="rem-water"><option value="0">Off</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option></select></label>
-  <label>Eat a snack every<select id="rem-snack"><option value="0">Off</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="180">3 hours</option></select></label>
+  <label>Drink water every<select id="rem-water"><option value="0">Off</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="custom">Custom…</option></select></label>
+  <label id="rem-water-cl" hidden>Water: how many minutes?<input id="rem-water-c" type="number" inputmode="numeric" min="5" max="240" step="1" placeholder="5 to 240"></label>
+  <label>Eat a snack every<select id="rem-snack"><option value="0">Off</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="custom">Custom…</option></select></label>
+  <label id="rem-snack-cl" hidden>Snack: how many minutes?<input id="rem-snack-c" type="number" inputmode="numeric" min="15" max="480" step="1" placeholder="15 to 480"></label>
   <p id="rem-next"></p>
   <p style="margin:0;font-size:14px;color:var(--mute)">Reminders pop up and are read out loud while Fairway Access is open.</p>
   <div class="row"><button class="pri" id="rem-done">Done</button><button id="rem-test" type="button">Test a reminder</button></div>
@@ -581,7 +583,7 @@ function autoNear(){
 const REM={water:{every:20,last:Date.now(),msg:'Time for a drink of water.'},snack:{every:0,last:Date.now(),msg:'Time for a snack to keep your energy up.'}};
 try{const r=JSON.parse(localStorage.getItem('fa-remind')||'{}');for(const k in REM)if(r[k]&&Number.isFinite(+r[k].every))REM[k].every=+r[k].every}catch{}
 const saveRem=()=>{try{localStorage.setItem('fa-remind',JSON.stringify({water:{every:REM.water.every},snack:{every:REM.snack.every}}))}catch{}};
-const mins=m=>m<60?m+' minutes':m%60?(m/60).toFixed(1).replace('.5','½').replace('½0','½')+' hours':m/60+(m===60?' hour':' hours');
+const mins=m=>m<60?m+' minutes':m%60===0?m/60+(m===60?' hour':' hours'):m%60===30?Math.floor(m/60)+'½ hours':Math.floor(m/60)+(m<120?' hour ':' hours ')+m%60+' minutes';
 function remNext(){
   const t=Object.entries(REM).filter(([,r])=>r.every).map(([k,r])=>`${k==='water'?'Water':'Snack'} in ${Math.max(1,Math.ceil((r.last+r.every*60000-Date.now())/60000))} min`);
   $('rem-next').textContent=t.length?'Next: '+t.join(' · '):'All reminders are off.';
@@ -593,13 +595,25 @@ function remind(k){
 }
 function remTick(){const now=Date.now();for(const k in REM){const r=REM[k];if(r.every&&now-r.last>=r.every*60000){r.last=now;remind(k)}}if(!$('rem-panel').hidden)remNext()}
 setInterval(remTick,20000);
-$('rem-water').value=REM.water.every;$('rem-snack').value=REM.snack.every;
+const LIM={water:[5,240],snack:[15,480]};
+function showRem(k){const sel=$('rem-'+k),v=String(REM[k].every),pre=[...sel.options].some(o=>o.value===v);
+  sel.value=pre?v:'custom';$('rem-'+k+'-cl').hidden=pre;if(!pre)$('rem-'+k+'-c').value=REM[k].every}
+showRem('water');showRem('snack');
+function setRem(k,m){REM[k].every=m;REM[k].last=Date.now();saveRem();remNext();
+  say(m?`${k==='water'?'Water':'Snack'} reminder every ${mins(m)}.`:`${k==='water'?'Water':'Snack'} reminder off.`)}
 const openRem=o=>{$('rem-panel').hidden=!o;$('rem-btn').setAttribute('aria-expanded',o);if(o){remNext();$('rem-water').focus()}else $('rem-btn').focus()};
 $('rem-btn').onclick=()=>openRem($('rem-panel').hidden);
 $('rem-done').onclick=()=>openRem(false);
 $('rem-panel').onkeydown=e=>{if(e.key==='Escape')openRem(false)};
-for(const k of ['water','snack'])$('rem-'+k).onchange=e=>{REM[k].every=+e.target.value;REM[k].last=Date.now();saveRem();remNext();
-  say(REM[k].every?`${k==='water'?'Water':'Snack'} reminder every ${mins(REM[k].every)}.`:`${k==='water'?'Water':'Snack'} reminder off.`)};
+for(const k of ['water','snack']){
+  $('rem-'+k).onchange=e=>{const v=e.target.value,cl=$('rem-'+k+'-cl'),inp=$('rem-'+k+'-c');
+    if(v==='custom'){cl.hidden=false;inp.value=REM[k].every||'';inp.focus();return}
+    cl.hidden=true;setRem(k,+v)};
+  $('rem-'+k+'-c').onchange=e=>{const[lo,hi]=LIM[k],n=Math.round(+e.target.value);
+    if(!e.target.value.trim()||!Number.isFinite(n))return;
+    const m=Math.max(lo,Math.min(hi,n));e.target.value=m;setRem(k,m);
+    if(m!==n)say(`${k==='water'?'Water':'Snack'} reminders can be every ${lo} to ${hi} minutes, so I set it to ${mins(m)}.`)};
+}
 $('rem-test').onclick=()=>remind(REM.snack.every&&!REM.water.every?'snack':'water');
 $('rem-ok').onclick=()=>{$('rem-toast').hidden=true};
 

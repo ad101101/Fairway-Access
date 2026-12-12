@@ -67,7 +67,7 @@ It does two things:
 - **Play here**: one tap starts a new scorecard at that course
 
 ### Built to be accessible
-- **Water and snack reminders**: tap the **Reminders** button on the side of the screen and choose how often to be reminded to drink water (every 15 minutes to 1 hour) and eat a snack (every 45 minutes to 3 hours). Reminders pop up and are read out loud while the app is open
+- **Water and snack reminders**: tap the **Reminders** button on the side of the screen and choose how often to be reminded to drink water (every 15 minutes to 1 hour) and eat a snack (every 45 minutes to 3 hours), or pick *Custom…* and type any number of minutes. Reminders pop up and are read out loud while the app is open
 
 - **Atkinson Hyperlegible** font, designed by the Braille Institute to be easy to read for people with low vision
 - **High contrast** colors and extra-large buttons (most are 48–96 pixels tall)
