@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fairway Access</title>
-<meta name="claude:search" content="An accessible golf app that uses your location to list nearby golf courses with their wheelchair and mobility access ratings, and a voice-controlled scorecard with water and snack reminders and a searchable rules of golf guide. Players say a score like bogey on hole five and hear it read back, or tap extra-large buttons. Big high-contrast text on a fairway-green header with a flag illustration. Similar to a golf GPS scorecard app built for adaptive golfers.">
+<meta name="claude:search" content="An accessible golf app that uses your location to list nearby golf courses with their wheelchair and mobility access ratings, and a voice-controlled scorecard in English, Spanish or French with a mute button, water and snack reminders and a searchable rules of golf guide. Players say a score like bogey on hole five and hear it read back, or tap extra-large buttons. Big high-contrast text on a fairway-green header with a flag illustration. Similar to a golf GPS scorecard app built for adaptive golfers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -58,7 +58,23 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
     </nav>
   </div>
 </header>
-<div class="wrap"><div id="status" role="status">Connecting…</div></div>
+<style>
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:8px}
+.topbar #status{padding:0}
+.topctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#mute{display:flex;align-items:center;gap:8px;min-height:44px}
+#mute[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#fff}
+#mute svg{width:22px;height:22px}
+#lang{width:auto;min-height:44px;font-weight:700}
+</style>
+<div class="wrap topbar">
+  <div id="status" role="status">Connecting…</div>
+  <div class="topctl">
+    <button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="mute-w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="mute-x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" hidden/></svg><span id="mute-l">Voice on</span></button>
+    <label class="sr" for="lang">Language</label>
+    <select id="lang"></select>
+  </div>
+</div>
 <div id="live" class="sr" aria-live="polite"></div>
 
 <style>
@@ -323,13 +339,13 @@ if(!window.claude){
       return{async set(v){const m=get(c);m[id]=v;put(c,m);fire(c)},async delete(){const m=get(c);delete m[id];put(c,m);fire(c)}}}
   };
   const tts='speechSynthesis' in window?{
-    speak:(t,o={})=>new Promise((ok,no)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.pitch=1.2;u.rate=Math.min(1.5,(o.rate||1)*1.02);u.onend=ok;u.onerror=no;speechSynthesis.speak(u)}),
+    speak:(t,o={})=>new Promise((ok,no)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(o.language){u.lang=window.__faSR?.()||o.language;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(o.language));if(v)u.voice=v}u.pitch=1.2;u.rate=Math.min(1.5,(o.rate||1)*1.02);u.onend=ok;u.onerror=no;speechSynthesis.speak(u)}),
     stop:()=>speechSynthesis.cancel()}:null;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   let rec=null,onP,onF,onS;
   const dictation=SR?{
     onPartial:cb=>{onP=cb},onFinal:cb=>{onF=cb},onState:cb=>{onS=cb},
-    start(){rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;
+    start(){rec=new SR();rec.lang=window.__faSR?.()||'en-US';rec.interimResults=true;rec.continuous=false;
       rec.onstart=()=>onS&&onS({state:'listening'});
       rec.onend=()=>onS&&onS({state:'idle',reason:'stopped'});
       rec.onresult=e=>{const r=e.results[e.results.length-1];const cb=r.isFinal?onF:onP;cb&&cb({text:r[0].transcript})};
@@ -344,6 +360,144 @@ if(!window.claude){
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---------- languages: what the app says out loud ---------- */
+const LANGS=[['en','English','en-US'],['es','Español','es-ES'],['fr','Français','fr-FR']];
+let lang='en';try{const l=localStorage.getItem('fa-lang');if(LANGS.some(x=>x[0]===l))lang=l}catch{}
+window.__faSR=()=>LANGS.find(x=>x[0]===lang)[2];
+const pl=(n,one,many)=>n===1?one:many;
+const TX={
+en:{
+  cheer:(s,p)=>s===1?'Hole in one! Unbelievable!':s-p<=-2?'Eagle! What a hole!':s-p===-1?'Birdie! Great shot!':s===p?'Par! Nice and solid!':s-p===1?'Bogey. No worries, you’ve got the next one!':'Tough hole. Shake it off, let’s keep going!',
+  name:(s,p)=>nameOf(s,p),
+  vsPar:d=>d===0?'even par':d>0?d+' over par':(-d)+' under par',
+  scored:(h,s,p,capped,t,d)=>`${T.cheer(s,p)} Hole ${h}: ${s} ${pl(s,'stroke','strokes')}${s>1&&s-p>=2?', '+T.name(s,p):''}.${capped?' Capped at your max.':''} Total ${t}, ${T.vsPar(d)}.`,
+  card:(n,t,d,m)=>`Here’s your scorecard! ${n} ${pl(n,'hole','holes')} played, ${t} strokes, ${T.vsPar(d)}${d<=0?'. You’re playing great!':'. Keep it up!'} Mulligans left: ${m}.`,
+  cardEmpty:()=>'No scores yet. Say something like: par on 1.',
+  notCaught:x=>`I didn’t catch a score in “${x}”. Try “bogey on 5” or “6 on hole 7”.`,
+  badHole:(n,h)=>`This round has ${n} holes. Hole ${h} isn’t one of them.`,
+  hole:(h,p)=>`Hole ${h}, par ${p}.`,
+  under1:p=>`That would be under 1 stroke on a par ${p}. Say “hole in one” if you aced it.`,
+  noUndo:()=>'Nothing to undo.', undone:()=>'Undone! No problem.',
+  lastHole:()=>'That’s the last hole.', firstHole:()=>'That’s the first hole.',
+  onTo:(h,p)=>`On to hole ${h}! Par ${p}.`, final:(h,p)=>`Last hole! Hole ${h}, par ${p}. Finish strong!`,
+  noMull:()=>'No mulligans left this round.', mullUsed:l=>`Mulligan! Fresh start! ${l} left.`,
+  mullSet:(max,n,l)=>`${max?'The most is 18. ':''}${n} ${pl(n,'mulligan','mulligans')} this round. ${l} left.`,
+  noScore:()=>'No score on this hole yet.', cleared:h=>`Hole ${h} cleared.`, par:p=>`Par ${p}`,
+  opened:c=>`Opened your round at ${c||'no course'}.`,
+  newRound:(c,p)=>c?`Let’s play golf! New round at ${c}. Hole 1, par ${p}.`:'Let’s play golf! New round. Hole 1, par 4.',
+  ready:(c,n,t,p)=>`Let’s play golf at ${c}! Your scorecard is ready: ${n} holes, par ${t}. Hole 1 is a par ${p}.`,
+  par4:c=>`Let’s play golf at ${c}! Every hole starts at par 4. Fix any par with the plus and minus buttons and I’ll remember it for next time.`,
+  getting:c=>`Let’s play golf at ${c}! Getting the scorecard…`,
+  noCard:c=>`I couldn’t find the scorecard for ${c} on the map, so every hole starts at par 4. Fix any par with the plus and minus buttons and I’ll remember it for next time.`,
+  loaded:(c,n,t,f,p)=>`Scorecard loaded! ${c}: ${n} holes, par ${t}.${f<n?` I found ${f} of the ${n} holes, so check the others.`:''} Hole 1 is a par ${p}.`,
+  savedCourse:c=>`Saved ${c}! Thanks for helping other players.`,
+  near:(n,mi,c,d)=>`Found ${n} golf ${pl(n,'course','courses')} within ${mi} miles. Closest is ${c}, ${d} miles away.`,
+  noneNear:mi=>`No golf courses found within ${mi} miles. Try a bigger distance.`,
+  busy:()=>'The course map is busy right now. Wait a minute, then tap “Use my location” again.',
+  found:(n,q)=>`Found ${n} golf ${pl(n,'course','courses')} for “${q}”. Tap Play here to load its scorecard!`,
+  notFound:q=>`Couldn’t find “${q}”. Try the full course name, or a city and state like Cupertino, CA.`,
+  water:()=>'Water break! Grab a drink and stay fresh!', snack:()=>'Snack time! Fuel up and keep crushing it!',
+  remSet:(w,m)=>`${w?'Water':'Snack'} reminder every ${m}.`, remOff:w=>`${w?'Water':'Snack'} reminder off.`,
+  mins:m=>m<60?m+' minutes':m%60===0?m/60+(m===60?' hour':' hours'):m%60===30?Math.floor(m/60)+'½ hours':Math.floor(m/60)+(m<120?' hour ':' hours ')+m%60+' minutes',
+  remRange:(w,lo,hi,m)=>`${w?'Water':'Snack'} reminders can be every ${lo} to ${hi} minutes, so I set it to ${m}.`,
+  micOff:()=>'Voice input is off. You can type scores instead.',
+  hello:()=>'Hi! I’ll speak English now.', voiceOn:()=>'Voice is on!',
+  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',ex:'Try: “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard”',ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
+},
+es:{
+  cheer:(s,p)=>s===1?'¡Hoyo en uno! ¡Increíble!':s-p<=-2?'¡Águila! ¡Qué hoyo!':s-p===-1?'¡Birdie! ¡Gran golpe!':s===p?'¡Par! ¡Muy sólido!':s-p===1?'Bogey. ¡Tranquilo, el próximo es tuyo!':'Hoyo difícil. ¡Ánimo, sigamos!',
+  name:(s,p)=>({'-3':'albatros','-2':'águila','-1':'birdie','0':'par','1':'bogey','2':'doble bogey','3':'triple bogey'})[s-p]||(s>p?`${s-p} sobre par`:`${p-s} bajo par`),
+  vsPar:d=>d===0?'al par':d>0?d+' sobre par':(-d)+' bajo par',
+  scored:(h,s,p,capped,t,d)=>`${T.cheer(s,p)} Hoyo ${h}: ${s} ${pl(s,'golpe','golpes')}${s>1&&s-p>=2?', '+T.name(s,p):''}.${capped?' Limitado a tu máximo.':''} Total ${t}, ${T.vsPar(d)}.`,
+  card:(n,t,d,m)=>`¡Aquí está tu tarjeta! ${n} ${pl(n,'hoyo jugado','hoyos jugados')}, ${t} golpes, ${T.vsPar(d)}${d<=0?'. ¡Estás jugando genial!':'. ¡Sigue así!'} Mulligans restantes: ${m}.`,
+  cardEmpty:()=>'Todavía no hay resultados. Di algo como: par en el 1.',
+  notCaught:x=>`No entendí un resultado en “${x}”. Prueba “bogey en el 5” o “6 en el hoyo 7”.`,
+  badHole:(n,h)=>`Esta ronda tiene ${n} hoyos. El hoyo ${h} no es uno de ellos.`,
+  hole:(h,p)=>`Hoyo ${h}, par ${p}.`,
+  under1:p=>`Eso sería menos de 1 golpe en un par ${p}. Di “hoyo en uno” si lo lograste.`,
+  noUndo:()=>'No hay nada que deshacer.', undone:()=>'¡Deshecho! No pasa nada.',
+  lastHole:()=>'Ese es el último hoyo.', firstHole:()=>'Ese es el primer hoyo.',
+  onTo:(h,p)=>`¡Vamos al hoyo ${h}! Par ${p}.`, final:(h,p)=>`¡Último hoyo! Hoyo ${h}, par ${p}. ¡Termina fuerte!`,
+  noMull:()=>'No te quedan mulligans en esta ronda.', mullUsed:l=>`¡Mulligan! ¡Empieza de nuevo! Te ${pl(l,'queda','quedan')} ${l}.`,
+  mullSet:(max,n,l)=>`${max?'El máximo es 18. ':''}${n} ${pl(n,'mulligan','mulligans')} en esta ronda. Te ${pl(l,'queda','quedan')} ${l}.`,
+  noScore:()=>'Este hoyo todavía no tiene resultado.', cleared:h=>`Hoyo ${h} borrado.`, par:p=>`Par ${p}`,
+  opened:c=>`Abrí tu ronda en ${c||'ningún campo'}.`,
+  newRound:(c,p)=>c?`¡A jugar golf! Nueva ronda en ${c}. Hoyo 1, par ${p}.`:'¡A jugar golf! Nueva ronda. Hoyo 1, par 4.',
+  ready:(c,n,t,p)=>`¡A jugar golf en ${c}! Tu tarjeta está lista: ${n} hoyos, par ${t}. El hoyo 1 es par ${p}.`,
+  par4:c=>`¡A jugar golf en ${c}! Todos los hoyos empiezan en par 4. Cambia el par con los botones de más y menos y lo recordaré la próxima vez.`,
+  getting:c=>`¡A jugar golf en ${c}! Buscando la tarjeta…`,
+  noCard:c=>`No encontré la tarjeta de ${c} en el mapa, así que todos los hoyos empiezan en par 4. Cambia el par con los botones de más y menos y lo recordaré la próxima vez.`,
+  loaded:(c,n,t,f,p)=>`¡Tarjeta cargada! ${c}: ${n} hoyos, par ${t}.${f<n?` Encontré ${f} de los ${n} hoyos, revisa los demás.`:''} El hoyo 1 es par ${p}.`,
+  savedCourse:c=>`¡${c} guardado! Gracias por ayudar a otros jugadores.`,
+  near:(n,mi,c,d)=>`Encontré ${n} ${pl(n,'campo','campos')} de golf a menos de ${mi} millas. El más cercano es ${c}, a ${d} millas.`,
+  noneNear:mi=>`No encontré campos de golf a menos de ${mi} millas. Prueba una distancia mayor.`,
+  busy:()=>'El mapa de campos está ocupado. Espera un minuto y vuelve a tocar “Use my location”.',
+  found:(n,q)=>`Encontré ${n} ${pl(n,'campo','campos')} de golf para “${q}”. ¡Toca Play here para cargar su tarjeta!`,
+  notFound:q=>`No encontré “${q}”. Prueba el nombre completo del campo, o una ciudad.`,
+  water:()=>'¡Hora de tomar agua! ¡Bebe algo y mantente fresco!', snack:()=>'¡Hora del snack! ¡Recarga energía y sigue con todo!',
+  remSet:(w,m)=>`Recordatorio de ${w?'agua':'snack'} cada ${m}.`, remOff:w=>`Recordatorio de ${w?'agua':'snack'} apagado.`,
+  mins:m=>m<60?m+' minutos':m%60===0?m/60+(m===60?' hora':' horas'):Math.floor(m/60)+(m<120?' hora y ':' horas y ')+m%60+' minutos',
+  remRange:(w,lo,hi,m)=>`Los recordatorios de ${w?'agua':'snack'} pueden ser cada ${lo} a ${hi} minutos, así que lo puse en ${m}.`,
+  micOff:()=>'La voz está apagada. Puedes escribir los resultados.',
+  hello:()=>'¡Hola! Ahora hablo español.', voiceOn:()=>'¡La voz está encendida!',
+  ui:{mic:'Toca y di tu resultado',listen:'Escuchando… toca para parar',type:'O escribe: bogey en el 5',ex:'Prueba: “bogey en el 5” · “6 en el hoyo 7” · “par” · “hoyo en uno” · “siguiente hoyo” · “deshacer” · “tarjeta”',ready:'Listo. Di o escribe un resultado.',on:'Voz encendida',off:'Voz apagada'}
+},
+fr:{
+  cheer:(s,p)=>s===1?'Trou en un ! Incroyable !':s-p<=-2?'Eagle ! Quel trou !':s-p===-1?'Birdie ! Superbe coup !':s===p?'Par ! Bien joué, c’est solide !':s-p===1?'Bogey. Pas de souci, le prochain est pour toi !':'Trou difficile. On oublie et on continue !',
+  name:(s,p)=>({'-3':'albatros','-2':'eagle','-1':'birdie','0':'par','1':'bogey','2':'double bogey','3':'triple bogey'})[s-p]||(s>p?`${s-p} au-dessus du par`:`${p-s} sous le par`),
+  vsPar:d=>d===0?'au par':d>0?d+' au-dessus du par':(-d)+' sous le par',
+  scored:(h,s,p,capped,t,d)=>`${T.cheer(s,p)} Trou ${h} : ${s} ${pl(s,'coup','coups')}${s>1&&s-p>=2?', '+T.name(s,p):''}.${capped?' Limité à ton maximum.':''} Total ${t}, ${T.vsPar(d)}.`,
+  card:(n,t,d,m)=>`Voici ta carte ! ${n} ${pl(n,'trou joué','trous joués')}, ${t} coups, ${T.vsPar(d)}${d<=0?'. Tu joues super bien !':'. Continue comme ça !'} Mulligans restants : ${m}.`,
+  cardEmpty:()=>'Pas encore de score. Dis par exemple : par au 1.',
+  notCaught:x=>`Je n’ai pas compris de score dans « ${x} ». Essaie « bogey au 5 » ou « 6 au trou 7 ».`,
+  badHole:(n,h)=>`Cette partie a ${n} trous. Le trou ${h} n’en fait pas partie.`,
+  hole:(h,p)=>`Trou ${h}, par ${p}.`,
+  under1:p=>`Ce serait moins d’un coup sur un par ${p}. Dis « trou en un » si tu l’as réussi.`,
+  noUndo:()=>'Rien à annuler.', undone:()=>'Annulé ! Pas de problème.',
+  lastHole:()=>'C’est le dernier trou.', firstHole:()=>'C’est le premier trou.',
+  onTo:(h,p)=>`En route pour le trou ${h} ! Par ${p}.`, final:(h,p)=>`Dernier trou ! Trou ${h}, par ${p}. Finis en beauté !`,
+  noMull:()=>'Plus de mulligans pour cette partie.', mullUsed:l=>`Mulligan ! On recommence ! Il en reste ${l}.`,
+  mullSet:(max,n,l)=>`${max?'Le maximum est 18. ':''}${n} ${pl(n,'mulligan','mulligans')} pour cette partie. Il en reste ${l}.`,
+  noScore:()=>'Pas encore de score sur ce trou.', cleared:h=>`Trou ${h} effacé.`, par:p=>`Par ${p}`,
+  opened:c=>`J’ai ouvert ta partie à ${c||'aucun parcours'}.`,
+  newRound:(c,p)=>c?`On joue au golf ! Nouvelle partie à ${c}. Trou 1, par ${p}.`:'On joue au golf ! Nouvelle partie. Trou 1, par 4.',
+  ready:(c,n,t,p)=>`On joue au golf à ${c} ! Ta carte est prête : ${n} trous, par ${t}. Le trou 1 est un par ${p}.`,
+  par4:c=>`On joue au golf à ${c} ! Chaque trou commence en par 4. Change le par avec les boutons plus et moins et je m’en souviendrai la prochaine fois.`,
+  getting:c=>`On joue au golf à ${c} ! Je cherche la carte…`,
+  noCard:c=>`Je n’ai pas trouvé la carte de ${c} sur la carte, donc chaque trou commence en par 4. Change le par avec les boutons plus et moins et je m’en souviendrai la prochaine fois.`,
+  loaded:(c,n,t,f,p)=>`Carte chargée ! ${c} : ${n} trous, par ${t}.${f<n?` J’ai trouvé ${f} des ${n} trous, vérifie les autres.`:''} Le trou 1 est un par ${p}.`,
+  savedCourse:c=>`${c} enregistré ! Merci d’aider les autres joueurs.`,
+  near:(n,mi,c,d)=>`J’ai trouvé ${n} ${pl(n,'parcours','parcours')} de golf à moins de ${mi} miles. Le plus proche est ${c}, à ${d} miles.`,
+  noneNear:mi=>`Aucun parcours de golf à moins de ${mi} miles. Essaie une plus grande distance.`,
+  busy:()=>'La carte des parcours est occupée. Attends une minute, puis touche à nouveau « Use my location ».',
+  found:(n,q)=>`J’ai trouvé ${n} parcours de golf pour « ${q} ». Touche Play here pour charger sa carte !`,
+  notFound:q=>`Je n’ai pas trouvé « ${q} ». Essaie le nom complet du parcours, ou une ville.`,
+  water:()=>'Pause eau ! Bois un coup et reste en forme !', snack:()=>'C’est l’heure du goûter ! Recharge tes batteries !',
+  remSet:(w,m)=>`Rappel ${w?'eau':'goûter'} toutes les ${m}.`, remOff:w=>`Rappel ${w?'eau':'goûter'} désactivé.`,
+  mins:m=>m<60?m+' minutes':m%60===0?(m===60?'heure':m/60+' heures'):Math.floor(m/60)+' h '+m%60,
+  remRange:(w,lo,hi,m)=>`Les rappels ${w?'eau':'goûter'} vont de ${lo} à ${hi} minutes, donc je l’ai mis à ${m}.`,
+  micOff:()=>'La voix est désactivée. Tu peux écrire les scores.',
+  hello:()=>'Salut ! Je parle français maintenant.', voiceOn:()=>'La voix est activée !',
+  ui:{mic:'Touche et dis ton score',listen:'J’écoute… touche pour arrêter',type:'Ou écris : bogey au 5',ex:'Essaie : « bogey au 5 » · « 6 au trou 7 » · « par » · « trou en un » · « trou suivant » · « annuler » · « carte »',ready:'Prêt. Dis ou écris un score.',on:'Voix activée',off:'Voix coupée'}
+}};
+const T=new Proxy({},{get:(_,k)=>k==='ui'?(TX[lang].ui):(...a)=>(TX[lang][k]||TX.en[k])(...a)});
+// Words from any of the languages are turned into English golf words, so you can say or type a score in any of them.
+const XLATE=[
+ [/\b(hoyo en uno|trou en un)\b/g,'hole in one'],[/\bdoble bogey\b/g,'double bogey'],[/\bcuadruple bogey\b/g,'quadruple bogey'],
+ [/\b(aguila|aigle)\b/g,'eagle'],[/\balbatros\b/g,'albatross'],[/\b(hoyo|trou)\b/g,'hole'],
+ [/\b(siguiente|proximo|suivant)\b/g,'next'],[/\b(anterior|precedent)\b/g,'previous'],[/\batras\b/g,'back'],
+ [/\b(deshacer|annuler)\b/g,'undo'],[/\b(tarjeta|marcador|carte)\b/g,'scorecard'],[/\b(puntuacion|resultado)\b/g,'score'],
+ [/\b(reglas?|regles?)\b/g,'rules'],
+ [/\bdix[ -]sept\b/g,'17'],[/\bdix[ -]huit\b/g,'18'],[/\bdieci(seis|siete|ocho)\b/g,(m,x)=>({seis:16,siete:17,ocho:18})[x]],
+ [/\b(uno|una|une|un|premier|primero)\b/g,'1'],[/\b(dos|deux|segundo|deuxieme)\b/g,'2'],[/\b(tres|trois|tercero|troisieme)\b/g,'3'],
+ [/\b(cuatro|quatre|cuarto|quatrieme)\b/g,'4'],[/\b(cinco|cinq|quinto|cinquieme)\b/g,'5'],[/\b(seis|sexto|sixieme)\b/g,'6'],
+ [/\b(siete|sept|septimo|septieme)\b/g,'7'],[/\b(ocho|huit|octavo|huitieme)\b/g,'8'],[/\b(nueve|neuf|noveno|neuvieme)\b/g,'9'],
+ [/\b(diez|dix|decimo|dixieme)\b/g,'10'],[/\b(once|onze)\b/g,'11'],[/\b(doce|douze)\b/g,'12'],[/\b(trece|treize)\b/g,'13'],
+ [/\b(catorce|quatorze)\b/g,'14'],[/\b(quince|quinze)\b/g,'15'],[/\bseize\b/g,'16'],
+ [/\b(en el|en|sur le|sur|au)\b/g,'on'],[/\b(el|la|le|les|los|de|del|du|golpes?|coups?|mi|mon|ma)\b/g,' ']
+];
+const toEnglish=t=>{let x=' '+t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’'«»“”¿¡]/g,' ')+' ';for(const[re,v]of XLATE)x=x.replace(re,v);return x.replace(/\s+/g,' ').trim()};
+
 const FEATS=[['cart','Single-rider adaptive cart'],['paths','Paved paths close to greens'],['ramp','Step-free tees & ramps'],['restroom','Accessible restrooms'],['flat','Mostly flat'],['program','Adaptive lessons or program']];
 
 let db=null,uid=null,tts=null,dict=null,courses=[],rounds=[],adopted=false,localOnly=false;
@@ -361,12 +515,11 @@ const fmtPar=d=>d===0?'even':d>0?'+'+d:String(d);
 const sayPar=d=>d===0?'even par':d>0?d+' over par':(-d)+' under par';
 const NAMES={'-3':'albatross','-2':'eagle','-1':'birdie','0':'par','1':'bogey','2':'double bogey','3':'triple bogey'};
 const nameOf=(s,p)=>s===1?'hole in one':NAMES[s-p]||(s>p?(s-p)+' over':(p-s)+' under');
-const CHEER=(s,p)=>s===1?'Hole in one! Unbelievable!':s-p<=-2?'Eagle! What a hole!':s-p===-1?'Birdie! Great shot!':s===p?'Par! Nice and solid!':s-p===1?'Bogey. No worries, you’ve got the next one!':'Tough hole. Shake it off, let’s keep going!';
 const capFor=p=>({p2:p+2,p3:p+3,dbl:p*2})[round.cap]||99;
 
 /* ---------- speaking ---------- */
 // Upbeat delivery: a little quicker than normal (Claude voice and browser voice)
-const talk=t=>tts.speak(t.replace(/\bpar\b/gi,'parr'),{rate:1.1});
+const talk=t=>tts.speak(lang==='en'?t.replace(/\bpar\b/gi,'parr'):t,{rate:1.1,language:lang});
 function say(msg){
   $('said').textContent=msg;$('live').textContent=msg;
   // Some voices spell out “par” as P-A-R, so the spoken version uses “parr” (sounds the same). The screen still shows “par”.
@@ -397,7 +550,7 @@ function setScore(i,s,spoken){
   s=Math.max(1,Math.min(20,s));
   if(s>capFor(p)){s=capFor(p);capped=true}
   change(()=>{round.strokes[i]=s;if(spoken&&i===round.cur&&i<round.holes-1)round.cur++});
-  say(`${CHEER(s,p)} Hole ${i+1}: ${s} stroke${s>1?'s':''}${s>1&&s-p>=2?', '+nameOf(s,p):''}.${capped?' Capped at your max.':''} Total ${total()}, ${sayPar(toPar())}.`);
+  say(T.scored(i+1,s,p,capped,total(),toPar()));
 }
 
 /* ---------- voice / text parser ---------- */
@@ -427,34 +580,35 @@ function parse(raw){
   return{cmd:'score',hole,term,strokes};
 }
 function run(text){
-  {const m=text.trim().match(/^(?:golf )?rules?\b(?: (?:about|for|on))?\s*(.*)$/i);if(m)return openRules(m[1].replace(/[.?!]+$/,''))}
-  const r=parse(text);
+  const en=toEnglish(text);
+  {const m=en.match(/^(?:golf )?rules?\b(?: (?:about|for|on))?\s*(.*)$/i);if(m)return openRules(m[1].replace(/[.?!]+$/,''))}
+  const r=parse(en);
   if(r.cmd==='undo')return doUndo();
   if(r.cmd==='next')return move(1);
   if(r.cmd==='prev')return move(-1);
   if(r.cmd==='mull')return useMull();
-  if(r.cmd==='sum'){const n=played().length;return say(n?`Here’s your scorecard! ${n} hole${n>1?'s':''} played, ${total()} strokes, ${sayPar(toPar())}${toPar()<=0?'. You’re playing great!':'. Keep it up!'} Mulligans left: ${Math.max(0,round.mullMax-round.mull)}.`:'No scores yet. Say something like: par on 1.')}
-  if(r.cmd==='?')return say(`I didn’t catch a score in “${text}”. Try “bogey on 5” or “6 on hole 7”.`);
+  if(r.cmd==='sum'){const n=played().length;return say(n?T.card(n,total(),toPar(),Math.max(0,round.mullMax-round.mull)):T.cardEmpty())}
+  if(r.cmd==='?')return say(T.notCaught(text));
   const i=r.hole!=null?r.hole-1:round.cur;
-  if(i<0||i>=round.holes)return say(`This round has ${round.holes} holes. Hole ${r.hole} isn’t one of them.`);
-  if(r.cmd==='goto'){change(()=>round.cur=i);return say(`Hole ${i+1}, par ${round.par[i]}.`)}
+  if(i<0||i>=round.holes)return say(T.badHole(round.holes,r.hole));
+  if(r.cmd==='goto'){change(()=>round.cur=i);return say(T.hole(i+1,round.par[i]))}
   const p=round.par[i];
   const s=r.term==='ace'?1:r.term!=null?p+r.term:r.strokes;
-  if(s<1)return say(`That would be under 1 stroke on a par ${p}. Say “hole in one” if you aced it.`);
+  if(s<1)return say(T.under1(p));
   setScore(i,s,true);
 }
 function doUndo(){
-  if(!undo.length)return say('Nothing to undo.');
-  round=JSON.parse(undo.pop());render();save();say('Undone! No problem.');
+  if(!undo.length)return say(T.noUndo());
+  round=JSON.parse(undo.pop());render();save();say(T.undone());
 }
 function move(d){
   const n=Math.max(0,Math.min(round.holes-1,round.cur+d));
-  if(n===round.cur)return say(d>0?'That’s the last hole.':'That’s the first hole.');
-  change(()=>round.cur=n);say(n===round.holes-1?`Last hole! Hole ${n+1}, par ${round.par[n]}. Finish strong!`:`On to hole ${n+1}! Par ${round.par[n]}.`);
+  if(n===round.cur)return say(d>0?T.lastHole():T.firstHole());
+  change(()=>round.cur=n);say(n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n]));
 }
 function useMull(){
-  if(round.mull>=round.mullMax)return say('No mulligans left this round.');
-  change(()=>round.mull++);say(`Mulligan! Fresh start! ${round.mullMax-round.mull} left.`);
+  if(round.mull>=round.mullMax)return say(T.noMull());
+  change(()=>round.mull++);say(T.mullUsed(round.mullMax-round.mull));
 }
 
 /* ---------- rendering: play ---------- */
@@ -481,38 +635,37 @@ function renderHist(){
 
 /* ---------- play events ---------- */
 $('sp').onclick=()=>{const i=round.cur;setScore(i,(round.strokes[i]??round.par[i]-1)+1,false)};
-$('sm').onclick=()=>{const i=round.cur,s=round.strokes[i];if(s==null)return say('No score on this hole yet.');if(s<=1){change(()=>round.strokes[i]=null);return say(`Hole ${i+1} cleared.`)}setScore(i,s-1,false)};
+$('sm').onclick=()=>{const i=round.cur,s=round.strokes[i];if(s==null)return say(T.noScore());if(s<=1){change(()=>round.strokes[i]=null);return say(T.cleared(i+1))}setScore(i,s-1,false)};
 $('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);
 const keepPars=()=>{if(round.courseId)parsPut(round.courseId,{pars:round.par.slice()})};
-$('parp').onclick=()=>{if(round.par[round.cur]<6){change(()=>round.par[round.cur]++);keepPars();say('Par '+round.par[round.cur])}};
-$('parm').onclick=()=>{if(round.par[round.cur]>3){change(()=>round.par[round.cur]--);keepPars();say('Par '+round.par[round.cur])}};
+$('parp').onclick=()=>{if(round.par[round.cur]<6){change(()=>round.par[round.cur]++);keepPars();say(T.par(round.par[round.cur]))}};
+$('parm').onclick=()=>{if(round.par[round.cur]>3){change(()=>round.par[round.cur]--);keepPars();say(T.par(round.par[round.cur]))}};
 $('sum').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='mullb')useMull();if(b.id==='mulle')openMull()};
 function openMull(){$('mulln').value=round.mullMax;$('mullf').hidden=false;$('mulln').focus();$('mulln').select()}
 function setMull(v){
   const n=Math.max(0,Math.min(18,Math.round(+v)));if(!Number.isFinite(n))return;
   change(()=>{round.mullMax=n;if(round.mull>n)round.mull=n});
-  say(`${Math.round(+v)>18?'The most is 18. ':''}${n} mulligan${n===1?'':'s'} this round. ${Math.max(0,n-round.mull)} left.`);
+  say(T.mullSet(Math.round(+v)>18,n,Math.max(0,n-round.mull)));
 }
 const bump=d=>{$('mulln').value=Math.max(0,Math.min(18,(+$('mulln').value||0)+d))};
 $('mullup').onclick=()=>bump(1);$('mulldn').onclick=()=>bump(-1);
 $('mullf').onsubmit=e=>{e.preventDefault();const v=$('mulln').value.trim();if(v==='')return $('mulln').focus();setMull(v);$('mullf').hidden=true};
 $('mullx').onclick=()=>{$('mullf').hidden=true};
 $('mullf').onkeydown=e=>{if(e.key==='Escape')$('mullf').hidden=true};
-$('card').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=+b.dataset.h;change(()=>round.cur=k);say(`Hole ${k+1}, par ${round.par[k]}.`)};
+$('card').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=+b.dataset.h;change(()=>round.cur=k);say(T.hole(k+1,round.par[k]))};
 $('typed').onsubmit=e=>{e.preventDefault();const v=$('cmd').value.trim();if(v){run(v);$('cmd').value=''}};
 $('s-cap').onchange=e=>change(()=>round.cap=e.target.value);
 $('s-mull').onchange=e=>{if(e.target.value.trim()!=='')setMull(e.target.value)};
-$('s-read').onchange=e=>{readAloud=e.target.checked;try{localStorage.setItem('fa-read',readAloud?'1':'0')}catch{}};
 $('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);round=r})};
 $('newr').onclick=()=>startRound(round.course,round.courseId);
 $('pick').onclick=()=>{location.hash='courses'};
-$('hist').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=rounds.find(x=>x.id===b.dataset.r);if(r){flush();round=JSON.parse(JSON.stringify(r));undo=[];render();say(`Opened your round at ${r.course||'no course'}.`);scrollTo({top:0})}};
+$('hist').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=rounds.find(x=>x.id===b.dataset.r);if(r){flush();round=JSON.parse(JSON.stringify(r));undo=[];render();say(T.opened(r.course));scrollTo({top:0})}};
 function startRound(course,courseId,quiet){
   if(played().length){round.done=true;flush()}
   const keep={cap:round.cap,mullMax:round.mullMax,holes:round.holes};
   round=Object.assign(mkRound(keep.holes,course,courseId),{cap:keep.cap,mullMax:keep.mullMax});
   undo=[];render();save();
-  if(!quiet)say(course?`Let’s play golf! New round at ${course}. Hole 1, par ${round.par[0]}.`:'Let’s play golf! New round. Hole 1, par 4.');
+  if(!quiet)say(T.newRound(course,round.par[0]));
 }
 /* ---------- course scorecards (par for every hole) ---------- */
 // Pars a player fixed by hand are remembered on this device and win over the map.
@@ -546,14 +699,14 @@ const parTotal=()=>round.par.reduce((a,b)=>a+b,0);
 async function playCourse(c){
   const key=c.osm||c.id;location.hash='play';startRound(c.name,key,true);scrollTo({top:0});
   const saved=parsGet(key);
-  if(saved?.pars?.length){applyPars(saved.pars);return say(`Let’s play golf at ${c.name}! Your scorecard is ready: ${round.holes} holes, par ${parTotal()}. Hole 1 is a par ${round.par[0]}.`)}
-  if(!c.osm||!canNet)return say(`Let’s play golf at ${c.name}! Every hole starts at par 4. Fix any par with the plus and minus buttons and I’ll remember it for next time.`);
-  say(`Let’s play golf at ${c.name}! Getting the scorecard…`);
+  if(saved?.pars?.length){applyPars(saved.pars);return say(T.ready(c.name,round.holes,parTotal(),round.par[0]))}
+  if(!c.osm||!canNet)return say(T.par4(c.name));
+  say(T.getting(c.name));
   let got=null;try{got=await fetchPars(c)}catch{}
   if(round.courseId!==key||played().length)return; // they moved on
-  if(!got)return say(`I couldn’t find the scorecard for ${c.name} on the map, so every hole starts at par 4. Fix any par with the plus and minus buttons and I’ll remember it for next time.`);
+  if(!got)return say(T.noCard(c.name));
   applyPars(got.pars);
-  say(`Scorecard loaded! ${c.name}: ${round.holes} holes, par ${parTotal()}.${got.found<round.holes?` I found ${got.found} of the ${round.holes} holes, so check the others.`:''} Hole 1 is a par ${round.par[0]}.`);
+  say(T.loaded(c.name,round.holes,parTotal(),got.found,round.par[0]));
 }
 try{readAloud=localStorage.getItem('fa-read')!=='0';$('s-read').checked=readAloud}catch{}
 
@@ -615,7 +768,7 @@ $('cform').onsubmit=async e=>{
   const doc={id,name:$('f-name').value.trim(),city:$('f-city').value.trim(),notes:$('f-notes').value.trim(),feats,updated:Date.now(),osm:formExtra.osm||'',lat:formExtra.lat,lon:formExtra.lon};
   if(!doc.name)return;
   const k=courses.findIndex(c=>c.id===id);k>=0?courses[k]=doc:courses.push(doc);
-  $('cform').hidden=true;renderCourses();say(`Saved ${doc.name}! Thanks for helping other players.`);
+  $('cform').hidden=true;renderCourses();say(T.savedCourse(doc.name));
   if(db)try{await db.doc('courses/'+id).set(doc)}catch{status('Couldn’t save that course to the shared list.')}
 };
 $('f-del').onclick=async()=>{
@@ -659,10 +812,10 @@ async function findNear(lat,lon,label){
       .filter(n=>n.name&&n.lat!=null).map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon)})).sort((a,b)=>a.mi-b.mi)
       .filter(n=>{const k=n.name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,40);
     renderCourses();
-    if(!near.length)return nearMsg(`No golf courses found within ${mi} miles. Try a bigger distance.`,true);
+    if(!near.length)return nearMsg(T.noneNear(mi),true);
     const c=near[0];
-    nearMsg(`Found ${near.length} golf course${near.length>1?'s':''} within ${mi} miles. Closest is ${c.name}, ${c.mi<10?c.mi.toFixed(1):Math.round(c.mi)} miles away.`,true);
-  }catch(e){console.warn('Course search failed:',e.message);if(job===nearBusy)nearMsg('The course map is busy right now. Wait a minute, then tap “Use my location” again.',true)}
+    nearMsg(T.near(near.length,mi,c.name,c.mi<10?c.mi.toFixed(1):Math.round(c.mi)),true);
+  }catch(e){console.warn('Course search failed:',e.message);if(job===nearBusy)nearMsg(T.busy(),true)}
 }
 function locate(){
   if(!canNet)return offline();
@@ -690,9 +843,9 @@ $('townf').onsubmit=async e=>{
         return{osm:r.osm_type+'/'+r.osm_id,name:r.name||String(r.display_name).split(',')[0],city:[ad.city||ad.town||ad.village||ad.county,ad.state].filter(Boolean).join(', '),lat:la,lon:lo,holes:'',phone:'',mi:here?dist(here.lat,here.lon,la,lo):null}})
         .sort((x,y)=>(x.mi??1e9)-(y.mi??1e9));
       renderCourses();
-      return nearMsg(`Found ${near.length} golf course${near.length>1?'s':''} for “${q}”. Tap Play here to load its scorecard!`,true);
+      return nearMsg(T.found(near.length,q),true);
     }
-    if(!a[0])return nearMsg(`Couldn’t find “${q}”. Try the full course name, or a city and state like Cupertino, CA.`,true);
+    if(!a[0])return nearMsg(T.notFound(q),true);
     findNear(+(+a[0].lat).toFixed(4),+(+a[0].lon).toFixed(4),String(a[0].display_name||q).split(',').slice(0,2).join(','));
   }catch{nearMsg('Couldn’t search right now. Check your internet and try again.',true)}
 };
@@ -774,8 +927,9 @@ function remNext(){
   $('rem-next').textContent=t.length?'Next: '+t.join(' · '):'All reminders are off.';
 }
 function remind(k){
-  $('rem-text').textContent=REM[k].msg;$('rem-toast').hidden=false;
-  if(tts&&readAloud)talk(REM[k].msg).catch(()=>{});else $('live').textContent=REM[k].msg;
+  const msg=k==='water'?T.water():T.snack();
+  $('rem-text').textContent=msg;$('rem-toast').hidden=false;
+  if(tts&&readAloud)talk(msg).catch(()=>{});else $('live').textContent=msg;
   try{navigator.vibrate?.([200,100,200])}catch{}
 }
 function remTick(){const now=Date.now();for(const k in REM){const r=REM[k];if(r.every&&now-r.last>=r.every*60000){r.last=now;remind(k)}}if(!$('rem-panel').hidden)remNext()}
@@ -785,7 +939,7 @@ function showRem(k){const sel=$('rem-'+k),v=String(REM[k].every),pre=[...sel.opt
   sel.value=pre?v:'custom';$('rem-'+k+'-cl').hidden=pre;if(!pre)$('rem-'+k+'-c').value=REM[k].every}
 showRem('water');showRem('snack');
 function setRem(k,m){REM[k].every=m;REM[k].last=Date.now();saveRem();remNext();
-  say(m?`${k==='water'?'Water':'Snack'} reminder every ${mins(m)}.`:`${k==='water'?'Water':'Snack'} reminder off.`)}
+  say(m?T.remSet(k==='water',T.mins(m)):T.remOff(k==='water'))}
 const openRem=o=>{if(o)$('rules-panel').hidden=true;$('rem-panel').hidden=!o;$('rem-btn').setAttribute('aria-expanded',o);if(o){remNext();$('rem-water').focus()}else $('rem-btn').focus()};
 $('rem-btn').onclick=()=>openRem($('rem-panel').hidden);
 $('rem-done').onclick=()=>openRem(false);
@@ -797,10 +951,30 @@ for(const k of ['water','snack']){
   $('rem-'+k+'-c').onchange=e=>{const[lo,hi]=LIM[k],n=Math.round(+e.target.value);
     if(!e.target.value.trim()||!Number.isFinite(n))return;
     const m=Math.max(lo,Math.min(hi,n));e.target.value=m;setRem(k,m);
-    if(m!==n)say(`${k==='water'?'Water':'Snack'} reminders can be every ${lo} to ${hi} minutes, so I set it to ${mins(m)}.`)};
+    if(m!==n)say(T.remRange(k==='water',lo,hi,T.mins(m)))};
 }
 $('rem-test').onclick=()=>remind(REM.snack.every&&!REM.water.every?'snack':'water');
 $('rem-ok').onclick=()=>{$('rem-toast').hidden=true};
+
+/* ---------- mute and language (top of the page) ---------- */
+$('lang').innerHTML=LANGS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+function applyLang(){
+  document.documentElement.lang=lang;$('lang').value=lang;
+  $('miclbl').textContent=$('mic').classList.contains('on')?T.ui.listen:T.ui.mic;
+  $('cmd').placeholder=T.ui.type;document.querySelector('.ex').textContent=T.ui.ex;
+  if(/^(Ready|Listo|Prêt)\./.test($('said').textContent))$('said').textContent=T.ui.ready;
+  showMute();
+}
+function showMute(){
+  $('mute').setAttribute('aria-pressed',!readAloud);$('mute-l').textContent=readAloud?T.ui.on:T.ui.off;
+  $('mute-w').toggleAttribute('hidden',!readAloud);$('mute-x').toggleAttribute('hidden',readAloud);
+  $('s-read').checked=readAloud;
+}
+function setRead(on){readAloud=on;try{localStorage.setItem('fa-read',on?'1':'0')}catch{}if(!on)tts?.stop?.();showMute();if(on)say(T.voiceOn())}
+$('mute').onclick=()=>setRead(!readAloud);
+$('s-read').onchange=e=>setRead(e.target.checked);
+$('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('fa-lang',lang)}catch{}applyLang();say(T.hello())};
+applyLang();
 
 /* ---------- routing ---------- */
 function route(){
@@ -816,18 +990,18 @@ addEventListener('pagehide',()=>{clearTimeout(saveT);flush()});
 const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 const timer=setTimeout(()=>{if(!db){localOnly=true;status('Saving is off here, so scores and courses last only while this page is open.')}},10000);
 
-use('tts').then(t=>{tts=t;if(!t)$('s-read').closest('label').hidden=true});
+use('tts').then(t=>{tts=t;if(!t){$('s-read').closest('label').hidden=true;$('mute').hidden=true}});
 use('dictation').then(d=>{
   dict=d;if(!d)return;
   const mic=$('mic');mic.hidden=false;let busy=false;
   d.onPartial(({text})=>{$('heard').textContent=text});
   d.onFinal(({text})=>{if(busy||!text.trim())return;busy=true;$('heard').textContent='“'+text+'”';
     d.stop().catch(()=>{}).finally(()=>{busy=false;run(text)})});
-  d.onState(({state})=>{const on=state==='listening';mic.classList.toggle('on',on);$('miclbl').textContent=on?'Listening… tap to stop':'Tap and say your score'});
+  d.onState(({state})=>{const on=state==='listening';mic.classList.toggle('on',on);$('miclbl').textContent=on?T.ui.listen:T.ui.mic});
   mic.onclick=()=>{
     if(mic.classList.contains('on')){d.stop().catch(()=>{});return}
     tts?.stop?.();$('heard').textContent='';
-    d.start().catch(e=>{if(e?.code==='not_granted'||e==='not_granted'){mic.hidden=true;say('Voice input is off. You can type scores instead.')}});
+    d.start().catch(e=>{if(e?.code==='not_granted'||e==='not_granted'){mic.hidden=true;say(T.micOff())}});
   };
 });
 

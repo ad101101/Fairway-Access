@@ -42,6 +42,8 @@ It does two things:
   | "scorecard" | Reads out your total and how you're doing against par |
 
 - **Reads it back out loud**: every score is spoken back so you know it's right, without looking at the screen
+- **Mute button**: tap **Voice on / Voice off** at the top to stop or start the voice any time
+- **English, Spanish and French**: pick a language at the top and the app cheers, reads scores and gives reminders in that language. You can say or type scores in any of the three, like “birdie en el hoyo 2” or “double bogey au trou 5”, and it understands
 - **Type instead**: prefer not to talk? Type the same words in the box, or use the extra-large **+** and **−** buttons
 - **Moves on for you**: after you score a hole, it jumps to the next one
 - **Live totals**: strokes, score to par, holes played and mulligans used, always on screen
