@@ -220,8 +220,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       </div>
     </div>
     <form id="townf">
-      <label class="sr" for="town">Town or ZIP code</label>
-      <input id="town" placeholder="Or type a town or ZIP code" autocomplete="postal-code">
+      <label class="sr" for="town">Golf course name, town or ZIP code</label>
+      <input id="town" placeholder="Type any golf course, town or ZIP code" autocomplete="off">
       <button type="submit">Search</button>
     </form>
     <p id="near-msg" role="status">Tap “Use my location” to see golf courses around you.</p>
@@ -451,8 +451,9 @@ function renderHist(){
 $('sp').onclick=()=>{const i=round.cur;setScore(i,(round.strokes[i]??round.par[i]-1)+1,false)};
 $('sm').onclick=()=>{const i=round.cur,s=round.strokes[i];if(s==null)return say('No score on this hole yet.');if(s<=1){change(()=>round.strokes[i]=null);return say(`Hole ${i+1} cleared.`)}setScore(i,s-1,false)};
 $('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);
-$('parp').onclick=()=>{if(round.par[round.cur]<6){change(()=>round.par[round.cur]++);say('Par '+round.par[round.cur])}};
-$('parm').onclick=()=>{if(round.par[round.cur]>3){change(()=>round.par[round.cur]--);say('Par '+round.par[round.cur])}};
+const keepPars=()=>{if(round.courseId)parsPut(round.courseId,{pars:round.par.slice()})};
+$('parp').onclick=()=>{if(round.par[round.cur]<6){change(()=>round.par[round.cur]++);keepPars();say('Par '+round.par[round.cur])}};
+$('parm').onclick=()=>{if(round.par[round.cur]>3){change(()=>round.par[round.cur]--);keepPars();say('Par '+round.par[round.cur])}};
 $('sum').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='mullb')useMull();if(b.id==='mulle')openMull()};
 function openMull(){$('mulln').value=round.mullMax;$('mullf').hidden=false;$('mulln').focus();$('mulln').select()}
 function setMull(v){
@@ -474,12 +475,53 @@ $('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{const r=mkRound(n,
 $('newr').onclick=()=>startRound(round.course,round.courseId);
 $('pick').onclick=()=>{location.hash='courses'};
 $('hist').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=rounds.find(x=>x.id===b.dataset.r);if(r){flush();round=JSON.parse(JSON.stringify(r));undo=[];render();say(`Opened your round at ${r.course||'no course'}.`);scrollTo({top:0})}};
-function startRound(course,courseId){
+function startRound(course,courseId,quiet){
   if(played().length){round.done=true;flush()}
   const keep={cap:round.cap,mullMax:round.mullMax,holes:round.holes};
   round=Object.assign(mkRound(keep.holes,course,courseId),{cap:keep.cap,mullMax:keep.mullMax});
   undo=[];render();save();
-  say(course?`Let’s play golf! New round at ${course}. Hole 1, par 4.`:'Let’s play golf! New round. Hole 1, par 4.');
+  if(!quiet)say(course?`Let’s play golf! New round at ${course}. Hole 1, par ${round.par[0]}.`:'Let’s play golf! New round. Hole 1, par 4.');
+}
+/* ---------- course scorecards (par for every hole) ---------- */
+// Pars a player fixed by hand are remembered on this device and win over the map.
+const PKEY='fa-pars',pkey=k=>String(k||'');
+const parsGet=k=>{try{return JSON.parse(localStorage.getItem(PKEY)||'{}')[pkey(k)]||null}catch{return null}};
+const parsPut=(k,v)=>{if(!k)return;try{const m=JSON.parse(localStorage.getItem(PKEY)||'{}');m[pkey(k)]=v;localStorage.setItem(PKEY,JSON.stringify(m))}catch{}};
+function holesFrom(j){
+  const by={};
+  for(const e of j.elements||[]){const t=e.tags||{},h=parseInt(t.ref,10),p=parseInt(t.par,10);
+    if(h>=1&&h<=18&&p>=3&&p<=6&&!(h in by))by[h]=p}
+  return by;
+}
+async function fetchPars(c){
+  const [t,id]=String(c.osm||'').split('/'),sel=t==='relation'?`rel(${+id})`:t==='way'?`way(${+id})`:'';
+  let by={};
+  if(sel)by=holesFrom(await overpass(`[out:json][timeout:25];${sel};map_to_area->.c;way(area.c)["golf"="hole"];out tags;`));
+  if(!Object.keys(by).length&&c.lat!=null)by=holesFrom(await overpass(`[out:json][timeout:25];way(around:1200,${+c.lat},${+c.lon})["golf"="hole"];out tags;`));
+  const found=Object.keys(by).length;if(!found)return null;
+  const n=Math.max(...Object.keys(by).map(Number))>9?18:9;
+  return{pars:Array.from({length:n},(_,k)=>by[k+1]||4),found};
+}
+function applyPars(pars){
+  const n=pars.length>9?18:9;
+  change(()=>{const r=mkRound(n,round.course,round.courseId);
+    Object.assign(r,{id:round.id,started:round.started,cap:round.cap,mullMax:round.mullMax,mull:round.mull});
+    for(let k=0;k<n;k++){r.par[k]=pars[k]||4;if(k<round.holes)r.strokes[k]=round.strokes[k]}
+    round=r});
+  undo=[]; // a loaded scorecard isn't something to undo
+}
+const parTotal=()=>round.par.reduce((a,b)=>a+b,0);
+async function playCourse(c){
+  const key=c.osm||c.id;location.hash='play';startRound(c.name,key,true);scrollTo({top:0});
+  const saved=parsGet(key);
+  if(saved?.pars?.length){applyPars(saved.pars);return say(`Let’s play golf at ${c.name}! Your scorecard is ready: ${round.holes} holes, par ${parTotal()}. Hole 1 is a par ${round.par[0]}.`)}
+  if(!c.osm||!canNet)return say(`Let’s play golf at ${c.name}! Every hole starts at par 4. Fix any par with the plus and minus buttons and I’ll remember it for next time.`);
+  say(`Let’s play golf at ${c.name}! Getting the scorecard…`);
+  let got=null;try{got=await fetchPars(c)}catch{}
+  if(round.courseId!==key||played().length)return; // they moved on
+  if(!got)return say(`I couldn’t find the scorecard for ${c.name} on the map, so every hole starts at par 4. Fix any par with the plus and minus buttons and I’ll remember it for next time.`);
+  applyPars(got.pars);
+  say(`Scorecard loaded! ${c.name}: ${round.holes} holes, par ${parTotal()}.${got.found<round.holes?` I found ${got.found} of the ${round.holes} holes, so check the others.`:''} Hole 1 is a par ${round.par[0]}.`);
 }
 try{readAloud=localStorage.getItem('fa-read')!=='0';$('s-read').checked=readAloud}catch{}
 
@@ -498,7 +540,7 @@ function renderNear(){
   const list=near.filter(n=>{const r=ratedFor(n);return(!q||(n.name+' '+n.city).toLowerCase().includes(q))&&[...filters].every(f=>r?.feats?.[f])});
   if(!list.length){$('nlist').innerHTML=`<div class="empty"><p>No nearby courses match. Try fewer filters or a bigger distance.</p></div>`;return}
   $('nlist').innerHTML=list.map(n=>{const r=ratedFor(n);
-    const where=`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles away</span>${n.city?' · '+esc(n.city):''}${n.holes?' · '+esc(n.holes)+' holes':''}`;
+    const where=`${n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles away</span>`:''}${n.mi!=null&&n.city?' · ':''}${esc(n.city)}${n.holes?' · '+esc(n.holes)+' holes':''}`;
     const dir=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(n.lat+','+n.lon)}`;
     return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
     `${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
@@ -529,9 +571,9 @@ $('addc').onclick=()=>openForm(null);
 $('f-cancel').onclick=()=>{$('cform').hidden=true};
 $('clist').onclick=$('nlist').onclick=e=>{
   const p=e.target.closest('[data-play]'),ed=e.target.closest('[data-edit]'),np=e.target.closest('[data-nplay]'),ra=e.target.closest('[data-rate]');
-  if(p){const c=courses.find(x=>x.id===p.dataset.play);location.hash='play';startRound(c.name,c.id)}
+  if(p){const c=courses.find(x=>x.id===p.dataset.play);playCourse({name:c.name,id:c.id,osm:c.osm,lat:c.lat,lon:c.lon})}
   if(ed)openForm(courses.find(x=>x.id===ed.dataset.edit));
-  if(np){const n=near.find(x=>x.osm===np.dataset.nplay),r=ratedFor(n);location.hash='play';startRound(n.name,r?.id||n.osm)}
+  if(np){const n=near.find(x=>x.osm===np.dataset.nplay);playCourse({name:n.name,osm:n.osm,lat:n.lat,lon:n.lon})}
   if(ra){const n=near.find(x=>x.osm===ra.dataset.rate),r=ratedFor(n);openForm(r?{...r,osm:r.osm||n.osm,lat:r.lat??n.lat,lon:r.lon??n.lon}:n);$('cform').scrollIntoView({block:'start'})}
 };
 $('cform').onsubmit=async e=>{
@@ -604,13 +646,23 @@ $('rad').onchange=()=>{if(here)findNear(here.lat,here.lon,'')};
 $('townf').onsubmit=async e=>{
   e.preventDefault();const q=$('town').value.trim();if(!q)return;
   if(!canNet)return offline();
-  nearMsg(`Looking up ${q}…`);
+  nearMsg(`Searching for “${q}”…`);const job=++nearBusy;
+  const look=x=>fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&q='+encodeURIComponent(x)).then(r=>r.ok?r.json():[]).catch(()=>[]);
   try{
-    const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));
-    const j=await r.json();
-    if(!j[0])return nearMsg(`Couldn’t find “${q}”. Try a city and state, like Cupertino, CA.`,true);
-    findNear(+(+j[0].lat).toFixed(4),+(+j[0].lon).toFixed(4),String(j[0].display_name||q).split(',').slice(0,2).join(','));
-  }catch{nearMsg('Couldn’t look up that place. Check your internet and try again.',true)}
+    const [a,b]=await Promise.all([look(q),/golf|links|country club/i.test(q)?[]:look(q+' golf course')]);
+    if(job!==nearBusy)return;
+    const seen=new Set();
+    const golf=[...a,...b].filter(r=>r.type==='golf_course'&&r.osm_type&&!seen.has(r.osm_type+r.osm_id)&&seen.add(r.osm_type+r.osm_id));
+    if(golf.length){
+      near=golf.map(r=>{const ad=r.address||{},la=+r.lat,lo=+r.lon;
+        return{osm:r.osm_type+'/'+r.osm_id,name:r.name||String(r.display_name).split(',')[0],city:[ad.city||ad.town||ad.village||ad.county,ad.state].filter(Boolean).join(', '),lat:la,lon:lo,holes:'',phone:'',mi:here?dist(here.lat,here.lon,la,lo):null}})
+        .sort((x,y)=>(x.mi??1e9)-(y.mi??1e9));
+      renderCourses();
+      return nearMsg(`Found ${near.length} golf course${near.length>1?'s':''} for “${q}”. Tap Play here to load its scorecard!`,true);
+    }
+    if(!a[0])return nearMsg(`Couldn’t find “${q}”. Try the full course name, or a city and state like Cupertino, CA.`,true);
+    findNear(+(+a[0].lat).toFixed(4),+(+a[0].lon).toFixed(4),String(a[0].display_name||q).split(',').slice(0,2).join(','));
+  }catch{nearMsg('Couldn’t search right now. Check your internet and try again.',true)}
 };
 function autoNear(){
   if(askedLoc)return;askedLoc=true;
