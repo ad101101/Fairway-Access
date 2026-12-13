@@ -138,7 +138,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <input id="cmd" placeholder="Or type: bogey on 5" autocomplete="off">
         <button class="pri">Enter</button>
       </form>
-      <p class="ex">Try: “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “what's my score”</p>
+      <p class="ex">Try: “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard”</p>
       <div id="said" aria-hidden="true">Ready. Say or type a score.</div>
     </div>
   </div>
@@ -368,7 +368,7 @@ function parse(raw){
   if(!ace&&hole==null&&!/\d/.test(t)){
     if(/\bnext\b/.test(t))return{cmd:'next'};
     if(/\b(previous|back|last hole)\b/.test(t))return{cmd:'prev'};
-    if(/\b(score|total|how am i|summary|doing)\b/.test(t))return{cmd:'sum'};
+    if(/\b(scorecard|score card|score|total|how am i|summary|doing)\b/.test(t))return{cmd:'sum'};
   }
   let term=ace?'ace':null;
   if(!ace)for(const[re,v]of TERMS)if(re.test(t)){term=v;t=t.replace(re,' ');break}

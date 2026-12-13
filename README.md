@@ -39,7 +39,7 @@ It does two things:
   | "next hole" / "previous hole" / "go to hole 4" | Moves between holes |
   | "undo" | Takes back the last change |
   | "mulligan" | Uses one of your mulligans |
-  | "what's my score" | Reads out your total and how you're doing against par |
+  | "scorecard" | Reads out your total and how you're doing against par |
 
 - **Reads it back out loud**: every score is spoken back so you know it's right, without looking at the screen
 - **Type instead**: prefer not to talk? Type the same words in the box, or use the extra-large **+** and **−** buttons
@@ -82,7 +82,7 @@ It does two things:
 2. Go to **Find courses** and add the course you're playing (or pick one you saved before), then tap **Play here**.
 3. After each hole, tap **Tap and say your score** and say something like "par" or "bogey on 3".
 4. Listen for it to read the score back. If it's wrong, say **"undo"**.
-5. Say **"what's my score"** any time to hear how you're doing.
+5. Say **"scorecard"** any time to hear how you're doing.
 6. When you're done, tap **New round**. Your finished round is saved under **Past rounds**.
 
 > **Tip:** Voice input works best in **Google Chrome** (on Android, Windows, Mac or Chromebook) and Safari on iPhone. The first time you tap the microphone, your browser will ask for permission.
