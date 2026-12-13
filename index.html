@@ -163,7 +163,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <input id="cmd" placeholder="Or type: bogey on 5" autocomplete="off">
         <button class="pri">Enter</button>
       </form>
-      <p class="ex">Try: “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard”</p>
+      <p class="ex">Just say a number, like “5”, to score this hole · “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard”</p>
       <div id="said" aria-hidden="true">Ready. Say or type a score.</div>
     </div>
   </div>
@@ -417,7 +417,7 @@ en:{
   scored:(h,s,p,capped,t,d)=>`${T.cheer(s,p)} Hole ${h}: ${s} ${pl(s,'stroke','strokes')}${s>1&&s-p>=2?', '+T.name(s,p):''}.${capped?' Capped at your max.':''} Total ${t}, ${T.vsPar(d)}.`,
   card:(n,t,d,m)=>`Here’s your scorecard! ${n} ${pl(n,'hole','holes')} played, ${t} strokes, ${T.vsPar(d)}${d<=0?'. You’re playing great!':'. Keep it up!'} Mulligans left: ${m}.`,
   cardEmpty:()=>'No scores yet. Say something like: par on 1.',
-  notCaught:x=>`I didn’t catch a score in “${x}”. Try “bogey on 5” or “6 on hole 7”.`,
+  notCaught:x=>`I didn’t catch a score in “${x}”. Just say a number, like “5”, or try “bogey on 5”.`,
   badHole:(n,h)=>`This round has ${n} holes. Hole ${h} isn’t one of them.`,
   hole:(h,p)=>`Hole ${h}, par ${p}.`,
   under1:p=>`That would be under 1 stroke on a par ${p}. Say “hole in one” if you aced it.`,
@@ -446,7 +446,7 @@ en:{
   remRange:(w,lo,hi,m)=>`${w?'Water':'Snack'} reminders can be every ${lo} to ${hi} minutes, so I set it to ${m}.`,
   micOff:()=>'Voice input is off. You can type scores instead.',
   hello:()=>'Hi! I’ll speak English now.', voiceOn:()=>'Voice is on!',
-  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',ex:'Try: “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard” · “chipping drills”',ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
+  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',ex:'Just say a number, like “5”, to score this hole · “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard” · “chipping drills”',ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
 },
 es:{
   cheer:(s,p)=>s===1?'¡Hoyo en uno! ¡Increíble!':s-p<=-2?'¡Águila! ¡Qué hoyo!':s-p===-1?'¡Birdie! ¡Gran golpe!':s===p?'¡Par! ¡Muy sólido!':s-p===1?'Bogey. ¡Tranquilo, el próximo es tuyo!':'Hoyo difícil. ¡Ánimo, sigamos!',
@@ -455,7 +455,7 @@ es:{
   scored:(h,s,p,capped,t,d)=>`${T.cheer(s,p)} Hoyo ${h}: ${s} ${pl(s,'golpe','golpes')}${s>1&&s-p>=2?', '+T.name(s,p):''}.${capped?' Limitado a tu máximo.':''} Total ${t}, ${T.vsPar(d)}.`,
   card:(n,t,d,m)=>`¡Aquí está tu tarjeta! ${n} ${pl(n,'hoyo jugado','hoyos jugados')}, ${t} golpes, ${T.vsPar(d)}${d<=0?'. ¡Estás jugando genial!':'. ¡Sigue así!'} Mulligans restantes: ${m}.`,
   cardEmpty:()=>'Todavía no hay resultados. Di algo como: par en el 1.',
-  notCaught:x=>`No entendí un resultado en “${x}”. Prueba “bogey en el 5” o “6 en el hoyo 7”.`,
+  notCaught:x=>`No entendí un resultado en “${x}”. Di solo un número, como “5”, o prueba “bogey en el 5”.`,
   badHole:(n,h)=>`Esta ronda tiene ${n} hoyos. El hoyo ${h} no es uno de ellos.`,
   hole:(h,p)=>`Hoyo ${h}, par ${p}.`,
   under1:p=>`Eso sería menos de 1 golpe en un par ${p}. Di “hoyo en uno” si lo lograste.`,
@@ -484,7 +484,7 @@ es:{
   remRange:(w,lo,hi,m)=>`Los recordatorios de ${w?'agua':'snack'} pueden ser cada ${lo} a ${hi} minutos, así que lo puse en ${m}.`,
   micOff:()=>'La voz está apagada. Puedes escribir los resultados.',
   hello:()=>'¡Hola! Ahora hablo español.', voiceOn:()=>'¡La voz está encendida!',
-  ui:{mic:'Toca y di tu resultado',listen:'Escuchando… toca para parar',type:'O escribe: bogey en el 5',ex:'Prueba: “bogey en el 5” · “6 en el hoyo 7” · “par” · “hoyo en uno” · “siguiente hoyo” · “deshacer” · “tarjeta”',ready:'Listo. Di o escribe un resultado.',on:'Voz encendida',off:'Voz apagada'}
+  ui:{mic:'Toca y di tu resultado',listen:'Escuchando… toca para parar',type:'O escribe: bogey en el 5',ex:'Di solo un número, como “5”, para este hoyo · “bogey en el 5” · “6 en el hoyo 7” · “par” · “hoyo en uno” · “siguiente hoyo” · “deshacer” · “tarjeta”',ready:'Listo. Di o escribe un resultado.',on:'Voz encendida',off:'Voz apagada'}
 },
 fr:{
   cheer:(s,p)=>s===1?'Trou en un ! Incroyable !':s-p<=-2?'Eagle ! Quel trou !':s-p===-1?'Birdie ! Superbe coup !':s===p?'Par ! Bien joué, c’est solide !':s-p===1?'Bogey. Pas de souci, le prochain est pour toi !':'Trou difficile. On oublie et on continue !',
@@ -493,7 +493,7 @@ fr:{
   scored:(h,s,p,capped,t,d)=>`${T.cheer(s,p)} Trou ${h} : ${s} ${pl(s,'coup','coups')}${s>1&&s-p>=2?', '+T.name(s,p):''}.${capped?' Limité à ton maximum.':''} Total ${t}, ${T.vsPar(d)}.`,
   card:(n,t,d,m)=>`Voici ta carte ! ${n} ${pl(n,'trou joué','trous joués')}, ${t} coups, ${T.vsPar(d)}${d<=0?'. Tu joues super bien !':'. Continue comme ça !'} Mulligans restants : ${m}.`,
   cardEmpty:()=>'Pas encore de score. Dis par exemple : par au 1.',
-  notCaught:x=>`Je n’ai pas compris de score dans « ${x} ». Essaie « bogey au 5 » ou « 6 au trou 7 ».`,
+  notCaught:x=>`Je n’ai pas compris de score dans « ${x} ». Dis juste un chiffre, comme « 5 », ou essaie « bogey au 5 ».`,
   badHole:(n,h)=>`Cette partie a ${n} trous. Le trou ${h} n’en fait pas partie.`,
   hole:(h,p)=>`Trou ${h}, par ${p}.`,
   under1:p=>`Ce serait moins d’un coup sur un par ${p}. Dis « trou en un » si tu l’as réussi.`,
@@ -522,7 +522,7 @@ fr:{
   remRange:(w,lo,hi,m)=>`Les rappels ${w?'eau':'goûter'} vont de ${lo} à ${hi} minutes, donc je l’ai mis à ${m}.`,
   micOff:()=>'La voix est désactivée. Tu peux écrire les scores.',
   hello:()=>'Salut ! Je parle français maintenant.', voiceOn:()=>'La voix est activée !',
-  ui:{mic:'Touche et dis ton score',listen:'J’écoute… touche pour arrêter',type:'Ou écris : bogey au 5',ex:'Essaie : « bogey au 5 » · « 6 au trou 7 » · « par » · « trou en un » · « trou suivant » · « annuler » · « carte »',ready:'Prêt. Dis ou écris un score.',on:'Voix activée',off:'Voix coupée'}
+  ui:{mic:'Touche et dis ton score',listen:'J’écoute… touche pour arrêter',type:'Ou écris : bogey au 5',ex:'Dis juste un chiffre, comme « 5 », pour ce trou · « bogey au 5 » · « 6 au trou 7 » · « par » · « trou en un » · « trou suivant » · « annuler » · « carte »',ready:'Prêt. Dis ou écris un score.',on:'Voix activée',off:'Voix coupée'}
 }};
 const T=new Proxy({},{get:(_,k)=>k==='ui'?(TX[lang].ui):(...a)=>(TX[lang][k]||TX.en[k])(...a)});
 // Words from any of the languages are turned into English golf words, so you can say or type a score in any of them.
@@ -602,6 +602,11 @@ const NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9
 const TERMS=[[/\b(albatross|double eagle)\b/,-3],[/\beagle\b/,-2],[/\bbirdie\b/,-1],[/\b(quadruple|quad) bogey\b/,4],[/\btriple bogey\b/,3],[/\bdouble bogey\b/,2],[/\bbogey\b/,1],[/\bpar\b/,0]];
 function parse(raw){
   let t=' '+raw.toLowerCase().replace(/(\d+)(st|nd|rd|th)\b/g,'$1').replace(/[^a-z0-9 ]/g,' ')+' ';
+  // Voice typing often hears a lone number as a sound-alike word ("for" = 4). Fix it only when
+  // that word is all that was said (plus words like "I got a"), so "go back to hole 3" still works.
+  {const core=t.replace(/\b(i|got|get|made|make|shot|had|a|an|that|was|its|it|s|score|of|strokes?|shots?|just|um|uh)\b/g,' ').trim();
+   const SOUND={for:4,fore:4,four:4,to:2,too:2,two:2,ate:8,won:1,tree:3,free:3,sex:6,sticks:6,fix:6,fife:5,nein:9};
+   if(core in SOUND)t=' '+SOUND[core]+' '}
   t=t.replace(/[a-z]+/g,w=>w in NUM?String(NUM[w]):w).replace(/\s+/g,' ');
   if(/\bundo\b|\btake (that|it) back\b/.test(t))return{cmd:'undo'};
   if(/\bmulligan\b/.test(t))return{cmd:'mull'};
