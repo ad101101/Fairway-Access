@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fairway Access</title>
-<meta name="claude:search" content="An accessible golf app that uses your location to list nearby golf courses with their wheelchair and mobility access ratings, and a voice-controlled scorecard with water and snack reminders. Players say a score like bogey on hole five and hear it read back, or tap extra-large buttons. Big high-contrast text on a fairway-green header with a flag illustration. Similar to a golf GPS scorecard app built for adaptive golfers.">
+<meta name="claude:search" content="An accessible golf app that uses your location to list nearby golf courses with their wheelchair and mobility access ratings, and a voice-controlled scorecard with water and snack reminders and a searchable rules of golf guide. Players say a score like bogey on hole five and hear it read back, or tap extra-large buttons. Big high-contrast text on a fairway-green header with a flag illustration. Similar to a golf GPS scorecard app built for adaptive golfers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -252,9 +252,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 </main>
 
 <style>
-#rem-btn{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;border-radius:16px 0 0 16px;border-right:0;background:var(--deep);border-color:var(--deep);color:#fff;padding:14px 10px;display:grid;justify-items:center;gap:4px;font-size:14px;line-height:1.1;box-shadow:0 4px 16px #0003}
-#rem-btn svg{width:26px;height:26px}
-@media(max-width:600px){#rem-btn{top:auto;bottom:16px;transform:none}}
+.side{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;display:grid;gap:8px}
+.side button{border-radius:16px 0 0 16px;border-right:0;background:var(--deep);border-color:var(--deep);color:#fff;padding:12px 10px;display:grid;justify-items:center;gap:4px;font-size:14px;line-height:1.1;box-shadow:0 4px 16px #0003}
+.side svg{width:26px;height:26px}
+@media(max-width:600px){.side{top:auto;bottom:16px;transform:none}}
 #rem-panel{position:fixed;right:12px;max-height:calc(100dvh - 24px);overflow:auto;top:50%;transform:translateY(-50%);z-index:21;width:min(340px,calc(100vw - 24px));background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;gap:12px;box-shadow:0 10px 40px #0004}
 @media(max-width:600px){#rem-panel{top:auto;bottom:12px;transform:none}}
 #rem-panel h2{font-size:22px}
@@ -265,7 +266,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #rem-toast span{flex:1 1 200px}
 #rem-toast button{background:#fff;color:var(--flag);border-color:#fff}
 </style>
+<div class="side">
+<button id="rules-btn" aria-haspopup="dialog" aria-controls="rules-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M5 18a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>Rules</button>
 <button id="rem-btn" aria-haspopup="dialog" aria-controls="rem-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.4 16.2A2 2 0 0 1 13.6 21h-3.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8l-.7 8.5a1 1 0 0 1-1 .9H9.7a1 1 0 0 1-1-.9z" fill="currentColor"/></svg>Reminders</button>
+</div>
 <div id="rem-panel" role="dialog" aria-labelledby="rem-h" hidden>
   <h2 id="rem-h">Water &amp; snack reminders</h2>
   <label>Drink water every<select id="rem-water"><option value="0">Off</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="custom">Custom…</option></select></label>
@@ -275,6 +279,33 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <p id="rem-next"></p>
   <p style="margin:0;font-size:14px;color:var(--mute)">Reminders pop up and are read out loud while Fairway Access is open.</p>
   <div class="row"><button class="pri" id="rem-done">Done</button><button id="rem-test" type="button">Test a reminder</button></div>
+</div>
+<style>
+#rules-panel{position:fixed;inset:12px 12px 12px auto;z-index:22;width:min(600px,calc(100vw - 24px));background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:10px;box-shadow:0 10px 40px #0004}
+#rules-panel[hidden]{display:none}
+#rules-panel .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#rules-panel h2{font-size:24px}
+#rules-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+#rules-cats button{flex:none;min-height:44px;font-weight:400;font-size:15px;border-color:var(--line)}
+#rules-cats button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+#rules-list{overflow:auto;display:grid;gap:8px;align-content:start}
+#rules-list details{border:2px solid var(--line);border-radius:14px;padding:4px 14px;margin:0}
+#rules-list details[open]{border-color:var(--green);background:var(--card)}
+#rules-list summary{font-size:18px;gap:10px;justify-content:space-between}
+#rules-list summary small{font-weight:400;color:var(--mute);font-size:14px;flex:none}
+#rules-list p{margin:4px 0 10px}
+#rules-list .r25{background:var(--grass)}
+#rules-count{margin:0;color:var(--mute);font-size:15px}
+#rules-panel .src{margin:0;font-size:13px;color:var(--mute)}
+#rules-panel .src a{color:inherit}
+</style>
+<div id="rules-panel" role="dialog" aria-labelledby="rules-h" hidden>
+  <div class="top"><h2 id="rules-h">Rules of golf</h2><button id="rules-x">Close</button></div>
+  <form id="rules-f" role="search"><label class="sr" for="rules-q">Search the rules</label><input id="rules-q" type="search" placeholder="Search: bunker, lost ball, wheelchair…" autocomplete="off"></form>
+  <div id="rules-cats" aria-label="Topics"></div>
+  <p id="rules-count" role="status"></p>
+  <div id="rules-list"></div>
+  <p class="src">Plain-language summaries of the 2023 Rules of Golf, which are still the current rules. A competition can add its own local rules. Official text: <a href="https://www.randa.org/rog/the-rules-of-golf" target="_blank" rel="noopener">R&amp;A</a> · <a href="https://www.usga.org/rules-hub.html" target="_blank" rel="noopener">USGA</a>. Tip: say “rules bunker” into the mic.</p>
 </div>
 <div id="rem-toast" role="alert" hidden><span id="rem-text"></span><button id="rem-ok">Got it</button></div>
 
@@ -396,6 +427,7 @@ function parse(raw){
   return{cmd:'score',hole,term,strokes};
 }
 function run(text){
+  {const m=text.trim().match(/^(?:golf )?rules?\b(?: (?:about|for|on))?\s*(.*)$/i);if(m)return openRules(m[1].replace(/[.?!]+$/,''))}
   const r=parse(text);
   if(r.cmd==='undo')return doUndo();
   if(r.cmd==='next')return move(1);
@@ -670,6 +702,68 @@ function autoNear(){
   locate();
 }
 
+/* ---------- rules of golf (plain-language summaries, 2023 Rules) ---------- */
+const RCATS=[['all','All'],['adapt','Players with disabilities'],['lost','Lost & out of bounds'],['relief','Relief & dropping'],['water','Penalty areas'],['bunker','Bunkers'],['green','Putting green'],['basic','Basics']];
+const RULES=[
+['adapt','25.1','Rule 25: modified rules for players with disabilities','Since 2023, the Rules of Golf include changes for four groups of players: blind players, amputees, players who use canes, crutches or wheelchairs, and players with intellectual disabilities. They apply in all play, not only special events. Some competitions ask for proof that you qualify, such as a WR4GD Pass from EDGA.','eligibility disability adaptive modified rule 25 wr4gd edga pass'],
+['adapt','25.2','Blind players: help with stance and aim','You can have one aide who helps you take your stance, aim, and gives advice. The aide can also be your caddie, or you can have both. Before the stroke, the aide may set a club on the ground to show your aim or foot position, but it must be removed before you swing.','blind visually impaired vision aide coach alignment stance aim line up'],
+['adapt','25.2','Blind players: bunkers and the ball','In a bunker you may touch the sand with your club right in front of or behind the ball and in your backswing, as long as it doesn’t improve your lie more than lightly resting the club would. You still can’t test the sand or touch it in a practice swing. Your aide may lift your ball on the green, and you can let anyone drop, place or replace it for you.','blind sand bunker ground club lift ball green replace'],
+['adapt','25.3','Amputees: prosthetics, anchoring and the ball','You may use a prosthetic arm or leg if there’s a medical reason and it doesn’t give you an unfair advantage. You may anchor the club if you can’t hold and swing most clubs without anchoring. You can let anyone drop, place or replace your ball, and you can replace it with a club instead of your hand.','amputee prosthetic prosthesis arm leg anchor anchoring replace ball'],
+['adapt','25.4','Wheelchairs, canes and crutches: help and stance','An aide, or anyone, including another player, may lift your ball on the green, drop or replace it for you, and help position you or your device before a stroke. You may dig in your device a reasonable amount so it doesn’t slip, but you can’t build a mound to brace it. You may anchor the club if your device stops you from swinging normally.','wheelchair cane crutch crutches mobility device assistive aide position solorider cart stance anchor'],
+['adapt','25.4','Wheelchairs, canes and crutches: line of play and the ball','You can’t swing with your device deliberately placed on your line of play or the line behind the ball. If a ball played from the green accidentally hits your device, there’s no penalty and you play it as it lies. In a bunker, your device may touch the sand, but you can’t use it to test the sand.','wheelchair device line of play putt hit ball sand bunker'],
+['adapt','25.4','Wheelchairs: more room for relief','If you use a wheelchair or other wheeled device, your relief area is 4 club-lengths instead of 2 for lateral relief from a red penalty area or an unplayable ball. For an unplayable ball in a bunker, you may drop outside the bunker back on the line from the hole for only 1 penalty stroke, instead of 2.','wheelchair wheeled relief club lengths unplayable bunker red penalty area lateral'],
+['adapt','25.5','Players with intellectual disabilities','The committee decides what help each player needs. You may have one aide who helps with play and the rules, and you can get advice from both your aide and your caddie. An aide may help with stance or lining up only if the committee allows it. The aide may lift your ball on the green.','intellectual learning cognitive disability aide supervisor advice help'],
+['lost','18.2','Lost ball','You have 3 minutes to search. If you can’t find it, take a 1-stroke penalty and play again from where you hit your last shot (“stroke and distance”). Some courses use a local rule that lets you drop near where the ball was lost for 2 penalty strokes instead.','lost ball search 3 minutes find stroke and distance'],
+['lost','18.2','Out of bounds','Out of bounds is usually marked with white stakes or lines. If your ball goes out, take a 1-stroke penalty and play again from where you last hit. A ball is out only when all of it is past the boundary edge.','out of bounds ob white stakes fence boundary'],
+['lost','18.3','Provisional ball','If your ball might be lost or out of bounds, you can hit a “provisional” ball before going forward to look. Say clearly that it’s a provisional. If the first ball is found in bounds within 3 minutes, keep playing it; if not, the provisional becomes your ball. This saves walking or driving back.','provisional ball second ball save time lost out of bounds'],
+['relief','14.3','How to drop a ball','Drop from knee height, straight down, without throwing or spinning it. It must land in and stay in the relief area. If it rolls out, drop again; if that rolls out too, place it where it first landed on the second drop.','drop dropping knee height relief area how to'],
+['relief','16.1','Free relief: cart paths and ground under repair','You get free relief (no penalty) from cart paths, sprinkler heads, ground under repair, puddles and animal holes. Find the nearest point where they don’t affect your ball, stance or swing, then drop within 1 club-length of it, no closer to the hole.','free relief cart path sprinkler ground under repair gur puddle temporary water animal hole abnormal condition'],
+['relief','16.3','Embedded ball','If your ball is stuck in its own pitch mark anywhere except a bunker or the green, you get free relief. Drop within 1 club-length right behind where it was embedded, no closer to the hole.','embedded plugged ball pitch mark mud stuck'],
+['relief','19','Unplayable ball','You can call your ball unplayable anywhere except a penalty area, for 1 penalty stroke. Then choose one: replay from your last spot, drop back on a straight line from the hole through the ball, or drop within 2 club-lengths to the side, no closer to the hole.','unplayable unplayable lie bush tree trapped can t hit'],
+['relief','15','Loose leaves, sticks and stones','You may move loose natural things like leaves, twigs and stones anywhere on the course, even in bunkers and penalty areas. Be careful: if your ball moves when you do it, you take 1 penalty stroke and put it back (except on the green, where there’s no penalty).','loose impediments leaves sticks stones twigs pine cones move remove'],
+['relief','15.2','Rakes, bottles and other objects','Movable man-made things like rakes, bottles and signs can be moved anywhere without penalty. If your ball moves when you move them, just put it back with no penalty.','movable obstruction rake bottle sign can man made'],
+['water','17','Penalty areas (water)','Yellow and red stakes or lines mark penalty areas, like ponds and creeks. You can play the ball as it lies with no penalty, and you may touch the ground with your club. Or take 1 penalty stroke and replay from your last spot, or drop back on the line from the hole through where the ball crossed into the area.','penalty area water hazard pond creek lake yellow stakes'],
+['water','17.1','Red penalty areas: side relief','For a red penalty area you get one more choice: for 1 penalty stroke, drop within 2 club-lengths of where the ball last crossed into it, no closer to the hole.','red penalty area lateral side relief two club lengths water'],
+['bunker','12.2','What you can’t do in a bunker','Before your shot you can’t touch the sand with your hand or club to test it, or touch it right in front of or behind the ball, in a practice swing or in your backswing. You can still lean on a club, rake after you play, and move loose leaves and stones.','bunker sand trap touch ground club practice swing'],
+['bunker','19.3','Unplayable in a bunker','For 1 penalty stroke you can drop inside the bunker using the normal unplayable choices. Or, for 2 penalty strokes total, drop outside the bunker back on a straight line from the hole through where the ball was.','bunker unplayable sand trap drop outside two strokes'],
+['green','13.1','Marking, lifting and cleaning your ball','On the putting green you can mark your ball with a coin or marker, lift it and clean it. Always put it back on the exact spot before you remove the marker.','green mark marker lift clean ball coin'],
+['green','13.1','Fixing damage on the green','You can repair almost any damage on the green, like ball marks, shoe marks and old hole plugs, without penalty. You can’t fix normal wear or natural holes in the grass, or slow down the course by over-fixing.','green repair ball mark spike mark damage fix'],
+['green','13.2','The flagstick','You can putt with the flagstick in or taken out. If your ball hits the flagstick while it’s in the hole, there’s no penalty.','flagstick flag pin putt in out'],
+['green','13.1','Ball moved by accident on the green','If you or anyone accidentally moves your ball or marker on the green, there’s no penalty. Just put it back.','green accidentally moved ball marker no penalty'],
+['basic','4.1','14 clubs maximum','You may carry up to 14 clubs. If you start with more, there’s a penalty of 2 strokes for each hole where you broke the rule, up to 4 strokes.','clubs 14 maximum bag too many'],
+['basic','6.3','Wrong ball','If you hit someone else’s ball, you get 2 penalty strokes in stroke play (or lose the hole in match play). You must then go back and play your own ball. Put a mark on your ball so you know it.','wrong ball someone else s ball mark identify'],
+['basic','10.1','Hitting the ball twice','If your club accidentally hits the ball twice in one swing, it counts as just one stroke with no penalty.','double hit twice swing accidentally'],
+['basic','11.1','Ball hits you or your gear','If your ball accidentally hits you, your caddie, your cart or your equipment, there’s no penalty. Play it as it lies.','ball hits me myself cart bag equipment accident'],
+['basic','5.6','Ready golf and pace of play','Play promptly: try to make each stroke within about 40 seconds. In friendly stroke play, whoever is ready can hit first. That’s called “ready golf.”','pace of play ready golf slow fast 40 seconds turn order'],
+['basic','10.2','Who can give you advice','Only your caddie, your partner, or your partner’s caddie can give you advice, like which club to use. Under Rule 25, an aide can too. Anyone can tell you facts like the rules or distances.','advice help caddie partner club choice aide'],
+['basic','WHS','Maximum score for your handicap','For posting a handicap score, the most you can count on any hole is a net double bogey (double bogey plus any handicap strokes you get there). Fairway Access’s “Max strokes per hole” setting can help you keep to a limit.','handicap max score net double bogey whs posting'],
+];
+let rcat='all';
+$('rules-cats').innerHTML=RCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
+function renderRules(){
+  const words=$('rules-q').value.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!['the','my','in','on','a','an','of','is','what','if','do','i','to','can','rule','rules','about','for'].includes(w));
+  const hit=r=>{const t=(r[2]+' '+r[3]+' '+r[4]+' rule '+r[1]).toLowerCase();return words.every(w=>t.includes(w)||(w.endsWith('s')&&t.includes(w.slice(0,-1))))};
+  const inTitle=r=>words.filter(w=>r[2].toLowerCase().includes(w.replace(/s$/,''))).length;
+  const list=RULES.filter(r=>(rcat==='all'||r[0]===rcat)&&hit(r)).sort((x,y)=>inTitle(y)-inTitle(x));
+  $('rules-count').textContent=list.length?`${list.length} rule${list.length>1?'s':''}${words.length?' match':''}`:'No rules match. Try another word, like “sand” or “lost”.';
+  $('rules-list').innerHTML=list.map(r=>`<details class="${r[0]==='adapt'?'r25':''}"${list.length===1?' open':''}><summary><span>${r[2]}</span><small>Rule ${r[1]}</small></summary><p>${r[3]}</p><button type="button" data-say="${RULES.indexOf(r)}">Read out loud</button></details>`).join('');
+}
+function openRules(q){
+  if(q!=null){$('rules-q').value=q;rcat='all';for(const b of $('rules-cats').children)b.setAttribute('aria-pressed',b.dataset.c==='all')}
+  $('rem-panel').hidden=true;$('rules-panel').hidden=false;$('rules-btn').setAttribute('aria-expanded','true');renderRules();
+  if(q){const n=$('rules-list').children.length,first=RULES.find(r=>$('rules-list').querySelector('details summary span')?.textContent===r[2]);
+    say(n===1?`${first[2]}. ${first[3]}`:n?`I found ${n} rules about ${q}. The first is: ${first[2]}.`:`I couldn’t find a rule about ${q}.`)}
+  else $('rules-q').focus();
+}
+const closeRules=()=>{$('rules-panel').hidden=true;$('rules-btn').setAttribute('aria-expanded','false');$('rules-btn').focus()};
+$('rules-btn').onclick=()=>$('rules-panel').hidden?openRules():closeRules();
+$('rules-x').onclick=closeRules;
+$('rules-panel').onkeydown=e=>{if(e.key==='Escape')closeRules()};
+$('rules-q').oninput=renderRules;
+$('rules-f').onsubmit=e=>{e.preventDefault();const d=$('rules-list').querySelector('details');if(d){d.open=true;d.querySelector('summary').focus()}};
+$('rules-cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;rcat=b.dataset.c;for(const x of $('rules-cats').children)x.setAttribute('aria-pressed',x===b);renderRules()};
+$('rules-list').onclick=e=>{const b=e.target.closest('[data-say]');if(b){const r=RULES[+b.dataset.say];say(`${r[2]}. ${r[3]}`)}};
+
 /* ---------- water & snack reminders ---------- */
 const REM={water:{every:20,last:Date.now(),msg:'Water break! Grab a drink and stay fresh!'},snack:{every:0,last:Date.now(),msg:'Snack time! Fuel up and keep crushing it!'}};
 try{const r=JSON.parse(localStorage.getItem('fa-remind')||'{}');for(const k in REM)if(r[k]&&Number.isFinite(+r[k].every))REM[k].every=+r[k].every}catch{}
@@ -692,7 +786,7 @@ function showRem(k){const sel=$('rem-'+k),v=String(REM[k].every),pre=[...sel.opt
 showRem('water');showRem('snack');
 function setRem(k,m){REM[k].every=m;REM[k].last=Date.now();saveRem();remNext();
   say(m?`${k==='water'?'Water':'Snack'} reminder every ${mins(m)}.`:`${k==='water'?'Water':'Snack'} reminder off.`)}
-const openRem=o=>{$('rem-panel').hidden=!o;$('rem-btn').setAttribute('aria-expanded',o);if(o){remNext();$('rem-water').focus()}else $('rem-btn').focus()};
+const openRem=o=>{if(o)$('rules-panel').hidden=true;$('rem-panel').hidden=!o;$('rem-btn').setAttribute('aria-expanded',o);if(o){remNext();$('rem-water').focus()}else $('rem-btn').focus()};
 $('rem-btn').onclick=()=>openRem($('rem-panel').hidden);
 $('rem-done').onclick=()=>openRem(false);
 $('rem-panel').onkeydown=e=>{if(e.key==='Escape')openRem(false)};

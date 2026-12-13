@@ -69,6 +69,7 @@ It does two things:
 - **Play here**: one tap starts a new scorecard at that course
 
 ### Built to be accessible
+- **Rules of golf**: tap the **Rules** button on the side to read and search plain-language summaries of the rules, including Rule 25, the official rules for players who are blind, amputees, use wheelchairs, canes or crutches, or have intellectual disabilities. Each rule can be read out loud, or just say “rules bunker” into the mic
 - **Water and snack reminders**: tap the **Reminders** button on the side of the screen and choose how often to be reminded to drink water (every 15 minutes to 1 hour) and eat a snack (every 45 minutes to 3 hours), or pick *Custom…* and type any number of minutes. Reminders pop up and are read out loud while the app is open
 
 - **Atkinson Hyperlegible** font, designed by the Braille Institute to be easy to read for people with low vision
