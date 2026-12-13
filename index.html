@@ -274,7 +274,16 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .side{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;display:grid;gap:8px}
 .side button{border-radius:16px 0 0 16px;border-right:0;background:var(--deep);border-color:var(--deep);color:#fff;padding:12px 10px;display:grid;justify-items:center;gap:4px;font-size:14px;line-height:1.1;box-shadow:0 4px 16px #0003}
 .side svg{width:26px;height:26px}
-@media(max-width:600px){.side{top:auto;bottom:16px;transform:none}}
+.side button{max-width:92px;text-align:center}
+/* Not enough room beside the page: turn the side buttons into a bar along the bottom */
+@media(max-width:1279px){
+  .side{top:auto;bottom:0;left:0;right:0;transform:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;background:var(--deep);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #0003}
+  .side button{border-radius:12px;border:0;box-shadow:none;padding:8px 4px;min-height:56px}
+  .side button{max-width:none}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  #rem-panel{bottom:84px!important;top:auto!important;transform:none!important}
+  #rules-panel,#drills-panel{bottom:84px}
+}
 #rem-panel{position:fixed;right:12px;max-height:calc(100dvh - 24px);overflow:auto;top:50%;transform:translateY(-50%);z-index:21;width:min(340px,calc(100vw - 24px));background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;gap:12px;box-shadow:0 10px 40px #0004}
 @media(max-width:600px){#rem-panel{top:auto;bottom:12px;transform:none}}
 #rem-panel h2{font-size:22px}
@@ -287,7 +296,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 </style>
 <div class="side">
 <button id="rules-btn" aria-haspopup="dialog" aria-controls="rules-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M5 18a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>Rules</button>
-<button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Putting<br>drills</button>
+<button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Putting drills</button>
 <button id="rem-btn" aria-haspopup="dialog" aria-controls="rem-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.4 16.2A2 2 0 0 1 13.6 21h-3.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8l-.7 8.5a1 1 0 0 1-1 .9H9.7a1 1 0 0 1-1-.9z" fill="currentColor"/></svg>Reminders</button>
 </div>
 <div id="rem-panel" role="dialog" aria-labelledby="rem-h" hidden>
