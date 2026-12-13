@@ -1,0 +1,26 @@
+name = "fairway-courses"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# Only this website may use the proxy (comma-separated, no trailing slash).
+ALLOWED_ORIGINS = "https://ad101101.github.io"
+# Free-use guard: Google gives 5,000 free Text Search Pro requests a month.
+# The proxy stops at these numbers, and the app falls back to OpenStreetMap.
+DAILY_LIMIT = "140"
+MONTHLY_LIMIT = "4500"
+
+# Each visitor (by IP address): 10 course searches per minute.
+[[ratelimits]]
+name = "PER_USER_LIMIT"
+namespace_id = "2001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# The Google key is NOT stored here. It is a secret named GOOGLE_MAPS_KEY,
+# uploaded by the GitHub Action from the repo's secrets.
+# The USAGE storage (counts searches per day and month) is added by the GitHub Action.

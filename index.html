@@ -224,6 +224,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #near-msg a{color:inherit}
 .nearbox .course{background:var(--bg)}
 .dist{font-weight:700;color:var(--green)}
+.gacc{margin:0;font-size:15px}
+.gattr{margin:4px 0 0;font-size:13px;color:var(--mute);grid-column:1/-1}
 .unrated{color:var(--mute);font-style:italic;margin:0}
 #rated-h{font-size:24px;margin-top:28px}
 </style>
@@ -245,7 +247,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     </form>
     <p id="near-msg" role="status">Tap “Use my location” to see golf courses around you.</p>
     <div id="nlist" class="clist"></div>
-    <p style="margin:0;font-size:14px;color:var(--mute)">Course locations come from OpenStreetMap. Access ratings come from other players, so call ahead to confirm before you go.</p>
+    <p style="margin:0;font-size:14px;color:var(--mute)">Courses come from Google Maps and OpenStreetMap. Access ratings come from other players, so call ahead to confirm before you go.</p>
   </div>
   <h3 id="rated-h">Courses rated by players</h3>
   <div class="tools">
@@ -745,10 +747,10 @@ function applyPars(pars){
 }
 const parTotal=()=>round.par.reduce((a,b)=>a+b,0);
 async function playCourse(c){
-  const key=c.osm||c.id;location.hash='play';startRound(c.name,key,true);scrollTo({top:0});
+  const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';startRound(c.name,key,true);scrollTo({top:0});
   const saved=parsGet(key);
   if(saved?.pars?.length){applyPars(saved.pars);return say(T.ready(c.name,round.holes,parTotal(),round.par[0]))}
-  if(!c.osm||!canNet)return say(T.par4(c.name));
+  if((!c.osm&&c.lat==null)||!canNet)return say(T.par4(c.name));
   say(T.getting(c.name));
   let got=null;try{got=await fetchPars(c)}catch{}
   if(round.courseId!==key||played().length)return; // they moved on
@@ -766,7 +768,7 @@ const card=(c,rated,extra)=>{const have=FEATS.filter(([k])=>c.feats?.[k]).length
     ${rated?`<div class="score">${have} of ${FEATS.length} access features</div>
     <ul class="feats">${FEATS.map(([k,l])=>`<li class="${c.feats?.[k]?'':'no'}">${c.feats?.[k]?'✓':'✗'} ${l}<span class="sr">${c.feats?.[k]?' yes':' no or unknown'}</span></li>`).join('')}</ul>
     ${c.notes?`<p style="margin:0">${esc(c.notes)}</p>`:''}`:`<p class="unrated">Not rated for access yet. Played here? Rate it for other players.</p>`}`};
-function ratedFor(n){return courses.find(x=>n.osm&&x.osm===n.osm)||courses.find(x=>x.name.toLowerCase()===n.name.toLowerCase())}
+function ratedFor(n){return courses.find(x=>(n.osm&&x.osm===n.osm)||(n.gid&&x.gid===n.gid))||courses.find(x=>x.name.toLowerCase()===n.name.toLowerCase())}
 function renderNear(){
   const q=$('q').value.trim().toLowerCase();
   if(!near.length){$('nlist').innerHTML='';return}
@@ -774,10 +776,11 @@ function renderNear(){
   if(!list.length){$('nlist').innerHTML=`<div class="empty"><p>No nearby courses match. Try fewer filters or a bigger distance.</p></div>`;return}
   $('nlist').innerHTML=list.map(n=>{const r=ratedFor(n);
     const where=`${n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles away</span>`:''}${n.mi!=null&&n.city?' · ':''}${esc(n.city)}${n.holes?' · '+esc(n.holes)+' holes':''}`;
-    const dir=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(n.lat+','+n.lon)}`;
+    const dir=n.maps||`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(n.lat+','+n.lon)}`;
+    const A=n.access||{},acc=[['wheelchairAccessibleParking','accessible parking'],['wheelchairAccessibleEntrance','accessible entrance'],['wheelchairAccessibleRestroom','accessible restroom'],['wheelchairAccessibleSeating','accessible seating']].filter(([k])=>A[k]===true).map(([,l])=>'✓ '+l);
     return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
-    `${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
-    <div class="row"><button class="pri" data-nplay="${esc(n.osm)}">Play here</button><button data-rate="${esc(n.osm)}">${r?'Edit access':'Rate access'}</button><a href="${esc(dir)}" target="_blank" rel="noopener" style="align-self:center;font-weight:700;color:var(--green)">Directions<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('');
+    `${n.closed?`<p class="gacc"><b>Google Maps says it’s closed for now.</b></p>`:''}${acc.length?`<p class="gacc">Google Maps lists: ${acc.join(' · ')}</p>`:''}${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
+    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button><a href="${esc(dir)}" target="_blank" rel="noopener" style="align-self:center;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
 }
 function renderCourses(){
   renderNear();
@@ -793,7 +796,7 @@ $('q').oninput=renderCourses;
 $('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;filters.has(f)?filters.delete(f):filters.add(f);b.setAttribute('aria-pressed',filters.has(f));renderCourses()};
 function openForm(c){
   editing=c?.id||null;delArm=false;
-  formExtra={osm:c?.osm||'',lat:c?.lat??null,lon:c?.lon??null};
+  formExtra={osm:c?.osm||'',gid:c?.gid||'',lat:c?.lat??null,lon:c?.lon??null};
   $('cform-h').textContent=c?.id?'Edit course':c?'Rate access: '+c.name:'Add a course';
   $('f-name').value=c?.name||'';$('f-city').value=c?.city||'';$('f-notes').value=c?.notes||'';
   for(const b of $('f-feats').querySelectorAll('input'))b.checked=!!c?.feats?.[b.value];
@@ -806,14 +809,14 @@ $('clist').onclick=$('nlist').onclick=e=>{
   const p=e.target.closest('[data-play]'),ed=e.target.closest('[data-edit]'),np=e.target.closest('[data-nplay]'),ra=e.target.closest('[data-rate]');
   if(p){const c=courses.find(x=>x.id===p.dataset.play);playCourse({name:c.name,id:c.id,osm:c.osm,lat:c.lat,lon:c.lon})}
   if(ed)openForm(courses.find(x=>x.id===ed.dataset.edit));
-  if(np){const n=near.find(x=>x.osm===np.dataset.nplay);playCourse({name:n.name,osm:n.osm,lat:n.lat,lon:n.lon})}
-  if(ra){const n=near.find(x=>x.osm===ra.dataset.rate),r=ratedFor(n);openForm(r?{...r,osm:r.osm||n.osm,lat:r.lat??n.lat,lon:r.lon??n.lon}:n);$('cform').scrollIntoView({block:'start'})}
+  if(np){const n=near.find(x=>x.key===np.dataset.nplay);playCourse({name:n.name,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}
+  if(ra){const n=near.find(x=>x.key===ra.dataset.rate),r=ratedFor(n);openForm(r?{...r,osm:r.osm||n.osm,gid:r.gid||n.gid,lat:r.lat??n.lat,lon:r.lon??n.lon}:{...n,city:n.city||''});$('cform').scrollIntoView({block:'start'})}
 };
 $('cform').onsubmit=async e=>{
   e.preventDefault();
   const id=editing||'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const feats={};for(const b of $('f-feats').querySelectorAll('input'))feats[b.value]=b.checked;
-  const doc={id,name:$('f-name').value.trim(),city:$('f-city').value.trim(),notes:$('f-notes').value.trim(),feats,updated:Date.now(),osm:formExtra.osm||'',lat:formExtra.lat,lon:formExtra.lon};
+  const doc={id,name:$('f-name').value.trim(),city:$('f-city').value.trim(),notes:$('f-notes').value.trim(),feats,updated:Date.now(),osm:formExtra.osm||'',gid:formExtra.gid||'',lat:formExtra.lat,lon:formExtra.lon};
   if(!doc.name)return;
   const k=courses.findIndex(c=>c.id===id);k>=0?courses[k]=doc:courses.push(doc);
   $('cform').hidden=true;renderCourses();say(T.savedCourse(doc.name));
@@ -847,18 +850,37 @@ async function overpass(q){
   }
   throw new Error(last);
 }
+// Google Maps search goes through our own small server (worker/), which hides the key and stops
+// before Google's free monthly amount runs out. If it says no, we use OpenStreetMap only.
+const COURSE_API='https://fairway-courses.codeswap.workers.dev';
+async function googleCourses(body){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);
+  try{
+    const r=await fetch(COURSE_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal});
+    if(!r.ok)return null;const j=await r.json();if(!Array.isArray(j.courses))return null;
+    return j.courses.map(c=>({key:'g-'+c.id,gid:String(c.id),osm:'',src:'g',name:String(c.name||''),city:String(c.address||''),lat:+c.lat,lon:+c.lon,
+      maps:/^https:\/\//.test(c.maps||'')?c.maps:'',closed:!!c.closed,access:c.access&&typeof c.access==='object'?c.access:{},holes:'',phone:''}))
+      .filter(c=>c.name&&Number.isFinite(c.lat)&&Number.isFinite(c.lon));
+  }catch{return null}finally{clearTimeout(t)}
+}
+const sameCourse=n=>n.toLowerCase().replace(/\b(the|golf|course|club|country|links|and|gc|cc|resort)\b/g,'').replace(/[^a-z0-9]/g,'');
 async function findNear(lat,lon,label){
   here={lat,lon};const mi=+$('rad').value,job=++nearBusy;
   try{localStorage.setItem('fa-here',JSON.stringify({lat,lon,label}))}catch{}
   nearMsg(`Looking for golf courses within ${mi} miles${label?' of '+label:''}…`);
   try{
-    const j=await overpass(`[out:json][timeout:25];nwr["leisure"="golf_course"](around:${Math.round(mi*1609.34)},${lat},${lon});out center tags;`);
+    const [g,j]=await Promise.all([googleCourses({lat,lon,miles:mi}),
+      overpass(`[out:json][timeout:25];nwr["leisure"="golf_course"](around:${Math.round(mi*1609.34)},${lat},${lon});out center tags;`).catch(()=>null)]);
     if(job!==nearBusy)return;
+    if(!g&&!j)throw new Error('both searches failed');
     const seen=new Set();
-    near=(j.elements||[]).map(e=>{const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
-      return{osm:e.type+'/'+e.id,name:(t.name||'').trim(),city:t['addr:city']||'',lat:la,lon:lo,holes:t.holes||'',phone:t.phone||t['contact:phone']||''}})
-      .filter(n=>n.name&&n.lat!=null).map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon)})).sort((a,b)=>a.mi-b.mi)
-      .filter(n=>{const k=n.name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,40);
+    const fromG=(g||[]).map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon)})).filter(n=>n.mi<=mi*1.05);
+    fromG.forEach(n=>seen.add(sameCourse(n.name)));
+    near=fromG.concat((j?.elements||[]).map(e=>{const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
+      return{key:e.type+'/'+e.id,osm:e.type+'/'+e.id,name:(t.name||'').trim(),city:t['addr:city']||'',lat:la,lon:lo,holes:t.holes||'',phone:t.phone||t['contact:phone']||''}})
+      .filter(n=>n.name&&n.lat!=null).map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon)}))
+      .filter(n=>{const k=sameCourse(n.name);if(seen.has(k))return false;seen.add(k);return true}))
+      .sort((a,b)=>a.mi-b.mi).slice(0,40);
     renderCourses();
     if(!near.length)return nearMsg(T.noneNear(mi),true);
     const c=near[0];
@@ -882,13 +904,20 @@ $('townf').onsubmit=async e=>{
   nearMsg(`Searching for “${q}”…`);const job=++nearBusy;
   const look=x=>fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&q='+encodeURIComponent(x)).then(r=>r.ok?r.json():[]).catch(()=>[]);
   try{
+    const g=await googleCourses(here?{q,lat:here.lat,lon:here.lon,miles:50}:{q});
+    if(job!==nearBusy)return;
+    if(g&&g.length){
+      near=g.map(n=>({...n,mi:here?dist(here.lat,here.lon,n.lat,n.lon):null})).sort((x,y)=>(x.mi??1e9)-(y.mi??1e9));
+      renderCourses();
+      return nearMsg(T.found(near.length,q),true);
+    }
     const [a,b]=await Promise.all([look(q),/golf|links|country club/i.test(q)?[]:look(q+' golf course')]);
     if(job!==nearBusy)return;
     const seen=new Set();
     const golf=[...a,...b].filter(r=>r.type==='golf_course'&&r.osm_type&&!seen.has(r.osm_type+r.osm_id)&&seen.add(r.osm_type+r.osm_id));
     if(golf.length){
       near=golf.map(r=>{const ad=r.address||{},la=+r.lat,lo=+r.lon;
-        return{osm:r.osm_type+'/'+r.osm_id,name:r.name||String(r.display_name).split(',')[0],city:[ad.city||ad.town||ad.village||ad.county,ad.state].filter(Boolean).join(', '),lat:la,lon:lo,holes:'',phone:'',mi:here?dist(here.lat,here.lon,la,lo):null}})
+        return{key:r.osm_type+'/'+r.osm_id,osm:r.osm_type+'/'+r.osm_id,name:r.name||String(r.display_name).split(',')[0],city:[ad.city||ad.town||ad.village||ad.county,ad.state].filter(Boolean).join(', '),lat:la,lon:lo,holes:'',phone:'',mi:here?dist(here.lat,here.lon,la,lo):null}})
         .sort((x,y)=>(x.mi??1e9)-(y.mi??1e9));
       renderCourses();
       return nearMsg(T.found(near.length,q),true);

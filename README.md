@@ -57,7 +57,7 @@ It does two things:
 
 ### Course finder
 - **Courses near you**: open *Find courses* and allow location, and it lists every golf course within 10, 25 or 50 miles, closest first, with the distance, phone number and a **Directions** link. You can also type a town or ZIP code instead
-- **Search any golf course**: type a course name, like *Pebble Beach*, to find it anywhere
+- **Search any golf course**: type a course name, like *Pebble Beach*, to find it anywhere. Courses come from **Google Maps** (when it's set up) plus OpenStreetMap, and Google's wheelchair-accessible parking, entrance and restroom info is shown on each course
 - **Scorecard loads for you**: tap **Play here** and the app fills in the par for every hole from [OpenStreetMap](https://www.openstreetmap.org/), then reads out the course's total par. If a course's holes aren't on the map yet, every hole starts at par 4. Fix any par with **+** and **−** and the app remembers it for that course next time
 - **Access ratings on nearby courses**: courses other players have rated show which access features they have. Not rated yet? Tap **Rate access** to be the first
 - **Add courses** with their city, notes for other players, and which of these they have:
@@ -112,3 +112,16 @@ Fairway Access is a single web page. There's no server and no account.
 ## Author
 
 Made by **Aditya Srivastava**. Released under the [MIT License](LICENSE).
+
+
+## Google Maps course search (free setup)
+
+Course search uses Google Maps through a small Cloudflare Worker in [`worker/`](worker), so the Google key stays secret. If Google isn't set up or says no, the app uses OpenStreetMap only.
+
+**It stays free.** Google gives 5,000 free *Text Search Pro* requests a month. The worker only asks for Pro fields (no phone, website or star rating, which cost more), and it stops at **140 searches a day and 4,500 a month**, then falls back to OpenStreetMap. Each visitor is also limited to 10 searches a minute.
+
+To turn it on:
+1. In [Google Cloud](https://console.cloud.google.com/), turn on **Places API (New)** and create an API key. Restrict the key to *Places API (New)* only.
+2. In Google Cloud, under *APIs & Services → Places API (New) → Quotas*, set **Text Search requests per day** to **150**, and add a **$1 budget alert** under *Billing → Budgets & alerts*.
+3. In this repo on GitHub, go to *Settings → Secrets and variables → Actions* and add `GOOGLE_MAPS_KEY`, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+4. Run the **Deploy course search proxy** workflow under the *Actions* tab.
