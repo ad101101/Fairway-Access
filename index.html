@@ -99,7 +99,12 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 #heard{min-height:1.6em;color:var(--mute);font-style:italic}
 #said{font-size:20px;font-weight:700;background:var(--card);border-radius:12px;padding:12px;min-height:3.2em}
 .typed{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.ex{font-size:15px;color:var(--mute);margin:0}
+.howmic{margin:0}
+.howmic summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border:2px solid var(--green);border-radius:999px;font-size:16px;font-weight:700;color:var(--green);cursor:pointer;list-style:none}
+.howmic summary::-webkit-details-marker{display:none}
+.howmic[open] summary{background:var(--green);color:#fff}
+.howmic ul{margin:10px 0 0;padding:12px 14px 12px 32px;background:var(--card);border-radius:14px;display:grid;gap:6px;font-size:16px}
+.howmic li b{white-space:nowrap}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
 @media(max-width:560px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sum div{background:var(--card);border-radius:14px;padding:12px}
@@ -163,7 +168,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <input id="cmd" placeholder="Or type: bogey on 5" autocomplete="off">
         <button class="pri">Enter</button>
       </form>
-      <p class="ex">Just say a number, like “5”, to score this hole · “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard”</p>
+      <details class="howmic"><summary id="how-l">How to use the mic</summary><ul id="how-list"></ul></details>
       <div id="said" aria-hidden="true">Ready. Say or type a score.</div>
     </div>
   </div>
@@ -446,7 +451,7 @@ en:{
   remRange:(w,lo,hi,m)=>`${w?'Water':'Snack'} reminders can be every ${lo} to ${hi} minutes, so I set it to ${m}.`,
   micOff:()=>'Voice input is off. You can type scores instead.',
   hello:()=>'Hi! I’ll speak English now.', voiceOn:()=>'Voice is on!',
-  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',ex:'Just say a number, like “5”, to score this hole · “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard” · “chipping drills”',ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
+  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',how:'How to use the mic',tips:[['5','Tap the mic and just say a number to score the hole you’re on. The mic stops by itself.'],['bogey on 5','Score a different hole.'],['6 on hole 7','Strokes for a certain hole.'],['par','Also birdie, eagle, bogey, double bogey.'],['hole in one','You aced it!'],['next hole','Or “previous hole”, or “go to hole 4”.'],['undo','Take back the last change.'],['scorecard','Hear your total and score to par.'],['mulligan','Use one of your do-overs.'],['putting drills','Or “chipping drills”, “rules bunker”.']],ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
 },
 es:{
   cheer:(s,p)=>s===1?'¡Hoyo en uno! ¡Increíble!':s-p<=-2?'¡Águila! ¡Qué hoyo!':s-p===-1?'¡Birdie! ¡Gran golpe!':s===p?'¡Par! ¡Muy sólido!':s-p===1?'Bogey. ¡Tranquilo, el próximo es tuyo!':'Hoyo difícil. ¡Ánimo, sigamos!',
@@ -484,7 +489,7 @@ es:{
   remRange:(w,lo,hi,m)=>`Los recordatorios de ${w?'agua':'snack'} pueden ser cada ${lo} a ${hi} minutos, así que lo puse en ${m}.`,
   micOff:()=>'La voz está apagada. Puedes escribir los resultados.',
   hello:()=>'¡Hola! Ahora hablo español.', voiceOn:()=>'¡La voz está encendida!',
-  ui:{mic:'Toca y di tu resultado',listen:'Escuchando… toca para parar',type:'O escribe: bogey en el 5',ex:'Di solo un número, como “5”, para este hoyo · “bogey en el 5” · “6 en el hoyo 7” · “par” · “hoyo en uno” · “siguiente hoyo” · “deshacer” · “tarjeta”',ready:'Listo. Di o escribe un resultado.',on:'Voz encendida',off:'Voz apagada'}
+  ui:{mic:'Toca y di tu resultado',listen:'Escuchando… toca para parar',type:'O escribe: bogey en el 5',how:'Cómo usar el micrófono',tips:[['5','Toca el micrófono y di solo un número para el hoyo actual. El micrófono se apaga solo.'],['bogey en el 5','Anota otro hoyo.'],['6 en el hoyo 7','Golpes para un hoyo.'],['par','También birdie, águila, bogey, doble bogey.'],['hoyo en uno','¡Lo lograste!'],['siguiente hoyo','O “hoyo anterior”.'],['deshacer','Deshace el último cambio.'],['tarjeta','Escucha tu total.'],['mulligan','Usa uno de tus mulligans.']],ready:'Listo. Di o escribe un resultado.',on:'Voz encendida',off:'Voz apagada'}
 },
 fr:{
   cheer:(s,p)=>s===1?'Trou en un ! Incroyable !':s-p<=-2?'Eagle ! Quel trou !':s-p===-1?'Birdie ! Superbe coup !':s===p?'Par ! Bien joué, c’est solide !':s-p===1?'Bogey. Pas de souci, le prochain est pour toi !':'Trou difficile. On oublie et on continue !',
@@ -522,7 +527,7 @@ fr:{
   remRange:(w,lo,hi,m)=>`Les rappels ${w?'eau':'goûter'} vont de ${lo} à ${hi} minutes, donc je l’ai mis à ${m}.`,
   micOff:()=>'La voix est désactivée. Tu peux écrire les scores.',
   hello:()=>'Salut ! Je parle français maintenant.', voiceOn:()=>'La voix est activée !',
-  ui:{mic:'Touche et dis ton score',listen:'J’écoute… touche pour arrêter',type:'Ou écris : bogey au 5',ex:'Dis juste un chiffre, comme « 5 », pour ce trou · « bogey au 5 » · « 6 au trou 7 » · « par » · « trou en un » · « trou suivant » · « annuler » · « carte »',ready:'Prêt. Dis ou écris un score.',on:'Voix activée',off:'Voix coupée'}
+  ui:{mic:'Touche et dis ton score',listen:'J’écoute… touche pour arrêter',type:'Ou écris : bogey au 5',how:'Comment utiliser le micro',tips:[['5','Touche le micro et dis juste un chiffre pour le trou actuel. Le micro s’arrête tout seul.'],['bogey au 5','Note un autre trou.'],['6 au trou 7','Coups pour un trou précis.'],['par','Aussi birdie, eagle, bogey, double bogey.'],['trou en un','Bravo !'],['trou suivant','Ou « trou précédent ».'],['annuler','Annule le dernier changement.'],['carte','Écoute ton total.'],['mulligan','Utilise un de tes mulligans.']],ready:'Prêt. Dis ou écris un score.',on:'Voix activée',off:'Voix coupée'}
 }};
 const T=new Proxy({},{get:(_,k)=>k==='ui'?(TX[lang].ui):(...a)=>(TX[lang][k]||TX.en[k])(...a)});
 // Words from any of the languages are turned into English golf words, so you can say or type a score in any of them.
@@ -1163,7 +1168,7 @@ $('lang').innerHTML=LANGS.map(([k,l])=>`<option value="${k}">${l}</option>`).joi
 function applyLang(){
   document.documentElement.lang=lang;$('lang').value=lang;
   $('miclbl').textContent=$('mic').classList.contains('on')?T.ui.listen:T.ui.mic;
-  $('cmd').placeholder=T.ui.type;document.querySelector('.ex').textContent=T.ui.ex;
+  $('cmd').placeholder=T.ui.type;$('how-l').textContent=T.ui.how;$('how-list').innerHTML=T.ui.tips.map(([say,what])=>`<li><b>“${say}”</b> ${what}</li>`).join('');
   if(/^(Ready|Listo|Prêt)\./.test($('said').textContent))$('said').textContent=T.ui.ready;
   showMute();
 }
