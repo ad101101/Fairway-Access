@@ -556,10 +556,21 @@ const canNet=!!window.claude?.local; // inside Claude, pages can't use location 
 function dist(a,b,c,d){const r=x=>x*Math.PI/180,R=3958.8;const h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function nearMsg(t,speak){$('near-msg').textContent=t;if(speak)say(t)}
 function offline(){$('near-msg').innerHTML=`Finding courses near you works on the <a href="${SITE}" target="_blank" rel="noopener">Fairway Access website</a>. Open it there, or search the rated list below.`}
-const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+// Several copies of the OpenStreetMap search; if one is busy or down, try the next.
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 async function overpass(q){
-  for(const u of OVERPASS){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q)});if(r.ok)return await r.json()}catch{}}
-  throw new Error('offline');
+  let last='';
+  for(const u of OVERPASS){
+    const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
+    try{
+      const r=await fetch(u+'?data='+encodeURIComponent(q),{signal:ac.signal});
+      if(r.ok){const j=await r.json();if(Array.isArray(j.elements))return j;last='bad answer from '+u}
+      else last=r.status+' from '+u;
+    }catch(e){last=(e.name==='AbortError'?'timed out: ':'could not reach: ')+u}
+    finally{clearTimeout(t)}
+    console.warn('Course search:',last);
+  }
+  throw new Error(last);
 }
 async function findNear(lat,lon,label){
   here={lat,lon};const mi=+$('rad').value,job=++nearBusy;
@@ -577,7 +588,7 @@ async function findNear(lat,lon,label){
     if(!near.length)return nearMsg(`No golf courses found within ${mi} miles. Try a bigger distance.`,true);
     const c=near[0];
     nearMsg(`Found ${near.length} golf course${near.length>1?'s':''} within ${mi} miles. Closest is ${c.name}, ${c.mi<10?c.mi.toFixed(1):Math.round(c.mi)} miles away.`,true);
-  }catch{if(job===nearBusy)nearMsg('Couldn’t reach the course map. Check your internet and try again.',true)}
+  }catch(e){console.warn('Course search failed:',e.message);if(job===nearBusy)nearMsg('The course map is busy right now. Wait a minute, then tap “Use my location” again.',true)}
 }
 function locate(){
   if(!canNet)return offline();
