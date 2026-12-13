@@ -284,6 +284,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 </style>
 <div class="side">
 <button id="rules-btn" aria-haspopup="dialog" aria-controls="rules-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M5 18a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>Rules</button>
+<button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Putting<br>drills</button>
 <button id="rem-btn" aria-haspopup="dialog" aria-controls="rem-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.4 16.2A2 2 0 0 1 13.6 21h-3.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8l-.7 8.5a1 1 0 0 1-1 .9H9.7a1 1 0 0 1-1-.9z" fill="currentColor"/></svg>Reminders</button>
 </div>
 <div id="rem-panel" role="dialog" aria-labelledby="rem-h" hidden>
@@ -297,23 +298,32 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div class="row"><button class="pri" id="rem-done">Done</button><button id="rem-test" type="button">Test a reminder</button></div>
 </div>
 <style>
-#rules-panel{position:fixed;inset:12px 12px 12px auto;z-index:22;width:min(600px,calc(100vw - 24px));background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:10px;box-shadow:0 10px 40px #0004}
-#rules-panel[hidden]{display:none}
-#rules-panel .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#rules-panel h2{font-size:24px}
-#rules-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
-#rules-cats button{flex:none;min-height:44px;font-weight:400;font-size:15px;border-color:var(--line)}
-#rules-cats button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
-#rules-list{overflow:auto;display:grid;gap:8px;align-content:start}
-#rules-list details{border:2px solid var(--line);border-radius:14px;padding:4px 14px;margin:0}
-#rules-list details[open]{border-color:var(--green);background:var(--card)}
-#rules-list summary{font-size:18px;gap:10px;justify-content:space-between}
-#rules-list summary small{font-weight:400;color:var(--mute);font-size:14px;flex:none}
-#rules-list p{margin:4px 0 10px}
+#rules-panel,#drills-panel{position:fixed;inset:12px 12px 12px auto;z-index:22;width:min(600px,calc(100vw - 24px));background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:10px;box-shadow:0 10px 40px #0004}
+#rules-panel[hidden],#drills-panel[hidden]{display:none}
+#drills-panel{grid-template-rows:auto auto auto minmax(0,1fr) auto}
+#rules-panel .top,#drills-panel .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#rules-panel h2,#drills-panel h2{font-size:24px}
+#rules-cats,#drills-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+#rules-cats button,#drills-cats button{flex:none;min-height:44px;font-weight:400;font-size:15px;border-color:var(--line)}
+#rules-cats button[aria-pressed=true],#drills-cats button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+#rules-list,#drills-list{overflow:auto;display:grid;gap:8px;align-content:start}
+#rules-list details,#drills-list details{border:2px solid var(--line);border-radius:14px;padding:4px 14px;margin:0}
+#rules-list details[open],#drills-list details[open]{border-color:var(--green);background:var(--card)}
+#rules-list summary,#drills-list summary{font-size:18px;gap:10px;justify-content:space-between}
+#rules-list summary small,#drills-list summary small{font-weight:400;color:var(--mute);font-size:14px;flex:none}
+#rules-list p,#drills-list p{margin:4px 0 10px}
 #rules-list .r25{background:var(--grass)}
-#rules-count{margin:0;color:var(--mute);font-size:15px}
-#rules-panel .src{margin:0;font-size:13px;color:var(--mute)}
-#rules-panel .src a{color:inherit}
+#drills-list summary{flex-wrap:wrap;justify-content:flex-start;gap:0 10px;padding-block:6px}
+#drills-list summary small{flex:1 1 100%}
+#drills-list h4{margin:10px 0 2px;font-size:16px}
+#drills-list ul{margin:0 0 6px;padding-inline-start:20px}
+#drills-list .adapt{background:var(--grass);border-radius:10px;padding:8px 12px;margin:8px 0}
+.tally{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.tally output{font-size:20px;font-weight:700;min-width:5ch}
+.tally small{color:var(--mute)}
+#rules-count,#drills-count{margin:0;color:var(--mute);font-size:15px}
+#rules-panel .src,#drills-panel .src{margin:0;font-size:13px;color:var(--mute)}
+#rules-panel .src a,#drills-panel .src a{color:inherit}
 </style>
 <div id="rules-panel" role="dialog" aria-labelledby="rules-h" hidden>
   <div class="top"><h2 id="rules-h">Rules of golf</h2><button id="rules-x">Close</button></div>
@@ -322,6 +332,13 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <p id="rules-count" role="status"></p>
   <div id="rules-list"></div>
   <p class="src">Plain-language summaries of the 2023 Rules of Golf, which are still the current rules. A competition can add its own local rules. Official text: <a href="https://www.randa.org/rog/the-rules-of-golf" target="_blank" rel="noopener">R&amp;A</a> · <a href="https://www.usga.org/rules-hub.html" target="_blank" rel="noopener">USGA</a>. Tip: say “rules bunker” into the mic.</p>
+</div>
+<div id="drills-panel" role="dialog" aria-labelledby="drills-h" hidden>
+  <div class="top"><h2 id="drills-h">Putting drills</h2><button id="drills-x">Close</button></div>
+  <div id="drills-cats" aria-label="Show drills for"></div>
+  <p id="drills-count" role="status"></p>
+  <div id="drills-list"></div>
+  <p class="src">Each drill has tips for seated players, one-arm players and players with low vision. Use the counter to track makes; your best is saved on this device. Tip: say “drills” into the mic.</p>
 </div>
 <div id="rem-toast" role="alert" hidden><span id="rem-text"></span><button id="rem-ok">Got it</button></div>
 
@@ -402,7 +419,7 @@ en:{
   remRange:(w,lo,hi,m)=>`${w?'Water':'Snack'} reminders can be every ${lo} to ${hi} minutes, so I set it to ${m}.`,
   micOff:()=>'Voice input is off. You can type scores instead.',
   hello:()=>'Hi! I’ll speak English now.', voiceOn:()=>'Voice is on!',
-  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',ex:'Try: “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard”',ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
+  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',ex:'Try: “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard” · “drills”',ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
 },
 es:{
   cheer:(s,p)=>s===1?'¡Hoyo en uno! ¡Increíble!':s-p<=-2?'¡Águila! ¡Qué hoyo!':s-p===-1?'¡Birdie! ¡Gran golpe!':s===p?'¡Par! ¡Muy sólido!':s-p===1?'Bogey. ¡Tranquilo, el próximo es tuyo!':'Hoyo difícil. ¡Ánimo, sigamos!',
@@ -581,6 +598,7 @@ function parse(raw){
 }
 function run(text){
   const en=toEnglish(text);
+  if(/^(putting )?drills?\b|^(ejercicios|exercices)\b/.test(en))return openDrills();
   {const m=en.match(/^(?:golf )?rules?\b(?: (?:about|for|on))?\s*(.*)$/i);if(m)return openRules(m[1].replace(/[.?!]+$/,''))}
   const r=parse(en);
   if(r.cmd==='undo')return doUndo();
@@ -903,7 +921,7 @@ function renderRules(){
 }
 function openRules(q){
   if(q!=null){$('rules-q').value=q;rcat='all';for(const b of $('rules-cats').children)b.setAttribute('aria-pressed',b.dataset.c==='all')}
-  $('rem-panel').hidden=true;$('rules-panel').hidden=false;$('rules-btn').setAttribute('aria-expanded','true');renderRules();
+  $('rem-panel').hidden=true;$('drills-panel').hidden=true;$('rules-panel').hidden=false;$('rules-btn').setAttribute('aria-expanded','true');renderRules();
   if(q){const n=$('rules-list').children.length,first=RULES.find(r=>$('rules-list').querySelector('details summary span')?.textContent===r[2]);
     say(n===1?`${first[2]}. ${first[3]}`:n?`I found ${n} rules about ${q}. The first is: ${first[2]}.`:`I couldn’t find a rule about ${q}.`)}
   else $('rules-q').focus();
@@ -916,6 +934,55 @@ $('rules-q').oninput=renderRules;
 $('rules-f').onsubmit=e=>{e.preventDefault();const d=$('rules-list').querySelector('details');if(d){d.open=true;d.querySelector('summary').focus()}};
 $('rules-cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;rcat=b.dataset.c;for(const x of $('rules-cats').children)x.setAttribute('aria-pressed',x===b);renderRules()};
 $('rules-list').onclick=e=>{const b=e.target.closest('[data-say]');if(b){const r=RULES[+b.dataset.say];say(`${r[2]}. ${r[3]}`)}};
+
+/* ---------- putting drills ---------- */
+const DCATS=[['all','All drills'],['short','Short putts'],['long','Distance control'],['aim','Aim & stroke']];
+const DRILLS=[
+{c:'short',n:'Gate drill',t:'Start the ball on your line',set:'Push two tees into the green, just wider than a ball, about 1 foot in front of your ball. Aim at a hole 4 to 6 feet away.',how:['Putt through the gate without touching the tees.','Do 10 putts. Count how many go through the gate and into the hole.'],goal:'8 of 10 through the gate.',ad:'Seated: line your chair up square to the gate first, then don’t move it between putts. Low vision: use bright colored tees, or ask a helper to set them.'},
+{c:'short',n:'Clock drill',t:'Make the short ones under a little pressure',set:'Put 4 to 8 balls in a circle around the hole, all 3 feet away, like numbers on a clock.',how:['Go around the circle and putt each one.','If you miss, start over. When you make them all, move back to 4 feet.'],goal:'Make every ball in a row.',ad:'Low stamina: use 4 balls instead of 8. Wheelchair: pick the spots around the hole you can reach on flat ground, and use a putter long enough that you don’t lean far.'},
+{c:'short',n:'Coin drill',t:'Aim at something tiny',set:'Put a coin or ball marker on the green 3 to 6 feet away instead of using the hole.',how:['Try to roll the ball over the coin.','Then putt at a real hole. It will look huge!'],goal:'Roll over the coin 5 times.',ad:'Low vision: use a bright coin-size sticker or poker chip. A helper can tap it with a club so you can hear where it is.'},
+{c:'long',n:'Ladder drill',t:'Control how far the ball rolls',set:'Lay out 3 targets (tees or towels) at 10, 20 and 30 feet in a straight line.',how:['Putt one ball to each target, short to long.','Then go back down: 30, 20, 10.'],goal:'Stop each ball within one putter length of its target.',ad:'Blind or low vision: a helper stands at each target and claps or calls out so you can hear the distance. Seated: shorter swings work fine; make the stroke longer, not harder.'},
+{c:'long',n:'Lag circle',t:'Leave easy second putts',set:'Make a circle about 3 feet around the hole with tees or a string. Go 20 to 40 feet away.',how:['Putt 5 balls toward the hole.','A ball that stops inside the circle counts as a win.'],goal:'4 of 5 inside the circle.',ad:'This is great when walking or wheeling to the hole is tiring: fewer, longer putts. A pick-up tool or a putter with a ball grabber on the end saves bending.'},
+{c:'long',n:'Past the hole',t:'Hit putts firmly enough to go in',set:'Lay a club on the green about 18 inches behind the hole.',how:['From 10 to 15 feet, putt 10 balls.','The ball must go in or stop between the hole and the club.'],goal:'7 of 10 in the zone.',ad:'One-arm: keep your stroke slow and smooth; this drill teaches speed without having to hit hard.'},
+{c:'aim',n:'Straight line drill',t:'Groove a straight stroke',set:'Lay an alignment stick or a club on the ground pointing at the hole, just outside your ball.',how:['Make strokes that follow the stick back and through.','Putt 10 balls from 5 feet.'],goal:'The putter stays parallel to the stick every time.',ad:'Seated: put the stick on the side away from your chair wheels. Blind: an aide may set the stick and help you take your stance (allowed under Rule 25).'},
+{c:'aim',n:'One-hand drill',t:'Feel the putter head',set:'From 3 feet, putt with only your lead hand, then only your trail hand.',how:['Hit 5 putts with each hand.','Notice which hand gives you the smoother roll.'],goal:'Make 3 of 5 with each hand.',ad:'Perfect for one-arm golfers: many putt one-handed for good. Rule 25 lets amputees anchor the putter against the body if needed.'},
+{c:'aim',n:'Listen drill',t:'Trust your feel',set:'From 6 to 10 feet, set up and aim normally.',how:['Putt, then close your eyes or look away before the ball stops.','Say where you think it ended (short, long, left, right), then check.'],goal:'Guess right 7 of 10 times.',ad:'Blind golfers: a helper tells you where it stopped. A ball in the cup makes a sound to listen for, and some players put a small clicker or bell near the hole.'},
+];
+let dcat='all';
+const tallies=(()=>{try{return JSON.parse(localStorage.getItem('fa-drills')||'{}')}catch{return{}}})();
+const saveTal=()=>{try{localStorage.setItem('fa-drills',JSON.stringify(tallies))}catch{}};
+const tal=i=>tallies[i]=tallies[i]||{made:0,tried:0,best:0};
+$('drills-cats').innerHTML=DCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
+function tallyText(i){const t=tal(i);return`${t.made} / ${t.tried}`}
+function renderDrills(){
+  const list=DRILLS.map((d,i)=>[d,i]).filter(([d])=>dcat==='all'||d.c===dcat);
+  $('drills-count').textContent=`${list.length} drills`;
+  $('drills-list').innerHTML=list.map(([d,i])=>`<details><summary><span>${d.n}</span><small>${d.t}</small></summary>
+    <h4>Set up</h4><p>${d.set}</p><h4>How</h4><ul>${d.how.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h4>Goal</h4><p>${d.goal}</p><div class="adapt"><b>Adaptive tips:</b> ${d.ad}</div>
+    <div class="tally" aria-label="${d.n} counter"><span>Made / tried:</span><output id="tal-${i}" aria-live="polite">${tallyText(i)}</output>
+      <button type="button" class="pri" data-make="${i}">Made it</button><button type="button" data-miss="${i}">Missed</button><button type="button" data-reset="${i}">Reset</button>
+      <small id="best-${i}">${tal(i).best?'Best streak: '+tal(i).best:''}</small></div>
+    <button type="button" data-dsay="${i}">Read out loud</button></details>`).join('');
+}
+function openDrills(){
+  $('rules-panel').hidden=true;$('rem-panel').hidden=true;$('drills-panel').hidden=false;$('drills-btn').setAttribute('aria-expanded','true');
+  renderDrills();$('drills-x').focus();
+}
+const closeDrills=()=>{$('drills-panel').hidden=true;$('drills-btn').setAttribute('aria-expanded','false');$('drills-btn').focus()};
+$('drills-btn').onclick=()=>$('drills-panel').hidden?openDrills():closeDrills();
+$('drills-x').onclick=closeDrills;
+$('drills-panel').onkeydown=e=>{if(e.key==='Escape')closeDrills()};
+$('drills-cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;dcat=b.dataset.c;for(const x of $('drills-cats').children)x.setAttribute('aria-pressed',x===b);renderDrills()};
+$('drills-list').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.dsay){const x=DRILLS[+d.dsay];say(`${x.n}. ${x.set} ${x.how.join(' ')} Goal: ${x.goal} ${x.ad}`);return}
+  const i=+(d.make??d.miss??d.reset);if(Number.isNaN(i))return;const t=tal(i);
+  if(d.make!=null){t.made++;t.tried++;t.run=(t.run||0)+1;if(t.run>t.best){t.best=t.run}say(t.run>=3?`${t.run} in a row! You’re on fire!`:'Made it! Nice putt!')}
+  if(d.miss!=null){t.tried++;t.run=0;say('Missed. Reset and roll the next one.')}
+  if(d.reset!=null){t.made=0;t.tried=0;t.run=0}
+  saveTal();$('tal-'+i).textContent=tallyText(i);$('best-'+i).textContent=t.best?'Best streak: '+t.best:'';
+};
 
 /* ---------- water & snack reminders ---------- */
 const REM={water:{every:20,last:Date.now(),msg:'Water break! Grab a drink and stay fresh!'},snack:{every:0,last:Date.now(),msg:'Snack time! Fuel up and keep crushing it!'}};
@@ -940,7 +1007,7 @@ function showRem(k){const sel=$('rem-'+k),v=String(REM[k].every),pre=[...sel.opt
 showRem('water');showRem('snack');
 function setRem(k,m){REM[k].every=m;REM[k].last=Date.now();saveRem();remNext();
   say(m?T.remSet(k==='water',T.mins(m)):T.remOff(k==='water'))}
-const openRem=o=>{if(o)$('rules-panel').hidden=true;$('rem-panel').hidden=!o;$('rem-btn').setAttribute('aria-expanded',o);if(o){remNext();$('rem-water').focus()}else $('rem-btn').focus()};
+const openRem=o=>{if(o){$('rules-panel').hidden=true;$('drills-panel').hidden=true}$('rem-panel').hidden=!o;$('rem-btn').setAttribute('aria-expanded',o);if(o){remNext();$('rem-water').focus()}else $('rem-btn').focus()};
 $('rem-btn').onclick=()=>openRem($('rem-panel').hidden);
 $('rem-done').onclick=()=>openRem(false);
 $('rem-panel').onkeydown=e=>{if(e.key==='Escape')openRem(false)};
