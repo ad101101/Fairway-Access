@@ -292,7 +292,7 @@ if(!window.claude){
       return{async set(v){const m=get(c);m[id]=v;put(c,m);fire(c)},async delete(){const m=get(c);delete m[id];put(c,m);fire(c)}}}
   };
   const tts='speechSynthesis' in window?{
-    speak:t=>new Promise((ok,no)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onend=ok;u.onerror=no;speechSynthesis.speak(u)}),
+    speak:(t,o={})=>new Promise((ok,no)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.pitch=1.2;u.rate=Math.min(1.5,(o.rate||1)*1.02);u.onend=ok;u.onerror=no;speechSynthesis.speak(u)}),
     stop:()=>speechSynthesis.cancel()}:null;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   let rec=null,onP,onF,onS;
@@ -330,13 +330,16 @@ const fmtPar=d=>d===0?'even':d>0?'+'+d:String(d);
 const sayPar=d=>d===0?'even par':d>0?d+' over par':(-d)+' under par';
 const NAMES={'-3':'albatross','-2':'eagle','-1':'birdie','0':'par','1':'bogey','2':'double bogey','3':'triple bogey'};
 const nameOf=(s,p)=>s===1?'hole in one':NAMES[s-p]||(s>p?(s-p)+' over':(p-s)+' under');
+const CHEER=(s,p)=>s===1?'Hole in one! Unbelievable!':s-p<=-2?'Eagle! What a hole!':s-p===-1?'Birdie! Great shot!':s===p?'Par! Nice and solid!':s-p===1?'Bogey. No worries, you’ve got the next one!':'Tough hole. Shake it off, let’s keep going!';
 const capFor=p=>({p2:p+2,p3:p+3,dbl:p*2})[round.cap]||99;
 
 /* ---------- speaking ---------- */
+// Upbeat delivery: a little quicker than normal (Claude voice and browser voice)
+const talk=t=>tts.speak(t.replace(/\bpar\b/gi,'parr'),{rate:1.1});
 function say(msg){
   $('said').textContent=msg;$('live').textContent=msg;
   // Some voices spell out “par” as P-A-R, so the spoken version uses “parr” (sounds the same). The screen still shows “par”.
-  if(tts&&readAloud)tts.speak(msg.replace(/\bpar\b/gi,'parr')).catch(()=>{});
+  if(tts&&readAloud)talk(msg).catch(()=>{});
 }
 
 /* ---------- saving ---------- */
@@ -363,7 +366,7 @@ function setScore(i,s,spoken){
   s=Math.max(1,Math.min(20,s));
   if(s>capFor(p)){s=capFor(p);capped=true}
   change(()=>{round.strokes[i]=s;if(spoken&&i===round.cur&&i<round.holes-1)round.cur++});
-  say(`Hole ${i+1}: ${s} stroke${s>1?'s':''}, ${nameOf(s,p)}.${capped?' Capped at your max.':''} Total ${total()}, ${sayPar(toPar())}.`);
+  say(`${spoken?CHEER(s,p)+' ':''}Hole ${i+1}: ${s} stroke${s>1?'s':''}${spoken?'':', '+nameOf(s,p)}.${capped?' Capped at your max.':''} Total ${total()}, ${sayPar(toPar())}.`);
 }
 
 /* ---------- voice / text parser ---------- */
@@ -398,7 +401,7 @@ function run(text){
   if(r.cmd==='next')return move(1);
   if(r.cmd==='prev')return move(-1);
   if(r.cmd==='mull')return useMull();
-  if(r.cmd==='sum'){const n=played().length;return say(n?`${n} hole${n>1?'s':''} played. ${total()} strokes, ${sayPar(toPar())}. Mulligans left: ${Math.max(0,round.mullMax-round.mull)}.`:'No scores yet. Say something like: par on 1.')}
+  if(r.cmd==='sum'){const n=played().length;return say(n?`Here’s your scorecard! ${n} hole${n>1?'s':''} played, ${total()} strokes, ${sayPar(toPar())}${toPar()<=0?'. You’re playing great!':'. Keep it up!'} Mulligans left: ${Math.max(0,round.mullMax-round.mull)}.`:'No scores yet. Say something like: par on 1.')}
   if(r.cmd==='?')return say(`I didn’t catch a score in “${text}”. Try “bogey on 5” or “6 on hole 7”.`);
   const i=r.hole!=null?r.hole-1:round.cur;
   if(i<0||i>=round.holes)return say(`This round has ${round.holes} holes. Hole ${r.hole} isn’t one of them.`);
@@ -410,16 +413,16 @@ function run(text){
 }
 function doUndo(){
   if(!undo.length)return say('Nothing to undo.');
-  round=JSON.parse(undo.pop());render();save();say('Undone.');
+  round=JSON.parse(undo.pop());render();save();say('Undone! No problem.');
 }
 function move(d){
   const n=Math.max(0,Math.min(round.holes-1,round.cur+d));
   if(n===round.cur)return say(d>0?'That’s the last hole.':'That’s the first hole.');
-  change(()=>round.cur=n);say(`Hole ${n+1}, par ${round.par[n]}.`);
+  change(()=>round.cur=n);say(n===round.holes-1?`Last hole! Hole ${n+1}, par ${round.par[n]}. Finish strong!`:`On to hole ${n+1}! Par ${round.par[n]}.`);
 }
 function useMull(){
   if(round.mull>=round.mullMax)return say('No mulligans left this round.');
-  change(()=>round.mull++);say(`Mulligan used. ${round.mullMax-round.mull} left.`);
+  change(()=>round.mull++);say(`Mulligan! Fresh start! ${round.mullMax-round.mull} left.`);
 }
 
 /* ---------- rendering: play ---------- */
@@ -476,7 +479,7 @@ function startRound(course,courseId){
   const keep={cap:round.cap,mullMax:round.mullMax,holes:round.holes};
   round=Object.assign(mkRound(keep.holes,course,courseId),{cap:keep.cap,mullMax:keep.mullMax});
   undo=[];render();save();
-  say(course?`New round at ${course}. Hole 1, par 4.`:'New round. Hole 1, par 4.');
+  say(course?`Let’s play golf! New round at ${course}. Hole 1, par 4.`:'Let’s play golf! New round. Hole 1, par 4.');
 }
 try{readAloud=localStorage.getItem('fa-read')!=='0';$('s-read').checked=readAloud}catch{}
 
@@ -538,7 +541,7 @@ $('cform').onsubmit=async e=>{
   const doc={id,name:$('f-name').value.trim(),city:$('f-city').value.trim(),notes:$('f-notes').value.trim(),feats,updated:Date.now(),osm:formExtra.osm||'',lat:formExtra.lat,lon:formExtra.lon};
   if(!doc.name)return;
   const k=courses.findIndex(c=>c.id===id);k>=0?courses[k]=doc:courses.push(doc);
-  $('cform').hidden=true;renderCourses();say(`Saved ${doc.name}.`);
+  $('cform').hidden=true;renderCourses();say(`Saved ${doc.name}! Thanks for helping other players.`);
   if(db)try{await db.doc('courses/'+id).set(doc)}catch{status('Couldn’t save that course to the shared list.')}
 };
 $('f-del').onclick=async()=>{
@@ -605,7 +608,7 @@ function autoNear(){
 }
 
 /* ---------- water & snack reminders ---------- */
-const REM={water:{every:20,last:Date.now(),msg:'Time for a drink of water.'},snack:{every:0,last:Date.now(),msg:'Time for a snack to keep your energy up.'}};
+const REM={water:{every:20,last:Date.now(),msg:'Water break! Grab a drink and stay fresh!'},snack:{every:0,last:Date.now(),msg:'Snack time! Fuel up and keep crushing it!'}};
 try{const r=JSON.parse(localStorage.getItem('fa-remind')||'{}');for(const k in REM)if(r[k]&&Number.isFinite(+r[k].every))REM[k].every=+r[k].every}catch{}
 const saveRem=()=>{try{localStorage.setItem('fa-remind',JSON.stringify({water:{every:REM.water.every},snack:{every:REM.snack.every}}))}catch{}};
 const mins=m=>m<60?m+' minutes':m%60===0?m/60+(m===60?' hour':' hours'):m%60===30?Math.floor(m/60)+'½ hours':Math.floor(m/60)+(m<120?' hour ':' hours ')+m%60+' minutes';
@@ -615,7 +618,7 @@ function remNext(){
 }
 function remind(k){
   $('rem-text').textContent=REM[k].msg;$('rem-toast').hidden=false;
-  if(tts&&readAloud)tts.speak(REM[k].msg).catch(()=>{});else $('live').textContent=REM[k].msg;
+  if(tts&&readAloud)talk(REM[k].msg).catch(()=>{});else $('live').textContent=REM[k].msg;
   try{navigator.vibrate?.([200,100,200])}catch{}
 }
 function remTick(){const now=Date.now();for(const k in REM){const r=REM[k];if(r.every&&now-r.last>=r.every*60000){r.last=now;remind(k)}}if(!$('rem-panel').hidden)remNext()}
