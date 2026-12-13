@@ -366,7 +366,7 @@ function setScore(i,s,spoken){
   s=Math.max(1,Math.min(20,s));
   if(s>capFor(p)){s=capFor(p);capped=true}
   change(()=>{round.strokes[i]=s;if(spoken&&i===round.cur&&i<round.holes-1)round.cur++});
-  say(`${spoken?CHEER(s,p)+' ':''}Hole ${i+1}: ${s} stroke${s>1?'s':''}${spoken?'':', '+nameOf(s,p)}.${capped?' Capped at your max.':''} Total ${total()}, ${sayPar(toPar())}.`);
+  say(`${CHEER(s,p)} Hole ${i+1}: ${s} stroke${s>1?'s':''}${s>1&&s-p>=2?', '+nameOf(s,p):''}.${capped?' Capped at your max.':''} Total ${total()}, ${sayPar(toPar())}.`);
 }
 
 /* ---------- voice / text parser ---------- */
