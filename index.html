@@ -322,7 +322,8 @@ const capFor=p=>({p2:p+2,p3:p+3,dbl:p*2})[round.cap]||99;
 /* ---------- speaking ---------- */
 function say(msg){
   $('said').textContent=msg;$('live').textContent=msg;
-  if(tts&&readAloud)tts.speak(msg).catch(()=>{});
+  // Some voices spell out “par” as P-A-R, so the spoken version uses “parr” (sounds the same). The screen still shows “par”.
+  if(tts&&readAloud)tts.speak(msg.replace(/\bpar\b/gi,'parr')).catch(()=>{});
 }
 
 /* ---------- saving ---------- */
