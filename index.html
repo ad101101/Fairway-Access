@@ -32,6 +32,14 @@ header .wrap{display:flex;align-items:center;gap:16px;padding-block:18px 0;flex-
 header h1{font-size:clamp(32px,6vw,48px)}
 header p{margin:4px 0 0;color:#cfe6d6}
 header svg{margin-inline-start:auto;width:150px;height:auto}
+/* Phones: shorter header so the hole and the + and - buttons show without scrolling */
+@media(max-width:600px){
+  header .wrap{padding-block:10px 0;gap:6px 12px}
+  header h1{font-size:28px}
+  header p{font-size:14px}
+  header svg{width:64px;margin-block:-4px}
+}
+@media(max-width:600px) and (max-height:720px){header svg,header p{display:none}header .wrap{padding-top:8px}}
 nav{display:flex;gap:8px;width:100%;margin-top:14px}
 nav a{flex:1;text-align:center;padding:14px 8px;font-weight:700;font-size:19px;color:#fff;text-decoration:none;border-radius:14px 14px 0 0}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
@@ -288,6 +296,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   .side button{border-radius:12px;border:0;box-shadow:none;padding:8px 4px;min-height:56px}
   .side button{max-width:none}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   #rem-panel{bottom:84px!important;top:auto!important;transform:none!important}
   #rules-panel,#drills-panel{bottom:84px}
 }
@@ -796,7 +805,7 @@ function renderNear(){
     const A=n.access||{},acc=[['wheelchairAccessibleParking','accessible parking'],['wheelchairAccessibleEntrance','accessible entrance'],['wheelchairAccessibleRestroom','accessible restroom'],['wheelchairAccessibleSeating','accessible seating']].filter(([k])=>A[k]===true).map(([,l])=>'✓ '+l);
     return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
     `${n.closed?`<p class="gacc"><b>Google Maps says it’s closed for now.</b></p>`:''}${acc.length?`<p class="gacc">Google Maps lists: ${acc.join(' · ')}</p>`:''}${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
-    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button><a href="${esc(dir)}" target="_blank" rel="noopener" style="align-self:center;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
+    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button><a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
 }
 function renderCourses(){
   renderNear();
