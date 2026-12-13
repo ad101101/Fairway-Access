@@ -90,6 +90,12 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 .sum b{display:block;font-size:30px;line-height:1.1}
 .sum span{font-size:14px;color:var(--mute)}
 .sum button{margin-top:6px;min-height:40px;font-size:15px}
+.sum .mrow{display:flex;gap:6px;flex-wrap:wrap}
+#mullf{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px;background:var(--card);border:2px solid var(--green);border-radius:14px;padding:14px}
+#mullf label{display:grid;gap:4px;font-weight:700;flex:1 1 180px}
+#mullf .step{display:flex;gap:6px;align-items:center}
+#mullf .step button{min-width:48px;padding:0;font-size:24px}
+#mullf .step input{width:90px;text-align:center;font-size:22px;font-weight:700}
 .card{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:16px}
 .card button{min-height:70px;padding:4px;display:grid;line-height:1.15;font-weight:400;font-size:14px;border-color:var(--line)}
 .card button b{font-size:22px}
@@ -144,6 +150,13 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </div>
 
   <div class="sum" id="sum"></div>
+  <form id="mullf" novalidate hidden>
+    <label for="mulln">How many mulligans this round?
+      <span class="step"><button type="button" id="mulldn" aria-label="One fewer mulligan">−</button><input id="mulln" type="number" inputmode="numeric" min="0" max="18" step="1"><button type="button" id="mullup" aria-label="One more mulligan">+</button></span>
+    </label>
+    <button class="pri" type="submit">Save</button>
+    <button type="button" id="mullx">Cancel</button>
+  </form>
   <div class="card" id="card" aria-label="Scorecard, all holes"></div>
 
   <details>
@@ -151,7 +164,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div class="set">
       <label>Holes<select id="s-holes"><option value="9">9 holes</option><option value="18">18 holes</option></select></label>
       <label>Max strokes per hole<select id="s-cap"><option value="off">No limit</option><option value="p2">Par + 2</option><option value="p3">Par + 3</option><option value="dbl">Double par</option></select></label>
-      <label>Mulligans allowed<select id="s-mull"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>9</option></select></label>
+      <label>Mulligans allowed<input id="s-mull" type="number" inputmode="numeric" min="0" max="18" step="1"></label>
       <label class="chk"><input type="checkbox" id="s-read" checked> Read scores out loud</label>
     </div>
   </details>
@@ -419,7 +432,7 @@ function render(){
   $('vs').textContent=s==null?'Not scored yet':nameOf(s,p).replace(/^./,c=>c.toUpperCase());
   $('prev').disabled=i===0;$('next').disabled=i===round.holes-1;
   const n=played().length;
-  $('sum').innerHTML=`<div><b>${total()}</b><span>Strokes</span></div><div><b>${n?fmtPar(toPar()):'–'}</b><span>To par</span></div><div><b>${n}/${round.holes}</b><span>Holes played</span></div><div><b>${round.mull}/${round.mullMax}</b><span>Mulligans used</span><br><button id="mullb">Use one</button></div>`;
+  $('sum').innerHTML=`<div><b>${total()}</b><span>Strokes</span></div><div><b>${n?fmtPar(toPar()):'–'}</b><span>To par</span></div><div><b>${n}/${round.holes}</b><span>Holes played</span></div><div><b>${round.mull}/${round.mullMax}</b><span>Mulligans used</span><div class="mrow"><button id="mullb">Use one</button><button id="mulle" aria-label="Edit how many mulligans">Edit</button></div></div>`;
   $('card').innerHTML=round.strokes.map((v,k)=>{const d=v==null?null:v-round.par[k];return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${round.par[k]}, ${v==null?'not scored':v+' strokes'}"><span>Hole ${k+1} · P${round.par[k]}</span><b>${v??'–'}</b></button>`}).join('');
   $('s-holes').value=round.holes;$('s-cap').value=round.cap;$('s-mull').value=round.mullMax;
   renderHist();
@@ -437,11 +450,22 @@ $('sm').onclick=()=>{const i=round.cur,s=round.strokes[i];if(s==null)return say(
 $('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);
 $('parp').onclick=()=>{if(round.par[round.cur]<6){change(()=>round.par[round.cur]++);say('Par '+round.par[round.cur])}};
 $('parm').onclick=()=>{if(round.par[round.cur]>3){change(()=>round.par[round.cur]--);say('Par '+round.par[round.cur])}};
-$('sum').onclick=e=>{if(e.target.id==='mullb')useMull()};
+$('sum').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='mullb')useMull();if(b.id==='mulle')openMull()};
+function openMull(){$('mulln').value=round.mullMax;$('mullf').hidden=false;$('mulln').focus();$('mulln').select()}
+function setMull(v){
+  const n=Math.max(0,Math.min(18,Math.round(+v)));if(!Number.isFinite(n))return;
+  change(()=>{round.mullMax=n;if(round.mull>n)round.mull=n});
+  say(`${Math.round(+v)>18?'The most is 18. ':''}${n} mulligan${n===1?'':'s'} this round. ${Math.max(0,n-round.mull)} left.`);
+}
+const bump=d=>{$('mulln').value=Math.max(0,Math.min(18,(+$('mulln').value||0)+d))};
+$('mullup').onclick=()=>bump(1);$('mulldn').onclick=()=>bump(-1);
+$('mullf').onsubmit=e=>{e.preventDefault();const v=$('mulln').value.trim();if(v==='')return $('mulln').focus();setMull(v);$('mullf').hidden=true};
+$('mullx').onclick=()=>{$('mullf').hidden=true};
+$('mullf').onkeydown=e=>{if(e.key==='Escape')$('mullf').hidden=true};
 $('card').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=+b.dataset.h;change(()=>round.cur=k);say(`Hole ${k+1}, par ${round.par[k]}.`)};
 $('typed').onsubmit=e=>{e.preventDefault();const v=$('cmd').value.trim();if(v){run(v);$('cmd').value=''}};
 $('s-cap').onchange=e=>change(()=>round.cap=e.target.value);
-$('s-mull').onchange=e=>change(()=>round.mullMax=+e.target.value);
+$('s-mull').onchange=e=>{if(e.target.value.trim()!=='')setMull(e.target.value)};
 $('s-read').onchange=e=>{readAloud=e.target.checked;try{localStorage.setItem('fa-read',readAloud?'1':'0')}catch{}};
 $('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);round=r})};
 $('newr').onclick=()=>startRound(round.course,round.courseId);

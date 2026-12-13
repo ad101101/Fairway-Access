@@ -49,7 +49,7 @@ It does two things:
 
 ### Adaptive rules
 - **Max strokes per hole**: cap each hole at par + 2, par + 3 or double par, so one tough hole doesn't ruin the round
-- **Mulligans**: choose how many do-overs each round gets (0 to 9)
+- **Mulligans**: tap **Edit** next to *Mulligans used* and type how many do-overs this round gets (0 to 18), or use the − and + buttons
 - **9 or 18 holes**, and change the par of any hole
 - **Past rounds** are saved, so you can look back at old scores or pick up where you left off
 
