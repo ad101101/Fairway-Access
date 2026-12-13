@@ -124,6 +124,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .chk{display:flex!important;align-items:center;gap:10px;min-height:48px}
 .chk input{width:24px;min-height:24px;height:24px}
 #hist{display:grid;gap:8px;margin-top:8px}
+#hist .hb{display:flex;gap:8px}
+#hist .del{border-color:var(--flag);color:var(--flag)}
+#hist .del.armed{background:var(--flag);color:#fff}
 #hist div{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:10px 12px}
 </style>
 <main>
@@ -656,7 +659,7 @@ function renderHist(){
   const list=rounds.filter(r=>r.id!==round.id).sort((a,b)=>b.started-a.started).slice(0,12);
   if(!list.length){$('hist').innerHTML='<p>No past rounds yet.</p>';return}
   $('hist').innerHTML=list.map(r=>{const pl=r.strokes.map((s,k)=>[s,r.par[k]]).filter(([s])=>s!=null);const t=pl.reduce((a,[s])=>a+s,0),d=pl.reduce((a,[s,p])=>a+s-p,0);
-    return`<div><span><b>${esc(r.course||'No course')}</b> · ${esc(new Date(r.started).toLocaleDateString())} · ${pl.length}/${esc(r.holes)} holes · ${t} strokes (${pl.length?fmtPar(d):'–'})</span><button data-r="${esc(r.id)}">Open</button></div>`}).join('');
+    return`<div><span><b>${esc(r.course||'No course')}</b> · ${esc(new Date(r.started).toLocaleDateString())} · ${pl.length}/${esc(r.holes)} holes · ${t} strokes (${pl.length?fmtPar(d):'–'})</span><span class="hb"><button data-r="${esc(r.id)}" aria-label="Open round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Open</button><button class="del" data-del="${esc(r.id)}" aria-label="Delete round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Delete</button></span></div>`}).join('');
 }
 
 /* ---------- play events ---------- */
@@ -685,7 +688,17 @@ $('s-mull').onchange=e=>{if(e.target.value.trim()!=='')setMull(e.target.value)};
 $('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);round=r})};
 $('newr').onclick=()=>startRound(round.course,round.courseId);
 $('pick').onclick=()=>{location.hash='courses'};
-$('hist').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=rounds.find(x=>x.id===b.dataset.r);if(r){flush();round=JSON.parse(JSON.stringify(r));undo=[];render();say(T.opened(r.course));scrollTo({top:0})}};
+$('hist').onclick=async e=>{
+  const x=e.target.closest('[data-del]');
+  if(x){
+    if(!x.classList.contains('armed')){for(const o of $('hist').querySelectorAll('.armed')){o.classList.remove('armed');o.textContent='Delete'}
+      x.classList.add('armed');x.textContent='Tap again to delete';return}
+    const id=x.dataset.del,r=rounds.find(q=>q.id===id);rounds=rounds.filter(q=>q.id!==id);renderHist();
+    say(`Deleted your round at ${r?.course||'no course'}.`);
+    if(db&&uid)try{await db.doc('data/users/'+uid+'/'+id).delete()}catch{status('Couldn’t delete that round.')}
+    return;
+  }
+  const b=e.target.closest('[data-r]');if(!b)return;const r=rounds.find(x=>x.id===b.dataset.r);if(r){flush();round=JSON.parse(JSON.stringify(r));undo=[];render();say(T.opened(r.course));scrollTo({top:0})}};
 function startRound(course,courseId,quiet){
   if(played().length){round.done=true;flush()}
   const keep={cap:round.cap,mullMax:round.mullMax,holes:round.holes};

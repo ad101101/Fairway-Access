@@ -53,7 +53,7 @@ It does two things:
 - **Max strokes per hole**: cap each hole at par + 2, par + 3 or double par, so one tough hole doesn't ruin the round
 - **Mulligans**: tap **Edit** next to *Mulligans used* and type how many do-overs this round gets (0 to 18), or use the − and + buttons
 - **9 or 18 holes**, and change the par of any hole
-- **Past rounds** are saved, so you can look back at old scores or pick up where you left off
+- **Past rounds** are saved, so you can look back at old scores or pick up where you left off. Tap **Delete** (then tap again to confirm) to remove one
 
 ### Course finder
 - **Courses near you**: open *Find courses* and allow location, and it lists every golf course within 10, 25 or 50 miles, closest first, with the distance, phone number and a **Directions** link. You can also type a town or ZIP code instead
