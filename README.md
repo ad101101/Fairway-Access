@@ -28,18 +28,20 @@ It does two things:
 ## Features
 
 ### Voice scorecard
-- **Say your score**: tap the big microphone button and talk. It understands golf words and plain numbers:
+- **Say your score**: tap the big microphone button once and talk. The mic stops by itself when it hears your score. Tap **How to use the mic** in the app to see this list:
 
   | You say | What happens |
   |---|---|
-  | "bogey on 5" | Hole 5 gets par + 1 |
-  | "6 on hole 7" | Hole 7 gets 6 strokes |
-  | "par" / "birdie" / "eagle" | Scores the hole you're on |
-  | "hole in one" | Scores 1 (congrats!) |
-  | "next hole" / "previous hole" / "go to hole 4" | Moves between holes |
-  | "undo" | Takes back the last change |
-  | "mulligan" | Uses one of your mulligans |
-  | "scorecard" | Reads out your total and how you're doing against par |
+  | "5" | Just say a number to score the hole you're on. The mic stops by itself |
+  | "bogey on 5" | Score a different hole |
+  | "6 on hole 7" | Strokes for a certain hole |
+  | "par" | Also "birdie", "eagle", "bogey" and "double bogey" |
+  | "hole in one" | You aced it! |
+  | "next hole" | Or "previous hole", or "go to hole 4" |
+  | "undo" | Take back the last change |
+  | "scorecard" | Hear your total and score to par |
+  | "mulligan" | Use one of your do-overs |
+  | "putting drills" | Or "chipping drills", or "rules bunker" |
 
 - **Reads it back out loud**: every score is spoken back so you know it's right, without looking at the screen
 - **Mute button**: tap **Voice on / Voice off** at the top to stop or start the voice any time
