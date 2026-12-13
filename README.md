@@ -22,7 +22,7 @@
 
 It does two things:
 
-1. **Keeps score with your voice.** Just say a number, like "5", or say "bogey on 5", and it writes the score down and reads it back to you. Great for golfers with limited hand movement, tremors or low vision, who find tiny scorecard buttons and pencils hard to use.
+1. **Keeps score with your voice.** Tap the mic once and just say a number, like "5", or say "bogey on 5". The mic turns itself off when it hears your score, and it writes the score down and reads it back to you. Great for golfers with limited hand movement, tremors or low vision, who find tiny scorecard buttons and pencils hard to use.
 2. **Finds courses you can actually play.** Save golf courses and check off the access features each one has, like single-rider adaptive carts, paved paths and accessible restrooms, then filter for the ones you need.
 
 ## Features

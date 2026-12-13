@@ -1195,14 +1195,24 @@ const timer=setTimeout(()=>{if(!db){localOnly=true;status('Saving is off here, s
 use('tts').then(t=>{tts=t;if(!t){$('s-read').closest('label').hidden=true;$('mute').hidden=true}});
 use('dictation').then(d=>{
   dict=d;if(!d)return;
-  const mic=$('mic');mic.hidden=false;let busy=false;
-  d.onPartial(({text})=>{$('heard').textContent=text});
-  d.onFinal(({text})=>{if(busy||!text.trim())return;busy=true;$('heard').textContent='“'+text+'”';
-    d.stop().catch(()=>{}).finally(()=>{busy=false;run(text)})});
+  const mic=$('mic');mic.hidden=false;let busy=false,done=false,wait=null,idle=null,last='';
+  const idleStop=ms=>{clearTimeout(idle);idle=setTimeout(()=>{if(!done)d.stop().catch(()=>{})},ms)}; // give up after a quiet spell
+  // Stop listening on its own once we hear something we understand and the player pauses.
+  const understood=t=>{const en=toEnglish(t);
+    if(/^(chip|putting|drills?|rules?)\b/.test(en))return true;
+    const r=parse(en);if(r.cmd==='?')return false;
+    // "bogey on…" or "6 on hole…": wait for the hole number
+    if((r.cmd==='score'||r.cmd==='goto')&&/\b(on|at|hole|number|en|au|el|le|trou|hoyo|sur)\s*$/i.test(t.trim().replace(/[.?!,]+$/,'')))return false;
+    return true};
+  const finish=t=>{if(done||busy||!t.trim())return;done=true;busy=true;clearTimeout(wait);clearTimeout(idle);$('heard').textContent='“'+t+'”';
+    d.stop().catch(()=>{}).finally(()=>{busy=false;run(t)})};
+  d.onPartial(({text})=>{$('heard').textContent=text;last=text;clearTimeout(wait);idleStop(6000);
+    if(!done&&understood(text))wait=setTimeout(()=>{if(last===text)finish(text)},900)});
+  d.onFinal(({text})=>finish(text));
   d.onState(({state})=>{const on=state==='listening';mic.classList.toggle('on',on);$('miclbl').textContent=on?T.ui.listen:T.ui.mic});
   mic.onclick=()=>{
     if(mic.classList.contains('on')){d.stop().catch(()=>{});return}
-    tts?.stop?.();$('heard').textContent='';
+    tts?.stop?.();$('heard').textContent='';done=false;last='';clearTimeout(wait);idleStop(8000);
     d.start().catch(e=>{if(e?.code==='not_granted'||e==='not_granted'){mic.hidden=true;say(T.micOff())}});
   };
 });
