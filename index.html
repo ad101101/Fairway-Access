@@ -299,6 +299,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 <div class="side">
 <button id="rules-btn" aria-haspopup="dialog" aria-controls="rules-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M5 18a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>Rules</button>
 <button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Putting drills</button>
+<button id="chip-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 18c3-10 9-12 13-4" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.5 2.5"/><circle cx="18.5" cy="17" r="2.3" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Chipping drills</button>
 <button id="rem-btn" aria-haspopup="dialog" aria-controls="rem-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.4 16.2A2 2 0 0 1 13.6 21h-3.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8l-.7 8.5a1 1 0 0 1-1 .9H9.7a1 1 0 0 1-1-.9z" fill="currentColor"/></svg>Reminders</button>
 </div>
 <div id="rem-panel" role="dialog" aria-labelledby="rem-h" hidden>
@@ -314,7 +315,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 <style>
 #rules-panel,#drills-panel{position:fixed;inset:12px 12px 12px auto;z-index:22;width:min(600px,calc(100vw - 24px));background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:10px;box-shadow:0 10px 40px #0004}
 #rules-panel[hidden],#drills-panel[hidden]{display:none}
-#drills-panel{grid-template-rows:auto auto auto minmax(0,1fr) auto}
+#drills-panel{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
+#drill-mode{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--green);border-radius:14px;overflow:hidden}
+#drill-mode button{border:0;border-radius:0;min-height:44px}
+#drill-mode button[aria-pressed=true]{background:var(--green);color:#fff}
 #rules-panel .top,#drills-panel .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #rules-panel h2,#drills-panel h2{font-size:24px}
 #rules-cats,#drills-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
@@ -350,10 +354,11 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 </div>
 <div id="drills-panel" role="dialog" aria-labelledby="drills-h" hidden>
   <div class="top"><h2 id="drills-h">Putting drills</h2><button id="drills-x">Close</button></div>
+  <div id="drill-mode" role="group" aria-label="Kind of drills"><button type="button" data-m="putt" aria-pressed="true">Putting</button><button type="button" data-m="chip" aria-pressed="false">Chipping</button></div>
   <div id="drills-cats" aria-label="Show drills for"></div>
   <p id="drills-count" role="status"></p>
   <div id="drills-list"></div>
-  <p class="src">Each drill has tips for seated players, one-arm players and players with low vision. Use the counter to track makes; your best is saved on this device. Tip: say “drills” into the mic.</p>
+  <p class="src">Each drill has tips for seated players, one-arm players and players with low vision. Use the counter to track how you do; your best streak is saved on this device. Tip: say “putting drills” or “chipping drills” into the mic.</p>
 </div>
 <div id="rem-toast" role="alert" hidden><span id="rem-text"></span><button id="rem-ok">Got it</button></div>
 
@@ -441,7 +446,7 @@ en:{
   remRange:(w,lo,hi,m)=>`${w?'Water':'Snack'} reminders can be every ${lo} to ${hi} minutes, so I set it to ${m}.`,
   micOff:()=>'Voice input is off. You can type scores instead.',
   hello:()=>'Hi! I’ll speak English now.', voiceOn:()=>'Voice is on!',
-  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',ex:'Try: “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard” · “drills”',ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
+  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',ex:'Try: “bogey on 5” · “6 on hole 7” · “par” · “hole in one” · “next hole” · “undo” · “scorecard” · “chipping drills”',ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
 },
 es:{
   cheer:(s,p)=>s===1?'¡Hoyo en uno! ¡Increíble!':s-p<=-2?'¡Águila! ¡Qué hoyo!':s-p===-1?'¡Birdie! ¡Gran golpe!':s===p?'¡Par! ¡Muy sólido!':s-p===1?'Bogey. ¡Tranquilo, el próximo es tuyo!':'Hoyo difícil. ¡Ánimo, sigamos!',
@@ -620,7 +625,8 @@ function parse(raw){
 }
 function run(text){
   const en=toEnglish(text);
-  if(/^(putting )?drills?\b|^(ejercicios|exercices)\b/.test(en))return openDrills();
+  if(/^chip(ping)?( drills?)?\b/.test(en))return openDrills('chip');
+  if(/^(putting )?drills?\b|^(ejercicios|exercices)\b/.test(en))return openDrills('putt');
   {const m=en.match(/^(?:golf )?rules?\b(?: (?:about|for|on))?\s*(.*)$/i);if(m)return openRules(m[1].replace(/[.?!]+$/,''))}
   const r=parse(en);
   if(r.cmd==='undo')return doUndo();
@@ -1007,6 +1013,22 @@ const DRILLS=[
 {k:'hand',c:'aim',n:'One-hand drill',t:'Feel the putter head',set:'From 3 feet, putt with only your lead hand, then only your trail hand.',how:['Hit 5 putts with each hand.','Notice which hand gives you the smoother roll.'],goal:'Make 3 of 5 with each hand.',ad:'Perfect for one-arm golfers: many putt one-handed for good. Rule 25 lets amputees anchor the putter against the body if needed.'},
 {k:'listen',c:'aim',n:'Listen drill',t:'Trust your feel',set:'From 6 to 10 feet, set up and aim normally.',how:['Putt, then close your eyes or look away before the ball stops.','Say where you think it ended (short, long, left, right), then check.'],goal:'Guess right 7 of 10 times.',ad:'Blind golfers: a helper tells you where it stopped. A ball in the cup makes a sound to listen for, and some players put a small clicker or bell near the hole.'},
 ];
+/* ---------- chipping drills (same layout as putting) ---------- */
+const CCATS=[['all','All drills'],['land','Landing & distance'],['contact','Clean contact'],['game','Games']];
+const CHIPS=[
+{k:'c_towel',c:'land',n:'Landing towel',t:'Pick a spot and land it there',set:'Lay a small towel on the green about 3 feet past the edge. Put 10 balls just off the green, 5 to 10 yards from the hole.',how:['Chip so the ball lands on the towel, then rolls to the hole.','Count how many land on the towel.'],goal:'5 of 10 land on the towel.',ad:'Seated: chips are short swings, so you can stay seated; a longer wedge helps if the ball is hard to reach. Low vision: a bright orange or yellow towel is easy to see, and a helper can stand by it and talk so you hear where it is.'},
+{k:'c_three',c:'land',n:'Three-club drill',t:'See how far each club rolls',set:'From one spot, chip with three clubs: a wedge, a 9-iron and a 7-iron. Try to land every ball on the same spot.',how:['Make the same small swing with each club.','Watch the roll: the wedge stops soonest, the 9-iron rolls more, the 7-iron rolls the most.'],goal:'Know which club to pick for a short roll or a long roll.',ad:'Great for a limited swing: a 7-iron gets the same distance with a smaller swing. One-arm: keep the swing short and let the club do the work.'},
+{k:'c_circle',c:'land',n:'Circle chip',t:'Get it close',set:'Make a circle about 6 feet across around a hole with tees, string or a hula hoop. Chip from 10 to 20 yards away.',how:['Chip 10 balls.','Any ball that stops inside the circle counts.'],goal:'6 of 10 in the circle.',ad:'Wheelchair: pick a flat spot on the fringe you can reach. A ball pick-up tool or a club with a ball grabber saves bending to set up balls.'},
+{k:'c_behind',c:'contact',n:'Towel behind the ball',t:'Hit the ball first, not the ground',set:'Lay a towel flat on the grass about 6 inches behind your ball.',how:['Chip without touching the towel on the way down.','If you hit the towel, your club hit the ground too early (a “chunk”).'],goal:'8 of 10 without touching the towel.',ad:'Seated: place the towel where your chair won’t roll over it. Low vision: a helper can tell you if the club brushed the towel.'},
+{k:'c_line',c:'contact',n:'Brush the line',t:'Find the bottom of your swing',set:'Draw a short line on the grass with chalk, or lay a tee flat. Put the ball just in front of it, on the target side.',how:['Make small practice swings that brush the grass just after the line.','Then hit chips the same way.'],goal:'Brush after the line 8 of 10 times.',ad:'Blind: a helper can touch your club head to the line so you feel the spot before you swing. One-arm: hold the club a little lower on the grip for control.'},
+{k:'c_hand',c:'contact',n:'One-hand chip',t:'Smooth, quiet hands',set:'Just off the green, chip with only your lead hand, then only your trail hand.',how:['Hit 5 chips with each hand.','Keep the swing small and let the club fall through the ball.'],goal:'3 of 5 onto the green with each hand.',ad:'Perfect for one-arm golfers. Hold the club lower on the grip for more control. Rule 25 lets amputees anchor the club against the body if needed.'},
+{k:'c_hybrid',c:'contact',n:'Bump-and-run with a hybrid',t:'An easier chip for any swing',set:'Just off the green, use a hybrid or even your putter instead of a wedge. Stand close and use your putting stroke.',how:['The ball hops a little, then rolls like a putt.','Chip 10 balls toward a hole.'],goal:'7 of 10 stop within a putter length of the hole.',ad:'The best chip for players with limited strength or balance, seated players and one-arm players: it’s a putting stroke, so there’s no big swing.'},
+{k:'c_updown',c:'game',n:'Up and down game',t:'Chip, then putt',set:'Put 9 balls in different spots around the green.',how:['From each spot, chip and then putt until the ball is in.','Getting it in with one chip and one putt is called an “up and down”.'],goal:'3 up and downs out of 9. Then try to beat your score.',ad:'Low stamina: use 3 spots instead of 9. A helper can roll balls to you so you don’t have to walk or wheel to each spot.'},
+{k:'c_around',c:'game',n:'Around the green',t:'Practice every kind of chip',set:'Pick 6 spots all around the green: uphill, downhill, short grass and longer grass.',how:['Chip one ball from each spot, going around like a clock.','Score 1 point for every ball that stops within one club length of the hole.'],goal:'4 points out of 6.',ad:'Wheelchair: choose spots you can reach safely and skip steep slopes. Blind: a helper describes each spot (uphill, downhill, how far) before you chip.'},
+];
+let dmode='putt';
+const SETS={putt:{title:'Putting drills',cats:DCATS,list:()=>DRILLS,id:(d,i)=>i,ok:'Made it',yes:'Made it! Nice putt!',no:'Missed. Reset and roll the next one.'},
+            chip:{title:'Chipping drills',cats:CCATS,list:()=>CHIPS,id:d=>d.k,ok:'Got it',yes:'Got it! Nice chip!',no:'Missed. Shake it off and hit the next one.'}};
 // Top-down pictures of each drill on the green (SVG, drawn in code)
 const PIC=(()=>{
   const ball=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#0d1f14" stroke-width="1.5"/>`;
@@ -1014,6 +1036,8 @@ const PIC=(()=>{
   const tee=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#ffd43b" stroke="#7a5b00" stroke-width="1"/>`;
   const go=(x1,y1,x2,y2,c='#fff')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#ah)"/>`;
   const curve=(x1,y1,cx,cy,x2,y2)=>`<path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#ah)"/>`;
+  const towel=(x,y)=>`<rect x="${x}" y="${y}" width="30" height="24" rx="4" fill="#ff9f43" stroke="#fff" stroke-width="1.5"/>`;
+  const G=()=>`<rect x="110" y="6" width="204" height="148" rx="12" fill="#4fb377"/>`+lbl(55,26,'fairway')+lbl(212,26,'green');
   const lbl=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="13" font-weight="700" fill="#fff" stroke="#17603a" stroke-width="3" paint-order="stroke">${t}</text>`;
   const D={
     gate:()=>ball(45,90)+tee(92,76)+tee(92,104)+go(55,90,238,90)+hole(255,90)+lbl(92,128,'gate: 2 tees')+lbl(70,60,'1 ft')+lbl(170,128,'4–6 feet'),
@@ -1027,43 +1051,65 @@ const PIC=(()=>{
     past:()=>ball(40,90)+go(50,90,205,90)+hole(220,90,false)+`<rect x="229" y="62" width="34" height="56" fill="#fff" fill-opacity=".25"/><rect x="263" y="50" width="8" height="80" rx="3" fill="#cfd6d2" stroke="#333" stroke-width="1"/>`+lbl(246,145,'stop here')+lbl(267,42,'club')+lbl(130,125,'10–15 feet'),
     line:()=>`<rect x="30" y="112" width="250" height="7" rx="3" fill="#ff8a1a"/>`+lbl(155,140,'alignment stick points at the hole')+`<rect x="62" y="80" width="12" height="22" rx="3" fill="#2b2b2b"/>`+ball(90,91)+go(100,91,247,91)+hole(262,91)+`<path d="M50 70 h40" stroke="#fff" stroke-width="2" marker-end="url(#ah)" marker-start="url(#ahb)"/>`+lbl(70,62,'back & through'),
     hand:()=>ball(45,60)+go(55,60,230,60)+hole(245,60,false)+lbl(120,46,'lead hand only ×5')+ball(45,120)+go(55,120,230,120)+hole(245,120,false)+lbl(120,106,'trail hand only ×5')+lbl(285,94,'3 ft','end'),
+    c_towel:()=>G()+ball(40,100)+towel(135,88)+lbl(150,132,'towel')+curve(48,94,95,10,145,94)+go(158,100,246,100)+hole(262,100)+lbl(205,122,'rolls'),
+    c_three:()=>{let o=G()+ball(40,95)+curve(48,90,95,15,148,92)+`<circle cx="150" cy="95" r="5" fill="none" stroke="#fff" stroke-width="2"/>`;
+      [[200,62,'wedge'],[240,95,'9-iron'],[285,128,'7-iron']].forEach(([x,y,t])=>{o+=go(156,95,x-8,y)+lbl(x,y+(y<95?-10:y>95?20:-12),t)});return o+lbl(150,122,'land here')},
+    c_circle:()=>G()+`<circle cx="240" cy="90" r="36" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-dasharray="5 5"/>`+hole(240,90,false)+ball(40,95)+curve(48,90,130,0,222,86)+lbl(240,142,'6 ft circle')+lbl(60,140,'10–20 yards'),
+    c_behind:()=>G()+towel(78,78)+lbl(93,128,'towel')+ball(140,90)+go(150,90,262,90)+hole(278,90)+lbl(110,60,'6 in')+lbl(205,115,'hit the ball first'),
+    c_line:()=>G()+`<rect x="128" y="62" width="5" height="56" rx="2" fill="#fff"/>`+ball(148,90)+`<path d="M138 112 l10 0 M140 118 l14 0 M142 124 l10 0" stroke="#d6f5df" stroke-width="2.5" stroke-linecap="round"/>`+lbl(130,52,'chalk line')+lbl(150,144,'brush here')+go(158,90,262,90)+hole(278,90),
+    c_hand:()=>G()+ball(40,60)+curve(48,56,110,10,170,58)+go(176,60,232,60)+hole(248,60,false)+lbl(110,82,'lead hand only ×5')+ball(40,122)+curve(48,118,110,72,170,120)+go(176,122,232,122)+hole(248,122,false)+lbl(110,146,'trail hand only ×5'),
+    c_hybrid:()=>G()+ball(40,90)+curve(48,88,78,62,108,88)+go(112,90,246,90)+hole(262,90)+lbl(78,58,'small hop')+lbl(185,112,'then rolls like a putt')+lbl(55,140,'hybrid or putter'),
+    c_updown:()=>G()+ball(40,95)+curve(48,90,110,10,175,92)+go(180,95,222,95)+`<circle cx="230" cy="95" r="6" fill="#fff" fill-opacity=".6"/>`+go(237,95,258,95,'#ffd43b')+hole(272,95)+lbl(110,60,'1. chip')+lbl(245,125,'2. putt')+lbl(110,142,'from 9 spots'),
+    c_around:()=>{let o=`<ellipse cx="160" cy="80" rx="90" ry="46" fill="#4fb377"/>`+hole(160,90);
+      [[44,80],[92,28],[228,28],[276,80],[228,132],[92,132]].forEach(([x,y],k)=>{o+=ball(x,y)+lbl(x+(x<160?-16:16),y+5,String(k+1))});return o+lbl(160,152,'6 spots around the green')},
     listen:()=>ball(45,90)+curve(55,90,150,60,232,96)+hole(260,88)+`<circle cx="238" cy="104" r="11" fill="none" stroke="#fff" stroke-width="2"/>`+lbl(238,109,'?')+`<path d="M60 52 q12 -10 24 0" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M60 52 q12 8 24 0" stroke="#fff" stroke-width="2.5" fill="none"/>`+lbl(72,40,'eyes closed')+lbl(150,140,'guess: short, long, left or right?')
   };
-  const ALT={gate:'Ball, then a gate of two tees 1 foot ahead, then the hole 4 to 6 feet away.',clock:'Eight balls in a circle around the hole, each 3 feet away.',coin:'Ball rolling toward a coin 3 to 6 feet away.',ladder:'Ball putted to three targets at 10, 20 and 30 feet.',lag:'Five balls putted from far away toward a 3-foot circle around the hole.',past:'Ball putted past the hole, stopping in the zone before a club laid 18 inches behind it.',line:'Alignment stick on the ground pointing at the hole, with the putter moving back and through along it.',hand:'Two rows of 3-foot putts: one row with the lead hand only, one with the trail hand only.',listen:'Ball putted toward the hole with eyes closed, then guessing where it stopped.'};
-  return k=>`<svg class="pic" viewBox="0 0 320 160" role="img" aria-label="Picture: ${ALT[k]}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#fff"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M10 0 L0 5 L10 10z" fill="#fff"/></marker></defs><rect width="320" height="160" rx="14" fill="#3f9e63"/><rect x="6" y="6" width="308" height="148" rx="12" fill="#4fb377"/>${D[k]()}</svg>`;
+  const ALT={gate:'Ball, then a gate of two tees 1 foot ahead, then the hole 4 to 6 feet away.',clock:'Eight balls in a circle around the hole, each 3 feet away.',coin:'Ball rolling toward a coin 3 to 6 feet away.',ladder:'Ball putted to three targets at 10, 20 and 30 feet.',lag:'Five balls putted from far away toward a 3-foot circle around the hole.',past:'Ball putted past the hole, stopping in the zone before a club laid 18 inches behind it.',line:'Alignment stick on the ground pointing at the hole, with the putter moving back and through along it.',hand:'Two rows of 3-foot putts: one row with the lead hand only, one with the trail hand only.',listen:'Ball putted toward the hole with eyes closed, then guessing where it stopped.',
+    c_towel:'Ball chipped from the fairway, landing on a towel just onto the green, then rolling to the hole.',c_three:'Three balls chipped to the same landing spot, rolling different distances: wedge shortest, 9-iron longer, 7-iron longest.',c_circle:'Ball chipped from 10 to 20 yards into a 6-foot circle around the hole.',c_behind:'A towel lies 6 inches behind the ball; the club must hit the ball without touching the towel.',c_line:'Ball just past a chalk line on the grass; the swing brushes the grass after the line.',c_hand:'Two rows of chips: one row with the lead hand only, one with the trail hand only.',c_hybrid:'Ball takes a small hop off a hybrid or putter, then rolls along the green to the hole.',c_updown:'A chip that stops near the hole, then one putt into the hole.',c_around:'Six balls placed all around the edge of the green, chipping to the hole in the middle.'};
+  return k=>`<svg class="pic" viewBox="0 0 320 160" role="img" aria-label="Picture: ${ALT[k]}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#fff"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M10 0 L0 5 L10 10z" fill="#fff"/></marker></defs><rect width="320" height="160" rx="14" fill="#2f7d4c"/><rect x="6" y="6" width="308" height="148" rx="12" fill="${k.startsWith('c_')?'#3a8c55':'#4fb377'}"/>${D[k]()}</svg>`;
 })();
 let dcat='all';
 const tallies=(()=>{try{return JSON.parse(localStorage.getItem('fa-drills')||'{}')}catch{return{}}})();
 const saveTal=()=>{try{localStorage.setItem('fa-drills',JSON.stringify(tallies))}catch{}};
 const tal=i=>tallies[i]=tallies[i]||{made:0,tried:0,best:0};
-$('drills-cats').innerHTML=DCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
 function tallyText(i){const t=tal(i);return`${t.made} / ${t.tried}`}
 function renderDrills(){
-  const list=DRILLS.map((d,i)=>[d,i]).filter(([d])=>dcat==='all'||d.c===dcat);
+  const S=SETS[dmode];
+  $('drills-h').textContent=S.title;
+  for(const b of $('drill-mode').children)b.setAttribute('aria-pressed',b.dataset.m===dmode);
+  $('drills-cats').innerHTML=S.cats.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${k===dcat}">${l}</button>`).join('');
+  const list=S.list().map((d,i)=>[d,S.id(d,i)]).filter(([d])=>dcat==='all'||d.c===dcat);
   $('drills-count').textContent=`${list.length} drills`;
   $('drills-list').innerHTML=list.map(([d,i])=>`<details><summary><span>${d.n}</span><small>${d.t}</small></summary>
     ${PIC(d.k)}<h4>Set up</h4><p>${d.set}</p><h4>How</h4><ul>${d.how.map(x=>`<li>${x}</li>`).join('')}</ul>
     <h4>Goal</h4><p>${d.goal}</p><div class="adapt"><b>Adaptive tips:</b> ${d.ad}</div>
     <div class="tally" aria-label="${d.n} counter"><span>Made / tried:</span><output id="tal-${i}" aria-live="polite">${tallyText(i)}</output>
-      <button type="button" class="pri" data-make="${i}">Made it</button><button type="button" data-miss="${i}">Missed</button><button type="button" data-reset="${i}">Reset</button>
+      <button type="button" class="pri" data-make="${i}">${S.ok}</button><button type="button" data-miss="${i}">Missed</button><button type="button" data-reset="${i}">Reset</button>
       <small id="best-${i}">${tal(i).best?'Best streak: '+tal(i).best:''}</small></div>
     <button type="button" data-dsay="${i}">Read out loud</button></details>`).join('');
 }
-function openDrills(){
-  $('rules-panel').hidden=true;$('rem-panel').hidden=true;$('drills-panel').hidden=false;$('drills-btn').setAttribute('aria-expanded','true');
+let drillFrom='drills-btn';
+function openDrills(m='putt'){
+  if(m!==dmode){dmode=m;dcat='all'}
+  drillFrom=m==='chip'?'chip-btn':'drills-btn';
+  $('rules-panel').hidden=true;$('rem-panel').hidden=true;$('drills-panel').hidden=false;
+  $('drills-btn').setAttribute('aria-expanded',m==='putt');$('chip-btn').setAttribute('aria-expanded',m==='chip');
   renderDrills();$('drills-x').focus();
 }
-const closeDrills=()=>{$('drills-panel').hidden=true;$('drills-btn').setAttribute('aria-expanded','false');$('drills-btn').focus()};
-$('drills-btn').onclick=()=>$('drills-panel').hidden?openDrills():closeDrills();
+const closeDrills=()=>{$('drills-panel').hidden=true;$('drills-btn').setAttribute('aria-expanded','false');$('chip-btn').setAttribute('aria-expanded','false');$(drillFrom).focus()};
+$('drills-btn').onclick=()=>!$('drills-panel').hidden&&dmode==='putt'?closeDrills():openDrills('putt');
+$('chip-btn').onclick=()=>!$('drills-panel').hidden&&dmode==='chip'?closeDrills():openDrills('chip');
+$('drill-mode').onclick=e=>{const b=e.target.closest('[data-m]');if(b)openDrills(b.dataset.m)};
 $('drills-x').onclick=closeDrills;
 $('drills-panel').onkeydown=e=>{if(e.key==='Escape')closeDrills()};
 $('drills-cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;dcat=b.dataset.c;for(const x of $('drills-cats').children)x.setAttribute('aria-pressed',x===b);renderDrills()};
 $('drills-list').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.dsay){const x=DRILLS[+d.dsay];say(`${x.n}. ${x.set} ${x.how.join(' ')} Goal: ${x.goal} ${x.ad}`);return}
-  const i=+(d.make??d.miss??d.reset);if(Number.isNaN(i))return;const t=tal(i);
-  if(d.make!=null){t.made++;t.tried++;t.run=(t.run||0)+1;if(t.run>t.best){t.best=t.run}say(t.run>=3?`${t.run} in a row! You’re on fire!`:'Made it! Nice putt!')}
-  if(d.miss!=null){t.tried++;t.run=0;say('Missed. Reset and roll the next one.')}
+  const S=SETS[dmode],byId=id=>S.list().find((x,i)=>String(S.id(x,i))===String(id));
+  if(d.dsay){const x=byId(d.dsay);say(`${x.n}. ${x.set} ${x.how.join(' ')} Goal: ${x.goal} ${x.ad}`);return}
+  const i=d.make??d.miss??d.reset;if(i==null)return;const t=tal(i);
+  if(d.make!=null){t.made++;t.tried++;t.run=(t.run||0)+1;if(t.run>t.best){t.best=t.run}say(t.run>=3?`${t.run} in a row! You’re on fire!`:S.yes)}
+  if(d.miss!=null){t.tried++;t.run=0;say(S.no)}
   if(d.reset!=null){t.made=0;t.tried=0;t.run=0}
   saveTal();$('tal-'+i).textContent=tallyText(i);$('best-'+i).textContent=t.best?'Best streak: '+t.best:'';
 };

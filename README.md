@@ -73,6 +73,7 @@ It does two things:
 ### Built to be accessible
 - **Rules of golf**: tap the **Rules** button on the side to read and search plain-language summaries of the rules, including Rule 25, the official rules for players who are blind, amputees, use wheelchairs, canes or crutches, or have intellectual disabilities. Each rule can be read out loud, or just say “rules bunker” into the mic
 - **Putting drills**: tap **Putting drills** on the side (or say “drills”) for 9 drills, like the gate, clock, ladder and lag circle drills, each with a picture of the setup, set-up steps, a goal, and tips for seated, one-arm, blind and low-vision players. Tap **Made it** or **Missed** to count your putts; your best streak is saved
+- **Chipping drills**: tap **Chipping drills** (or say “chipping drills”) for 9 more drills in the same style, like the landing towel, three-club, towel-behind-the-ball and up-and-down drills, each with a picture showing the fairway and green, adaptive tips and a counter. Switch between putting and chipping at the top of the drills panel
 - **Water and snack reminders**: tap the **Reminders** button on the side of the screen and choose how often to be reminded to drink water (every 15 minutes to 1 hour) and eat a snack (every 45 minutes to 3 hours), or pick *Custom…* and type any number of minutes. Reminders pop up and are read out loud while the app is open
 
 - **Atkinson Hyperlegible** font, designed by the Braille Institute to be easy to read for people with low vision
