@@ -356,8 +356,15 @@ if(!window.claude){
     doc:p=>{const i=p.lastIndexOf('/'),c=p.slice(0,i),id=p.slice(i+1);
       return{async set(v){const m=get(c);m[id]=v;put(c,m);fire(c)},async delete(){const m=get(c);delete m[id];put(c,m);fire(c)}}}
   };
+  // Pick a female voice: devices don't say a voice's gender, so we go by well-known voice names.
+  const FEM=/female|samantha|ava|allison|susan|victoria|karen|moira|tessa|fiona|serena|zoe|nicky|kate|joelle|aria|jenny|zira|michelle|sonia|libby|natasha|emma|google us english|google uk english female|monica|m[oó]nica|paulina|marisol|helena|laura|elvira|dalia|sabina|elena|google espa|amelie|am[ée]lie|audrey|aur[ée]lie|marie|hortense|julie|denise|google fran/i;
+  const MALE=/\bmale\b|daniel|alex\b|fred|thomas|david|mark|james|guy|ryan|george|aaron|rishi|jorge|diego|juan|carlos|pablo|alvaro|henri|paul\b|nicolas|eddy|reed|rocko|grandpa|ralph|albert/i;
+  const pickVoice=code=>{const all=speechSynthesis.getVoices(),pre=code.slice(0,2);
+    const score=v=>(FEM.test(v.name)?20:0)-(MALE.test(v.name)?40:0)+(/premium|enhanced|natural|neural|online/i.test(v.name)?5:0)+(v.lang.replace('_','-')===code?3:0);
+    return all.filter(v=>v.lang.toLowerCase().startsWith(pre)).sort((a,b)=>score(b)-score(a))[0]||null};
+  if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>{})}
   const tts='speechSynthesis' in window?{
-    speak:(t,o={})=>new Promise((ok,no)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(o.language){u.lang=window.__faSR?.()||o.language;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(o.language));if(v)u.voice=v}u.pitch=1.2;u.rate=Math.min(1.5,(o.rate||1)*1.02);u.onend=ok;u.onerror=no;speechSynthesis.speak(u)}),
+    speak:(t,o={})=>new Promise((ok,no)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const code=window.__faSR?.()||'en-US';u.lang=code;const v=pickVoice(code);if(v)u.voice=v;u.pitch=v&&FEM.test(v.name)?1.1:1.3;u.rate=Math.min(1.5,(o.rate||1)*1.02);u.onend=ok;u.onerror=no;speechSynthesis.speak(u)}),
     stop:()=>speechSynthesis.cancel()}:null;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   let rec=null,onP,onF,onS;
