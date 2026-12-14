@@ -315,10 +315,11 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <h3 id="acc-h">Accessible courses</h3>
   <p style="margin:4px 0 0">Real golf courses whose own website, city or a news story says they have each feature. Tap a feature to see them. Things change, so <b>call the course before you go</b>; adaptive carts usually need a reservation a day or two ahead.</p>
   <div id="acc"></div>
-  <h3 id="rated-h">Courses rated by you</h3>
+  <h3 id="rated-h">My accessibility ratings</h3>
+  <p id="rated-note" style="margin:4px 0 0;display:flex;gap:8px;align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;margin-top:3px"><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Courses you’ve rated for wheelchair and mobility access. <b>Private: only you can see these.</b> They’re saved on this device, not shared with anyone.</span></p>
   <div class="tools">
-    <label class="sr" for="q">Search courses</label>
-    <input id="q" placeholder="Search by name or city" autocomplete="off">
+    <label class="sr" for="q">Search my ratings</label>
+    <input id="q" placeholder="Search my ratings" autocomplete="off">
     <button class="pri" id="addc">Add a course</button>
   </div>
   <div class="chips" id="chips" aria-label="Only show courses with"></div>
@@ -890,6 +891,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.funfav){const f=favs[+b.dataset.funfav];if(f)toggleFav(f.key)}
 });
 renderFavs();
+if(!window.claude?.local)$('rated-note').querySelector('span').innerHTML='Courses you’ve rated for wheelchair and mobility access. <b>Only you can see these</b>, unless you share this app with someone.';
 $('favs-btn').onclick=()=>{const open=$('favs').hidden;$('favs').hidden=!open;$('favs-btn').setAttribute('aria-expanded',open)};
 
 /* ---------- accessible courses (researched Dec 2026, each with its public source) ---------- */
@@ -927,7 +929,7 @@ function renderAcc(){
   $('acc').innerHTML=FEATS.map(([k,l])=>{const list=ACC.filter(c=>c.f.includes(k));
     return`<details><summary>${l}<small>${list.length?list.length+' '+(list.length===1?'course':'courses'):'none found yet'}</small></summary>${list.length?`<ul>${list.map(c=>{const i=ACC.indexOf(c);
       return`<li><b>${esc(c.n)}</b><span class="where">${esc(c.w)}</span><span>${esc(c.note)}</span><span class="tags">Has: ${c.f.map(x=>FEATS.find(f=>f[0]===x)[1].toLowerCase()).join(' · ')}</span>
-      <div class="row"><button class="pri" data-aplay="${i}">Play here</button>${favBtn('acc-'+i,{name:c.n,w:c.w,id:'acc-'+i})}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.n+' '+c.w)}" target="_blank" rel="noopener">Directions<span class="sr"> to ${esc(c.n)}</span></a><a href="${esc(c.src)}" target="_blank" rel="noopener">Source<span class="sr"> for ${esc(c.n)}</span></a></div></li>`}).join('')}</ul>`:`<p style="margin:4px 0 12px">We haven’t found a course with a public source for this yet. Played one that has it? Add it under “Courses rated by you”.</p>`}</details>`}).join('');
+      <div class="row"><button class="pri" data-aplay="${i}">Play here</button>${favBtn('acc-'+i,{name:c.n,w:c.w,id:'acc-'+i})}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.n+' '+c.w)}" target="_blank" rel="noopener">Directions<span class="sr"> to ${esc(c.n)}</span></a><a href="${esc(c.src)}" target="_blank" rel="noopener">Source<span class="sr"> for ${esc(c.n)}</span></a></div></li>`}).join('')}</ul>`:`<p style="margin:4px 0 12px">We haven’t found a course with a public source for this yet. Played one that has it? Add it under “My accessibility ratings”.</p>`}</details>`}).join('');
 }
 renderAcc();
 $('acc').onclick=e=>{const b=e.target.closest('[data-aplay]');if(!b)return;const c=ACC[+b.dataset.aplay];playCourse({name:c.n,id:'acc-'+(+b.dataset.aplay),w:c.w})};
