@@ -275,15 +275,15 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       </div>
     </div>
     <form id="townf">
-      <label class="sr" for="town">Golf course name, town or ZIP code</label>
-      <input id="town" placeholder="Type any golf course, town or ZIP code" autocomplete="off">
+      <label class="sr" for="town">Name of the golf course</label>
+      <input id="town" placeholder="Type the name of the golf course" autocomplete="off">
       <button type="submit">Search</button>
     </form>
     <p id="near-msg" role="status">Tap “Use my location” to see golf courses around you.</p>
     <div id="nlist" class="clist"></div>
     <p style="margin:0;font-size:14px;color:var(--mute)">Courses come from Google Maps and OpenStreetMap. Access ratings come from other players, so call ahead to confirm before you go.</p>
   </div>
-  <h3 id="rated-h">Courses rated by players</h3>
+  <h3 id="rated-h">Courses rated by you</h3>
   <div class="tools">
     <label class="sr" for="q">Search courses</label>
     <input id="q" placeholder="Search by name or city" autocomplete="off">
@@ -475,7 +475,7 @@ en:{
   noneNear:mi=>`No golf courses found within ${mi} miles. Try a bigger distance.`,
   busy:()=>'The course map is busy right now. Wait a minute, then tap “Use my location” again.',
   found:(n,q)=>`Found ${n} golf ${pl(n,'course','courses')} for “${q}”. Tap Play here to load its scorecard!`,
-  notFound:q=>`Couldn’t find “${q}”. Try the full course name, or a city and state like Cupertino, CA.`,
+  notFound:q=>`Couldn’t find “${q}”. Try the full name of the golf course, like Pebble Beach Golf Links.`,
   water:()=>'Water break! Grab a drink and stay fresh!', snack:()=>'Snack time! Fuel up and keep crushing it!',
   remSet:(w,m)=>`${w?'Water':'Snack'} reminder every ${m}.`, remOff:w=>`${w?'Water':'Snack'} reminder off.`,
   mins:m=>m<60?m+' minutes':m%60===0?m/60+(m===60?' hour':' hours'):m%60===30?Math.floor(m/60)+'½ hours':Math.floor(m/60)+(m<120?' hour ':' hours ')+m%60+' minutes',
@@ -513,7 +513,7 @@ es:{
   noneNear:mi=>`No encontré campos de golf a menos de ${mi} millas. Prueba una distancia mayor.`,
   busy:()=>'El mapa de campos está ocupado. Espera un minuto y vuelve a tocar “Use my location”.',
   found:(n,q)=>`Encontré ${n} ${pl(n,'campo','campos')} de golf para “${q}”. ¡Toca Play here para cargar su tarjeta!`,
-  notFound:q=>`No encontré “${q}”. Prueba el nombre completo del campo, o una ciudad.`,
+  notFound:q=>`No encontré “${q}”. Prueba el nombre completo del campo de golf.`,
   water:()=>'¡Hora de tomar agua! ¡Bebe algo y mantente fresco!', snack:()=>'¡Hora del snack! ¡Recarga energía y sigue con todo!',
   remSet:(w,m)=>`Recordatorio de ${w?'agua':'snack'} cada ${m}.`, remOff:w=>`Recordatorio de ${w?'agua':'snack'} apagado.`,
   mins:m=>m<60?m+' minutos':m%60===0?m/60+(m===60?' hora':' horas'):Math.floor(m/60)+(m<120?' hora y ':' horas y ')+m%60+' minutos',
@@ -551,7 +551,7 @@ fr:{
   noneNear:mi=>`Aucun parcours de golf à moins de ${mi} miles. Essaie une plus grande distance.`,
   busy:()=>'La carte des parcours est occupée. Attends une minute, puis touche à nouveau « Use my location ».',
   found:(n,q)=>`J’ai trouvé ${n} parcours de golf pour « ${q} ». Touche Play here pour charger sa carte !`,
-  notFound:q=>`Je n’ai pas trouvé « ${q} ». Essaie le nom complet du parcours, ou une ville.`,
+  notFound:q=>`Je n’ai pas trouvé « ${q} ». Essaie le nom complet du parcours de golf.`,
   water:()=>'Pause eau ! Bois un coup et reste en forme !', snack:()=>'C’est l’heure du goûter ! Recharge tes batteries !',
   remSet:(w,m)=>`Rappel ${w?'eau':'goûter'} toutes les ${m}.`, remOff:w=>`Rappel ${w?'eau':'goûter'} désactivé.`,
   mins:m=>m<60?m+' minutes':m%60===0?(m===60?'heure':m/60+' heures'):Math.floor(m/60)+' h '+m%60,
@@ -882,19 +882,22 @@ function dist(a,b,c,d){const r=x=>x*Math.PI/180,R=3958.8;const h=Math.sin(r(c-a)
 function nearMsg(t,speak){$('near-msg').textContent=t;if(speak)say(t)}
 function offline(){$('near-msg').innerHTML=`Finding courses near you works on the <a href="${SITE}" target="_blank" rel="noopener">Fairway Access website</a>. Open it there, or search the rated list below.`}
 // Several copies of the OpenStreetMap search; if one is busy or down, try the next.
-const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 async function overpass(q){
-  let last='';
+  // A busy server can answer "OK" with zero results (or an error note), so an empty answer
+  // means "try the next server". Only if every server says empty do we believe it.
+  let last='',empty=null;
   for(const u of OVERPASS){
     const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
     try{
       const r=await fetch(u+'?data='+encodeURIComponent(q),{signal:ac.signal});
-      if(r.ok){const j=await r.json();if(Array.isArray(j.elements))return j;last='bad answer from '+u}
+      if(r.ok){const j=await r.json();if(Array.isArray(j.elements)){if(j.elements.length&&!j.remark)return j;empty=j;last='empty answer from '+u+(j.remark?' ('+String(j.remark).slice(0,80)+')':'')}else last='bad answer from '+u}
       else last=r.status+' from '+u;
     }catch(e){last=(e.name==='AbortError'?'timed out: ':'could not reach: ')+u}
     finally{clearTimeout(t)}
     console.warn('Course search:',last);
   }
+  if(empty)return{elements:[]};
   throw new Error(last);
 }
 // Google Maps search goes through our own small server (worker/), which hides the key and stops
@@ -936,11 +939,11 @@ async function findNear(lat,lon,label){
 }
 function locate(){
   if(!canNet)return offline();
-  if(!navigator.geolocation)return nearMsg('This browser can’t share your location. Type a town or ZIP code instead.');
+  if(!navigator.geolocation)return nearMsg('This browser can’t share your location. Type the name of a golf course instead.');
   nearMsg('Finding where you are…');
   navigator.geolocation.getCurrentPosition(
     p=>findNear(+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4),''),
-    e=>{nearMsg(e.code===1?'Location is off for this site. Type a town or ZIP code above, or allow location and tap “Use my location”.':'Couldn’t get your location. Type a town or ZIP code instead.',true);$('town').focus()},
+    e=>{nearMsg(e.code===1?'Location is off for this site. Type the name of a golf course above, or allow location and tap “Use my location”.':'Couldn’t get your location. Type the name of a golf course instead.',true);$('town').focus()},
     {enableHighAccuracy:false,timeout:15000,maximumAge:600000});
 }
 $('locate').onclick=locate;
