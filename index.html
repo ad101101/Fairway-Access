@@ -348,7 +348,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 @media(max-width:1279px){
   .side{top:auto;bottom:0;left:0;right:0;transform:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;background:var(--deep);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #0003}
   .side button{border-radius:12px;border:0;box-shadow:none;padding:8px 4px;min-height:56px}
-  .side button{max-width:none}
+  .side button{max-width:none;font-size:13px;padding:8px 1px;letter-spacing:-.01em}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   #rem-panel{bottom:84px!important;top:auto!important;transform:none!important}
@@ -369,6 +369,29 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 <button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Putting drills</button>
 <button id="chip-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 18c3-10 9-12 13-4" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.5 2.5"/><circle cx="18.5" cy="17" r="2.3" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Chipping drills</button>
 <button id="rem-btn" aria-haspopup="dialog" aria-controls="rem-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.4 16.2A2 2 0 0 1 13.6 21h-3.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8l-.7 8.5a1 1 0 0 1-1 .9H9.7a1 1 0 0 1-1-.9z" fill="currentColor"/></svg>Reminders</button>
+<button id="fb-btn" aria-haspopup="dialog" aria-controls="fb-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Feedback</button>
+</div>
+<style>
+#fb-panel{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:22;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;gap:12px;box-shadow:0 10px 40px #0004}
+#fb-panel[hidden]{display:none}
+#fb-panel h2{font-size:22px}
+#fb-panel label{display:grid;gap:4px;font-weight:700}
+#fb-panel textarea{min-height:130px;font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;resize:vertical}
+#fb-panel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#fb-msg{margin:0;font-weight:700}
+#fb-panel .addr{font-size:15px;color:var(--mute);margin:0}
+@media(max-width:1279px){#fb-panel{bottom:84px;top:auto;transform:none}}
+/* Wide screens: open panels beside the side buttons, not on top of them */
+@media(min-width:1280px){#rem-panel,#rules-panel,#drills-panel,#fb-panel{right:110px!important}}
+</style>
+<div id="fb-panel" role="dialog" aria-labelledby="fb-h" hidden>
+  <div class="row" style="justify-content:space-between"><h2 id="fb-h">Send feedback</h2><button id="fb-x" type="button">Close</button></div>
+  <p style="margin:0">What works, what’s hard to use, or ideas for Fairway Access. Every message is read.</p>
+  <label>What’s on your mind?<textarea id="fb-text" placeholder="Like: The mic didn’t hear my score on hole 3"></textarea></label>
+  <label>Your name or email (optional, if you want a reply)<input id="fb-from" autocomplete="email"></label>
+  <div class="row"><button class="pri" id="fb-send" type="button">Send by email</button><button id="fb-copy" type="button">Copy message</button></div>
+  <p id="fb-msg" role="status"></p>
+  <p class="addr">Your email app opens with your message ready, then tap Send there. If it doesn’t open, copy your message and email it to <b>apikeys434@gmail.com</b>.</p>
 </div>
 <div id="rem-panel" role="dialog" aria-labelledby="rem-h" hidden>
   <h2 id="rem-h">Water &amp; snack reminders</h2>
@@ -384,6 +407,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 <style>
 #rules-panel,#drills-panel{position:fixed;inset:12px 12px 12px auto;z-index:22;width:min(600px,calc(100vw - 24px));background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:10px;box-shadow:0 10px 40px #0004}
 #rules-panel[hidden],#drills-panel[hidden]{display:none}
+#rules-panel,#drills-panel{overflow:auto}
+@media(max-width:1279px){#rules-panel,#drills-panel{bottom:84px!important}}
 #drills-panel{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
 #drill-mode{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--green);border-radius:14px;overflow:hidden}
 #drill-mode button{border:0;border-radius:0;min-height:44px}
@@ -1130,7 +1155,7 @@ function renderRules(){
 }
 function openRules(q){
   if(q!=null){$('rules-q').value=q;rcat='all';for(const b of $('rules-cats').children)b.setAttribute('aria-pressed',b.dataset.c==='all')}
-  $('rem-panel').hidden=true;$('drills-panel').hidden=true;$('rules-panel').hidden=false;$('rules-btn').setAttribute('aria-expanded','true');renderRules();
+  $('rem-panel').hidden=true;$('drills-panel').hidden=true;$('fb-panel').hidden=true;$('rules-panel').hidden=false;$('rules-btn').setAttribute('aria-expanded','true');renderRules();
   if(q){const n=$('rules-list').children.length,first=RULES.find(r=>$('rules-list').querySelector('details summary span')?.textContent===r[2]);
     say(n===1?`${first[2]}. ${first[3]}`:n?`I found ${n} rules about ${q}. The first is: ${first[2]}.`:`I couldn’t find a rule about ${q}.`)}
   else $('rules-q').focus();
@@ -1236,7 +1261,7 @@ let drillFrom='drills-btn';
 function openDrills(m='putt'){
   if(m!==dmode){dmode=m;dcat='all'}
   drillFrom=m==='chip'?'chip-btn':'drills-btn';
-  $('rules-panel').hidden=true;$('rem-panel').hidden=true;$('drills-panel').hidden=false;
+  $('rules-panel').hidden=true;$('rem-panel').hidden=true;$('fb-panel').hidden=true;$('drills-panel').hidden=false;
   $('drills-btn').setAttribute('aria-expanded',m==='putt');$('chip-btn').setAttribute('aria-expanded',m==='chip');
   renderDrills();$('drills-x').focus();
 }
@@ -1285,7 +1310,7 @@ function showRem(k){const sel=$('rem-'+k),v=String(REM[k].every),pre=[...sel.opt
 showRem('water');showRem('snack');
 function setRem(k,m){REM[k].every=m;REM[k].last=Date.now();saveRem();remNext();
   say(m?T.remSet(k==='water',T.mins(m)):T.remOff(k==='water'))}
-const openRem=o=>{if(o){$('rules-panel').hidden=true;$('drills-panel').hidden=true}$('rem-panel').hidden=!o;$('rem-btn').setAttribute('aria-expanded',o);if(o){remNext();$('rem-water').focus()}else $('rem-btn').focus()};
+const openRem=o=>{if(o){$('rules-panel').hidden=true;$('drills-panel').hidden=true;$('fb-panel').hidden=true}$('rem-panel').hidden=!o;$('rem-btn').setAttribute('aria-expanded',o);if(o){remNext();$('rem-water').focus()}else $('rem-btn').focus()};
 $('rem-btn').onclick=()=>openRem($('rem-panel').hidden);
 $('rem-done').onclick=()=>openRem(false);
 $('rem-panel').onkeydown=e=>{if(e.key==='Escape')openRem(false)};
@@ -1357,6 +1382,26 @@ $('heat-boost').checked=heatBoost;
 $('heat-boost').onchange=e=>{heatBoost=e.target.checked;try{localStorage.setItem('fa-heatboost',heatBoost?'1':'0')}catch{}remNext();if(heatCity&&canNet)checkHeat(heatCity,false).catch(()=>{})};
 if(heatCity){$('heatcity').value=heatCity.q||heatCity.name;if(canNet)checkHeat(heatCity,false).catch(()=>{})}
 setInterval(()=>{if(heatCity&&canNet)checkHeat(heatCity,false).catch(()=>{})},30*60000); // check again every 30 minutes
+
+/* ---------- feedback (by email) ---------- */
+const FB_TO='apikeys434@gmail.com';
+const fbBody=()=>{const t=$('fb-text').value.trim(),f=$('fb-from').value.trim();
+  return`${t}\n\n${f?'From: '+f+'\n':''}— Sent from Fairway Access (${location.hostname||'Claude'}, ${navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows|Linux/)?.[0]||'device'})`};
+const openFb=o=>{if(o){$('rules-panel').hidden=true;$('drills-panel').hidden=true;$('rem-panel').hidden=true}
+  $('fb-panel').hidden=!o;$('fb-btn').setAttribute('aria-expanded',o);if(o){$('fb-msg').textContent='';$('fb-text').focus()}else $('fb-btn').focus()};
+$('fb-btn').onclick=()=>openFb($('fb-panel').hidden);
+$('fb-x').onclick=()=>openFb(false);
+$('fb-panel').onkeydown=e=>{if(e.key==='Escape')openFb(false)};
+$('fb-send').onclick=()=>{
+  if(!$('fb-text').value.trim()){$('fb-msg').textContent='Type your feedback first.';$('fb-text').focus();return}
+  location.href=`mailto:${FB_TO}?subject=${encodeURIComponent('Fairway Access feedback')}&body=${encodeURIComponent(fbBody())}`;
+  $('fb-msg').textContent='Your email app should open with your message. Tap Send there to send it. Thank you!';
+};
+$('fb-copy').onclick=async()=>{
+  if(!$('fb-text').value.trim()){$('fb-msg').textContent='Type your feedback first.';$('fb-text').focus();return}
+  try{await navigator.clipboard.writeText(`To: ${FB_TO}\n\n`+fbBody());$('fb-msg').textContent=`Copied! Paste it into an email to ${FB_TO}.`}
+  catch{$('fb-msg').textContent=`Couldn’t copy. Please email ${FB_TO} with your feedback.`}
+};
 
 /* ---------- mute and language (top of the page) ---------- */
 $('lang').innerHTML=LANGS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
