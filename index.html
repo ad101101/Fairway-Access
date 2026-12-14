@@ -267,16 +267,18 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <style>
   .favb{min-height:44px}
   .favb[aria-pressed=true]{background:#ffd43b;border-color:#c99a00;color:#3d2e00}
-  #favs{margin-top:12px;background:var(--card);border:3px solid #ffd43b;border-radius:20px;padding:16px 18px}
-  #favs h3{font-size:22px;margin:0 0 8px}
+  #favs-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;min-height:52px;font-size:18px;font-weight:700;background:var(--card);border:3px solid #e0b400;color:inherit;border-radius:14px}
+  #favs-btn[aria-expanded=true]{background:#ffd43b;color:#3d2e00}
+  #favs{margin-top:8px;background:var(--card);border:3px solid #ffd43b;border-radius:20px;padding:14px 16px}
+  #favs[hidden]{display:none}
   #fav-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
   #fav-list li{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
   #fav-list .fn{display:grid;min-width:0;flex:1 1 180px}
   #fav-list .fn small{color:var(--mute);font-size:15px}
   #fav-list .row{display:flex;gap:8px;flex-wrap:wrap}
   </style>
-  <section id="favs" aria-labelledby="favs-h">
-    <h3 id="favs-h">★ Favorites</h3>
+  <button type="button" id="favs-btn" aria-expanded="false" aria-controls="favs">★ Favorites <span id="favs-n"></span></button>
+  <section id="favs" aria-label="Favorite courses" hidden>
     <ul id="fav-list"></ul>
   </section>
   <div class="nearbox" aria-labelledby="near-h">
@@ -869,6 +871,7 @@ const isFav=k=>favs.some(f=>f.key===k);
 function favBtn(key,obj){favSrc[key]=obj;const on=isFav(key);
   return`<button type="button" class="favb" data-fav="${esc(key)}" aria-pressed="${on}">${on?'★ Favorite':'☆ Favorite'}<span class="sr"> ${esc(obj.name)}</span></button>`}
 function renderFavs(){
+  $('favs-n').textContent=favs.length?`(${favs.length})`:'';
   $('fav-list').innerHTML=favs.length?favs.map((f,i)=>`<li><span class="fn"><b>${esc(f.name)}</b>${f.w?`<small>${esc(f.w)}</small>`:''}</span>
     <span class="row"><button class="pri" data-fplay="${i}">Play here</button><button data-funfav="${i}">Remove<span class="sr"> ${esc(f.name)} from favorites</span></button></span></li>`).join('')
     :'<li style="display:block">No favorites yet. Tap <b>☆ Favorite</b> on any course below to keep it here.</li>';
@@ -887,6 +890,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.funfav){const f=favs[+b.dataset.funfav];if(f)toggleFav(f.key)}
 });
 renderFavs();
+$('favs-btn').onclick=()=>{const open=$('favs').hidden;$('favs').hidden=!open;$('favs-btn').setAttribute('aria-expanded',open)};
 
 /* ---------- accessible courses (researched Dec 2026, each with its public source) ---------- */
 // f = features from FEATS that the source says the course has. Only what the source says is listed.
