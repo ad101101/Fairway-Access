@@ -152,6 +152,26 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <button id="newr">New round</button>
     </div>
   </div>
+  <style>
+  .heatbox{margin:12px 0 4px;display:grid;gap:8px}
+  .heatbox label{font-weight:700}
+  .heatbox .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  #heat{border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+  #heat:empty{display:none}
+  #heat b{font-size:18px}
+  #heat p{margin:0}
+  #heat.l0{background:var(--card)}
+  #heat.l1{background:#fff4c2;color:#3d3100}
+  #heat.l2{background:#ffd9a8;color:#4a2600}
+  #heat.l3,#heat.l4{background:#c62828;color:#fff}
+  </style>
+  <div class="heatbox">
+    <form id="heatf">
+      <label for="heatcity">City you’re playing in (for heat warnings)</label>
+      <div class="hrow"><input id="heatcity" placeholder="Like: Phoenix, AZ" autocomplete="address-level2"><button class="pri" type="submit">Check heat</button></div>
+    </form>
+    <div id="heat" role="status" aria-live="polite"></div>
+  </div>
 
   <div class="board">
     <div class="hole" aria-label="Current hole">
@@ -323,6 +343,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <label id="rem-water-cl" hidden>Water: how many minutes?<input id="rem-water-c" type="number" inputmode="numeric" min="5" max="240" step="1" placeholder="5 to 240"></label>
   <label>Eat a snack every<select id="rem-snack"><option value="0">Off</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="custom">Custom…</option></select></label>
   <label id="rem-snack-cl" hidden>Snack: how many minutes?<input id="rem-snack-c" type="number" inputmode="numeric" min="15" max="480" step="1" placeholder="15 to 480"></label>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="heat-boost" checked style="width:24px;height:24px">Remind me to drink more often when it’s hot</label>
   <p id="rem-next"></p>
   <p style="margin:0;font-size:14px;color:var(--mute)">Reminders pop up and are read out loud while Fairway Access is open.</p>
   <div class="row"><button class="pri" id="rem-done">Done</button><button id="rem-test" type="button">Test a reminder</button></div>
@@ -1139,17 +1160,21 @@ const REM={water:{every:20,last:Date.now(),msg:'Water break! Grab a drink and st
 try{const r=JSON.parse(localStorage.getItem('fa-remind')||'{}');for(const k in REM)if(r[k]&&Number.isFinite(+r[k].every))REM[k].every=+r[k].every}catch{}
 const saveRem=()=>{try{localStorage.setItem('fa-remind',JSON.stringify({water:{every:REM.water.every},snack:{every:REM.snack.every}}))}catch{}};
 const mins=m=>m<60?m+' minutes':m%60===0?m/60+(m===60?' hour':' hours'):m%60===30?Math.floor(m/60)+'½ hours':Math.floor(m/60)+(m<120?' hour ':' hours ')+m%60+' minutes';
+// When it's hot, water reminders come more often (heat level -> at most this many minutes apart)
+const HEAT_WATER=[0,20,15,10,10];
+let heatLvl=0,heatBoost=true;try{heatBoost=localStorage.getItem('fa-heatboost')!=='0'}catch{}
+const every=k=>{const e=REM[k].every;if(k!=='water'||!heatBoost||!heatLvl)return e;const cap=HEAT_WATER[heatLvl];return e?Math.min(e,cap):cap};
 function remNext(){
-  const t=Object.entries(REM).filter(([,r])=>r.every).map(([k,r])=>`${k==='water'?'Water':'Snack'} in ${Math.max(1,Math.ceil((r.last+r.every*60000-Date.now())/60000))} min`);
-  $('rem-next').textContent=t.length?'Next: '+t.join(' · '):'All reminders are off.';
+  const t=Object.keys(REM).filter(k=>every(k)).map(k=>`${k==='water'?'Water':'Snack'} in ${Math.max(1,Math.ceil((REM[k].last+every(k)*60000-Date.now())/60000))} min`);
+  $('rem-next').textContent=(t.length?'Next: '+t.join(' · '):'All reminders are off.')+(heatBoost&&heatLvl?` Heat mode: water every ${every('water')} minutes.`:'');
 }
 function remind(k){
-  const msg=k==='water'?T.water():T.snack();
+  const msg=k==='water'?T.water()+(heatBoost&&heatLvl?' It’s hot out, so drink even if you’re not thirsty.':''):T.snack();
   $('rem-text').textContent=msg;$('rem-toast').hidden=false;
   if(tts&&readAloud)talk(msg).catch(()=>{});else $('live').textContent=msg;
   try{navigator.vibrate?.([200,100,200])}catch{}
 }
-function remTick(){const now=Date.now();for(const k in REM){const r=REM[k];if(r.every&&now-r.last>=r.every*60000){r.last=now;remind(k)}}if(!$('rem-panel').hidden)remNext()}
+function remTick(){const now=Date.now();for(const k in REM){const r=REM[k],e=every(k);if(e&&now-r.last>=e*60000){r.last=now;remind(k)}}if(!$('rem-panel').hidden)remNext()}
 setInterval(remTick,20000);
 const LIM={water:[5,240],snack:[15,480]};
 function showRem(k){const sel=$('rem-'+k),v=String(REM[k].every),pre=[...sel.options].some(o=>o.value===v);
@@ -1172,6 +1197,55 @@ for(const k of ['water','snack']){
 }
 $('rem-test').onclick=()=>remind(REM.snack.every&&!REM.water.every?'snack':'water');
 $('rem-ok').onclick=()=>{$('rem-toast').hidden=true};
+
+/* ---------- heat warnings (weather from Open-Meteo, free, no key) ---------- */
+// Levels follow the National Weather Service heat index: Caution 80, Extreme Caution 90, Danger 103, Extreme Danger 125 (°F).
+const HEAT=[
+ {n:'No heat warning',t:'Enjoy your round. Still bring water.'},
+ {n:'Caution',t:'Tiredness is possible. Drink water often and rest in the shade between holes.'},
+ {n:'Extreme caution',t:'Heat cramps or heat exhaustion are possible. Drink water every 15 minutes, use shade and a cart if you can, and wear a hat.'},
+ {n:'Danger',t:'Heat exhaustion is likely and heat stroke is possible. Think about playing fewer holes or going early in the morning. Rest in shade often.'},
+ {n:'Extreme danger',t:'Heat stroke is very likely. It’s safest not to play right now.'}];
+const heatLevel=f=>f>=125?4:f>=103?3:f>=90?2:f>=80?1:0;
+let heatCity=null;try{heatCity=JSON.parse(localStorage.getItem('fa-heatcity')||'null')}catch{}
+async function findCity(q){
+  const [name,...rest]=q.split(',').map(x=>x.trim());const hint=rest.join(' ').toLowerCase();
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name='+encodeURIComponent(name));
+  const j=await r.json();const list=j.results||[];if(!list.length)return null;
+  const ST={al:'alabama',ak:'alaska',az:'arizona',ar:'arkansas',ca:'california',co:'colorado',ct:'connecticut',de:'delaware',fl:'florida',ga:'georgia',hi:'hawaii',id:'idaho',il:'illinois',in:'indiana',ia:'iowa',ks:'kansas',ky:'kentucky',la:'louisiana',me:'maine',md:'maryland',ma:'massachusetts',mi:'michigan',mn:'minnesota',ms:'mississippi',mo:'missouri',mt:'montana',ne:'nebraska',nv:'nevada',nh:'new hampshire',nj:'new jersey',nm:'new mexico',ny:'new york',nc:'north carolina',nd:'north dakota',oh:'ohio',ok:'oklahoma',or:'oregon',pa:'pennsylvania',ri:'rhode island',sc:'south carolina',sd:'south dakota',tn:'tennessee',tx:'texas',ut:'utah',vt:'vermont',va:'virginia',wa:'washington',wv:'west virginia',wi:'wisconsin',wy:'wyoming',dc:'district of columbia'};
+  const want=ST[hint]||hint;
+  const c=(want&&list.find(x=>[x.admin1,x.country,x.country_code].some(v=>String(v||'').toLowerCase()===want)))||list.find(x=>x.country_code==='US')||list[0];
+  return{name:[c.name,c.admin1||c.country].filter(Boolean).join(', '),lat:c.latitude,lon:c.longitude};
+}
+async function checkHeat(city,speak){
+  const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${+city.lat}&longitude=${+city.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,uv_index&temperature_unit=fahrenheit`).then(r=>r.json());
+  const c=w.current||{};const feels=Math.round(c.apparent_temperature),temp=Math.round(c.temperature_2m),uv=Math.round(c.uv_index||0);
+  if(!Number.isFinite(feels))throw new Error('no weather');
+  const before=heatLvl;heatLvl=heatLevel(feels);const H=HEAT[heatLvl];
+  const box=$('heat');box.className='l'+heatLvl;
+  box.innerHTML=`<b></b><p class="t1"></p>${heatLvl?'<p class="t2"></p>':''}<p class="t3" style="font-size:14px;opacity:.85"></p>`;
+  box.querySelector('b').textContent=`${city.name}: feels like ${feels}°F. ${H.n}.`;
+  box.querySelector('.t1').textContent=H.t+(uv>=8?' The sun is very strong today: use sunscreen.':'');
+  if(heatLvl)box.querySelector('.t2').textContent=(heatBoost?`Water reminders are now every ${every('water')} minutes. `:'')+'Some disabilities, like spinal cord injuries or MS, make it harder for the body to cool down, so take extra care.';
+  box.querySelector('.t3').textContent=`Air temperature ${temp}°F. Full sun can feel up to 15°F hotter. Updated ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`;
+  if(speak||heatLvl>before)say(`${city.name} feels like ${feels} degrees. ${H.n}. ${H.t}`);
+  if(!$('rem-panel').hidden)remNext();
+}
+async function heatFor(q,speak){
+  if(!canNet){$('heat').className='l0';$('heat').innerHTML='';$('heat').textContent='Heat warnings work on the Fairway Access website.';return}
+  $('heat').className='l0';$('heat').textContent=`Checking the weather in ${q}…`;
+  try{
+    const city=await findCity(q);
+    if(!city){$('heat').textContent=`Couldn’t find “${q}”. Try the city and state, like Phoenix, AZ.`;return}
+    heatCity={...city,q};try{localStorage.setItem('fa-heatcity',JSON.stringify(heatCity))}catch{}
+    await checkHeat(heatCity,speak);
+  }catch{$('heat').textContent='Couldn’t get the weather right now. Check your internet and try again.'}
+}
+$('heatf').onsubmit=e=>{e.preventDefault();const q=$('heatcity').value.trim();if(q)heatFor(q,true);else $('heatcity').focus()};
+$('heat-boost').checked=heatBoost;
+$('heat-boost').onchange=e=>{heatBoost=e.target.checked;try{localStorage.setItem('fa-heatboost',heatBoost?'1':'0')}catch{}remNext();if(heatCity&&canNet)checkHeat(heatCity,false).catch(()=>{})};
+if(heatCity){$('heatcity').value=heatCity.q||heatCity.name;if(canNet)checkHeat(heatCity,false).catch(()=>{})}
+setInterval(()=>{if(heatCity&&canNet)checkHeat(heatCity,false).catch(()=>{})},30*60000); // check again every 30 minutes
 
 /* ---------- mute and language (top of the page) ---------- */
 $('lang').innerHTML=LANGS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
