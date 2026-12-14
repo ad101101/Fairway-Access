@@ -264,6 +264,21 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 </style>
 <section id="courses" class="wrap" aria-labelledby="courses-h" hidden>
   <h2 id="courses-h">Find courses</h2>
+  <style>
+  .favb{min-height:44px}
+  .favb[aria-pressed=true]{background:#ffd43b;border-color:#c99a00;color:#3d2e00}
+  #favs{margin-top:12px;background:var(--card);border:3px solid #ffd43b;border-radius:20px;padding:16px 18px}
+  #favs h3{font-size:22px;margin:0 0 8px}
+  #fav-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  #fav-list li{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+  #fav-list .fn{display:grid;min-width:0;flex:1 1 180px}
+  #fav-list .fn small{color:var(--mute);font-size:15px}
+  #fav-list .row{display:flex;gap:8px;flex-wrap:wrap}
+  </style>
+  <section id="favs" aria-labelledby="favs-h">
+    <h3 id="favs-h">★ Favorites</h3>
+    <ul id="fav-list"></ul>
+  </section>
   <div class="nearbox" aria-labelledby="near-h">
     <div class="nearhead">
       <h3 id="near-h">Golf courses near you</h3>
@@ -281,6 +296,23 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div id="nlist" class="clist"></div>
     <p style="margin:0;font-size:14px;color:var(--mute)">Courses come from Google Maps and OpenStreetMap. Access ratings come from other players, so call ahead to confirm before you go.</p>
   </div>
+  <style>
+  #acc-h{font-size:24px;margin-top:28px}
+  #acc details{border:2px solid var(--line);border-radius:14px;margin:8px 0;padding:2px 14px;background:var(--card)}
+  #acc details[open]{border-color:var(--green)}
+  #acc summary{font-size:18px;font-weight:700;min-height:48px}
+  #acc summary small{font-weight:400;color:var(--mute);margin-inline-start:8px}
+  #acc ul{list-style:none;margin:4px 0 12px;padding:0;display:grid;gap:10px}
+  #acc li{background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:4px}
+  #acc li b{font-size:17px}
+  #acc .where{color:var(--mute);font-size:15px}
+  #acc .tags{font-size:14px;color:var(--green);font-weight:700}
+  #acc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  #acc .row a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)}
+  </style>
+  <h3 id="acc-h">Accessible courses</h3>
+  <p style="margin:4px 0 0">Real golf courses whose own website, city or a news story says they have each feature. Tap a feature to see them. Things change, so <b>call the course before you go</b>; adaptive carts usually need a reservation a day or two ahead.</p>
+  <div id="acc"></div>
   <h3 id="rated-h">Courses rated by you</h3>
   <div class="tools">
     <label class="sr" for="q">Search courses</label>
@@ -795,7 +827,7 @@ function applyPars(pars){
 }
 const parTotal=()=>round.par.reduce((a,b)=>a+b,0);
 async function playCourse(c){
-  const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';startRound(c.name,key,true);scrollTo({top:0});
+  const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';heatForCourse(c);startRound(c.name,key,true);scrollTo({top:0});
   const saved=parsGet(key);
   if(saved?.pars?.length){applyPars(saved.pars);return say(T.ready(c.name,round.holes,parTotal(),round.par[0]))}
   if((!c.osm&&c.lat==null)||!canNet)return say(T.par4(c.name));
@@ -828,8 +860,73 @@ function renderNear(){
     const A=n.access||{},acc=[['wheelchairAccessibleParking','accessible parking'],['wheelchairAccessibleEntrance','accessible entrance'],['wheelchairAccessibleRestroom','accessible restroom'],['wheelchairAccessibleSeating','accessible seating']].filter(([k])=>A[k]===true).map(([,l])=>'✓ '+l);
     return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
     `${n.closed?`<p class="gacc"><b>Google Maps says it’s closed for now.</b></p>`:''}${acc.length?`<p class="gacc">Google Maps lists: ${acc.join(' · ')}</p>`:''}${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
-    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button><a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
+    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
 }
+/* ---------- favorites (saved on this device) ---------- */
+let favs=[];try{favs=JSON.parse(localStorage.getItem('fa-favs')||'[]');if(!Array.isArray(favs))favs=[]}catch{}
+const favSrc={},saveFavs=()=>{try{localStorage.setItem('fa-favs',JSON.stringify(favs))}catch{}};
+const isFav=k=>favs.some(f=>f.key===k);
+function favBtn(key,obj){favSrc[key]=obj;const on=isFav(key);
+  return`<button type="button" class="favb" data-fav="${esc(key)}" aria-pressed="${on}">${on?'★ Favorite':'☆ Favorite'}<span class="sr"> ${esc(obj.name)}</span></button>`}
+function renderFavs(){
+  $('fav-list').innerHTML=favs.length?favs.map((f,i)=>`<li><span class="fn"><b>${esc(f.name)}</b>${f.w?`<small>${esc(f.w)}</small>`:''}</span>
+    <span class="row"><button class="pri" data-fplay="${i}">Play here</button><button data-funfav="${i}">Remove<span class="sr"> ${esc(f.name)} from favorites</span></button></span></li>`).join('')
+    :'<li style="display:block">No favorites yet. Tap <b>☆ Favorite</b> on any course below to keep it here.</li>';
+}
+function toggleFav(key){
+  const i=favs.findIndex(f=>f.key===key);
+  if(i>=0){const n=favs[i].name;favs.splice(i,1);say(`Removed ${n} from favorites.`)}
+  else{const o=favSrc[key];if(!o)return;favs.unshift({key,...o});say(`Added ${o.name} to favorites!`)}
+  saveFavs();renderFavs();
+  for(const b of document.querySelectorAll('[data-fav]'))if(b.dataset.fav===key){const on=isFav(key);b.setAttribute('aria-pressed',on);b.firstChild.textContent=on?'★ Favorite':'☆ Favorite'}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-fav],[data-fplay],[data-funfav]');if(!b)return;
+  if(b.dataset.fav)toggleFav(b.dataset.fav);
+  if(b.dataset.fplay){const f=favs[+b.dataset.fplay];if(f)playCourse({name:f.name,id:f.id,osm:f.osm,gid:f.gid,lat:f.lat,lon:f.lon,w:f.w})}
+  if(b.dataset.funfav){const f=favs[+b.dataset.funfav];if(f)toggleFav(f.key)}
+});
+renderFavs();
+
+/* ---------- accessible courses (researched Dec 2026, each with its public source) ---------- */
+// f = features from FEATS that the source says the course has. Only what the source says is listed.
+const ACC=[
+ {n:'Bobby Jones Golf Course',w:'Atlanta, GA',f:['cart','ramp','program'],note:'Built for adaptive golfers: tees, greens and bunkers have zero-step entry; adaptive carts and clinics.',src:'https://thegolfwire.com/bobby-jones-golf-gsga-adaptive-championship'},
+ {n:'Leo J. Martin Memorial Golf Course',w:'Weston, MA',f:['cart','program'],note:'SoloRider and ParaGolfer carts to rent; training through Spaulding Adaptive Sports.',src:'https://www.mass.gov/info-details/adaptive-golf-carts'},
+ {n:'Ponkapoag Golf Course',w:'Canton, MA',f:['cart','program'],note:'SoloRider and ParaGolfer carts to rent; training through Spaulding Adaptive Sports.',src:'https://www.mass.gov/info-details/adaptive-golf-carts'},
+ {n:'Franconia Golf Course',w:'Springfield, MA',f:['cart'],note:'SoloRider adaptive cart at this city course.',src:'https://www.aol.com/solorider-golf-carts-springfield-golf-233232601.html'},
+ {n:'Veterans Memorial Golf Course',w:'Springfield, MA',f:['cart'],note:'SoloRider adaptive cart at this city course.',src:'https://www.aol.com/solorider-golf-carts-springfield-golf-233232601.html'},
+ {n:'Rutgers University Golf Course',w:'Piscataway, NJ',f:['cart'],note:'SoloRider; reserve 24 hours ahead. No fee when used as a disability accommodation.',src:'https://ipo.rutgers.edu/business-services/golf-course/accommodations'},
+ {n:'Coakley-Russo Memorial Golf Course',w:'Lyons, NJ',f:['cart'],note:'SoloRider adaptive cart, donated by the USGA.',src:'https://www.usga.org/content/usga/home-page/foundation/articles/USGA-Donates-Adaptive-Golf-Cart-to-Assist-Disabled-at-Local-Course.html'},
+ {n:'Big Met Golf Course',w:'Fairview Park, OH',f:['cart'],note:'SoloRider cart (Cleveland Metroparks).',src:'https://clevelandmetroparks.com/About/Cleveland-Metroparks-Organization/Accessibility/Golf-Accessibility'},
+ {n:'Seneca Golf Course',w:'Broadview Heights, OH',f:['cart'],note:'SoloRider cart (Cleveland Metroparks).',src:'https://clevelandmetroparks.com/About/Cleveland-Metroparks-Organization/Accessibility/Golf-Accessibility'},
+ {n:'Shawnee Hills Golf Course',w:'Bedford, OH',f:['cart'],note:'SoloRider cart (Cleveland Metroparks).',src:'https://clevelandmetroparks.com/About/Cleveland-Metroparks-Organization/Accessibility/Golf-Accessibility'},
+ {n:'Cincinnati Recreation Commission courses',w:'Cincinnati, OH',f:['cart','program'],note:'Six Solo Rider carts shared across several city courses (ask 48 hours ahead); accessible clinics, lessons and an inclusion league.',src:'https://www.cincygolf.org/accessible-golf'},
+ {n:'Great Parks of Hamilton County courses',w:'Cincinnati area, OH',f:['cart','program'],note:'Solo Rider carts at several courses, with free PGA instruction for golfers using them.',src:'https://GreatParks.org/golf/solo-rider'},
+ {n:'Akron General Challenge Golf',w:'Akron, OH',f:['paths','program'],note:'A 3-hole adaptive course (9 holes with tee options): wheelchair-accessible paths at tees and greens, gentle slopes, adaptive lessons.',src:'https://my.clevelandclinic.org/locations/akron-general/specialties/rehabilitation-sports-therapy/challenge-golf'},
+ {n:'Victory Links',w:'Blaine, MN',f:['cart'],note:'SoloRider for adults; book a tee time, then call to reserve. Accessible lane on the driving range.',src:'https://victorylinks.nscsports.org/adaptivegolf/'},
+ {n:'Oakwood Park Golf Course',w:'Franklin, WI',f:['program'],note:'PGA HOPE program for veterans with disabilities, with adaptive equipment.',src:'https://news.va.gov/49867/pga-hope-puts-veterans-swing/'},
+ {n:'River Pines Golf Course',w:'Alpharetta, GA',f:['program'],note:'Home of the Georgia State Golf Association Adaptive Golf Program.',src:'https://pga.com/archive/how-adaptive-golf-unlocks-game-many-disabilities'},
+ {n:'Ken Lanning Golf Center short course',w:'Jefferson City, MO',f:['paths','ramp','flat'],note:'9-hole par-3 built for wheelchairs: flat land, extra-wide paths, tees and greens reachable by wheelchair.',src:'https://digital.tudor-rose.co.uk/asgca/bydesign/2017/winter/files/assets/basic-html/page-19.html'},
+ {n:'Legacy Ridge Golf Course',w:'Westminster, CO',f:['cart'],note:'SoloRider (ADA cart); call the golf shop 24 hours ahead.',src:'https://www.westminsterco.gov/DocumentCenter/View/325'},
+ {n:'Walnut Creek Golf Course',w:'Westminster, CO',f:['cart'],note:'SoloRider (ADA cart); call the golf shop 24 hours ahead.',src:'https://www.westminsterco.gov/DocumentCenter/View/325'},
+ {n:'Kennedy Golf Course',w:'Denver, CO',f:['cart'],note:'VertiCat stand-up adaptive carts (City of Denver Golf).',src:'https://www.cityofdenvergolf.com/adaptive_golf/'},
+ {n:'Overland Park Golf Course',w:'Denver, CO',f:['cart'],note:'VertiCat stand-up adaptive carts (City of Denver Golf).',src:'https://www.cityofdenvergolf.com/adaptive_golf/'},
+ {n:'Longbow Golf Club',w:'Mesa, AZ',f:['cart'],note:'SoloRider; reserve it when you book your tee time.',src:'https://thegolfwire.com/129091-2'},
+ {n:'Haggin Oaks Golf Complex',w:'Sacramento, CA',f:['cart','program'],note:'5 adaptive carts (3 SoloRiders); adaptive golf programs.',src:'https://www.hagginoaks.com/blog/tag/golf-cart/'},
+ {n:'Half Moon Bay Golf Links',w:'Half Moon Bay, CA',f:['cart'],note:'SoloRider for the Old and Ocean courses; reserve ahead.',src:'https://www.golfcourseindustry.com/news/half-moon-bay-provides-single-rider-carts'},
+ {n:'Lake Oswego Golf Course',w:'Lake Oswego, OR',f:['program'],note:'Weekly summer program for golfers with disabilities (MIGA).',src:'https://www.usga.org/content/usga/home-page/articles/2016/11/no-limits-in-oregon-accessible-golf-program.html'},
+ {n:'American Lake Veterans Golf Course',w:'Lakewood, WA',f:['cart','program'],note:'ParaGolfer and SoloRider carts; tied to the VA hospital’s rehab program.',src:'https://newmobility.com/accessible-golf-carts'},
+ {n:'Riverside Golf Club',w:'Chehalis, WA',f:['cart'],note:'SoloRider single-rider cart.',src:'https://thegolfwire.com/125234-2'},
+];
+function renderAcc(){
+  $('acc').innerHTML=FEATS.map(([k,l])=>{const list=ACC.filter(c=>c.f.includes(k));
+    return`<details><summary>${l}<small>${list.length?list.length+' '+(list.length===1?'course':'courses'):'none found yet'}</small></summary>${list.length?`<ul>${list.map(c=>{const i=ACC.indexOf(c);
+      return`<li><b>${esc(c.n)}</b><span class="where">${esc(c.w)}</span><span>${esc(c.note)}</span><span class="tags">Has: ${c.f.map(x=>FEATS.find(f=>f[0]===x)[1].toLowerCase()).join(' · ')}</span>
+      <div class="row"><button class="pri" data-aplay="${i}">Play here</button>${favBtn('acc-'+i,{name:c.n,w:c.w,id:'acc-'+i})}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.n+' '+c.w)}" target="_blank" rel="noopener">Directions<span class="sr"> to ${esc(c.n)}</span></a><a href="${esc(c.src)}" target="_blank" rel="noopener">Source<span class="sr"> for ${esc(c.n)}</span></a></div></li>`}).join('')}</ul>`:`<p style="margin:4px 0 12px">We haven’t found a course with a public source for this yet. Played one that has it? Add it under “Courses rated by you”.</p>`}</details>`}).join('');
+}
+renderAcc();
+$('acc').onclick=e=>{const b=e.target.closest('[data-aplay]');if(!b)return;const c=ACC[+b.dataset.aplay];playCourse({name:c.n,id:'acc-'+(+b.dataset.aplay),w:c.w})};
 function renderCourses(){
   renderNear();
   const q=$('q').value.trim().toLowerCase();
@@ -838,7 +935,7 @@ function renderCourses(){
   if(!list.length){$('clist').innerHTML=`<div class="empty"><p>No courses match. Try fewer filters.</p></div>`;return}
   $('clist').innerHTML=list.map(c=>{
     return card(c,true,c.mi!=null?`<span class="dist">${c.mi<10?c.mi.toFixed(1):Math.round(c.mi)} miles away</span>${c.city?' · '+esc(c.city):''}`:'').replace(/<\/article>$/,'')+`
-    <div class="row"><button class="pri" data-play="${esc(c.id)}">Play here</button><button data-edit="${esc(c.id)}">Edit</button></div></article>`}).join('');
+    <div class="row"><button class="pri" data-play="${esc(c.id)}">Play here</button><button data-edit="${esc(c.id)}">Edit</button>${favBtn('r-'+c.id,{name:c.name,w:c.city,id:c.id,osm:c.osm,gid:c.gid,lat:c.lat,lon:c.lon})}</div></article>`}).join('');
 }
 $('q').oninput=renderCourses;
 $('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;filters.has(f)?filters.delete(f):filters.add(f);b.setAttribute('aria-pressed',filters.has(f));renderCourses()};
@@ -855,7 +952,7 @@ $('addc').onclick=()=>openForm(null);
 $('f-cancel').onclick=()=>{$('cform').hidden=true};
 $('clist').onclick=$('nlist').onclick=e=>{
   const p=e.target.closest('[data-play]'),ed=e.target.closest('[data-edit]'),np=e.target.closest('[data-nplay]'),ra=e.target.closest('[data-rate]');
-  if(p){const c=courses.find(x=>x.id===p.dataset.play);playCourse({name:c.name,id:c.id,osm:c.osm,lat:c.lat,lon:c.lon})}
+  if(p){const c=courses.find(x=>x.id===p.dataset.play);playCourse({name:c.name,id:c.id,osm:c.osm,lat:c.lat,lon:c.lon,w:c.city})}
   if(ed)openForm(courses.find(x=>x.id===ed.dataset.edit));
   if(np){const n=near.find(x=>x.key===np.dataset.nplay);playCourse({name:n.name,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}
   if(ra){const n=near.find(x=>x.key===ra.dataset.rate),r=ratedFor(n);openForm(r?{...r,osm:r.osm||n.osm,gid:r.gid||n.gid,lat:r.lat??n.lat,lon:r.lon??n.lon}:{...n,city:n.city||''});$('cform').scrollIntoView({block:'start'})}
@@ -947,7 +1044,7 @@ function locate(){
   nearMsg('Finding where you are…');
   navigator.geolocation.getCurrentPosition(
     p=>findNear(+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4),''),
-    e=>{nearMsg(e.code===1?'Location is off, so type the name of a golf course above.':'Couldn’t get your location. Type the name of a golf course instead.',true);$('town').focus()},
+    e=>{nearMsg(e.code===1?'Please type the name of the golf course you’re playing at.':'Couldn’t get your location. Type the name of a golf course instead.',true);$('town').focus()},
     {enableHighAccuracy:false,timeout:15000,maximumAge:600000});
 }
 $('rad').onchange=()=>{if(center)findNear(center.lat,center.lon,center.label,center.pin)};
@@ -1240,6 +1337,14 @@ async function heatFor(q,speak){
     heatCity={...city,q};try{localStorage.setItem('fa-heatcity',JSON.stringify(heatCity))}catch{}
     await checkHeat(heatCity,speak);
   }catch{$('heat').textContent='Couldn’t get the weather right now. Check your internet and try again.'}
+}
+// Playing a course? Check the heat right there instead of the typed city.
+function heatForCourse(c){
+  if(!canNet)return;
+  if(Number.isFinite(+c.lat)&&Number.isFinite(+c.lon)&&c.lat!=null){
+    heatCity={name:c.name,lat:+c.lat,lon:+c.lon,q:c.name};try{localStorage.setItem('fa-heatcity',JSON.stringify(heatCity))}catch{}
+    $('heatcity').value=c.name;checkHeat(heatCity,false).catch(()=>{});
+  }else if(c.w){$('heatcity').value=c.w;heatFor(c.w,false)}
 }
 $('heatf').onsubmit=e=>{e.preventDefault();const q=$('heatcity').value.trim();if(q)heatFor(q,true);else $('heatcity').focus()};
 $('heat-boost').checked=heatBoost;

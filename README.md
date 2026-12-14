@@ -60,6 +60,9 @@ It does two things:
 ### Course finder
 - **Courses near you**: open *Find courses* and type the name of a golf course. If you allow location, it also lists every golf course within 10, 25 or 50 miles, closest first, with the distance, phone number and a **Directions** link. You can also type the name of a golf course instead
 - **Search any golf course**: type a course name, like *Pebble Beach*, to find it anywhere. It shows that course first, then every other golf course within the miles you picked (10, 25 or 50) around it. Courses come from **Google Maps** (when it's set up) plus OpenStreetMap, and Google's wheelchair-accessible parking, entrance and restroom info is shown on each course
+- **Favorites**: tap **☆ Favorite** on any course to keep it in the ★ Favorites list at the top of *Find courses*, then tap **Play here** to start a round there. Favorites are saved on your device
+- **Accessible courses**: real US golf courses grouped by feature (single-rider adaptive cart, paved paths, step-free tees, flat, adaptive lessons), each with a link to the public source that says it has that feature. Call ahead before you go
+- **Heat check follows your course**: when you pick a course to play, the heat warning switches to that course's location
 - **Scorecard loads for you**: tap **Play here** and the app fills in the par for every hole from [OpenStreetMap](https://www.openstreetmap.org/), then reads out the course's total par. If a course's holes aren't on the map yet, every hole starts at par 4. Fix any par with **+** and **−** and the app remembers it for that course next time
 - **Access ratings on nearby courses**: courses other players have rated show which access features they have. Not rated yet? Tap **Rate access** to be the first
 - **Add courses** with their city, notes for other players, and which of these they have:
