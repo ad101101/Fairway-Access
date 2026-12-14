@@ -252,7 +252,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .nearhead h3{font-size:24px}
 .nearhead .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .nearhead select{width:auto}
-#locate{display:flex;align-items:center;gap:8px}
 #townf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 #near-msg{margin:0;font-weight:700}
 #near-msg a{color:inherit}
@@ -271,15 +270,14 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <div class="ctl">
         <label for="rad">Within</label>
         <select id="rad"><option value="10">10 miles</option><option value="25" selected>25 miles</option><option value="50">50 miles</option></select>
-        <button id="locate" class="pri" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="currentColor"/><circle cx="12" cy="9" r="2.6" fill="var(--green)"/></svg>Use my location</button>
       </div>
     </div>
     <form id="townf">
-      <label class="sr" for="town">Name of the golf course</label>
-      <input id="town" placeholder="Type the name of the golf course" autocomplete="off">
+      <label for="town" style="grid-column:1/-1;font-weight:700">Type the name of the golf course you want to play</label>
+      <input id="town" placeholder="Like: Pebble Beach" autocomplete="off">
       <button type="submit">Search</button>
     </form>
-    <p id="near-msg" role="status">Tap “Use my location” to see golf courses around you.</p>
+    <p id="near-msg" role="status">Type the name of a golf course above. If you allow location, courses near you show up here too.</p>
     <div id="nlist" class="clist"></div>
     <p style="margin:0;font-size:14px;color:var(--mute)">Courses come from Google Maps and OpenStreetMap. Access ratings come from other players, so call ahead to confirm before you go.</p>
   </div>
@@ -473,7 +471,7 @@ en:{
   savedCourse:c=>`Saved ${c}! Thanks for helping other players.`,
   near:(n,mi,c,d)=>`Found ${n} golf ${pl(n,'course','courses')} within ${mi} miles. Closest is ${c}, ${d} miles away.`,
   noneNear:mi=>`No golf courses found within ${mi} miles. Try a bigger distance.`,
-  busy:()=>'The course map is busy right now. Wait a minute, then tap “Use my location” again.',
+  busy:()=>'The course map is busy right now. Wait a minute, then try again.',
   found:(n,q)=>`Found ${n} golf ${pl(n,'course','courses')} for “${q}”. Tap Play here to load its scorecard!`,
   notFound:q=>`Couldn’t find “${q}”. Try the full name of the golf course, like Pebble Beach Golf Links.`,
   water:()=>'Water break! Grab a drink and stay fresh!', snack:()=>'Snack time! Fuel up and keep crushing it!',
@@ -511,7 +509,7 @@ es:{
   savedCourse:c=>`¡${c} guardado! Gracias por ayudar a otros jugadores.`,
   near:(n,mi,c,d)=>`Encontré ${n} ${pl(n,'campo','campos')} de golf a menos de ${mi} millas. El más cercano es ${c}, a ${d} millas.`,
   noneNear:mi=>`No encontré campos de golf a menos de ${mi} millas. Prueba una distancia mayor.`,
-  busy:()=>'El mapa de campos está ocupado. Espera un minuto y vuelve a tocar “Use my location”.',
+  busy:()=>'El mapa de campos está ocupado. Espera un minuto y vuelve a intentarlo.',
   found:(n,q)=>`Encontré ${n} ${pl(n,'campo','campos')} de golf para “${q}”. ¡Toca Play here para cargar su tarjeta!`,
   notFound:q=>`No encontré “${q}”. Prueba el nombre completo del campo de golf.`,
   water:()=>'¡Hora de tomar agua! ¡Bebe algo y mantente fresco!', snack:()=>'¡Hora del snack! ¡Recarga energía y sigue con todo!',
@@ -549,7 +547,7 @@ fr:{
   savedCourse:c=>`${c} enregistré ! Merci d’aider les autres joueurs.`,
   near:(n,mi,c,d)=>`J’ai trouvé ${n} ${pl(n,'parcours','parcours')} de golf à moins de ${mi} miles. Le plus proche est ${c}, à ${d} miles.`,
   noneNear:mi=>`Aucun parcours de golf à moins de ${mi} miles. Essaie une plus grande distance.`,
-  busy:()=>'La carte des parcours est occupée. Attends une minute, puis touche à nouveau « Use my location ».',
+  busy:()=>'La carte des parcours est occupée. Attends une minute, puis réessaie.',
   found:(n,q)=>`J’ai trouvé ${n} parcours de golf pour « ${q} ». Touche Play here pour charger sa carte !`,
   notFound:q=>`Je n’ai pas trouvé « ${q} ». Essaie le nom complet du parcours de golf.`,
   water:()=>'Pause eau ! Bois un coup et reste en forme !', snack:()=>'C’est l’heure du goûter ! Recharge tes batteries !',
@@ -943,10 +941,9 @@ function locate(){
   nearMsg('Finding where you are…');
   navigator.geolocation.getCurrentPosition(
     p=>findNear(+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4),''),
-    e=>{nearMsg(e.code===1?'Location is off for this site. Type the name of a golf course above, or allow location and tap “Use my location”.':'Couldn’t get your location. Type the name of a golf course instead.',true);$('town').focus()},
+    e=>{nearMsg(e.code===1?'Location is off, so type the name of a golf course above.':'Couldn’t get your location. Type the name of a golf course instead.',true);$('town').focus()},
     {enableHighAccuracy:false,timeout:15000,maximumAge:600000});
 }
-$('locate').onclick=locate;
 $('rad').onchange=()=>{if(here)findNear(here.lat,here.lon,'')};
 $('townf').onsubmit=async e=>{
   e.preventDefault();const q=$('town').value.trim();if(!q)return;
