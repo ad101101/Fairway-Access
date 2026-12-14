@@ -473,6 +473,7 @@ en:{
   noneNear:mi=>`No golf courses found within ${mi} miles. Try a bigger distance.`,
   busy:()=>'The course map is busy right now. Wait a minute, then try again.',
   found:(n,q)=>`Found ${n} golf ${pl(n,'course','courses')} for “${q}”. Tap Play here to load its scorecard!`,
+  pinned:(c,n,mi)=>n?`Found ${c}, plus ${n} more golf ${pl(n,'course','courses')} within ${mi} miles of it.`:`Found ${c}. No other golf courses within ${mi} miles of it.`,
   notFound:q=>`Couldn’t find “${q}”. Try the full name of the golf course, like Pebble Beach Golf Links.`,
   water:()=>'Water break! Grab a drink and stay fresh!', snack:()=>'Snack time! Fuel up and keep crushing it!',
   remSet:(w,m)=>`${w?'Water':'Snack'} reminder every ${m}.`, remOff:w=>`${w?'Water':'Snack'} reminder off.`,
@@ -511,6 +512,7 @@ es:{
   noneNear:mi=>`No encontré campos de golf a menos de ${mi} millas. Prueba una distancia mayor.`,
   busy:()=>'El mapa de campos está ocupado. Espera un minuto y vuelve a intentarlo.',
   found:(n,q)=>`Encontré ${n} ${pl(n,'campo','campos')} de golf para “${q}”. ¡Toca Play here para cargar su tarjeta!`,
+  pinned:(c,n,mi)=>n?`Encontré ${c}, y ${n} ${pl(n,'campo','campos')} más a menos de ${mi} millas.`:`Encontré ${c}. No hay otros campos a menos de ${mi} millas.`,
   notFound:q=>`No encontré “${q}”. Prueba el nombre completo del campo de golf.`,
   water:()=>'¡Hora de tomar agua! ¡Bebe algo y mantente fresco!', snack:()=>'¡Hora del snack! ¡Recarga energía y sigue con todo!',
   remSet:(w,m)=>`Recordatorio de ${w?'agua':'snack'} cada ${m}.`, remOff:w=>`Recordatorio de ${w?'agua':'snack'} apagado.`,
@@ -549,6 +551,7 @@ fr:{
   noneNear:mi=>`Aucun parcours de golf à moins de ${mi} miles. Essaie une plus grande distance.`,
   busy:()=>'La carte des parcours est occupée. Attends une minute, puis réessaie.',
   found:(n,q)=>`J’ai trouvé ${n} parcours de golf pour « ${q} ». Touche Play here pour charger sa carte !`,
+  pinned:(c,n,mi)=>n?`J’ai trouvé ${c}, et ${n} autres parcours à moins de ${mi} miles.`:`J’ai trouvé ${c}. Aucun autre parcours à moins de ${mi} miles.`,
   notFound:q=>`Je n’ai pas trouvé « ${q} ». Essaie le nom complet du parcours de golf.`,
   water:()=>'Pause eau ! Bois un coup et reste en forme !', snack:()=>'C’est l’heure du goûter ! Recharge tes batteries !',
   remSet:(w,m)=>`Rappel ${w?'eau':'goûter'} toutes les ${m}.`, remOff:w=>`Rappel ${w?'eau':'goûter'} désactivé.`,
@@ -820,7 +823,7 @@ function renderNear(){
   const list=near.filter(n=>{const r=ratedFor(n);return(!q||(n.name+' '+n.city).toLowerCase().includes(q))&&[...filters].every(f=>r?.feats?.[f])});
   if(!list.length){$('nlist').innerHTML=`<div class="empty"><p>No nearby courses match. Try fewer filters or a bigger distance.</p></div>`;return}
   $('nlist').innerHTML=list.map(n=>{const r=ratedFor(n);
-    const where=`${n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles away</span>`:''}${n.mi!=null&&n.city?' · ':''}${esc(n.city)}${n.holes?' · '+esc(n.holes)+' holes':''}`;
+    const where=`${n.pinned?'<span class="dist">The course you searched for</span>':n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles ${n.from?'from '+esc(n.from):'away'}</span>`:''}${(n.pinned||n.mi!=null)&&n.city?' · ':''}${esc(n.city)}${n.holes?' · '+esc(n.holes)+' holes':''}`;
     const dir=n.maps||`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(n.lat+','+n.lon)}`;
     const A=n.access||{},acc=[['wheelchairAccessibleParking','accessible parking'],['wheelchairAccessibleEntrance','accessible entrance'],['wheelchairAccessibleRestroom','accessible restroom'],['wheelchairAccessibleSeating','accessible seating']].filter(([k])=>A[k]===true).map(([,l])=>'✓ '+l);
     return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
@@ -912,23 +915,26 @@ async function googleCourses(body){
   }catch{return null}finally{clearTimeout(t)}
 }
 const sameCourse=n=>n.toLowerCase().replace(/\b(the|golf|course|club|country|links|and|gc|cc|resort)\b/g,'').replace(/[^a-z0-9]/g,'');
-async function findNear(lat,lon,label){
-  here={lat,lon};const mi=+$('rad').value,job=++nearBusy;
-  try{localStorage.setItem('fa-here',JSON.stringify({lat,lon,label}))}catch{}
+// pin = a course the player typed: it goes first, and the search covers the miles around it.
+let center=null;
+async function findNear(lat,lon,label,pin){
+  if(!pin){here={lat,lon};try{localStorage.setItem('fa-here',JSON.stringify({lat,lon,label}))}catch{}}
+  center={lat,lon,label,pin};const mi=+$('rad').value,job=++nearBusy;
   nearMsg(`Looking for golf courses within ${mi} miles${label?' of '+label:''}…`);
   try{
     const [g,j]=await Promise.all([googleCourses({lat,lon,miles:mi}),
       overpass(`[out:json][timeout:25];nwr["leisure"="golf_course"](around:${Math.round(mi*1609.34)},${lat},${lon});out center tags;`).catch(()=>null)]);
     if(job!==nearBusy)return;
     if(!g&&!j)throw new Error('both searches failed');
-    const seen=new Set();
-    const fromG=(g||[]).map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon)})).filter(n=>n.mi<=mi*1.05);
+    const seen=new Set(pin?[sameCourse(pin.name)]:[]);
+    const fromG=(g||[]).map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon)})).filter(n=>n.mi<=mi*1.05&&!seen.has(sameCourse(n.name)));
     fromG.forEach(n=>seen.add(sameCourse(n.name)));
     near=fromG.concat((j?.elements||[]).map(e=>{const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
       return{key:e.type+'/'+e.id,osm:e.type+'/'+e.id,name:(t.name||'').trim(),city:t['addr:city']||'',lat:la,lon:lo,holes:t.holes||'',phone:t.phone||t['contact:phone']||''}})
       .filter(n=>n.name&&n.lat!=null).map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon)}))
       .filter(n=>{const k=sameCourse(n.name);if(seen.has(k))return false;seen.add(k);return true}))
-      .sort((a,b)=>a.mi-b.mi).slice(0,40);
+      .sort((a,b)=>a.mi-b.mi).slice(0,40).map(n=>({...n,from:pin?pin.name:''}));
+    if(pin){near=[{...pin,pinned:true,mi:null},...near.slice(0,39)];renderCourses();return nearMsg(T.pinned(pin.name,near.length-1,mi),true)}
     renderCourses();
     if(!near.length)return nearMsg(T.noneNear(mi),true);
     const c=near[0];
@@ -944,7 +950,7 @@ function locate(){
     e=>{nearMsg(e.code===1?'Location is off, so type the name of a golf course above.':'Couldn’t get your location. Type the name of a golf course instead.',true);$('town').focus()},
     {enableHighAccuracy:false,timeout:15000,maximumAge:600000});
 }
-$('rad').onchange=()=>{if(here)findNear(here.lat,here.lon,'')};
+$('rad').onchange=()=>{if(center)findNear(center.lat,center.lon,center.label,center.pin)};
 $('townf').onsubmit=async e=>{
   e.preventDefault();const q=$('town').value.trim();if(!q)return;
   if(!canNet)return offline();
@@ -953,21 +959,15 @@ $('townf').onsubmit=async e=>{
   try{
     const g=await googleCourses(here?{q,lat:here.lat,lon:here.lon,miles:50}:{q});
     if(job!==nearBusy)return;
-    if(g&&g.length){
-      near=g.map(n=>({...n,mi:here?dist(here.lat,here.lon,n.lat,n.lon):null})).sort((x,y)=>(x.mi??1e9)-(y.mi??1e9));
-      renderCourses();
-      return nearMsg(T.found(near.length,q),true);
-    }
+    if(g&&g.length)return findNear(g[0].lat,g[0].lon,g[0].name,g[0]); // Google lists the best match first
     const [a,b]=await Promise.all([look(q),/golf|links|country club/i.test(q)?[]:look(q+' golf course')]);
     if(job!==nearBusy)return;
     const seen=new Set();
     const golf=[...a,...b].filter(r=>r.type==='golf_course'&&r.osm_type&&!seen.has(r.osm_type+r.osm_id)&&seen.add(r.osm_type+r.osm_id));
     if(golf.length){
-      near=golf.map(r=>{const ad=r.address||{},la=+r.lat,lo=+r.lon;
-        return{key:r.osm_type+'/'+r.osm_id,osm:r.osm_type+'/'+r.osm_id,name:r.name||String(r.display_name).split(',')[0],city:[ad.city||ad.town||ad.village||ad.county,ad.state].filter(Boolean).join(', '),lat:la,lon:lo,holes:'',phone:'',mi:here?dist(here.lat,here.lon,la,lo):null}})
-        .sort((x,y)=>(x.mi??1e9)-(y.mi??1e9));
-      renderCourses();
-      return nearMsg(T.found(near.length,q),true);
+      const r=golf[0],ad=r.address||{},la=+r.lat,lo=+r.lon;
+      const pin={key:r.osm_type+'/'+r.osm_id,osm:r.osm_type+'/'+r.osm_id,name:r.name||String(r.display_name).split(',')[0],city:[ad.city||ad.town||ad.village||ad.county,ad.state].filter(Boolean).join(', '),lat:la,lon:lo,holes:'',phone:''};
+      return findNear(la,lo,pin.name,pin);
     }
     if(!a[0])return nearMsg(T.notFound(q),true);
     findNear(+(+a[0].lat).toFixed(4),+(+a[0].lon).toFixed(4),String(a[0].display_name||q).split(',').slice(0,2).join(','));
