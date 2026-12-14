@@ -38,7 +38,7 @@ jobs:
           const c = await b.newContext({ geolocation: { latitude: 37.32, longitude: -122.03 }, permissions: ['geolocation'] });
           const p = await c.newPage();
           const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() !== 'log' && errs.push(m.text()));
-          await p.goto('https://ad101101.github.io/Fairway-Access/#courses', { waitUntil: 'networkidle' });
+          await p.goto('https://ad101101.github.io/Fairway-Access/#courses', { waitUntil: 'load', timeout: 60000 });
           let msg = '';
           for (let i = 0; i < 60; i++) { msg = await p.textContent('#near-msg'); if (!/Finding|Looking|Searching/.test(msg)) break; await p.waitForTimeout(1000); }
           const names = await p.$$eval('#nlist .course h3', h => h.map(x => x.textContent));
