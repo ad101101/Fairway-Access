@@ -73,6 +73,9 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 #mute{display:flex;align-items:center;gap:8px;min-height:44px}
 #mute[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#fff}
 #mute svg{width:22px;height:22px}
+#cc{display:flex;align-items:center;gap:8px;min-height:44px}
+#cc svg{width:22px;height:22px}
+#cc[aria-pressed=false]{color:var(--mute);border-style:dashed}
 #lang{width:auto;min-height:44px;font-weight:700}
 #like{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;font-weight:700;border-radius:999px;border:2px solid #d6336c;color:#d6336c;background:var(--bg)}
 #like svg{width:20px;height:20px}
@@ -85,6 +88,8 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
   <div id="status" role="status">Connecting…</div>
   <div class="topctl">
     <button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="mute-w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="mute-x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" hidden/></svg><span id="mute-l">Voice on</span></button>
+    <button id="cc" type="button" aria-pressed="true" aria-describedby="cc-d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-l">Club check on</span></button>
+    <span id="cc-d" class="sr">After your putts, reminds you to pick up your wedge and other clubs before you leave the green.</span>
     <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like the app?</span><span id="like-c"></span></button>
     <span id="like-n" class="sr" aria-live="polite"></span>
     <label class="sr" for="lang">Language</label>
@@ -582,6 +587,7 @@ en:{
   under1:p=>`That would be under 1 stroke on a par ${p}. Say “hole in one” if you aced it.`,
   noUndo:()=>'Nothing to undo.', undone:()=>'Undone! No problem.',
   lastHole:()=>'That’s the last hole.', firstHole:()=>'That’s the first hole.',
+  forgot:l=>l?`Before you leave the green, grab your ${l}.`:'Before you leave the green, check that you have all your clubs.',
   onTo:(h,p)=>`On to hole ${h}! Par ${p}.`, final:(h,p)=>`Last hole! Hole ${h}, par ${p}. Finish strong!`,
   noMull:()=>'No mulligans left this round.', mullUsed:l=>`Mulligan! Fresh start! ${l} left.`,
   mullSet:(max,n,l)=>`${max?'The most is 18. ':''}${n} ${pl(n,'mulligan','mulligans')} this round. ${l} left.`,
@@ -606,7 +612,7 @@ en:{
   remRange:(w,lo,hi,m)=>`${w?'Water':'Snack'} reminders can be every ${lo} to ${hi} minutes, so I set it to ${m}.`,
   micOff:()=>'Voice input is off. You can type scores instead.',
   hello:()=>'Hi! I’ll speak English now.', voiceOn:()=>'Voice is on!',
-  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',how:'How to use the mic',tips:[['5','Tap the mic and just say a number to score the hole you’re on. The mic stops by itself.'],['bogey on 5','Score a different hole.'],['6 on hole 7','Strokes for a certain hole.'],['par','Also birdie, eagle, bogey, double bogey.'],['hole in one','You aced it!'],['next hole','Or “previous hole”, or “go to hole 4”.'],['undo','Take back the last change.'],['scorecard','Hear your total and score to par.'],['mulligan','Use one of your do-overs.'],['driver, 7 iron, 2 putts','Say the clubs you hit. Shortcuts work too, like “S W”, “7 I”, “56” for a 56 degree wedge, or “two 7 irons”. After your putts, it goes to the next hole.'],['putting drills','Or “chipping drills”, “rules bunker”.']],ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
+  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',how:'How to use the mic',tips:[['5','Tap the mic and just say a number to score the hole you’re on. The mic stops by itself.'],['bogey on 5','Score a different hole.'],['6 on hole 7','Strokes for a certain hole.'],['par','Also birdie, eagle, bogey, double bogey.'],['hole in one','You aced it!'],['next hole','Or “previous hole”, or “go to hole 4”.'],['undo','Take back the last change.'],['scorecard','Hear your total and score to par.'],['mulligan','Use one of your do-overs.'],['driver, 7 iron, 2 putts','Say the clubs you hit. Shortcuts work too, like “S W”, “7 I”, “56” for a 56 degree wedge, or “two 7 irons”. After your putts, it goes to the next hole.'],['putting drills','Or “chipping drills”, “rules bunker”.']],ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off',ccOn:'Club check on',ccOff:'Club check off'}
 },
 es:{
   cheer:(s,p)=>s===1?'¡Hoyo en uno! ¡Increíble!':s-p<=-2?'¡Águila! ¡Qué hoyo!':s-p===-1?'¡Birdie! ¡Gran golpe!':s===p?'¡Par! ¡Muy sólido!':s-p===1?'Bogey. ¡Tranquilo, el próximo es tuyo!':'Hoyo difícil. ¡Ánimo, sigamos!',
@@ -621,6 +627,7 @@ es:{
   under1:p=>`Eso sería menos de 1 golpe en un par ${p}. Di “hoyo en uno” si lo lograste.`,
   noUndo:()=>'No hay nada que deshacer.', undone:()=>'¡Deshecho! No pasa nada.',
   lastHole:()=>'Ese es el último hoyo.', firstHole:()=>'Ese es el primer hoyo.',
+  forgot:l=>l?`Antes de salir del green, recoge tu ${l}.`:'Antes de salir del green, revisa que tienes todos tus palos.',
   onTo:(h,p)=>`¡Vamos al hoyo ${h}! Par ${p}.`, final:(h,p)=>`¡Último hoyo! Hoyo ${h}, par ${p}. ¡Termina fuerte!`,
   noMull:()=>'No te quedan mulligans en esta ronda.', mullUsed:l=>`¡Mulligan! ¡Empieza de nuevo! Te ${pl(l,'queda','quedan')} ${l}.`,
   mullSet:(max,n,l)=>`${max?'El máximo es 18. ':''}${n} ${pl(n,'mulligan','mulligans')} en esta ronda. Te ${pl(l,'queda','quedan')} ${l}.`,
@@ -645,7 +652,7 @@ es:{
   remRange:(w,lo,hi,m)=>`Los recordatorios de ${w?'agua':'snack'} pueden ser cada ${lo} a ${hi} minutos, así que lo puse en ${m}.`,
   micOff:()=>'La voz está apagada. Puedes escribir los resultados.',
   hello:()=>'¡Hola! Ahora hablo español.', voiceOn:()=>'¡La voz está encendida!',
-  ui:{mic:'Toca y di tu resultado',listen:'Escuchando… toca para parar',type:'O escribe: bogey en el 5',how:'Cómo usar el micrófono',tips:[['5','Toca el micrófono y di solo un número para el hoyo actual. El micrófono se apaga solo.'],['bogey en el 5','Anota otro hoyo.'],['6 en el hoyo 7','Golpes para un hoyo.'],['par','También birdie, águila, bogey, doble bogey.'],['hoyo en uno','¡Lo lograste!'],['siguiente hoyo','O “hoyo anterior”.'],['deshacer','Deshace el último cambio.'],['tarjeta','Escucha tu total.'],['mulligan','Usa uno de tus mulligans.']],ready:'Listo. Di o escribe un resultado.',on:'Voz encendida',off:'Voz apagada'}
+  ui:{mic:'Toca y di tu resultado',listen:'Escuchando… toca para parar',type:'O escribe: bogey en el 5',how:'Cómo usar el micrófono',tips:[['5','Toca el micrófono y di solo un número para el hoyo actual. El micrófono se apaga solo.'],['bogey en el 5','Anota otro hoyo.'],['6 en el hoyo 7','Golpes para un hoyo.'],['par','También birdie, águila, bogey, doble bogey.'],['hoyo en uno','¡Lo lograste!'],['siguiente hoyo','O “hoyo anterior”.'],['deshacer','Deshace el último cambio.'],['tarjeta','Escucha tu total.'],['mulligan','Usa uno de tus mulligans.']],ready:'Listo. Di o escribe un resultado.',on:'Voz encendida',off:'Voz apagada',ccOn:'Revisar palos: sí',ccOff:'Revisar palos: no'}
 },
 fr:{
   cheer:(s,p)=>s===1?'Trou en un ! Incroyable !':s-p<=-2?'Eagle ! Quel trou !':s-p===-1?'Birdie ! Superbe coup !':s===p?'Par ! Bien joué, c’est solide !':s-p===1?'Bogey. Pas de souci, le prochain est pour toi !':'Trou difficile. On oublie et on continue !',
@@ -660,6 +667,7 @@ fr:{
   under1:p=>`Ce serait moins d’un coup sur un par ${p}. Dis « trou en un » si tu l’as réussi.`,
   noUndo:()=>'Rien à annuler.', undone:()=>'Annulé ! Pas de problème.',
   lastHole:()=>'C’est le dernier trou.', firstHole:()=>'C’est le premier trou.',
+  forgot:l=>l?`Avant de quitter le green, reprends ton ${l}.`:'Avant de quitter le green, vérifie que tu as tous tes clubs.',
   onTo:(h,p)=>`En route pour le trou ${h} ! Par ${p}.`, final:(h,p)=>`Dernier trou ! Trou ${h}, par ${p}. Finis en beauté !`,
   noMull:()=>'Plus de mulligans pour cette partie.', mullUsed:l=>`Mulligan ! On recommence ! Il en reste ${l}.`,
   mullSet:(max,n,l)=>`${max?'Le maximum est 18. ':''}${n} ${pl(n,'mulligan','mulligans')} pour cette partie. Il en reste ${l}.`,
@@ -684,7 +692,7 @@ fr:{
   remRange:(w,lo,hi,m)=>`Les rappels ${w?'eau':'goûter'} vont de ${lo} à ${hi} minutes, donc je l’ai mis à ${m}.`,
   micOff:()=>'La voix est désactivée. Tu peux écrire les scores.',
   hello:()=>'Salut ! Je parle français maintenant.', voiceOn:()=>'La voix est activée !',
-  ui:{mic:'Touche et dis ton score',listen:'J’écoute… touche pour arrêter',type:'Ou écris : bogey au 5',how:'Comment utiliser le micro',tips:[['5','Touche le micro et dis juste un chiffre pour le trou actuel. Le micro s’arrête tout seul.'],['bogey au 5','Note un autre trou.'],['6 au trou 7','Coups pour un trou précis.'],['par','Aussi birdie, eagle, bogey, double bogey.'],['trou en un','Bravo !'],['trou suivant','Ou « trou précédent ».'],['annuler','Annule le dernier changement.'],['carte','Écoute ton total.'],['mulligan','Utilise un de tes mulligans.']],ready:'Prêt. Dis ou écris un score.',on:'Voix activée',off:'Voix coupée'}
+  ui:{mic:'Touche et dis ton score',listen:'J’écoute… touche pour arrêter',type:'Ou écris : bogey au 5',how:'Comment utiliser le micro',tips:[['5','Touche le micro et dis juste un chiffre pour le trou actuel. Le micro s’arrête tout seul.'],['bogey au 5','Note un autre trou.'],['6 au trou 7','Coups pour un trou précis.'],['par','Aussi birdie, eagle, bogey, double bogey.'],['trou en un','Bravo !'],['trou suivant','Ou « trou précédent ».'],['annuler','Annule le dernier changement.'],['carte','Écoute ton total.'],['mulligan','Utilise un de tes mulligans.']],ready:'Prêt. Dis ou écris un score.',on:'Voix activée',off:'Voix coupée',ccOn:'Rappel clubs : oui',ccOff:'Rappel clubs : non'}
 }};
 const T=new Proxy({},{get:(_,k)=>k==='ui'?(TX[lang].ui):(...a)=>(TX[lang][k]||TX.en[k])(...a)});
 // Words from any of the languages are turned into English golf words, so you can say or type a score in any of them.
@@ -898,12 +906,16 @@ function logShot(list){
   for(let k=0;k<rest.length;k++){const x=rest[k];rest[k]=x.n>1?`${x.n} ${x.nm.toLowerCase()}s`:x.nm}
   if(P>1)rest.push(P+' putts');else if(P)rest.push('Putter');
   // Putts are the end of the hole, so go to the next hole (one undo step brings you back)
+  // Club check: after putts, remind the player to pick up the wedge or chipper they used near the green.
+  let fg='';
+  if(P&&clubCheck){const near=[...new Set(holeClubs(round,i).filter(c=>/^(pw|gw|sw|lw|ch|d\d\d)$/.test(c)))].map(c=>clubInfo(c)[2].toLowerCase());
+    fg=' '+T.forgot(near.length>1?near.slice(0,-1).join(', ')+(lang==='es'?' y ':lang==='fr'?' et ':' and ')+near[near.length-1]:near[0]||'')}
   const n=i+1;
   if(P&&n<round.holes){
     change(()=>{round.cur=n});
-    return say(`${rest.join(', ')} on hole ${i+1}. ${n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n])}`);
+    return say(`${rest.join(', ')} on hole ${i+1}.${fg} ${n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n])}`);
   }
-  say(`${rest.join(', ')} on hole ${i+1}.${P?' That was the last hole!':''}`);
+  say(`${rest.join(', ')} on hole ${i+1}.${fg}${P?' That was the last hole!':''}`);
 }
 function renderShots(){
   const L=clubLetters(round,round.cur);
@@ -1069,6 +1081,7 @@ async function playCourse(c){
   applyPars(got.pars);
   say(T.loaded(c.name,round.holes,parTotal(),got.found,round.par[0]));
 }
+let clubCheck=true;try{clubCheck=localStorage.getItem('fa-clubcheck')!=='0'}catch{}
 try{readAloud=localStorage.getItem('fa-read')!=='0';$('s-read').checked=readAloud}catch{}
 
 /* ---------- rendering: courses ---------- */
@@ -1627,7 +1640,7 @@ function applyLang(){
   $('miclbl').textContent=$('mic').classList.contains('on')?T.ui.listen:T.ui.mic;
   $('cmd').placeholder=T.ui.type;$('how-l').textContent=T.ui.how;$('how-btn').onclick=()=>{const o=$('how-list').hidden;$('how-list').hidden=!o;$('how-btn').setAttribute('aria-expanded',o)};$('how-list').innerHTML=T.ui.tips.map(([say,what])=>`<li><b>“${say}”</b> ${what}</li>`).join('');
   if(/^(Ready|Listo|Prêt)\./.test($('said').textContent))$('said').textContent=T.ui.ready;
-  showMute();
+  showMute();if(typeof showCC==='function')showCC();
 }
 function showMute(){
   $('mute').setAttribute('aria-pressed',!readAloud);$('mute-l').textContent=readAloud?T.ui.on:T.ui.off;
@@ -1636,6 +1649,8 @@ function showMute(){
 }
 function setRead(on){readAloud=on;try{localStorage.setItem('fa-read',on?'1':'0')}catch{}if(!on)tts?.stop?.();showMute();if(on)say(T.voiceOn())}
 $('mute').onclick=()=>setRead(!readAloud);
+function showCC(){$('cc').setAttribute('aria-pressed',clubCheck);$('cc-l').textContent=clubCheck?(T.ui.ccOn||TX.en.ui.ccOn):(T.ui.ccOff||TX.en.ui.ccOff)}
+$('cc').onclick=()=>{clubCheck=!clubCheck;try{localStorage.setItem('fa-clubcheck',clubCheck?'1':'0')}catch{}showCC();say(clubCheck?'Club check on. After your putts, I’ll remind you to grab your clubs.':'Club check off.')};
 $('s-read').onchange=e=>setRead(e.target.checked);
 $('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('fa-lang',lang)}catch{}applyLang();say(T.hello())};
 applyLang();
