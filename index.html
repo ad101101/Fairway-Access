@@ -154,6 +154,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .bagcount{margin:0 0 6px;font-weight:700}
 .bagcount.over{color:var(--flag)}
 #bag-msg{margin-top:8px}#bag-msg:empty{display:none}
+#bag-yd[aria-invalid=true]{border-color:var(--flag);border-width:3px}
 .bag{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .bag li{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:6px 8px 6px 12px}
 .bag li b{flex:1 1 auto;min-width:0}
@@ -277,7 +278,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <p class="bagnote">How far you hit each club, longest first. Change any number to your own distance. You can also say “what club for 150”.</p>
     <p id="bag-count" class="bagcount" role="status"></p>
     <ul id="bag" class="bag"></ul>
-    <form id="bagadd" class="row">
+    <form id="bagadd" class="row" novalidate>
       <label for="bag-club" class="sr">Club to add</label><select id="bag-club"></select>
       <label for="bag-yd" class="sr">Yards for that club</label><input id="bag-yd" type="number" inputmode="numeric" min="1" max="400" placeholder="Yards">
       <button type="submit">Add club</button>
@@ -946,7 +947,7 @@ $('bag').onchange=e=>{const i=e.target.dataset.bagy;if(i==null)return;const y=Ma
   const c=bag[i].c;bag[i].y=y;saveBag();say(`${clubInfo(c)[2]}: ${y} yards.`)};
 $('bag').onclick=e=>{const i=e.target.closest('[data-bagdel]')?.dataset.bagdel;if(i==null)return;const x=bag.splice(+i,1)[0];saveBag();renderBag();$('bag-msg').textContent='';say(`Removed ${clubInfo(x.c)[2]}.`)};
 $('bagadd').onsubmit=e=>{e.preventDefault();const c=$('bag-club').value,y=Math.round(+$('bag-yd').value);
-  if(!c)return;if(bagFull()){const t='Your bag is full: 14 clubs, counting your putter. Remove a club to add another.';$('bag-msg').textContent=t;return say(t)}$('bag-msg').textContent='';if(!(y>0&&y<=400))return say('Type how many yards you hit that club.');
+  if(!c)return;if(bagFull()){const t='Your bag is full: 14 clubs, counting your putter. Remove a club to add another.';$('bag-msg').textContent=t;return say(t)}$('bag-msg').textContent='';if(!(y>0&&y<=400)){const nm=clubInfo(c)[2].toLowerCase(),t=$('bag-yd').value.trim()?`Type a number of yards from 1 to 400 for the ${nm}.`:`Type how many yards you hit the ${nm}, then tap Add club.`;$('bag-msg').textContent=t;$('bag-yd').setAttribute('aria-invalid','true');$('bag-yd').focus();return say(t)}$('bag-yd').removeAttribute('aria-invalid');
   bag.push({c,y});saveBag();$('bag-yd').value='';renderBag();say(`Added ${clubInfo(c)[2]}, ${y} yards.`)};
 // The club that gets there: the shortest club that still reaches. If none reaches, the longest club.
 function clubFor(yd){
@@ -957,6 +958,7 @@ function clubFor(yd){
   $('pick-out').textContent=msg;renderBag(pick.c);say(msg);
 }
 $('pickf').onsubmit=e=>{e.preventDefault();const y=Math.round(+$('pick-yd').value);if(!(y>0&&y<=400))return say('Type how many yards to the pin.');clubFor(y)};
+$('bag-yd').oninput=()=>{if($('bag-yd').hasAttribute('aria-invalid')){$('bag-yd').removeAttribute('aria-invalid');$('bag-msg').textContent=''}};
 renderBag();
 
 /* ---------- rendering: play ---------- */
