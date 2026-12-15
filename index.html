@@ -777,9 +777,9 @@ function render(){
   $('sv').textContent=s??'–';
   $('vs').textContent=s==null?'Not scored yet':nameOf(s,p).replace(/^./,c=>c.toUpperCase());
   $('prev').disabled=i===0;$('next').disabled=i===round.holes-1;
-  const n=played().length;
-  $('sum').innerHTML=`<div><b>${total()}</b><span>Strokes</span></div><div><b>${n?fmtPar(toPar()):'–'}</b><span>To par</span></div><div><b>${n}/${round.holes}</b><span>Holes played</span></div><div><b>${round.mull}/${round.mullMax}</b><span>Mulligans used</span><div class="mrow"><button id="mullb">Use one</button><button id="mulle" aria-label="Edit how many mulligans">Edit</button></div></div>`;
-  $('card').innerHTML=round.strokes.map((v,k)=>{const d=v==null?null:v-round.par[k];return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${round.par[k]}, ${v==null?'not scored':v+' strokes'}"><span>Hole ${k+1} · P${round.par[k]}</span><b>${v??'–'}</b></button>`}).join('');
+  const n=played().length,N=v=>Number.isFinite(+v)?Math.round(+v):0; // only plain numbers go into the page
+  $('sum').innerHTML=`<div><b>${N(total())}</b><span>Strokes</span></div><div><b>${n?esc(fmtPar(N(toPar()))):'–'}</b><span>To par</span></div><div><b>${N(n)}/${N(round.holes)}</b><span>Holes played</span></div><div><b>${N(round.mull)}/${N(round.mullMax)}</b><span>Mulligans used</span><div class="mrow"><button id="mullb">Use one</button><button id="mulle" aria-label="Edit how many mulligans">Edit</button></div></div>`;
+  $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b></button>`}).join('');
   $('s-holes').value=round.holes;$('s-cap').value=round.cap;$('s-mull').value=round.mullMax;
   renderHist();
 }
