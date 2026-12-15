@@ -25,6 +25,9 @@ jobs:
           done
           code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' -X OPTIONS -H 'Origin: https://fairway-access.pages.dev' -H 'Access-Control-Request-Method: POST' https://fairway-courses.codeswap.workers.dev || true)
           echo "Google course proxy (only works after setup): HTTP $code"
+          # One real Google search (uses 1 of the 5,000 free a month) to show whether Google answers
+          r=$(curl -s -m 30 -X POST -H 'Origin: https://fairway-access.pages.dev' -H 'content-type: application/json' -d '{"q":"Pebble Beach"}' https://fairway-courses.codeswap.workers.dev || true)
+          echo "Google search test: $(echo "$r" | jq -rc 'if .courses then "found \(.courses|length) courses, first: \(.courses[0].name)" else .error end' 2>/dev/null || echo "$r" | head -c 400)"
       - uses: actions/setup-node@v5
         with:
           node-version: '22'

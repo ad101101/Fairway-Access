@@ -83,7 +83,11 @@ export default {
       });
     } catch { return json(502, { error: 'Google did not answer.', fallback: true }); }
     // Google's own daily limit (set in Google Cloud) also lands here as 429: the app falls back.
-    if (!r.ok) return json(r.status === 429 ? 429 : 502, { error: `Google returned ${r.status}.`, fallback: true });
+    if (!r.ok) {
+      // Pass on Google's reason (never the key) so problems like "API not enabled" are easy to spot.
+      const why = await r.json().then(e => e?.error?.message || '').catch(() => '');
+      return json(r.status === 429 ? 429 : 502, { error: `Google returned ${r.status}. ${String(why).slice(0, 300)}`, fallback: true });
+    }
     const j = await r.json().catch(() => ({}));
     const courses = (j.places || [])
       .filter(p => p.businessStatus !== 'CLOSED_PERMANENTLY' && p.location)
