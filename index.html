@@ -151,6 +151,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #pick-out{margin:0;font-weight:700;font-size:18px}
 #pick-out:empty{display:none}
 .bagnote{margin:12px 0 6px;color:var(--mute);font-size:15px}
+.bagcount{margin:0 0 6px;font-weight:700}
+.bagcount.over{color:var(--flag)}
 .bag{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .bag li{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:6px 8px 6px 12px}
 .bag li b{flex:1 1 auto;min-width:0}
@@ -272,6 +274,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <p id="pick-out" role="status" aria-live="polite"></p>
     </form>
     <p class="bagnote">How far you hit each club, longest first. Change any number to your own distance. You can also say “what club for 150”.</p>
+    <p id="bag-count" class="bagcount" role="status"></p>
     <ul id="bag" class="bag"></ul>
     <form id="bagadd" class="row">
       <label for="bag-club" class="sr">Club to add</label><select id="bag-club"></select>
@@ -921,6 +924,8 @@ const BAG_START=[['driver',220],['3w',200],['5w',185],['4h',175],['5i',160],['6i
 let bag=null;
 try{const b=JSON.parse(localStorage.getItem('fa-bag')||'null');if(Array.isArray(b))bag=b.filter(x=>x&&clubInfo(x.c)&&x.c!=='putter'&&Number.isFinite(+x.y)).map(x=>({c:x.c,y:Math.round(+x.y)}))}catch{}
 if(!bag)bag=BAG_START.map(([c,y])=>({c,y}));
+// Golf rules allow 14 clubs in the bag, counting the putter, so the list holds up to 13 more.
+const BAG_MAX=14,bagFull=()=>bag.length+1>=BAG_MAX;
 const saveBag=()=>{try{localStorage.setItem('fa-bag',JSON.stringify(bag))}catch{}};
 const sortBag=()=>bag.sort((a,b)=>b.y-a.y);
 function renderBag(hit){
@@ -928,15 +933,19 @@ function renderBag(hit){
   $('bag').innerHTML=bag.length?bag.map((x,i)=>{const nm=clubInfo(x.c)[2];
     return`<li${x.c===hit?' class="hit"':''}><b>${esc(nm)}</b><label><span class="sr">Yards for ${esc(nm)}</span><input type="number" inputmode="numeric" min="1" max="400" value="${+x.y}" data-bagy="${i}"></label> <span aria-hidden="true">yd</span><button type="button" class="x" data-bagdel="${i}"><span aria-hidden="true">✕</span><span class="sr">Remove ${esc(nm)}</span></button></li>`}).join('')
     :'<li>No clubs yet. Add your clubs below.</li>';
+  const n=bag.length+1,bc=$('bag-count');
+  bc.textContent=n>BAG_MAX?`${n} clubs, counting your putter. The rules allow 14, so remove ${n-BAG_MAX}.`:`${n} of 14 clubs, counting your putter.${n===BAG_MAX?' Your bag is full.':''}`;
+  bc.classList.toggle('over',n>BAG_MAX);
+  $('bagadd').hidden=bagFull();
   const have=new Set(bag.map(x=>x.c));
   $('bag-club').innerHTML=CLUBS.filter(c=>c[0]!=='putter'&&!have.has(c[0])).map(c=>`<option value="${c[0]}">${esc(c[2])}</option>`).join('');
 }
 $('bag').onchange=e=>{const i=e.target.dataset.bagy;if(i==null)return;const y=Math.round(+e.target.value);
   if(!(y>0&&y<=400)){e.target.value=bag[i].y;return}
   const c=bag[i].c;bag[i].y=y;saveBag();say(`${clubInfo(c)[2]}: ${y} yards.`)};
-$('bag').onclick=e=>{const i=e.target.closest('[data-bagdel]')?.dataset.bagdel;if(i==null)return;const x=bag.splice(+i,1)[0];saveBag();renderBag();say(`Removed ${clubInfo(x.c)[2]}.`)};
+$('bag').onclick=e=>{const i=e.target.closest('[data-bagdel]')?.dataset.bagdel;if(i==null)return;const x=bag.splice(+i,1)[0];saveBag();renderBag();if(!bagFull())$('bagadd').hidden=false;say(`Removed ${clubInfo(x.c)[2]}.`)};
 $('bagadd').onsubmit=e=>{e.preventDefault();const c=$('bag-club').value,y=Math.round(+$('bag-yd').value);
-  if(!c)return;if(!(y>0&&y<=400))return say('Type how many yards you hit that club.');
+  if(!c)return;if(bagFull())return say('Your bag is full: 14 clubs, counting your putter. Remove a club first.');if(!(y>0&&y<=400))return say('Type how many yards you hit that club.');
   bag.push({c,y});saveBag();$('bag-yd').value='';renderBag();say(`Added ${clubInfo(c)[2]}, ${y} yards.`)};
 // The club that gets there: the shortest club that still reaches. If none reaches, the longest club.
 function clubFor(yd){
