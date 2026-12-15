@@ -1,0 +1,27 @@
+name: Like count
+
+# Reads how many likes Fairway Access has from the Cloudflare Worker.
+# Run it from the Actions tab (or ask Claude), then look at the run's summary.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the like count
+        run: |
+          r=$(curl -s -m 20 -w '\n%{http_code}' -H 'Origin: https://ad101101.github.io' https://fairway-courses.codeswap.workers.dev/likes || true)
+          code=$(echo "$r" | tail -1); body=$(echo "$r" | head -1)
+          n=$(echo "$body" | jq -r '.likes // empty' 2>/dev/null || true)
+          if [ "$code" = "200" ] && [ -n "$n" ]; then
+            echo "LIKES: $n"
+            echo "## ♥ Fairway Access has $n likes" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "LIKES: not available (HTTP $code). The like server may not be online yet: add the Cloudflare secrets and run 'Deploy course search proxy'."
+            echo "## Like count not available yet (HTTP $code)" >> "$GITHUB_STEP_SUMMARY"
+            echo "The like server isn't online. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to this repo's secrets, then run **Deploy course search proxy**." >> "$GITHUB_STEP_SUMMARY"
+          fi
