@@ -431,6 +431,12 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #rem-next{margin:0;color:var(--mute);font-size:15px}
 #rem-toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:30;width:min(520px,calc(100vw - 24px));background:var(--flag);color:#fff;border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 10px 40px #0005;font-size:20px;font-weight:700}
 #rem-toast span{flex:1 1 200px}
+#cc-pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;width:min(480px,calc(100vw - 24px));background:var(--deep);color:#fff;border:3px solid #fff;border-radius:20px;padding:22px 20px 26px;display:grid;justify-items:center;gap:14px;text-align:center;box-shadow:0 0 0 100vmax #0006,0 12px 40px #0007;font-size:22px;font-weight:700;overflow:hidden}
+#cc-pop[hidden]{display:none}
+#cc-pop svg{width:40px;height:40px}
+#cc-pop button{background:#fff;color:var(--deep);border-color:#fff;min-width:140px;min-height:52px;font-size:20px}
+#cc-bar{position:absolute;left:0;bottom:0;height:6px;background:#fff;width:100%;transform-origin:left}
+#cc-pop.go #cc-bar{transition:transform 10s linear;transform:scaleX(0)}
 #rem-toast button{background:#fff;color:var(--flag);border-color:#fff}
 </style>
 <div class="side">
@@ -524,6 +530,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <p class="src">Each drill has tips for seated players, one-arm players and players with low vision. Use the counter to track how you do; your best streak is saved on this device. Tip: say “putting drills” or “chipping drills” into the mic.</p>
 </div>
 <div id="like-tip" role="status" hidden></div>
+<div id="cc-pop" role="alert" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-text"></span><button id="cc-ok" type="button">OK</button><i id="cc-bar" aria-hidden="true"></i></div>
 <div id="rem-toast" role="alert" hidden><span id="rem-text"></span><button id="rem-ok">Got it</button></div>
 
 <script>
@@ -909,14 +916,26 @@ function logShot(list){
   // Club check: after putts, remind the player to pick up the wedge or chipper they used near the green.
   let fg='';
   if(P&&clubCheck){const near=[...new Set(holeClubs(round,i).filter(c=>/^(pw|gw|sw|lw|ch|d\d\d)$/.test(c)))].map(c=>clubInfo(c)[2].toLowerCase());
-    fg=' '+T.forgot(near.length>1?near.slice(0,-1).join(', ')+(lang==='es'?' y ':lang==='fr'?' et ':' and ')+near[near.length-1]:near[0]||'')}
+    fg=T.forgot(near.length>1?near.slice(0,-1).join(', ')+(lang==='es'?' y ':lang==='fr'?' et ':' and ')+near[near.length-1]:near[0]||'')}
   const n=i+1;
   if(P&&n<round.holes){
     change(()=>{round.cur=n});
-    return say(`${rest.join(', ')} on hole ${i+1}.${fg} ${n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n])}`);
+    return ccSay(`${rest.join(', ')} on hole ${i+1}. ${n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n])}`,fg);
   }
-  say(`${rest.join(', ')} on hole ${i+1}.${fg}${P?' That was the last hole!':''}`);
+  ccSay(`${rest.join(', ')} on hole ${i+1}.${P?' That was the last hole!':''}`,fg);
 }
+// Club check pop-up: covers the screen until the player taps OK, or hides itself after 10 seconds.
+let ccT=null;
+function ccShow(msg){
+  if(!msg)return;const p=$('cc-pop');clearTimeout(ccT);
+  $('cc-text').textContent=msg;p.classList.remove('go');p.hidden=false;void p.offsetWidth;p.classList.add('go');
+  ccT=setTimeout(ccHide,10000);
+}
+// The voice reads the hole message and the reminder together; the screen shows the reminder in the pop-up.
+function ccSay(main,fg){say(fg?main+' '+fg:main);if(fg){$('said').textContent=main;$('live').textContent=main;ccShow(fg)}}
+function ccHide(){clearTimeout(ccT);$('cc-pop').hidden=true;$('cc-pop').classList.remove('go')}
+$('cc-ok').onclick=ccHide;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cc-pop').hidden)ccHide()});
 function renderShots(){
   const L=clubLetters(round,round.cur);
   const b=document.createElement('b');b.textContent=L||'no clubs yet';
