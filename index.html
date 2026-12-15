@@ -1076,8 +1076,8 @@ function holesFrom(j){
 async function fetchPars(c){
   const [t,id]=String(c.osm||'').split('/'),sel=t==='relation'?`rel(${+id})`:t==='way'?`way(${+id})`:'';
   let by={};
-  if(sel)by=holesFrom(await overpass(`[out:json][timeout:25];${sel};map_to_area->.c;way(area.c)["golf"="hole"];out tags;`));
-  if(!Object.keys(by).length&&c.lat!=null)by=holesFrom(await overpass(`[out:json][timeout:25];way(around:1200,${+c.lat},${+c.lon})["golf"="hole"];out tags;`));
+  if(sel)by=holesFrom(await overpassFull(`[out:json][timeout:25];${sel};map_to_area->.c;way(area.c)["golf"="hole"];out tags;`));
+  if(!Object.keys(by).length&&c.lat!=null)by=holesFrom(await overpassFull(`[out:json][timeout:25];way(around:1200,${+c.lat},${+c.lon})["golf"="hole"];out tags;`));
   const found=Object.keys(by).length;if(!found)return null;
   const n=Math.max(...Object.keys(by).map(Number))>9?18:9;
   return{pars:Array.from({length:n},(_,k)=>by[k+1]||4),found};
@@ -1250,7 +1250,16 @@ function nearMsg(t,speak){$('near-msg').textContent=t;if(speak)say(t)}
 function offline(){$('near-msg').innerHTML=`Finding courses near you works on the <a href="${SITE}" target="_blank" rel="noopener">Fairway Access website</a>. Open it there, or search the rated list below.`}
 // Several copies of the OpenStreetMap search; if one is busy or down, try the next.
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-async function overpass(q){
+// Remember searches on this device for a day, so searching the same course or place again is instant.
+const SC_KEY='fa-search-cache',SC_TTL=24*3600e3,SC_MAX=40;
+function scGet(k){try{const m=JSON.parse(localStorage.getItem(SC_KEY)||'{}'),e=m[k];return e&&Date.now()-e.t<SC_TTL?e.v:null}catch{return null}}
+function scPut(k,v){try{const m=JSON.parse(localStorage.getItem(SC_KEY)||'{}'),now=Date.now();m[k]={t:now,v};
+  const keep=Object.entries(m).filter(([,e])=>now-e.t<SC_TTL).sort((a,b)=>b[1].t-a[1].t).slice(0,SC_MAX);
+  localStorage.setItem(SC_KEY,JSON.stringify(Object.fromEntries(keep)))}catch{}}
+// Wrap a search so a repeat of the same search comes from this device instead of the internet.
+const remembered=(name,fn,ok,slim=v=>v)=>async(...a)=>{const k=name+':'+JSON.stringify(a);const hit=scGet(k);if(hit)return hit;
+  const v=await fn(...a);if(ok(v))scPut(k,slim(v));return v};
+async function overpassLive(q){
   // Ask every server at once and use the first one that returns courses (faster than one by one).
   // A busy server can answer "OK" with zero results, so empty answers only count if all are empty.
   const acs=OVERPASS.map(()=>new AbortController());let empties=0;
@@ -1266,7 +1275,7 @@ async function overpass(q){
 // Google Maps search goes through our own small server (worker/), which hides the key and stops
 // before Google's free monthly amount runs out. If it says no, we use OpenStreetMap only.
 const COURSE_API='https://fairway-courses.codeswap.workers.dev';
-async function googleCourses(body){
+async function googleLive(body){
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);
   try{
     const r=await fetch(COURSE_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal});
@@ -1276,6 +1285,13 @@ async function googleCourses(body){
       .filter(c=>c.name&&Number.isFinite(c.lat)&&Number.isFinite(c.lon));
   }catch{return null}finally{clearTimeout(t)}
 }
+const googleCourses=remembered('g',googleLive,v=>Array.isArray(v)&&v.length>0);
+// Only the fields the app uses are kept, so the saved searches stay small.
+const overpass=remembered('o',overpassLive,v=>v&&Array.isArray(v.elements)&&v.elements.length>0,
+  v=>({elements:v.elements.map(e=>{const t=e.tags||{},k={};for(const f of['name','addr:city','holes','phone','contact:phone'])if(t[f])k[f]=t[f];
+    return{type:e.type,id:e.id,lat:e.lat,lon:e.lon,center:e.center,tags:k}})}));
+const overpassFull=remembered('h',overpassLive,v=>v&&Array.isArray(v.elements)&&v.elements.length>0); // hole and par data: keep every tag
+const placeLookup=remembered('n',x=>fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&q='+encodeURIComponent(x)).then(r=>r.ok?r.json():[]).catch(()=>[]),v=>Array.isArray(v)&&v.length>0);
 const sameCourse=n=>n.toLowerCase().replace(/\b(the|golf|course|club|country|links|and|gc|cc|resort)\b/g,'').replace(/[^a-z0-9]/g,'');
 // pin = a course the player typed: it goes first, and the search covers the miles around it.
 let center=null;
@@ -1315,7 +1331,7 @@ $('townf').onsubmit=async e=>{
   e.preventDefault();const q=$('town').value.trim();if(!q)return;
   if(!canNet)return offline();
   nearMsg(`Searching for “${q}”…`);const job=++nearBusy;
-  const look=x=>fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&q='+encodeURIComponent(x)).then(r=>r.ok?r.json():[]).catch(()=>[]);
+  const look=x=>placeLookup(x.toLowerCase());
   try{
     // Start the map lookup at the same time as Google, so a backup answer is ready right away.
     const osm=Promise.all([look(q),/golf|links|country club/i.test(q)?[]:look(q+' golf course')]);
