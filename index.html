@@ -227,7 +227,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <form id="club-form" hidden>
       <label for="club-in">What club did you hit?</label>
       <div class="row"><input id="club-in" autocomplete="off" placeholder="Like D, 7i, P or 3putt"><button type="submit">Add</button></div>
-      <p id="club-note">Shortcuts: D driver · 3W 5W 7W woods · H or 4H hybrids · 4i–9i irons · PW GW SW LW or 52° 56° 60° wedges · CH chipper · P putter · 3putt = 3 putts. Put a number in front for more than one: 2SW, 2x7i. Type a few at once, like “D 7i 2putt”. Or tap the mic and say it, like “driver, two 7 irons, three putts”. After your putts, the app goes to the next hole.</p>
+      <p id="club-note">Shortcuts: D driver · 3W 5W 7W woods · H or 4H hybrids · 4i–9i irons · PW GW SW LW wedges, or just the loft: 52, 56, 60 · CH chipper · P putter · 3putt = 3 putts. Put a number in front for more than one: 2SW, 2x7i. Type a few at once, like “D 7i 2putt”. Or tap the mic and say it, like “driver, two 7 irons, three putts”. After your putts, the app goes to the next hole.</p>
     </form>
   </section>
 
@@ -571,7 +571,7 @@ en:{
   remRange:(w,lo,hi,m)=>`${w?'Water':'Snack'} reminders can be every ${lo} to ${hi} minutes, so I set it to ${m}.`,
   micOff:()=>'Voice input is off. You can type scores instead.',
   hello:()=>'Hi! I’ll speak English now.', voiceOn:()=>'Voice is on!',
-  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',how:'How to use the mic',tips:[['5','Tap the mic and just say a number to score the hole you’re on. The mic stops by itself.'],['bogey on 5','Score a different hole.'],['6 on hole 7','Strokes for a certain hole.'],['par','Also birdie, eagle, bogey, double bogey.'],['hole in one','You aced it!'],['next hole','Or “previous hole”, or “go to hole 4”.'],['undo','Take back the last change.'],['scorecard','Hear your total and score to par.'],['mulligan','Use one of your do-overs.'],['driver, 7 iron, 2 putts','Say the clubs you hit. Shortcuts work too, like “S W”, “7 I”, “56 degrees” or “two 7 irons”. After your putts, it goes to the next hole.'],['putting drills','Or “chipping drills”, “rules bunker”.']],ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
+  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',how:'How to use the mic',tips:[['5','Tap the mic and just say a number to score the hole you’re on. The mic stops by itself.'],['bogey on 5','Score a different hole.'],['6 on hole 7','Strokes for a certain hole.'],['par','Also birdie, eagle, bogey, double bogey.'],['hole in one','You aced it!'],['next hole','Or “previous hole”, or “go to hole 4”.'],['undo','Take back the last change.'],['scorecard','Hear your total and score to par.'],['mulligan','Use one of your do-overs.'],['driver, 7 iron, 2 putts','Say the clubs you hit. Shortcuts work too, like “S W”, “7 I”, “56” for a 56 degree wedge, or “two 7 irons”. After your putts, it goes to the next hole.'],['putting drills','Or “chipping drills”, “rules bunker”.']],ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
 },
 es:{
   cheer:(s,p)=>s===1?'¡Hoyo en uno! ¡Increíble!':s-p<=-2?'¡Águila! ¡Qué hoyo!':s-p===-1?'¡Birdie! ¡Gran golpe!':s===p?'¡Par! ¡Muy sólido!':s-p===1?'Bogey. ¡Tranquilo, el próximo es tuyo!':'Hoyo difícil. ¡Ánimo, sigamos!',
@@ -813,6 +813,8 @@ function clubToken(w){
   if(m=w.match(/^([2-7])h$/))return m[1]+'h';
   if(m=w.match(/^([1-9])i$/))return m[1]+'i';
   if(m=w.match(/^d(\d\d)$/))return clubInfo('d'+m[1])?'d'+m[1]:null;
+  // Just the loft: "56" or "56s" is the 56 degree wedge (46 to 64, even numbers)
+  if(m=w.match(/^(\d\d)s?$/))return clubInfo('d'+m[1])?'d'+m[1]:null;
   if(/^(pws?|wedges?)$/.test(w))return'pw';
   if(/^(gws?|aws?)$/.test(w))return'gw';
   if(/^sws?$/.test(w))return'sw';
@@ -830,7 +832,7 @@ function clubsOf(t){
     .replace(/\b(dee)\b/g,'d').replace(/\b(pee)\b/g,'p').replace(/\b(\d) ?eye\b/g,'$1i').replace(/\b(\d) ?(double ?u|double you)\b/g,'$1w').replace(/\b(\d) ?aitch\b/g,'$1h')
     .replace(/\b([1-6]) times\b/g,'$1 ')
     .replace(/\bpitching wedges?\b/g,'pw').replace(/\b(gap|approach) wedges?\b/g,'gw').replace(/\bsand wedges?\b/g,'sw').replace(/\blob wedges?\b/g,'lw')
-    .replace(/\b(4[6-9]|5\d|6[0-4]) ?(°|degrees?|deg|w\b)( wedges?\b)?/g,' d$1 ')
+    .replace(/\b(4[6-9]|5\d|6[0-4]) ?(°|degrees?|deg|w\b|wedges?\b)( wedges?\b)?/g,' d$1 ')
     .replace(/\b(11|[2-9]) ?(woods?\b|w\b)/g,'$1w').replace(/\b([1-9]) ?(irons?\b|i\b)/g,'$1i')
     .replace(/\b([2-7]) ?(hybrids?\b|rescues?\b|h\b)/g,'$1h')
     .replace(/\b([1-6]) ?x ?/g,'$1 ').replace(/\bx ?([1-6])\b/g,' $1 ')
