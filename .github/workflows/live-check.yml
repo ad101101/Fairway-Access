@@ -18,12 +18,12 @@ jobs:
         run: |
           q='[out:json][timeout:25];nwr["leisure"="golf_course"](around:40000,37.32,-122.03);out center tags;'
           for u in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter https://overpass.kumi.systems/api/interpreter; do
-            code=$(curl -s -m 40 -o r.json -w '%{http_code}' -H 'Origin: https://ad101101.github.io' "$u?data=$(jq -rn --arg q "$q" '$q|@uri')" -D h.txt)
+            code=$(curl -s -m 40 -o r.json -w '%{http_code}' -H 'Origin: https://fairway-access.pages.dev' "$u?data=$(jq -rn --arg q "$q" '$q|@uri')" -D h.txt)
             n=$(jq '[.elements[]?|select(.tags.name)]|length' r.json 2>/dev/null || echo "not JSON")
             cors=$(grep -i '^access-control-allow-origin' h.txt | tr -d '\r' || true)
             echo "$u -> HTTP $code, named courses: $n, ${cors:-NO CORS HEADER}"
           done
-          code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' -X OPTIONS -H 'Origin: https://ad101101.github.io' -H 'Access-Control-Request-Method: POST' https://fairway-courses.codeswap.workers.dev || true)
+          code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' -X OPTIONS -H 'Origin: https://fairway-access.pages.dev' -H 'Access-Control-Request-Method: POST' https://fairway-courses.codeswap.workers.dev || true)
           echo "Google course proxy (only works after setup): HTTP $code"
       - uses: actions/setup-node@v5
         with:
@@ -38,7 +38,7 @@ jobs:
           const c = await b.newContext({ geolocation: { latitude: 37.32, longitude: -122.03 }, permissions: ['geolocation'] });
           const p = await c.newPage();
           const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() !== 'log' && errs.push(m.text()));
-          await p.goto('https://ad101101.github.io/Fairway-Access/#courses', { waitUntil: 'load', timeout: 60000 });
+          await p.goto('https://fairway-access.pages.dev/#courses', { waitUntil: 'load', timeout: 60000 });
           let msg = '';
           for (let i = 0; i < 60; i++) { msg = await p.textContent('#near-msg'); if (!/Finding|Looking|Searching/.test(msg)) break; await p.waitForTimeout(1000); }
           const names = await p.$$eval('#nlist .course h3', h => h.map(x => x.textContent));

@@ -1014,7 +1014,7 @@ $('f-del').onclick=async()=>{
 };
 
 /* ---------- courses near you (OpenStreetMap) ---------- */
-const SITE='https://ad101101.github.io/Fairway-Access/';
+const SITE='https://fairway-access.pages.dev/';
 const canNet=!!window.claude?.local; // inside Claude, pages can't use location or reach the map
 function dist(a,b,c,d){const r=x=>x*Math.PI/180,R=3958.8;const h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function nearMsg(t,speak){$('near-msg').textContent=t;if(speak)say(t)}

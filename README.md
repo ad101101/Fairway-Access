@@ -1,13 +1,13 @@
 <h1 align="center">Fairway Access</h1>
 
 <p align="center">
-  <a href="https://ad101101.github.io/Fairway-Access/">
+  <a href="https://fairway-access.pages.dev/">
     <img src="https://img.shields.io/badge/%E2%96%B6%20Open%20Fairway%20Access-17603a?style=for-the-badge&labelColor=c8231b" alt="Open Fairway Access" height="48">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://ad101101.github.io/Fairway-Access/">
+  <a href="https://fairway-access.pages.dev/">
     <img src="Fairway%20Access%20screenshot.png" alt="Fairway Access website: click to open" width="100%">
   </a>
 </p>
@@ -93,7 +93,7 @@ It does two things:
 
 ## How to use it
 
-1. Open **[Fairway Access](https://ad101101.github.io/Fairway-Access/)**.
+1. Open **[Fairway Access](https://fairway-access.pages.dev/)**. (The old address, ad101101.github.io/Fairway-Access, still works too.)
 2. Go to **Find courses** and add the course you're playing (or pick one you saved before), then tap **Play here**.
 3. After each hole, tap **Tap and say your score** and say something like "par" or "bogey on 3".
 4. Listen for it to read the score back. If it's wrong, say **"undo"**.

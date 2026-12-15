@@ -57,7 +57,7 @@ jobs:
           if grep -rEn 'AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_-]{30,}|sk-ant-[0-9A-Za-z_-]{20,}|ghp_[0-9A-Za-z]{30,}' --include='*.html' --include='*.js' --include='*.toml' --include='*.md' --include='*.yml' .; then
             echo "::error::Something that looks like an API key is in the code. Delete that key and make a new one."; fail=1; fi
           # The worker must only accept the Fairway Access website
-          grep -q 'ALLOWED_ORIGINS = "https://ad101101.github.io"' worker/wrangler.toml || { echo "::error::worker/wrangler.toml must only allow https://ad101101.github.io."; fail=1; }
+          grep -q 'ALLOWED_ORIGINS = "https://fairway-access.pages.dev,https://ad101101.github.io"' worker/wrangler.toml || { echo "::error::worker/wrangler.toml must only allow the two Fairway Access addresses."; fail=1; }
           # Free Google limits must stay in place
           grep -q 'DAILY_LIMIT = "140"' worker/wrangler.toml || { echo "::warning::DAILY_LIMIT changed from 140. Make sure Google searches stay under the 5,000 free a month."; }
           grep -q 'MONTHLY_LIMIT = "4500"' worker/wrangler.toml || { echo "::warning::MONTHLY_LIMIT changed from 4500. Make sure Google searches stay under the 5,000 free a month."; }
@@ -76,25 +76,28 @@ jobs:
       - uses: actions/checkout@v7
       - name: Live website matches the repo and is safe
         run: |
-          fail=0; url=https://ad101101.github.io/Fairway-Access/
+          fail=0
           clean() { grep -v 'cloudflareinsights' | tr -d '\r'; }
+          for url in https://fairway-access.pages.dev/ https://ad101101.github.io/Fairway-Access/; do
+          echo "== $url"; rm -f live.html
           # Right after a push the new version may still be publishing, so check every 30 s for up to 6 minutes.
           for try in $(seq 1 12); do
             curl -fsSL --retry 3 "$url?fresh=$(date +%s%N)" -o live.html && diff -q <(clean < index.html) <(clean < live.html) >/dev/null && break
             [ "$try" -lt 12 ] && { echo "Live page doesn't match the repo yet (try $try of 12), waiting for the deploy..."; sleep 30; }
           done
-          [ -s live.html ] || { echo "::error::$url is down or not loading."; exit 1; }
+          [ -s live.html ] || { echo "::error::$url is down or not loading."; fail=1; continue; }
           if ! diff -q <(clean < index.html) <(clean < live.html) >/dev/null; then
             echo "::error::The live website is different from index.html in the repo. It may be an old deploy, or someone changed the live site."
             diff <(clean < index.html) <(clean < live.html) | head -20; fail=1; fi
           if grep -Eq 'AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_-]{30,}|sk-ant-[0-9A-Za-z_-]{20,}' live.html; then
             echo "::error::Something that looks like an API key is on the live website."; fail=1; fi
-          code=$(curl -s -o /dev/null -w '%{http_code}' "http://ad101101.github.io/Fairway-Access/")
-          case "$code" in 301|302|307|308) ;; *) echo "::error::http:// did not redirect to https:// (got $code)."; fail=1;; esac
+          code=$(curl -s -o /dev/null -w '%{http_code}' "${url/https:/http:}")
+          case "$code" in 301|302|307|308) ;; *) echo "::error::http:// did not redirect to https:// for $url (got $code)."; fail=1;; esac
+          done
           exit $fail
       - name: Worker only works for the Fairway Access website
         run: |
-          fail=0; w=https://fairway-courses.codeswap.workers.dev; good=https://ad101101.github.io; bad=https://evil.example.com
+          fail=0; w=https://fairway-courses.codeswap.workers.dev; good=https://fairway-access.pages.dev; bad=https://evil.example.com
           check() { name=$1; want=$2; shift 2
             got=$(curl -s -o body.txt -w '%{http_code}' "$@")
             case " $want " in *" $got "*) echo "OK   $name ($got)";; *) echo "::error::$name: expected $want, got $got. $(head -c 200 body.txt)"; fail=1;; esac; }
@@ -104,6 +107,7 @@ jobs:
           check "Other website can't search courses"    403 -X POST -H "Origin: $bad" -H 'content-type: application/json' -d '{"q":"golf"}' "$w"
           check "Other website preflight is blocked"    403 -X OPTIONS -H "Origin: $bad" "$w"
           check "GET on course search is refused"       405 -H "Origin: $good" "$w"
+          check "Like count works for the GitHub address" 200 -H "Origin: https://ad101101.github.io" "$w/likes"
           check "Like count works for the website"      200 -H "Origin: $good" "$w/likes"
           jq -e '.likes|numbers' body.txt >/dev/null && echo "OK   like count is a number: $(jq .likes body.txt)" || { echo "::error::Like count isn't a number."; fail=1; }
           # An empty search is refused before Google is called, so this never uses a free search.

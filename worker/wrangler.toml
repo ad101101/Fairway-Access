@@ -6,7 +6,7 @@ preview_urls = false
 
 [vars]
 # Only this website may use the proxy (comma-separated, no trailing slash).
-ALLOWED_ORIGINS = "https://ad101101.github.io"
+ALLOWED_ORIGINS = "https://fairway-access.pages.dev,https://ad101101.github.io"
 # Free-use guard: Google gives 5,000 free Text Search Pro requests a month.
 # The proxy stops at these numbers, and the app falls back to OpenStreetMap.
 DAILY_LIMIT = "140"
