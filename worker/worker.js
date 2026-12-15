@@ -7,7 +7,7 @@
 const FIELDS = 'places.id,places.displayName,places.shortFormattedAddress,places.location,places.googleMapsUri,places.businessStatus,places.accessibilityOptions';
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
     const okOrigin = allowed.includes(origin);
@@ -85,10 +85,12 @@ export default {
     const usedDay = +d || 0, usedMonth = +m || 0;
     if (usedDay >= (+env.DAILY_LIMIT || 140) || usedMonth >= (+env.MONTHLY_LIMIT || 4500))
       return json(429, { error: 'Free Google searches are used up for now.', fallback: true });
-    await Promise.all([
+    // Save the new counts in the background, so the search doesn't wait for them.
+    const saving = Promise.all([
       env.USAGE.put('d:' + day, String(usedDay + 1), { expirationTtl: 3 * 86400 }),
       env.USAGE.put('m:' + month, String(usedMonth + 1), { expirationTtl: 40 * 86400 }),
-    ]);
+    ]).catch(() => {});
+    if (ctx?.waitUntil) ctx.waitUntil(saving); else await saving;
 
     // ---- Ask Google for golf courses ----
     const body = { textQuery: q ? `${q} golf course` : 'golf course', includedType: 'golf_course', strictTypeFiltering: true, pageSize: 20, regionCode: 'us' };

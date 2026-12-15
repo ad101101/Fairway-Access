@@ -6,6 +6,9 @@
 <title>Fairway Access</title>
 <meta name="claude:search" content="An accessible golf app that lists golf courses near any course or town you type with their wheelchair and mobility access ratings, and a voice-controlled scorecard in English, Spanish or French with a mute button, water and snack reminders and a searchable rules of golf guide. Players say a score like bogey on hole five and hear it read back, or tap extra-large buttons. Big high-contrast text on a fairway-green header with a flag illustration. Similar to a golf GPS scorecard app built for adaptive golfers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fairway-courses.codeswap.workers.dev" crossorigin>
+<link rel="preconnect" href="https://overpass-api.de" crossorigin>
+<link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1281,6 +1284,8 @@ async function findNear(lat,lon,label,pin){
   center={lat,lon,label,pin};const mi=+$('rad').value,job=++nearBusy;
   nearMsg(`Looking for golf courses within ${mi} miles${label?' of '+label:''}…`);
   let g,j,shown=false;
+  const also=pin?.also||[];if(pin){pin={...pin};delete pin.also}
+  if(pin){near=[{...pin,pinned:true,mi:null},...also.map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon),from:pin.name})).filter(n=>n.mi<=mi).sort((a,b)=>a.mi-b.mi)];renderCourses()}
   const show=final=>{
     const seen=new Set(pin?[sameCourse(pin.name)]:[]);
     const fromG=(g||[]).map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon)})).filter(n=>n.mi<=mi*1.05&&!seen.has(sameCourse(n.name)));
@@ -1316,7 +1321,8 @@ $('townf').onsubmit=async e=>{
     const osm=Promise.all([look(q),/golf|links|country club/i.test(q)?[]:look(q+' golf course')]);
     const g=await googleCourses(here?{q,lat:here.lat,lon:here.lon,miles:50}:{q});
     if(job!==nearBusy)return;
-    if(g&&g.length)return findNear(g[0].lat,g[0].lon,g[0].name,g[0]); // Google lists the best match first
+    // Google lists the best match first. Its other answers are shown at once while the full nearby search runs.
+    if(g&&g.length)return findNear(g[0].lat,g[0].lon,g[0].name,{...g[0],also:g.slice(1).filter(x=>sameCourse(x.name)!==sameCourse(g[0].name))});
     const [a,b]=await osm;
     if(job!==nearBusy)return;
     const seen=new Set();
