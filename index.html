@@ -571,7 +571,7 @@ en:{
   remRange:(w,lo,hi,m)=>`${w?'Water':'Snack'} reminders can be every ${lo} to ${hi} minutes, so I set it to ${m}.`,
   micOff:()=>'Voice input is off. You can type scores instead.',
   hello:()=>'Hi! I’ll speak English now.', voiceOn:()=>'Voice is on!',
-  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',how:'How to use the mic',tips:[['5','Tap the mic and just say a number to score the hole you’re on. The mic stops by itself.'],['bogey on 5','Score a different hole.'],['6 on hole 7','Strokes for a certain hole.'],['par','Also birdie, eagle, bogey, double bogey.'],['hole in one','You aced it!'],['next hole','Or “previous hole”, or “go to hole 4”.'],['undo','Take back the last change.'],['scorecard','Hear your total and score to par.'],['mulligan','Use one of your do-overs.'],['putting drills','Or “chipping drills”, “rules bunker”.']],ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
+  ui:{mic:'Tap and say your score',listen:'Listening… tap to stop',type:'Or type: bogey on 5',how:'How to use the mic',tips:[['5','Tap the mic and just say a number to score the hole you’re on. The mic stops by itself.'],['bogey on 5','Score a different hole.'],['6 on hole 7','Strokes for a certain hole.'],['par','Also birdie, eagle, bogey, double bogey.'],['hole in one','You aced it!'],['next hole','Or “previous hole”, or “go to hole 4”.'],['undo','Take back the last change.'],['scorecard','Hear your total and score to par.'],['mulligan','Use one of your do-overs.'],['driver, 7 iron, 2 putts','Say the clubs you hit. Shortcuts work too, like “S W”, “7 I”, “56 degrees” or “two 7 irons”. After your putts, it goes to the next hole.'],['putting drills','Or “chipping drills”, “rules bunker”.']],ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off'}
 },
 es:{
   cheer:(s,p)=>s===1?'¡Hoyo en uno! ¡Increíble!':s-p<=-2?'¡Águila! ¡Qué hoyo!':s-p===-1?'¡Birdie! ¡Gran golpe!':s===p?'¡Par! ¡Muy sólido!':s-p===1?'Bogey. ¡Tranquilo, el próximo es tuyo!':'Hoyo difícil. ¡Ánimo, sigamos!',
@@ -825,6 +825,10 @@ function clubsOf(t){
   t=' '+String(t).toLowerCase().replace(/[-,.!?;:]+/g,' ')
     .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven)\b/g,w=>NUMW[w])
     .replace(/\b(\d) ?putts?\b/g,'$1putt')
+    // how speech-to-text writes spoken letters: "S W", "7 eye", "dee", "C H", "2 times SW"
+    .replace(/\b([psgla]) (w|double ?u|double you)\b/g,'$1w').replace(/\b(c h|see h|see aitch)\b/g,'ch')
+    .replace(/\b(dee)\b/g,'d').replace(/\b(pee)\b/g,'p').replace(/\b(\d) ?eye\b/g,'$1i').replace(/\b(\d) ?(double ?u|double you)\b/g,'$1w').replace(/\b(\d) ?aitch\b/g,'$1h')
+    .replace(/\b([1-6]) times\b/g,'$1 ')
     .replace(/\bpitching wedges?\b/g,'pw').replace(/\b(gap|approach) wedges?\b/g,'gw').replace(/\bsand wedges?\b/g,'sw').replace(/\blob wedges?\b/g,'lw')
     .replace(/\b(4[6-9]|5\d|6[0-4]) ?(°|degrees?|deg|w\b)( wedges?\b)?/g,' d$1 ')
     .replace(/\b(11|[2-9]) ?(woods?\b|w\b)/g,'$1w').replace(/\b([1-9]) ?(irons?\b|i\b)/g,'$1i')
