@@ -226,8 +226,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div class="row"><button type="button" id="club-btn" aria-expanded="false" aria-controls="club-form">Club</button><span id="club-line" aria-live="polite"></span><button type="button" id="club-undo">Remove last</button></div>
     <form id="club-form" hidden>
       <label for="club-in">What club did you hit?</label>
-      <div class="row"><input id="club-in" autocomplete="off" placeholder="Like Driver, 7 iron or putter"><button type="submit">Add</button></div>
-      <p id="club-note">Or tap the mic and say the club, like “driver” or “7 iron”. Letters: D driver, 3W wood, H hybrid, 7i iron, PW SW GW LW wedges, P putter.</p>
+      <div class="row"><input id="club-in" autocomplete="off" placeholder="Like D, 7i, P or 3putt"><button type="submit">Add</button></div>
+      <p id="club-note">Shortcuts: D driver, 3W 5W woods, H hybrid, 7i irons, PW GW SW LW wedges, P putter, 3putt = 3 putts. Type a few at once, like “D 7i 2putt”. Or tap the mic and say it, like “driver, 7 iron, two putts”.</p>
     </form>
   </section>
 
@@ -760,7 +760,7 @@ function run(text){
   if(/^chip(ping)?( drills?)?\b/.test(en))return openDrills('chip');
   if(/^(putting )?drills?\b|^(ejercicios|exercices)\b/.test(en))return openDrills('putt');
   {const m=en.match(/^(?:golf )?rules?\b(?: (?:about|for|on))?\s*(.*)$/i);if(m)return openRules(m[1].replace(/[.?!]+$/,''))}
-  {const c=clubOf(en);if(c)return logShot(c)}
+  {const c=clubsOf(en);if(c)return logShot(c)}
   const r=parse(en);
   if(r.cmd==='undo')return doUndo();
   if(r.cmd==='next')return move(1);
@@ -793,27 +793,42 @@ function useMull(){
 /* ---------- clubs: which club you hit, as a short letter on each hole ---------- */
 const CLUBS=[['driver','D','Driver'],['3w','3W','3 wood'],['5w','5W','5 wood'],['7w','7W','7 wood'],['hy','H','Hybrid'],['3i','3i','3 iron'],['4i','4i','4 iron'],['5i','5i','5 iron'],['6i','6i','6 iron'],['7i','7i','7 iron'],['8i','8i','8 iron'],['9i','9i','9 iron'],['pw','PW','Pitching wedge'],['gw','GW','Gap wedge'],['sw','SW','Sand wedge'],['lw','LW','Lob wedge'],['putter','P','Putter']];
 const clubInfo=k=>CLUBS.find(c=>c[0]===k);
-// Understand "driver", "7 iron", "seven iron", "sand wedge", "I hit a hybrid", "7i"...
-function clubOf(t){
-  t=' '+String(t).toLowerCase().replace(/\b(three|four|five|six|seven|eight|nine)\b/g,w=>({three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9})[w])+' ';
-  if(/\bdriver\b/.test(t))return'driver';
-  let m=t.match(/\b([357]) ?(wood|w)\b/);if(m)return m[1]+'w';
-  if(/\b(hybrid|rescue)\b/.test(t))return'hy';
-  m=t.match(/\b([3-9]) ?(iron|i)\b/);if(m)return m[1]+'i';
-  if(/\b(pitching wedge|pw)\b/.test(t))return'pw';
-  if(/\b(gap wedge|approach wedge|gw|aw)\b/.test(t))return'gw';
-  if(/\b(sand wedge|sw)\b/.test(t))return'sw';
-  if(/\b(lob wedge|lw)\b/.test(t))return'lw';
-  if(/\bwedge\b/.test(t))return'pw';
-  if(/\bputter\b/.test(t))return'putter';
-  return null;
+// Understand clubs typed or said: "driver", "D", "7 iron", "7i", "seven iron", "sand wedge", "SW",
+// "P", "putter", "3 putt" / "3putt" / "three putts" (= 3 putts). Several at once works too: "D 7i 3putt".
+// Returns a list of clubs, or null if the text isn't only clubs (so "7 on hole 4" stays a score).
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};
+function clubsOf(t){
+  t=' '+String(t).toLowerCase().replace(/[-,.!?;:]+/g,' ')
+    .replace(/\b(one|two|three|four|five|six|seven|eight|nine)\b/g,w=>NUMW[w])
+    .replace(/\b(\d) ?putts?\b/g,'$1putt')
+    .replace(/\bpitching wedge\b/g,'pw').replace(/\b(gap|approach) wedge\b/g,'gw').replace(/\bsand wedge\b/g,'sw').replace(/\blob wedge\b/g,'lw')
+    .replace(/\b([357]) ?(wood|w)\b/g,'$1w').replace(/\b([3-9]) ?(iron|i)\b/g,'$1i').replace(/\b\d? ?(hybrid|rescue)\b/g,'h')+' ';
+  const out=[],filler=/^(i|i'm|im|hit|hitting|a|an|my|with|the|and|then|used|it|was|plus|club|clubs|on|this|hole)$/;
+  for(const w of t.split(/\s+/).filter(Boolean)){
+    let m;
+    if(/^(d|dr|driver)$/.test(w))out.push('driver');
+    else if(m=w.match(/^([357])w$/))out.push(m[1]+'w');
+    else if(/^(h|hy|hyb)$/.test(w))out.push('hy');
+    else if(m=w.match(/^([3-9])i$/))out.push(m[1]+'i');
+    else if(/^(pw|wedge)$/.test(w))out.push('pw');
+    else if(/^(gw|aw)$/.test(w))out.push('gw');
+    else if(w==='sw')out.push('sw');
+    else if(w==='lw')out.push('lw');
+    else if(/^(p|putter|putt|putted)$/.test(w))out.push('putter');
+    else if(m=w.match(/^([1-6])putt$/))for(let k=0;k<+m[1];k++)out.push('putter');
+    else if(filler.test(w))continue;
+    else return null;
+  }
+  return out.length?out:null;
 }
 const holeClubs=(r,k)=>(Array.isArray(r.clubs)&&Array.isArray(r.clubs[k])?r.clubs[k]:[]).filter(c=>clubInfo(c));
 const clubLetters=(r,k)=>holeClubs(r,k).map(c=>clubInfo(c)[1]).join(' ');
-function logShot(club){
+function logShot(list){
   const i=round.cur;
-  change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).concat(club)});
-  say(`${clubInfo(club)[2]} on hole ${i+1}.`);
+  change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).concat(list)});
+  const P=list.filter(c=>c==='putter').length,rest=list.filter(c=>c!=='putter').map(c=>clubInfo(c)[2]);
+  if(P>1)rest.push(P+' putts');else if(P)rest.push('Putter');
+  say(`${rest.join(', ')} on hole ${i+1}.`);
 }
 function renderShots(){
   const L=clubLetters(round,round.cur);
@@ -824,8 +839,8 @@ const openClubForm=o=>{$('club-form').hidden=!o;$('club-btn').setAttribute('aria
 $('club-btn').onclick=()=>openClubForm($('club-form').hidden);
 $('club-form').onsubmit=e=>{
   e.preventDefault();
-  const c=clubOf($('club-in').value);
-  if(!c)return say('I didn’t catch that club. Try Driver, 7 iron, sand wedge or putter.');
+  const c=clubsOf($('club-in').value);
+  if(!c)return say('I didn’t catch that club. Try D, 7i, SW, P or 3putt.');
   logShot(c);$('club-in').value='';$('club-in').focus();
 };
 $('club-undo').onclick=()=>{const i=round.cur,h=holeClubs(round,i);if(!h.length)return;const x=h[h.length-1];change(()=>{round.clubs[i]=h.slice(0,-1)});say(`Removed ${clubInfo(x)[2]} from hole ${i+1}.`)};
@@ -1541,7 +1556,7 @@ use('dictation').then(d=>{
   const idleStop=ms=>{clearTimeout(idle);idle=setTimeout(()=>{if(!done)d.stop().catch(()=>{})},ms)}; // give up after a quiet spell
   // Stop listening on its own once we hear something we understand and the player pauses.
   const understood=t=>{const en=toEnglish(t);
-    if(/^(chip|putting|drills?|rules?)\b/.test(en)||clubOf(en))return true;
+    if(/^(chip|putting|drills?|rules?)\b/.test(en)||clubsOf(en))return true;
     const r=parse(en);if(r.cmd==='?')return false;
     // "bogey on…" or "6 on hole…": wait for the hole number
     if((r.cmd==='score'||r.cmd==='goto')&&/\b(on|at|hole|number|en|au|el|le|trou|hoyo|sur)\s*$/i.test(t.trim().replace(/[.?!,]+$/,'')))return false;
