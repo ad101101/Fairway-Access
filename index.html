@@ -1634,6 +1634,30 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
 });
 }
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "be27bcf96c5143be845d8b63f188a361", "spa": true}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics. Owner switch: open /?me once on a device to stop counting its views, /?me=off to count them again. -->
+<script>
+(function(){
+  var KEY='fa_dont_count_me', q=new URLSearchParams(location.search), me=q.get('me'), skip=false;
+  try{
+    if(me!==null){
+      if(me==='off')localStorage.removeItem(KEY);else localStorage.setItem(KEY,'1');
+      q.delete('me');var rest=q.toString();
+      history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
+    }
+    skip=localStorage.getItem(KEY)==='1';
+  }catch(e){}
+  if(me!==null){
+    var msg=skip?'Views from this device are no longer counted.':'Views from this device are counted again.';
+    var n=document.createElement('div');n.setAttribute('role','status');n.textContent=msg;
+    n.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#1b3d2a;color:#fff;padding:10px 16px;border-radius:10px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:90vw;text-align:center';
+    document.body.appendChild(n);setTimeout(function(){n.remove()},5000);
+  }
+  if(skip)return;
+  var b=document.createElement('script');b.defer=true;b.src='https://static.cloudflareinsights.com/beacon.min.js';
+  b.setAttribute('data-cf-beacon','{"token": "be27bcf96c5143be845d8b63f188a361", "spa": true}');
+  document.body.appendChild(b);
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>
