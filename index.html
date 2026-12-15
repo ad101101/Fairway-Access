@@ -1654,7 +1654,7 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   }
   if(skip)return;
   var b=document.createElement('script');b.defer=true;b.src='https://static.cloudflareinsights.com/beacon.min.js';
-  b.setAttribute('data-cf-beacon','{"token": "be27bcf96c5143be845d8b63f188a361", "spa": true}');
+  b.setAttribute('data-cf-beacon','{"token": "be27bcf96c5143be845d8b63f188a361", "spa": true}'); // public Web Analytics site token, not a secret. gitleaks:allow
   document.body.appendChild(b);
 })();
 </script>
