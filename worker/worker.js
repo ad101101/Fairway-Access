@@ -41,6 +41,27 @@ export default {
       return json(200, { likes: n });
     }
 
+    // ---- Feedback: POST /feedback saves a message. There is no way to read it from the web:
+    // only the "Read feedback" GitHub workflow (with the Cloudflare key) can read it. ----
+    if (new URL(request.url).pathname === '/feedback') {
+      if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
+      if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
+      if (!env.USAGE) return json(503, { error: 'Feedback is not set up yet.' });
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'fb:' + ip })).success)
+        return json(429, { error: 'Too many messages. Wait a minute.' });
+      let b;
+      try { b = await request.json(); } catch { return json(400, { error: 'Bad request.' }); }
+      const clean = (v, n) => (typeof v === 'string' ? v : '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, n);
+      const text = clean(b.text, 2000), from = clean(b.from, 100), device = clean(b.device, 20);
+      if (!text) return json(400, { error: 'Type your feedback first.' });
+      const t = Date.now();
+      try {
+        await env.USAGE.put(`fb:${t}:${crypto.randomUUID().slice(0, 8)}`, JSON.stringify({ t, text, from, device }), { expirationTtl: 365 * 86400 });
+      } catch { return json(429, { error: 'Busy right now. Try again in a minute.' }); }
+      return json(200, { ok: true });
+    }
+
     if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
     if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
     if (!env.GOOGLE_MAPS_KEY || !env.USAGE) return json(503, { error: 'Google search is not set up.', fallback: true });

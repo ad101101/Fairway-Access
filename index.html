@@ -417,10 +417,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div class="row" style="justify-content:space-between"><h2 id="fb-h">Send feedback</h2><button id="fb-x" type="button">Close</button></div>
   <p style="margin:0">What works, what’s hard to use, or ideas for Fairway Access. Every message is read.</p>
   <label>What’s on your mind?<textarea id="fb-text" placeholder="Like: The mic didn’t hear my score on hole 3"></textarea></label>
-  <label>Your name or email (optional, if you want a reply)<input id="fb-from" autocomplete="email"></label>
-  <div class="row"><button class="pri" id="fb-send" type="button">Send by email</button><button id="fb-copy" type="button">Copy message</button></div>
+  <label>Your name (optional)<input id="fb-from" autocomplete="name" maxlength="100"></label>
+  <div class="row"><button class="pri" id="fb-send" type="button">Send feedback</button></div>
   <p id="fb-msg" role="status"></p>
-  <p class="addr">Your email app opens with your message ready, then tap Send there. If it doesn’t open, copy your message and email it to <b>apikeys434@gmail.com</b>.</p>
+  <p class="addr">Your message goes privately to the person who made Fairway Access. Please don’t include private info like your phone number or address.</p>
 </div>
 <div id="rem-panel" role="dialog" aria-labelledby="rem-h" hidden>
   <h2 id="rem-h">Water &amp; snack reminders</h2>
@@ -1471,24 +1471,24 @@ $('heat-boost').onchange=e=>{heatBoost=e.target.checked;try{localStorage.setItem
 if(heatCity){$('heatcity').value=heatCity.q||heatCity.name;if(canNet)checkHeat(heatCity,false).catch(()=>{})}
 setInterval(()=>{if(heatCity&&canNet)checkHeat(heatCity,false).catch(()=>{})},30*60000); // check again every 30 minutes
 
-/* ---------- feedback (by email) ---------- */
-const FB_TO='apikeys434@gmail.com';
-const fbBody=()=>{const t=$('fb-text').value.trim(),f=$('fb-from').value.trim();
-  return`${t}\n\n${f?'From: '+f+'\n':''}— Sent from Fairway Access (${location.hostname||'Claude'}, ${navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows|Linux/)?.[0]||'device'})`};
+/* ---------- feedback (saved privately on our Cloudflare server; nobody else can read it) ---------- */
+const FB_URL='https://fairway-courses.codeswap.workers.dev/feedback';
 const openFb=o=>{if(o){$('rules-panel').hidden=true;$('drills-panel').hidden=true;$('rem-panel').hidden=true}
   $('fb-panel').hidden=!o;$('fb-btn').setAttribute('aria-expanded',o);if(o){$('fb-msg').textContent='';$('fb-text').focus()}else $('fb-btn').focus()};
 $('fb-btn').onclick=()=>openFb($('fb-panel').hidden);
 $('fb-x').onclick=()=>openFb(false);
 $('fb-panel').onkeydown=e=>{if(e.key==='Escape')openFb(false)};
-$('fb-send').onclick=()=>{
-  if(!$('fb-text').value.trim()){$('fb-msg').textContent='Type your feedback first.';$('fb-text').focus();return}
-  location.href=`mailto:${FB_TO}?subject=${encodeURIComponent('Fairway Access feedback')}&body=${encodeURIComponent(fbBody())}`;
-  $('fb-msg').textContent='Your email app should open with your message. Tap Send there to send it. Thank you!';
-};
-$('fb-copy').onclick=async()=>{
-  if(!$('fb-text').value.trim()){$('fb-msg').textContent='Type your feedback first.';$('fb-text').focus();return}
-  try{await navigator.clipboard.writeText(`To: ${FB_TO}\n\n`+fbBody());$('fb-msg').textContent=`Copied! Paste it into an email to ${FB_TO}.`}
-  catch{$('fb-msg').textContent=`Couldn’t copy. Please email ${FB_TO} with your feedback.`}
+$('fb-send').onclick=async()=>{
+  const text=$('fb-text').value.trim(),from=$('fb-from').value.trim();
+  if(!text){$('fb-msg').textContent='Type your feedback first.';$('fb-text').focus();return}
+  if(!window.claude?.local){$('fb-msg').textContent='Feedback can only be sent from the website, fairway-access.pages.dev.';return}
+  $('fb-send').disabled=true;$('fb-msg').textContent='Sending…';
+  try{
+    const r=await fetch(FB_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:text.slice(0,2000),from:from.slice(0,100),device:navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows|Linux/)?.[0]||''})});
+    if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'');
+    $('fb-text').value='';$('fb-msg').textContent='Sent! Thank you for your feedback.';say('Thanks for your feedback!');
+  }catch(e){$('fb-msg').textContent=`Couldn’t send right now. ${e.message||'Please try again in a minute.'}`}
+  finally{$('fb-send').disabled=false}
 };
 
 /* ---------- likes (counted on our Cloudflare server, every click adds one) ---------- */
