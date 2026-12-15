@@ -227,7 +227,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <form id="club-form" hidden>
       <label for="club-in">What club did you hit?</label>
       <div class="row"><input id="club-in" autocomplete="off" placeholder="Like D, 7i, P or 3putt"><button type="submit">Add</button></div>
-      <p id="club-note">Shortcuts: D driver, 3W 5W woods, H hybrid, 7i irons, PW GW SW LW wedges, P putter, 3putt = 3 putts. After your putts, the app goes to the next hole. Type a few at once, like “D 7i 2putt”. Or tap the mic and say it, like “driver, 7 iron, two putts”.</p>
+      <p id="club-note">Shortcuts: D driver · 3W 5W 7W woods · H or 4H hybrids · 4i–9i irons · PW GW SW LW or 52° 56° 60° wedges · CH chipper · P putter · 3putt = 3 putts. Put a number in front for more than one: 2SW, 2x7i. Type a few at once, like “D 7i 2putt”. Or tap the mic and say it, like “driver, two 7 irons, three putts”. After your putts, the app goes to the next hole.</p>
     </form>
   </section>
 
@@ -791,33 +791,56 @@ function useMull(){
 }
 
 /* ---------- clubs: which club you hit, as a short letter on each hole ---------- */
-const CLUBS=[['driver','D','Driver'],['3w','3W','3 wood'],['5w','5W','5 wood'],['7w','7W','7 wood'],['hy','H','Hybrid'],['3i','3i','3 iron'],['4i','4i','4 iron'],['5i','5i','5 iron'],['6i','6i','6 iron'],['7i','7i','7 iron'],['8i','8i','8 iron'],['9i','9i','9 iron'],['pw','PW','Pitching wedge'],['gw','GW','Gap wedge'],['sw','SW','Sand wedge'],['lw','LW','Lob wedge'],['putter','P','Putter']];
+// Every club: [key, letters shown on the hole, spoken name]
+const CLUBS=[['driver','D','Driver'],
+  ...[2,3,4,5,7,9,11].map(n=>[n+'w',n+'W',n+' wood']),
+  ['hy','H','Hybrid'],...[2,3,4,5,6,7].map(n=>[n+'h',n+'H',n+' hybrid']),
+  ...[1,2,3,4,5,6,7,8,9].map(n=>[n+'i',n+'i',n+' iron']),
+  ['pw','PW','Pitching wedge'],['gw','GW','Gap wedge'],['sw','SW','Sand wedge'],['lw','LW','Lob wedge'],
+  ...[46,48,50,52,54,56,58,60,62,64].map(n=>['d'+n,n+'°',n+' degree wedge']),
+  ['ch','CH','Chipper'],['putter','P','Putter']];
 const clubInfo=k=>CLUBS.find(c=>c[0]===k);
-// Understand clubs typed or said: "driver", "D", "7 iron", "7i", "seven iron", "sand wedge", "SW",
-// "P", "putter", "3 putt" / "3putt" / "three putts" (= 3 putts). Several at once works too: "D 7i 3putt".
-// Returns a list of clubs, or null if the text isn't only clubs (so "7 on hole 4" stays a score).
-const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};
+// Understand clubs typed or said. Shortcuts: D, 3W, H, 4H, 7i, PW, GW, SW, LW, 56°, CH, P, 3putt.
+// A number in front means that many shots: "2SW", "2x7i", "two 7 irons", "three putts".
+// Several at once works too: "D 7i 3putt". Returns a list of clubs, or null if the text
+// isn't only clubs (so "7 on hole 4" or "5" stays a score).
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11};
+function clubToken(w){
+  let m;
+  if(/^(d|dr|drivers?)$/.test(w))return'driver';
+  if(m=w.match(/^(11|[2-9])w$/))return clubInfo(m[1]+'w')?m[1]+'w':null;
+  if(/^(h|hy|hyb|hybrids?|rescues?)$/.test(w))return'hy';
+  if(m=w.match(/^([2-7])h$/))return m[1]+'h';
+  if(m=w.match(/^([1-9])i$/))return m[1]+'i';
+  if(m=w.match(/^d(\d\d)$/))return clubInfo('d'+m[1])?'d'+m[1]:null;
+  if(/^(pws?|wedges?)$/.test(w))return'pw';
+  if(/^(gws?|aws?)$/.test(w))return'gw';
+  if(/^sws?$/.test(w))return'sw';
+  if(/^lws?$/.test(w))return'lw';
+  if(/^(ch|chippers?)$/.test(w))return'ch';
+  if(/^(p|putters?|putts?|putted)$/.test(w))return'putter';
+  return null;
+}
 function clubsOf(t){
   t=' '+String(t).toLowerCase().replace(/[-,.!?;:]+/g,' ')
-    .replace(/\b(one|two|three|four|five|six|seven|eight|nine)\b/g,w=>NUMW[w])
+    .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven)\b/g,w=>NUMW[w])
     .replace(/\b(\d) ?putts?\b/g,'$1putt')
-    .replace(/\bpitching wedge\b/g,'pw').replace(/\b(gap|approach) wedge\b/g,'gw').replace(/\bsand wedge\b/g,'sw').replace(/\blob wedge\b/g,'lw')
-    .replace(/\b([357]) ?(wood|w)\b/g,'$1w').replace(/\b([3-9]) ?(iron|i)\b/g,'$1i').replace(/\b\d? ?(hybrid|rescue)\b/g,'h')+' ';
-  const out=[],filler=/^(i|i'm|im|hit|hitting|a|an|my|with|the|and|then|used|it|was|plus|club|clubs|on|this|hole)$/;
-  for(const w of t.split(/\s+/).filter(Boolean)){
-    let m;
-    if(/^(d|dr|driver)$/.test(w))out.push('driver');
-    else if(m=w.match(/^([357])w$/))out.push(m[1]+'w');
-    else if(/^(h|hy|hyb)$/.test(w))out.push('hy');
-    else if(m=w.match(/^([3-9])i$/))out.push(m[1]+'i');
-    else if(/^(pw|wedge)$/.test(w))out.push('pw');
-    else if(/^(gw|aw)$/.test(w))out.push('gw');
-    else if(w==='sw')out.push('sw');
-    else if(w==='lw')out.push('lw');
-    else if(/^(p|putter|putt|putted)$/.test(w))out.push('putter');
-    else if(m=w.match(/^([1-6])putt$/))for(let k=0;k<+m[1];k++)out.push('putter');
-    else if(filler.test(w))continue;
-    else return null;
+    .replace(/\bpitching wedges?\b/g,'pw').replace(/\b(gap|approach) wedges?\b/g,'gw').replace(/\bsand wedges?\b/g,'sw').replace(/\blob wedges?\b/g,'lw')
+    .replace(/\b(4[6-9]|5\d|6[0-4]) ?(°|degrees?|deg|w\b)( wedges?\b)?/g,' d$1 ')
+    .replace(/\b(11|[2-9]) ?(woods?\b|w\b)/g,'$1w').replace(/\b([1-9]) ?(irons?\b|i\b)/g,'$1i')
+    .replace(/\b([2-7]) ?(hybrids?\b|rescues?\b|h\b)/g,'$1h')
+    .replace(/\b([1-6]) ?x ?/g,'$1 ').replace(/\bx ?([1-6])\b/g,' $1 ')
+    .replace(/\b([1-6])(d|pw|gw|aw|sw|lw|ch|p)\b/g,'$1 $2')+' ';
+  const out=[],filler=/^(i|i'm|im|hit|hitting|a|an|my|with|the|and|then|used|it|was|plus|club|clubs|on|this|hole|times|shots?)$/;
+  const words=t.split(/\s+/).filter(Boolean);
+  for(let k=0;k<words.length;k++){
+    const w=words[k];let m,c;
+    if(m=w.match(/^([1-6])putt$/)){for(let j=0;j<+m[1];j++)out.push('putter');continue}
+    if(c=clubToken(w)){out.push(c);continue}
+    // "2 sw", "two 7 irons": a count, then the club
+    if(/^[1-6]$/.test(w)&&(c=clubToken(words[k+1]||''))){for(let j=0;j<+w;j++)out.push(c);k++;continue}
+    if(filler.test(w))continue;
+    return null;
   }
   return out.length?out:null;
 }
@@ -826,7 +849,10 @@ const clubLetters=(r,k)=>holeClubs(r,k).map(c=>clubInfo(c)[1]).join(' ');
 function logShot(list){
   const i=round.cur;
   change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).concat(list)});
-  const P=list.filter(c=>c==='putter').length,rest=list.filter(c=>c!=='putter').map(c=>clubInfo(c)[2]);
+  const P=list.filter(c=>c==='putter').length,rest=[];
+  for(const c of list){if(c==='putter')continue;const nm=clubInfo(c)[2],last=rest[rest.length-1];
+    if(last&&last.c===c)last.n++;else rest.push({c,nm,n:1})}
+  for(let k=0;k<rest.length;k++){const x=rest[k];rest[k]=x.n>1?`${x.n} ${x.nm.toLowerCase()}s`:x.nm}
   if(P>1)rest.push(P+' putts');else if(P)rest.push('Putter');
   // Putts are the end of the hole, so go to the next hole (one undo step brings you back)
   const n=i+1;
