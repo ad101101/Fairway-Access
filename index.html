@@ -155,7 +155,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #hist{display:grid;gap:8px;margin-top:8px}
 .sharerow{margin-top:14px;display:grid;gap:6px}
 #share-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:19px;width:100%}
-#share-btn svg{width:24px;height:24px}
+#share-btn svg,#copy-link svg{width:24px;height:24px}
+#copy-link{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font-size:18px;width:100%}
+#copy-link.done{background:var(--green);border-color:var(--green);color:#fff}
 #share-msg{margin:0;font-weight:700}
 #share-msg:empty{display:none}
 .bagpick{display:grid;gap:6px;margin-top:8px;background:var(--card);border:2px solid var(--green);border-radius:14px;padding:12px 14px}
@@ -272,6 +274,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div class="card" id="card" aria-label="Scorecard, all holes"></div>
   <div class="sharerow">
     <button id="share-btn" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
+    <button id="copy-link" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="copy-l">Copy link to the app</span></button>
     <p id="share-msg" role="status"></p>
   </div>
 
@@ -1053,6 +1056,18 @@ $('share-btn').onclick=async()=>{
   let copied=false;try{await navigator.clipboard.writeText(text+' '+SITE);copied=true}catch{}
   m.textContent=(blob?'Saved a picture of your scorecard. ':'')+(copied?'The message is copied, so you can paste it anywhere.':'');
   say(m.textContent);
+};
+
+// Copy the website link, on phones and computers. Older browsers get the link selected to copy by hand.
+let copyT=null;
+$('copy-link').onclick=async()=>{
+  const b=$('copy-link'),m=$('share-msg');let ok=false;
+  try{await navigator.clipboard.writeText(SITE);ok=true}catch{}
+  if(!ok){const t=document.createElement('textarea');t.value=SITE;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,SITE.length);
+    try{ok=document.execCommand('copy')}catch{}t.remove()}
+  m.textContent=ok?'Link copied! Paste it in a text, email or post: '+SITE:'Couldn’t copy. Here’s the link: '+SITE;
+  if(ok){b.classList.add('done');$('copy-l').textContent='Link copied!';clearTimeout(copyT);copyT=setTimeout(()=>{b.classList.remove('done');$('copy-l').textContent='Copy link to the app'},3000)}
+  say(ok?'Link copied.':'Couldn’t copy the link.');
 };
 
 /* ---------- rendering: play ---------- */
