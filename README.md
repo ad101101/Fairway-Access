@@ -120,7 +120,7 @@ Fairway Access is a single web page. There's no server and no account.
 
 ## Author
 
-Made by **Aditya Srivastava**. Released under the [MIT License](LICENSE).
+Made by **Aditya Srivastava**. All rights reserved. See [LICENSE](LICENSE).
 
 
 ## Google Maps course search (free setup)
