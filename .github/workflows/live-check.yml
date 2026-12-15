@@ -5,7 +5,7 @@ name: Live website check
 on:
   workflow_dispatch:
   schedule:
-    - cron: '23 14 * * *'   # every day
+    - cron: '23 14 * * 1'   # every week (Mondays)
 
 permissions:
   contents: read
