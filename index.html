@@ -153,6 +153,11 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .chk{display:flex!important;align-items:center;gap:10px;min-height:48px}
 .chk input{width:24px;min-height:24px;height:24px}
 #hist{display:grid;gap:8px;margin-top:8px}
+.sharerow{margin-top:14px;display:grid;gap:6px}
+#share-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:19px;width:100%}
+#share-btn svg{width:24px;height:24px}
+#share-msg{margin:0;font-weight:700}
+#share-msg:empty{display:none}
 .bagpick{display:grid;gap:6px;margin-top:8px;background:var(--card);border:2px solid var(--green);border-radius:14px;padding:12px 14px}
 .bagpick label{font-weight:700}
 .bagpick input,#bagadd input{width:130px}
@@ -265,6 +270,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <button type="button" id="mullx">Cancel</button>
   </form>
   <div class="card" id="card" aria-label="Scorecard, all holes"></div>
+  <div class="sharerow">
+    <button id="share-btn" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
+    <p id="share-msg" role="status"></p>
+  </div>
 
   <details>
     <summary>Adaptive rules &amp; settings</summary>
@@ -994,6 +1003,57 @@ function clubFor(yd){
 $('pickf').onsubmit=e=>{e.preventDefault();const y=Math.round(+$('pick-yd').value);if(!(y>0&&y<=400))return say('Type how many yards to the pin.');clubFor(y)};
 $('bag-yd').oninput=()=>{if($('bag-yd').hasAttribute('aria-invalid')){$('bag-yd').removeAttribute('aria-invalid');$('bag-msg').textContent=''}};
 renderBag();
+
+/* ---------- share a round ---------- */
+// Draws the scorecard as a picture, then opens the phone's share menu (Messages, Instagram, etc.).
+async function roundImage(){
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const F='"Atkinson Hyperlegible",system-ui,sans-serif';
+  try{await Promise.all([document.fonts.load(`700 40px ${F}`),document.fonts.load(`400 40px ${F}`)])}catch{}
+  const txt=(t,x,y,size,w='700',col='#fff',al='center')=>{g.font=`${w} ${size}px ${F}`;g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y)};
+  const fit=(t,max,size)=>{g.font=`700 ${size}px ${F}`;while(g.measureText(t).width>max&&size>30){size-=2;g.font=`700 ${size}px ${F}`}return size};
+  g.fillStyle='#0f4428';g.fillRect(0,0,W,H);
+  // little green and flag
+  g.fillStyle='#2e8c55';g.beginPath();g.ellipse(W/2,250,170,34,0,0,7);g.fill();
+  g.fillStyle='#0b1810';g.beginPath();g.ellipse(W/2+40,248,11,5,0,0,7);g.fill();
+  g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.moveTo(W/2+40,248);g.lineTo(W/2+40,120);g.stroke();
+  g.fillStyle='#ff6b5b';g.beginPath();g.moveTo(W/2+43,122);g.lineTo(W/2+120,145);g.lineTo(W/2+43,168);g.fill();
+  txt('FAIRWAY ACCESS',W/2,80,40,'700','#bfe8cc');
+  const course=round.course||'My round',cs=fit(course,W-120,64);txt(course,W/2,350,cs);
+  const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+  const n=played().length;txt(`${day} · ${n} of ${round.holes} holes`,W/2,410,34,'400','#d6eedd');
+  // total and to par
+  const tp=toPar();
+  txt(String(total()),W/2-170,600,170);txt('STROKES',W/2-170,650,30,'700','#bfe8cc');
+  txt(tp===0?'E':tp>0?'+'+tp:String(tp),W/2+170,600,170,'700',tp<0?'#9ff0b8':tp>0?'#ffb4a8':'#fff');txt('TO PAR',W/2+170,650,30,'700','#bfe8cc');
+  // holes: rows of 9
+  const rows=Math.ceil(round.holes/9),cw=104,x0=(W-cw*9)/2;
+  for(let r=0;r<rows;r++){const y=720+r*250;
+    for(let k=0;k<9;k++){const i=r*9+k;if(i>=round.holes)break;const x=x0+k*cw,sv=round.strokes[i],pr=round.par[i];
+      g.fillStyle=sv==null?'#1d5a38':sv<pr?'#2e8c55':sv>pr?'#7a2d26':'#24693f';
+      g.beginPath();g.roundRect(x+6,y,cw-12,200,18);g.fill();
+      txt(String(i+1),x+cw/2,y+44,30,'700','#bfe8cc');txt('Par '+pr,x+cw/2,y+84,24,'400','#d6eedd');
+      txt(sv==null?'–':String(sv),x+cw/2,y+160,62)}}
+  txt('Golf for every player · fairway-access.pages.dev',W/2,H-60,34,'400','#d6eedd');
+  return new Promise(res=>cv.toBlob(res,'image/png'));
+}
+$('share-btn').onclick=async()=>{
+  const m=$('share-msg');m.textContent='';
+  if(!played().length){m.textContent='Score at least one hole first, then share your round.';return say(m.textContent)}
+  const tp=toPar(),course=round.course?` at ${round.course}`:'';
+  const text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} holes${course} with Fairway Access, the golf app for every player.`;
+  let blob=null;try{blob=await roundImage()}catch{}
+  const file=blob&&new File([blob],'fairway-access-round.png',{type:'image/png'});
+  try{
+    if(file&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],text:text+' '+SITE});return}
+    if(navigator.share){await navigator.share({title:'My golf round',text,url:SITE});return}
+  }catch(e){if(e?.name==='AbortError')return}
+  // No share menu (most computers): save the picture and copy the message instead.
+  if(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fairway-access-round.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+  let copied=false;try{await navigator.clipboard.writeText(text+' '+SITE);copied=true}catch{}
+  m.textContent=(blob?'Saved a picture of your scorecard. ':'')+(copied?'The message is copied, so you can paste it anywhere.':'');
+  say(m.textContent);
+};
 
 /* ---------- rendering: play ---------- */
 function render(){
