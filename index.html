@@ -85,7 +85,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
   <div id="status" role="status">Connecting…</div>
   <div class="topctl">
     <button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="mute-w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="mute-x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" hidden/></svg><span id="mute-l">Voice on</span></button>
-    <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like</span><span id="like-c"></span></button>
+    <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like the app?</span><span id="like-c"></span></button>
     <span id="like-n" class="sr" aria-live="polite"></span>
     <label class="sr" for="lang">Language</label>
     <select id="lang"></select>
@@ -1417,7 +1417,7 @@ $('fb-copy').onclick=async()=>{
   const LIKES='https://fairway-courses.codeswap.workers.dev/likes';
   let liked=false;try{liked=localStorage.getItem('fa-liked')==='1'}catch{}
   let tipT;const tip=t=>{$('like-tip').textContent=t;$('like-tip').hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>$('like-tip').hidden=true,3500)};
-  const show=n=>{$('like').setAttribute('aria-pressed',liked);$('like-l').textContent=liked?'Liked':'Like';
+  const show=n=>{$('like').setAttribute('aria-pressed',liked);$('like-l').textContent=liked?'Liked':'Like the app?';
     if(Number.isFinite(n)){$('like-c').textContent=n.toLocaleString();$('like-n').textContent=n===1?'1 person likes this app':`${n.toLocaleString()} people like this app`}};
   show();
   if(window.claude?.local)fetch(LIKES).then(r=>r.ok?r.json():null).then(j=>{if(j)show(+j.likes)}).catch(()=>{});
