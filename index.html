@@ -832,7 +832,8 @@ function logShot(list){
 }
 function renderShots(){
   const L=clubLetters(round,round.cur);
-  $('club-line').innerHTML=`Hole ${round.cur+1}: <b>${L?esc(L):'no clubs yet'}</b>`;
+  const b=document.createElement('b');b.textContent=L||'no clubs yet';
+  $('club-line').replaceChildren(`Hole ${round.cur+1}: `,b);
   $('club-undo').disabled=!L;
 }
 const openClubForm=o=>{$('club-form').hidden=!o;$('club-btn').setAttribute('aria-expanded',o);if(o){$('club-in').value='';$('club-in').focus()}};
