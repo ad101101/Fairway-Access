@@ -74,11 +74,19 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 #mute[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#fff}
 #mute svg{width:22px;height:22px}
 #lang{width:auto;min-height:44px;font-weight:700}
+#like{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;font-weight:700;border-radius:999px;border:2px solid #d6336c;color:#d6336c;background:var(--bg)}
+#like svg{width:20px;height:20px}
+#like[aria-pressed=true]{background:#d6336c;color:#fff}
+#like-c:not(:empty){padding-inline-start:6px;margin-inline-start:2px;border-inline-start:1.5px solid currentColor;opacity:.9}
+#like-tip{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:max-content;text-align:center;z-index:30;background:var(--deep);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;max-width:calc(100vw - 24px)}
+#like-tip[hidden]{display:none}
 </style>
 <div class="wrap topbar">
   <div id="status" role="status">Connecting…</div>
   <div class="topctl">
     <button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="mute-w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="mute-x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" hidden/></svg><span id="mute-l">Voice on</span></button>
+    <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like</span><span id="like-c"></span></button>
+    <span id="like-n" class="sr" aria-live="polite"></span>
     <label class="sr" for="lang">Language</label>
     <select id="lang"></select>
   </div>
@@ -337,18 +345,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </form>
   <div id="clist" class="clist"></div>
 </section>
-<style>
-#likebox{margin:28px 0 8px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
-#likebox p{margin:0;font-size:18px;font-weight:700}
-#likebox small{display:block;font-weight:400;font-size:15px;color:var(--mute)}
-#like{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 22px;font-size:18px;font-weight:700;border-radius:999px;border:3px solid #d6336c;color:#d6336c;background:var(--bg)}
-#like svg{width:24px;height:24px}
-#like[aria-pressed=true]{background:#d6336c;color:#fff}
-</style>
-<section id="likebox" aria-label="Like this app">
-  <p>Enjoying Fairway Access? Give it a like!<small id="like-n" aria-live="polite"></small></p>
-  <button id="like" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like</span></button>
-</section>
 </main>
 
 <style>
@@ -466,6 +462,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div id="drills-list"></div>
   <p class="src">Each drill has tips for seated players, one-arm players and players with low vision. Use the counter to track how you do; your best streak is saved on this device. Tip: say “putting drills” or “chipping drills” into the mic.</p>
 </div>
+<div id="like-tip" role="status" hidden></div>
 <div id="rem-toast" role="alert" hidden><span id="rem-text"></span><button id="rem-ok">Got it</button></div>
 
 <script>
@@ -1419,18 +1416,19 @@ $('fb-copy').onclick=async()=>{
 {
   const LIKES='https://fairway-courses.codeswap.workers.dev/likes';
   let liked=false;try{liked=localStorage.getItem('fa-liked')==='1'}catch{}
-  const show=n=>{$('like').setAttribute('aria-pressed',liked);$('like-l').textContent=liked?'Liked!':'Like';
-    if(Number.isFinite(n))$('like-n').textContent=n===1?'1 person likes this app':`${n.toLocaleString()} people like this app`};
+  let tipT;const tip=t=>{$('like-tip').textContent=t;$('like-tip').hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>$('like-tip').hidden=true,3500)};
+  const show=n=>{$('like').setAttribute('aria-pressed',liked);$('like-l').textContent=liked?'Liked':'Like';
+    if(Number.isFinite(n)){$('like-c').textContent=n.toLocaleString();$('like-n').textContent=n===1?'1 person likes this app':`${n.toLocaleString()} people like this app`}};
   show();
   if(window.claude?.local)fetch(LIKES).then(r=>r.ok?r.json():null).then(j=>{if(j)show(+j.likes)}).catch(()=>{});
   $('like').onclick=async()=>{
-    if(liked){$('like-n').textContent='You already liked it. Thank you!';return}
-    if(!window.claude?.local){$('like-n').textContent='Likes are counted on the Fairway Access website.';return}
+    if(liked)return tip('You already liked Fairway Access. Thank you!');
+    if(!window.claude?.local)return tip('Likes are counted on the Fairway Access website.');
     try{
       const r=await fetch(LIKES,{method:'POST'});if(!r.ok)throw 0;const j=await r.json();
       liked=true;try{localStorage.setItem('fa-liked','1')}catch{}
-      show(+j.likes);say('Thanks for the like!');
-    }catch{$('like-n').textContent='Couldn’t save your like right now. Please try again later.'}
+      show(+j.likes);tip('Thanks for the like!');say('Thanks for the like!');
+    }catch{tip('Couldn’t save your like right now. Please try again later.')}
   };
 }
 
