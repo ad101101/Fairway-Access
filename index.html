@@ -227,7 +227,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <form id="club-form" hidden>
       <label for="club-in">What club did you hit?</label>
       <div class="row"><input id="club-in" autocomplete="off" placeholder="Like D, 7i, P or 3putt"><button type="submit">Add</button></div>
-      <p id="club-note">Shortcuts: D driver, 3W 5W woods, H hybrid, 7i irons, PW GW SW LW wedges, P putter, 3putt = 3 putts. Type a few at once, like “D 7i 2putt”. Or tap the mic and say it, like “driver, 7 iron, two putts”.</p>
+      <p id="club-note">Shortcuts: D driver, 3W 5W woods, H hybrid, 7i irons, PW GW SW LW wedges, P putter, 3putt = 3 putts. After your putts, the app goes to the next hole. Type a few at once, like “D 7i 2putt”. Or tap the mic and say it, like “driver, 7 iron, two putts”.</p>
     </form>
   </section>
 
@@ -828,7 +828,13 @@ function logShot(list){
   change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).concat(list)});
   const P=list.filter(c=>c==='putter').length,rest=list.filter(c=>c!=='putter').map(c=>clubInfo(c)[2]);
   if(P>1)rest.push(P+' putts');else if(P)rest.push('Putter');
-  say(`${rest.join(', ')} on hole ${i+1}.`);
+  // Putts are the end of the hole, so go to the next hole (one undo step brings you back)
+  const n=i+1;
+  if(P&&n<round.holes){
+    change(()=>{round.cur=n});
+    return say(`${rest.join(', ')} on hole ${i+1}. ${n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n])}`);
+  }
+  say(`${rest.join(', ')} on hole ${i+1}.${P?' That was the last hole!':''}`);
 }
 function renderShots(){
   const L=clubLetters(round,round.cur);
