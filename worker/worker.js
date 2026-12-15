@@ -24,7 +24,7 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: okOrigin ? 204 : 403, headers: cors });
 
-    // ---- Likes: GET /likes shows the count, POST /likes adds one (once per visitor) ----
+    // ---- Likes: GET /likes shows the count, POST /likes adds one (every click counts) ----
     if (new URL(request.url).pathname === '/likes') {
       if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
       if (!env.USAGE) return json(503, { error: 'Likes are not set up yet.' });
@@ -34,12 +34,10 @@ export default {
       const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
       if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'like:' + ip })).success)
         return json(429, { error: 'Too many tries. Wait a minute.' });
-      // Remember who liked by a scrambled (hashed) IP address, never the address itself.
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fairway-like:' + ip));
-      const who = 'liked:' + [...new Uint8Array(digest)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
-      if (await env.USAGE.get(who)) return json(200, { likes: await count(), already: true });
+      // Every click adds one. The rate limit above stops one person from spamming it.
       const n = (await count()) + 1;
-      await Promise.all([env.USAGE.put('likes', String(n)), env.USAGE.put(who, '1')]);
+      try { await env.USAGE.put('likes', String(n)); }
+      catch { return json(429, { error: 'Too many likes at once. Try again in a second.', likes: n - 1 }); }
       return json(200, { likes: n });
     }
 
