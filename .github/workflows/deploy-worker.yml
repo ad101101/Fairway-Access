@@ -26,7 +26,8 @@ jobs:
           missing=""
           [ -n "$CF_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
           [ -n "$CF_ACCOUNT" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
-          [ -n "$GKEY" ] || missing="$missing GOOGLE_MAPS_KEY"
+          # The Google key is optional: without it, likes work and course search uses OpenStreetMap only.
+          if [ -n "$GKEY" ]; then echo "google=true" >> "$GITHUB_OUTPUT"; else echo "google=false" >> "$GITHUB_OUTPUT"; echo "::notice::No GOOGLE_MAPS_KEY yet: deploying without Google search (likes still work)."; fi
           if [ -n "$missing" ]; then
             echo "::warning::Not deployed yet. Add these repo secrets, then run this workflow again:$missing"
             echo "ok=false" >> "$GITHUB_OUTPUT"
@@ -51,8 +52,8 @@ jobs:
           fi
           test -n "$id"
           printf '\n[[kv_namespaces]]\nbinding = "USAGE"\nid = "%s"\n' "$id" >> worker/wrangler.toml
-      - name: Deploy Cloudflare Worker
-        if: steps.chk.outputs.ok == 'true'
+      - name: Deploy Cloudflare Worker (with Google search)
+        if: steps.chk.outputs.ok == 'true' && steps.chk.outputs.google == 'true'
         uses: cloudflare/wrangler-action@v4
         with:
           wranglerVersion: '4'
@@ -63,3 +64,11 @@ jobs:
             GOOGLE_MAPS_KEY
         env:
           GOOGLE_MAPS_KEY: ${{ secrets.GOOGLE_MAPS_KEY }}
+      - name: Deploy Cloudflare Worker (likes only, no Google key yet)
+        if: steps.chk.outputs.ok == 'true' && steps.chk.outputs.google != 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          wranglerVersion: '4'
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker

@@ -13,7 +13,7 @@ export default {
     const okOrigin = allowed.includes(origin);
     const cors = {
       'Access-Control-Allow-Origin': okOrigin ? origin : allowed[0] || '',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'content-type',
       'Access-Control-Max-Age': '86400',
       'Vary': 'Origin',
@@ -23,6 +23,26 @@ export default {
       new Response(JSON.stringify(body), { status, headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
     if (request.method === 'OPTIONS') return new Response(null, { status: okOrigin ? 204 : 403, headers: cors });
+
+    // ---- Likes: GET /likes shows the count, POST /likes adds one (once per visitor) ----
+    if (new URL(request.url).pathname === '/likes') {
+      if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
+      if (!env.USAGE) return json(503, { error: 'Likes are not set up yet.' });
+      const count = async () => +(await env.USAGE.get('likes')) || 0;
+      if (request.method === 'GET') return json(200, { likes: await count() });
+      if (request.method !== 'POST') return json(405, { error: 'Use GET or POST.' });
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'like:' + ip })).success)
+        return json(429, { error: 'Too many tries. Wait a minute.' });
+      // Remember who liked by a scrambled (hashed) IP address, never the address itself.
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fairway-like:' + ip));
+      const who = 'liked:' + [...new Uint8Array(digest)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+      if (await env.USAGE.get(who)) return json(200, { likes: await count(), already: true });
+      const n = (await count()) + 1;
+      await Promise.all([env.USAGE.put('likes', String(n)), env.USAGE.put(who, '1')]);
+      return json(200, { likes: n });
+    }
+
     if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
     if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
     if (!env.GOOGLE_MAPS_KEY || !env.USAGE) return json(503, { error: 'Google search is not set up.', fallback: true });

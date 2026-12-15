@@ -337,6 +337,18 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </form>
   <div id="clist" class="clist"></div>
 </section>
+<style>
+#likebox{margin:28px 0 8px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+#likebox p{margin:0;font-size:18px;font-weight:700}
+#likebox small{display:block;font-weight:400;font-size:15px;color:var(--mute)}
+#like{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 22px;font-size:18px;font-weight:700;border-radius:999px;border:3px solid #d6336c;color:#d6336c;background:var(--bg)}
+#like svg{width:24px;height:24px}
+#like[aria-pressed=true]{background:#d6336c;color:#fff}
+</style>
+<section id="likebox" aria-label="Like this app">
+  <p>Enjoying Fairway Access? Give it a like!<small id="like-n" aria-live="polite"></small></p>
+  <button id="like" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like</span></button>
+</section>
 </main>
 
 <style>
@@ -1402,6 +1414,25 @@ $('fb-copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(`To: ${FB_TO}\n\n`+fbBody());$('fb-msg').textContent=`Copied! Paste it into an email to ${FB_TO}.`}
   catch{$('fb-msg').textContent=`Couldn’t copy. Please email ${FB_TO} with your feedback.`}
 };
+
+/* ---------- likes (counted on our Cloudflare server, one per person) ---------- */
+{
+  const LIKES='https://fairway-courses.codeswap.workers.dev/likes';
+  let liked=false;try{liked=localStorage.getItem('fa-liked')==='1'}catch{}
+  const show=n=>{$('like').setAttribute('aria-pressed',liked);$('like-l').textContent=liked?'Liked!':'Like';
+    if(Number.isFinite(n))$('like-n').textContent=n===1?'1 person likes this app':`${n.toLocaleString()} people like this app`};
+  show();
+  if(window.claude?.local)fetch(LIKES).then(r=>r.ok?r.json():null).then(j=>{if(j)show(+j.likes)}).catch(()=>{});
+  $('like').onclick=async()=>{
+    if(liked){$('like-n').textContent='You already liked it. Thank you!';return}
+    if(!window.claude?.local){$('like-n').textContent='Likes are counted on the Fairway Access website.';return}
+    try{
+      const r=await fetch(LIKES,{method:'POST'});if(!r.ok)throw 0;const j=await r.json();
+      liked=true;try{localStorage.setItem('fa-liked','1')}catch{}
+      show(+j.likes);say('Thanks for the like!');
+    }catch{$('like-n').textContent='Couldn’t save your like right now. Please try again later.'}
+  };
+}
 
 /* ---------- mute and language (top of the page) ---------- */
 $('lang').innerHTML=LANGS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
