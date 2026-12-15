@@ -1,0 +1,41 @@
+name: Deploy site to Cloudflare Pages
+
+# Publishes the website to https://fairway-access.pages.dev (a short address with no
+# username in it). GitHub Pages keeps serving ad101101.github.io/Fairway-Access too.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'worker/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Collect the website files
+        run: |
+          mkdir site
+          cp index.html site/
+      - name: Create the Pages project (first time only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          if ! curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/fairway-access" > /dev/null 2>&1; then
+            curl -sS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+              --data '{"name":"fairway-access","production_branch":"main"}' "$api" | jq '{success, errors}'
+          fi
+          echo "PAGES_ADDRESS https://$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/fairway-access" | jq -r .result.subdomain)"
+      - name: Publish
+        uses: cloudflare/wrangler-action@v4
+        with:
+          wranglerVersion: '4'
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name fairway-access --branch main --commit-dirty=true
