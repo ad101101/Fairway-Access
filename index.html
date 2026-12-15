@@ -145,6 +145,19 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .chk{display:flex!important;align-items:center;gap:10px;min-height:48px}
 .chk input{width:24px;min-height:24px;height:24px}
 #hist{display:grid;gap:8px;margin-top:8px}
+.bagpick{display:grid;gap:6px;margin-top:8px;background:var(--card);border:2px solid var(--green);border-radius:14px;padding:12px 14px}
+.bagpick label{font-weight:700}
+.bagpick input,#bagadd input{width:130px}
+#pick-out{margin:0;font-weight:700;font-size:18px}
+#pick-out:empty{display:none}
+.bagnote{margin:12px 0 6px;color:var(--mute);font-size:15px}
+.bag{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bag li{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:6px 8px 6px 12px}
+.bag li b{flex:1 1 auto;min-width:0}
+.bag li input{width:76px;text-align:center;font-weight:700}
+.bag li .x{min-width:48px;padding:0;font-size:20px;border-color:var(--line)}
+.bag li.hit{outline:3px solid var(--green)}
+#bagadd{margin-top:10px;flex-wrap:wrap}
 #hist .hb{display:flex;gap:8px}
 #hist .del{border-color:var(--flag);color:var(--flag)}
 #hist .del.armed{background:var(--flag);color:#fff}
@@ -249,6 +262,22 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <label>Mulligans allowed<input id="s-mull" type="number" inputmode="numeric" min="0" max="18" step="1"></label>
       <label class="chk"><input type="checkbox" id="s-read" checked> Read scores out loud</label>
     </div>
+  </details>
+
+  <details id="bag-box">
+    <summary>My clubs &amp; distances</summary>
+    <form id="pickf" class="bagpick">
+      <label for="pick-yd">How far to the pin?</label>
+      <div class="row"><input id="pick-yd" type="number" inputmode="numeric" min="1" max="400" placeholder="Yards"><button class="pri" type="submit">Which club?</button></div>
+      <p id="pick-out" role="status" aria-live="polite"></p>
+    </form>
+    <p class="bagnote">How far you hit each club, longest first. Change any number to your own distance. You can also say “what club for 150”.</p>
+    <ul id="bag" class="bag"></ul>
+    <form id="bagadd" class="row">
+      <label for="bag-club" class="sr">Club to add</label><select id="bag-club"></select>
+      <label for="bag-yd" class="sr">Yards for that club</label><input id="bag-yd" type="number" inputmode="numeric" min="1" max="400" placeholder="Yards">
+      <button type="submit">Add club</button>
+    </form>
   </details>
 
   <details>
@@ -760,6 +789,8 @@ function run(text){
   if(/^chip(ping)?( drills?)?\b/.test(en))return openDrills('chip');
   if(/^(putting )?drills?\b|^(ejercicios|exercices)\b/.test(en))return openDrills('putt');
   {const m=en.match(/^(?:golf )?rules?\b(?: (?:about|for|on))?\s*(.*)$/i);if(m)return openRules(m[1].replace(/[.?!]+$/,''))}
+  {const m=en.match(/^(?:what|which)?\s*club (?:for|from|at) (\d{1,3})(?: yards?| yds?)?$|^(\d{1,3}) ?(?:yards?|yds?)(?: out| away| to (?:the )?(?:pin|hole|green))?$/);
+   if(m){const y=+(m[1]||m[2]);if(y>0&&y<=400)return clubFor(y)}}
   {const c=clubsOf(en);if(c)return logShot(c)}
   const r=parse(en);
   if(r.cmd==='undo')return doUndo();
@@ -883,6 +914,40 @@ $('club-form').onsubmit=e=>{
   logShot(c);$('club-in').value='';$('club-in').focus();
 };
 $('club-undo').onclick=()=>{const i=round.cur,h=holeClubs(round,i);if(!h.length)return;const x=h[h.length-1];change(()=>{round.clubs[i]=h.slice(0,-1)});say(`Removed ${clubInfo(x)[2]} from hole ${i+1}.`)};
+
+/* ---------- my clubs and distances ---------- */
+// Starts with typical distances for an average golfer; the player changes them to their own.
+const BAG_START=[['driver',220],['3w',200],['5w',185],['4h',175],['5i',160],['6i',150],['7i',140],['8i',130],['9i',120],['pw',110],['d52',95],['d56',80],['d60',65]];
+let bag=null;
+try{const b=JSON.parse(localStorage.getItem('fa-bag')||'null');if(Array.isArray(b))bag=b.filter(x=>x&&clubInfo(x.c)&&x.c!=='putter'&&Number.isFinite(+x.y)).map(x=>({c:x.c,y:Math.round(+x.y)}))}catch{}
+if(!bag)bag=BAG_START.map(([c,y])=>({c,y}));
+const saveBag=()=>{try{localStorage.setItem('fa-bag',JSON.stringify(bag))}catch{}};
+const sortBag=()=>bag.sort((a,b)=>b.y-a.y);
+function renderBag(hit){
+  sortBag(); // longest first (after editing a number, the list re-sorts on the next change)
+  $('bag').innerHTML=bag.length?bag.map((x,i)=>{const nm=clubInfo(x.c)[2];
+    return`<li${x.c===hit?' class="hit"':''}><b>${esc(nm)}</b><label><span class="sr">Yards for ${esc(nm)}</span><input type="number" inputmode="numeric" min="1" max="400" value="${+x.y}" data-bagy="${i}"></label> <span aria-hidden="true">yd</span><button type="button" class="x" data-bagdel="${i}"><span aria-hidden="true">✕</span><span class="sr">Remove ${esc(nm)}</span></button></li>`}).join('')
+    :'<li>No clubs yet. Add your clubs below.</li>';
+  const have=new Set(bag.map(x=>x.c));
+  $('bag-club').innerHTML=CLUBS.filter(c=>c[0]!=='putter'&&!have.has(c[0])).map(c=>`<option value="${c[0]}">${esc(c[2])}</option>`).join('');
+}
+$('bag').onchange=e=>{const i=e.target.dataset.bagy;if(i==null)return;const y=Math.round(+e.target.value);
+  if(!(y>0&&y<=400)){e.target.value=bag[i].y;return}
+  const c=bag[i].c;bag[i].y=y;saveBag();say(`${clubInfo(c)[2]}: ${y} yards.`)};
+$('bag').onclick=e=>{const i=e.target.closest('[data-bagdel]')?.dataset.bagdel;if(i==null)return;const x=bag.splice(+i,1)[0];saveBag();renderBag();say(`Removed ${clubInfo(x.c)[2]}.`)};
+$('bagadd').onsubmit=e=>{e.preventDefault();const c=$('bag-club').value,y=Math.round(+$('bag-yd').value);
+  if(!c)return;if(!(y>0&&y<=400))return say('Type how many yards you hit that club.');
+  bag.push({c,y});saveBag();$('bag-yd').value='';renderBag();say(`Added ${clubInfo(c)[2]}, ${y} yards.`)};
+// The club that gets there: the shortest club that still reaches. If none reaches, the longest club.
+function clubFor(yd){
+  if(!bag.length)return say('Add your clubs and how far you hit them under My clubs.');
+  sortBag();const reach=bag.filter(x=>x.y>=yd),pick=reach.length?reach[reach.length-1]:bag[0];
+  const nm=clubInfo(pick.c)[2],diff=pick.y-yd;
+  const msg=`${yd} yards: ${nm} (you hit it ${pick.y}).`+(diff<0?` That’s your longest club, ${-diff} yards short.`:'');
+  $('pick-out').textContent=msg;renderBag(pick.c);say(msg);
+}
+$('pickf').onsubmit=e=>{e.preventDefault();const y=Math.round(+$('pick-yd').value);if(!(y>0&&y<=400))return say('Type how many yards to the pin.');clubFor(y)};
+renderBag();
 
 /* ---------- rendering: play ---------- */
 function render(){
@@ -1584,7 +1649,7 @@ use('dictation').then(d=>{
   const idleStop=ms=>{clearTimeout(idle);idle=setTimeout(()=>{if(!done)d.stop().catch(()=>{})},ms)}; // give up after a quiet spell
   // Stop listening on its own once we hear something we understand and the player pauses.
   const understood=t=>{const en=toEnglish(t);
-    if(/^(chip|putting|drills?|rules?)\b/.test(en)||clubsOf(en))return true;
+    if(/^(chip|putting|drills?|rules?)\b/.test(en)||/\bclub (for|from|at) \d|\b\d{1,3} ?(yards?|yds?)\b/.test(en)||clubsOf(en))return true;
     const r=parse(en);if(r.cmd==='?')return false;
     // "bogey on…" or "6 on hole…": wait for the hole number
     if((r.cmd==='score'||r.cmd==='goto')&&/\b(on|at|hole|number|en|au|el|le|trou|hoyo|sur)\s*$/i.test(t.trim().replace(/[.?!,]+$/,'')))return false;
