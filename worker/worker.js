@@ -62,6 +62,64 @@ export default {
       return json(200, { ok: true });
     }
 
+    // ---- Pars: GET /pars?name=&lat=&lon= finds the course's real par for every hole ----
+    // Data: OpenGolfAPI (opengolfapi.org), a free, open database of US golf courses (ODbL license).
+    if (new URL(request.url).pathname === '/pars') {
+      if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
+      const u = new URL(request.url);
+      const name = (u.searchParams.get('name') || '').trim().slice(0, 120);
+      const lat = parseFloat(u.searchParams.get('lat')), lon = parseFloat(u.searchParams.get('lon'));
+      const hasLoc = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+      if (!name && !hasLoc) return json(400, { error: 'Send a course name or location.' });
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'par:' + ip })).success)
+        return json(429, { error: 'Too many tries. Wait a minute.' });
+      // Same course asked again: answer from Cloudflare's cache (scorecards rarely change).
+      const cacheKey = new Request('https://pars.cache/' + encodeURIComponent(name.toLowerCase()) + '/' + (hasLoc ? lat.toFixed(3) + ',' + lon.toFixed(3) : 'any'));
+      const cache = caches.default;
+      const hit = await cache.match(cacheKey);
+      if (hit) return json(200, await hit.json());
+      const API = 'https://api.opengolfapi.org/api/v1/courses';
+      const get = async url => { const r = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(6000) }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
+      const words = s => new Set(String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ')
+        .replace(/\b(the|golf|course|courses|club|links|country|cc|gc|resort|and|at|of)\b/g, ' ').split(/\s+/).filter(Boolean));
+      const want = words(name);
+      const match = c => { const w = words(c.course_name); let n = 0; for (const x of want) if (w.has(x)) n++; return want.size ? n / want.size : 0; };
+      const miles = c => hasLoc && Number.isFinite(c.lat) && Number.isFinite(c.lng) ? Math.hypot((c.lat - lat) * 69, (c.lng - lon) * 69 * Math.cos(lat * Math.PI / 180)) : null;
+      let best = null;
+      try {
+        const lists = [];
+        if (name) lists.push(get(`${API}/search?q=${encodeURIComponent(name)}&limit=10`).catch(() => ({ courses: [] })));
+        if (hasLoc) lists.push(get(`${API}/search?lat=${lat}&lng=${lon}&radius_mi=3&limit=15`).catch(() => ({ courses: [] })));
+        const seen = new Map();
+        for (const l of await Promise.all(lists)) for (const c of (l && l.courses) || []) if (c && c.id) seen.set(c.id, c);
+        const scored = [...seen.values()].map(c => {
+          const m = match(c), d = miles(c);
+          // A good name match near the spot wins. With no location, the name has to match well.
+          if (d != null && d > 3) return null;
+          if (d == null && m < 0.6) return null;
+          if (want.size && m === 0 && (d == null || d > 0.6)) return null;
+          return { c, score: m * 10 + (d != null ? 5 - d * 2 : 0) };
+        }).filter(Boolean).sort((a, b) => b.score - a.score);
+        best = scored.length ? scored[0].c : null;
+      } catch { best = null; }
+      let body = { pars: null };
+      if (best) {
+        try {
+          const d = await get(`${API}/${encodeURIComponent(best.id)}`);
+          const holes = (d.holes_data || []).filter(h => h && h.number >= 1 && h.number <= 18 && h.par >= 3 && h.par <= 6);
+          if (holes.length >= 9) {
+            const n = holes.some(h => h.number > 9) ? 18 : 9;
+            const pars = Array.from({ length: n }, (_, k) => (holes.find(h => h.number === k + 1) || {}).par || null);
+            body = { pars: pars.map(p => p || 4), found: pars.filter(Boolean).length, name: d.course_name || best.course_name, source: 'OpenGolfAPI' };
+          }
+        } catch { body = { pars: null }; }
+      }
+      const save = cache.put(cacheKey, new Response(JSON.stringify(body), { headers: { 'cache-control': `max-age=${body.pars ? 30 * 86400 : 86400}` } })).catch(() => {});
+      if (ctx && ctx.waitUntil) ctx.waitUntil(save);
+      return json(200, body);
+    }
+
     if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
     if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
     if (!env.GOOGLE_MAPS_KEY || !env.USAGE) return json(503, { error: 'Google search is not set up.', fallback: true });

@@ -153,6 +153,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .chk{display:flex!important;align-items:center;gap:10px;min-height:48px}
 .chk input{width:24px;min-height:24px;height:24px}
 #hist{display:grid;gap:8px;margin-top:8px}
+.playc{display:grid;gap:6px;margin:10px 0 4px}
+.playc label{font-weight:700}
+.playc .row{flex-wrap:nowrap}
+.playc .row input{flex:1 1 auto;min-width:0}
 .sharerow{margin-top:14px;display:grid;gap:6px}
 #share-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:19px;width:100%}
 #share-btn svg{width:24px;height:24px}
@@ -190,6 +194,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <button id="newr">New round</button>
     </div>
   </div>
+  <form id="playc" class="playc">
+    <label for="playc-in">Course you’re playing</label>
+    <div class="row"><input id="playc-in" type="text" autocomplete="off" placeholder="Like Pebble Beach Golf Links"><button class="pri" type="submit">Load par</button></div>
+  </form>
   <style>
   .heatbox{margin:12px 0 4px;display:grid;gap:8px}
   .heatbox label{font-weight:700}
@@ -377,7 +385,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     </form>
     <p id="near-msg" role="status">Type the name of a golf course or a town above to see courses near it.</p>
     <div id="nlist" class="clist"></div>
-    <p style="margin:0;font-size:14px;color:var(--mute)">Courses come from Google Maps and OpenStreetMap. Access ratings come from other players, so call ahead to confirm before you go.</p>
+    <p style="margin:0;font-size:14px;color:var(--mute)">Courses come from Google Maps and OpenStreetMap. Pars come from <a href="https://opengolfapi.org/">OpenGolfAPI</a> (ODbL). Access ratings come from other players, so call ahead to confirm before you go.</p>
   </div>
   <style>
   #acc-h{font-size:24px;margin-top:28px}
@@ -1104,6 +1112,13 @@ $('s-mull').onchange=e=>{if(e.target.value.trim()!=='')setMull(e.target.value)};
 $('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);round=r})};
 $('newr').onclick=()=>startRound(round.course,round.courseId);
 $('pick').onclick=()=>{location.hash='courses'};
+$('playc').onsubmit=async e=>{e.preventDefault();const q=$('playc-in').value.trim();if(!q)return say('Type the name of the course you’re playing.');
+  if(!canNet){startRound(q,'typed:'+q.toLowerCase(),true);return say(T.par4(q))}
+  say(`Looking up ${q}…`);
+  let g=null;try{g=await googleCourses(here?{q,lat:here.lat,lon:here.lon,miles:50}:{q})}catch{}
+  const c=g&&g.length?g[0]:{name:q,id:'typed:'+q.toLowerCase(),lat:null,lon:null};
+  $('playc-in').value='';playCourse(c);
+};
 $('hist').onclick=async e=>{
   const x=e.target.closest('[data-del]');
   if(x){
@@ -1142,6 +1157,14 @@ async function fetchPars(c){
   const n=Math.max(...Object.keys(by).map(Number))>9?18:9;
   return{pars:Array.from({length:n},(_,k)=>by[k+1]||4),found};
 }
+// Real par for every hole from OpenGolfAPI (a free, open US golf course database), through our Cloudflare worker.
+async function openParsLive(name,lat,lon){
+  const q=new URLSearchParams({name:name||''});if(lat!=null&&lon!=null){q.set('lat',(+lat).toFixed(4));q.set('lon',(+lon).toFixed(4))}
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
+  try{const r=await fetch(COURSE_API+'/pars?'+q,{signal:ac.signal});if(!r.ok)return null;const j=await r.json();
+    return Array.isArray(j.pars)&&j.pars.length>=9?{pars:j.pars.map(p=>p>=3&&p<=6?p:4),found:+j.found||j.pars.length,name:String(j.name||'')}:null}
+  catch{return null}finally{clearTimeout(t)}
+}
 function applyPars(pars){
   const n=pars.length>9?18:9;
   change(()=>{const r=mkRound(n,round.course,round.courseId);
@@ -1155,9 +1178,10 @@ async function playCourse(c){
   const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';heatForCourse(c);startRound(c.name,key,true);scrollTo({top:0});
   const saved=parsGet(key);
   if(saved?.pars?.length){applyPars(saved.pars);return say(T.ready(c.name,round.holes,parTotal(),round.par[0]))}
-  if((!c.osm&&c.lat==null)||!canNet)return say(T.par4(c.name));
+  if(!canNet)return say(T.par4(c.name));
   say(T.getting(c.name));
-  let got=null;try{got=await fetchPars(c)}catch{}
+  let got=null;try{got=await openPars(c.name,c.lat,c.lon)}catch{}
+  if(!got&&(c.osm||c.lat!=null))try{got=await fetchPars(c)}catch{}
   if(round.courseId!==key||played().length)return; // they moved on
   if(!got)return say(T.noCard(c.name));
   applyPars(got.pars);
@@ -1346,6 +1370,7 @@ async function googleLive(body){
   }catch{return null}finally{clearTimeout(t)}
 }
 const googleCourses=remembered('g',googleLive,v=>Array.isArray(v)&&v.length>0);
+const openPars=remembered('p',openParsLive,v=>!!v);
 // Only the fields the app uses are kept, so the saved searches stay small.
 const overpass=remembered('o',overpassLive,v=>v&&Array.isArray(v.elements)&&v.elements.length>0,
   v=>({elements:v.elements.map(e=>{const t=e.tags||{},k={};for(const f of['name','addr:city','holes','phone','contact:phone'])if(t[f])k[f]=t[f];
