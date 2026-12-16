@@ -1065,7 +1065,7 @@ $('copy-link').onclick=async()=>{
   try{await navigator.clipboard.writeText(SITE);ok=true}catch{}
   if(!ok){const t=document.createElement('textarea');t.value=SITE;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,SITE.length);
     try{ok=document.execCommand('copy')}catch{}t.remove()}
-  m.textContent=ok?'Link copied! Paste it in a text, email or post: '+SITE:'Couldn’t copy. Here’s the link: '+SITE;
+  m.textContent=ok?'':'Couldn’t copy. Here’s the link: '+SITE; // when it works, the button itself says Link copied!
   if(ok){b.classList.add('done');$('copy-l').textContent='Link copied!';clearTimeout(copyT);copyT=setTimeout(()=>{b.classList.remove('done');$('copy-l').textContent='Copy link to the app'},3000)}
   say(ok?'Link copied.':'Couldn’t copy the link.');
 };
