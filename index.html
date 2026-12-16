@@ -236,6 +236,11 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 
     <div class="voice">
       <button id="mic" class="pri" hidden><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span id="miclbl">Tap and say your score</span></button>
+      <form id="pickf" class="bagpick">
+        <label for="pick-yd">How far to the pin?</label>
+        <div class="row"><input id="pick-yd" type="number" inputmode="numeric" min="1" max="400" placeholder="Yards"><button class="pri" type="submit">Which club?</button></div>
+        <p id="pick-out" role="status" aria-live="polite"></p>
+      </form>
       <div id="heard" aria-hidden="true"></div>
       <form class="typed" id="typed">
         <label class="sr" for="cmd">Type a score</label>
@@ -295,12 +300,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 
   <details id="bag-box">
     <summary>My clubs &amp; distances</summary>
-    <form id="pickf" class="bagpick">
-      <label for="pick-yd">How far to the pin?</label>
-      <div class="row"><input id="pick-yd" type="number" inputmode="numeric" min="1" max="400" placeholder="Yards"><button class="pri" type="submit">Which club?</button></div>
-      <p id="pick-out" role="status" aria-live="polite"></p>
-    </form>
-    <p class="bagnote">How far you hit each club, longest first. Change any number to your own distance. You can also say “what club for 150”.</p>
+    <p class="bagnote">How far you hit each club, longest first. Change any number to your own distance. To pick a club for a shot, use “How far to the pin?” under the mic, or say “what club for 150”.</p>
     <p id="bag-count" class="bagcount" role="status"></p>
     <ul id="bag" class="bag"></ul>
     <form id="bagadd" class="row" novalidate>
