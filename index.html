@@ -1187,11 +1187,13 @@ async function fetchPars(c){
 // Real par for every hole from OpenGolfAPI (a free, open US golf course database).
 // The phone asks OpenGolfAPI directly; if that's blocked, it asks through our Cloudflare worker.
 const OGA='https://api.opengolfapi.org/api/v1/courses';
+const ogaWords=x=>String(x||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ')
+  .replace(/\b(the|golf|course|courses|club|links|country|cc|gc|resort|and|at|of|tm|in|on)\b/g,' ').split(/\s+/).filter(Boolean);
 function pickCourse(list,name,lat,lon){
-  const words=x=>new Set(String(x||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ')
-    .replace(/\b(the|golf|course|courses|club|links|country|cc|gc|resort|and|at|of|tm)\b/g,' ').split(/\s+/).filter(Boolean));
+  const words=x=>new Set(ogaWords(x));
   const want=words(name),hasLoc=lat!=null&&lon!=null;
-  const match=c=>{const w=words(c.course_name);let n=0;for(const x of want)if(w.has(x))n++;return want.size?n/want.size:0};
+  // How well the names match: the share of words in common, out of the shorter name.
+  const match=c=>{const w=words(c.course_name);let n=0;for(const x of want)if(w.has(x))n++;return want.size&&w.size?n/Math.min(want.size,w.size):0};
   const miles=c=>hasLoc&&Number.isFinite(c.lat)&&Number.isFinite(c.lng)?dist(lat,lon,c.lat,c.lng):null;
   return list.map(c=>{const m=match(c),d=miles(c);
     if(d!=null&&d>3)return null;if(d==null&&m<0.6)return null;if(want.size&&m===0&&(d==null||d>0.6))return null;
@@ -1200,7 +1202,10 @@ function pickCourse(list,name,lat,lon){
 async function openParsDirect(name,lat,lon){
   const get=u=>fetch(u,{signal:AbortSignal.timeout?.(8000)}).then(r=>{if(!r.ok)throw 0;return r.json()});
   const hasLoc=lat!=null&&lon!=null;
-  const lists=await Promise.all([name?get(`${OGA}/search?q=${encodeURIComponent(name)}&limit=10`).catch(()=>null):null,
+  // OpenGolfAPI only finds exact names, so also try shorter versions: "Shoreline Golf Links Mountain View"
+  // also searches "Shoreline Mountain View" and "Shoreline", which finds "Shoreline Golf Links At Mountain View".
+  const w=ogaWords(name),qs=[...new Set([name,w.join(' '),w.slice(0,2).join(' '),w[0]].filter(x=>x&&x.trim()))].slice(0,4);
+  const lists=await Promise.all([...qs.map(q=>get(`${OGA}/search?q=${encodeURIComponent(q)}&limit=10`).catch(()=>null)),
     hasLoc?get(`${OGA}/search?lat=${(+lat).toFixed(4)}&lng=${(+lon).toFixed(4)}&radius_mi=3&limit=15`).catch(()=>null):null]);
   if(lists.every(l=>!l))throw new Error('blocked');
   const seen=new Map();for(const l of lists)for(const c of l?.courses||[])if(c&&c.id)seen.set(c.id,c);
