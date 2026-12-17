@@ -153,11 +153,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .chk{display:flex!important;align-items:center;gap:10px;min-height:48px}
 .chk input{width:24px;min-height:24px;height:24px}
 #hist{display:grid;gap:8px;margin-top:8px}
-.playc{display:grid;gap:6px;margin:10px 0 4px}
-.playc label{font-weight:700}
-.playc .row{display:flex;gap:8px;flex-wrap:nowrap;align-items:center}
-.playc .row input{flex:1 1 auto;min-width:0}
-.playc .row button{white-space:nowrap;flex:0 0 auto}
 .sharerow{margin-top:14px;display:grid;gap:6px}
 #share-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:19px;width:100%}
 #share-btn svg{width:24px;height:24px}
@@ -195,10 +190,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <button id="newr">New round</button>
     </div>
   </div>
-  <form id="playc" class="playc">
-    <label for="playc-in">Course you’re playing</label>
-    <div class="row"><input id="playc-in" type="text" autocomplete="off" placeholder="Like Pebble Beach Golf Links"><button class="pri" type="submit">Load par</button></div>
-  </form>
   <style>
   .heatbox{margin:12px 0 4px;display:grid;gap:8px}
   .heatbox label{font-weight:700}
@@ -1139,13 +1130,6 @@ $('s-mull').onchange=e=>{if(e.target.value.trim()!=='')setMull(e.target.value)};
 $('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);round=r})};
 $('newr').onclick=()=>startRound(round.course,round.courseId);
 $('pick').onclick=()=>{location.hash='courses'};
-$('playc').onsubmit=async e=>{e.preventDefault();const q=$('playc-in').value.trim();if(!q)return say('Type the name of the course you’re playing.');
-  if(!canNet){startRound(q,'typed:'+q.toLowerCase(),true);return say(T.par4(q))}
-  say(`Looking up ${q}…`);
-  let g=null;try{g=await googleCourses(here?{q,lat:here.lat,lon:here.lon,miles:50}:{q})}catch{}
-  const c=g&&g.length?g[0]:{name:q,id:'typed:'+q.toLowerCase(),lat:null,lon:null};
-  $('playc-in').value='';playCourse(c);
-};
 $('hist').onclick=async e=>{
   const x=e.target.closest('[data-del]');
   if(x){
