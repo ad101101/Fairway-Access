@@ -192,6 +192,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #hist .hb{display:flex;gap:8px}
 #hist .del{border-color:var(--flag);color:var(--flag)}
 #hist .del.armed{background:var(--flag);color:#fff}
+#restart.armed{background:var(--flag);border-color:var(--flag);color:#fff}
 #hist div{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:10px 12px}
 </style>
 <main>
@@ -201,6 +202,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div><span id="course-lbl">Course:</span> <b id="course-name">No course picked</b></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button id="pick">Pick a course</button>
+      <button id="restart" aria-describedby="restart-d">Restart holes</button>
+      <span id="restart-d" class="sr">Deletes every score in this round and goes back to hole 1. Tap twice to confirm.</span>
       <button id="newr">New round</button>
     </div>
   </div>
@@ -1175,6 +1178,17 @@ $('s-mull').onchange=e=>{if(e.target.value.trim()!=='')setMull(e.target.value)};
 $('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);round=r})};
 $('newr').onclick=()=>startRound(round.course,round.courseId);
 $('pick').onclick=()=>{location.hash='courses'};
+// Restart holes: clears every score and club in this round and goes back to hole 1.
+// Tap twice so it isn't done by accident; saying "undo" brings the scores back.
+let restartT;
+$('restart').onclick=()=>{
+  const b=$('restart');
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to delete all scores';say('Tap again to delete all scores and start from hole 1.');
+    clearTimeout(restartT);restartT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Restart holes'},6000);return}
+  clearTimeout(restartT);b.classList.remove('armed');b.textContent='Restart holes';
+  change(()=>{round.strokes=round.strokes.map(()=>null);delete round.clubs;round.cur=0;round.mull=0});
+  say('All scores deleted. Back to hole 1, par '+round.par[0]+'. Say undo to bring them back.');
+};
 $('hist').onclick=async e=>{
   const x=e.target.closest('[data-del]');
   if(x){
