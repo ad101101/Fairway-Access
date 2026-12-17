@@ -258,7 +258,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   #card small{display:block;font-size:13px;color:var(--mute);letter-spacing:.04em;min-height:1em}
   </style>
   <section id="shots" aria-label="Clubs you hit on this hole">
-    <div class="row"><button type="button" id="club-btn" aria-expanded="false" aria-controls="club-form">Club</button><span id="club-line" aria-live="polite"></span><button type="button" id="club-undo">Remove last</button></div>
+    <div class="row"><button type="button" id="club-btn" aria-expanded="false" aria-controls="club-form">What club did you hit?</button><span id="club-line" aria-live="polite"></span><button type="button" id="club-undo">Remove last</button></div>
     <form id="club-form" hidden>
       <label for="club-in">What club did you hit?</label>
       <div class="row"><input id="club-in" autocomplete="off" placeholder="Like D, 7i, P or 3putt"><button type="submit">Add</button></div>
@@ -624,6 +624,7 @@ en:{
   busy:()=>'The course map is busy right now. Wait a minute, then try again.',
   found:(n,q)=>`Found ${n} golf ${pl(n,'course','courses')} for “${q}”. Tap Play here to load its scorecard!`,
   pinned:(c,n,mi)=>n?`Found ${c}, plus ${n} more golf ${pl(n,'course','courses')} within ${mi} miles of it.`:`Found ${c}. No other golf courses within ${mi} miles of it.`,
+  pinFirst:(c,mi)=>`Found ${c}. Looking for other courses within ${mi} miles…`,
   notFound:q=>`Couldn’t find “${q}”. Try the full name of the golf course, like Pebble Beach Golf Links.`,
   water:()=>'Water break! Grab a drink and stay fresh!', snack:()=>'Snack time! Fuel up and keep crushing it!',
   remSet:(w,m)=>`${w?'Water':'Snack'} reminder every ${m}.`, remOff:w=>`${w?'Water':'Snack'} reminder off.`,
@@ -664,6 +665,7 @@ es:{
   busy:()=>'El mapa de campos está ocupado. Espera un minuto y vuelve a intentarlo.',
   found:(n,q)=>`Encontré ${n} ${pl(n,'campo','campos')} de golf para “${q}”. ¡Toca Play here para cargar su tarjeta!`,
   pinned:(c,n,mi)=>n?`Encontré ${c}, y ${n} ${pl(n,'campo','campos')} más a menos de ${mi} millas.`:`Encontré ${c}. No hay otros campos a menos de ${mi} millas.`,
+  pinFirst:(c,mi)=>`Encontré ${c}. Buscando otros campos a menos de ${mi} millas…`,
   notFound:q=>`No encontré “${q}”. Prueba el nombre completo del campo de golf.`,
   water:()=>'¡Hora de tomar agua! ¡Bebe algo y mantente fresco!', snack:()=>'¡Hora del snack! ¡Recarga energía y sigue con todo!',
   remSet:(w,m)=>`Recordatorio de ${w?'agua':'snack'} cada ${m}.`, remOff:w=>`Recordatorio de ${w?'agua':'snack'} apagado.`,
@@ -704,6 +706,7 @@ fr:{
   busy:()=>'La carte des parcours est occupée. Attends une minute, puis réessaie.',
   found:(n,q)=>`J’ai trouvé ${n} parcours de golf pour « ${q} ». Touche Play here pour charger sa carte !`,
   pinned:(c,n,mi)=>n?`J’ai trouvé ${c}, et ${n} autres parcours à moins de ${mi} miles.`:`J’ai trouvé ${c}. Aucun autre parcours à moins de ${mi} miles.`,
+  pinFirst:(c,mi)=>`J’ai trouvé ${c}. Je cherche d’autres parcours à moins de ${mi} miles…`,
   notFound:q=>`Je n’ai pas trouvé « ${q} ». Essaie le nom complet du parcours de golf.`,
   water:()=>'Pause eau ! Bois un coup et reste en forme !', snack:()=>'C’est l’heure du goûter ! Recharge tes batteries !',
   remSet:(w,m)=>`Rappel ${w?'eau':'goûter'} toutes les ${m}.`, remOff:w=>`Rappel ${w?'eau':'goûter'} désactivé.`,
@@ -1432,7 +1435,9 @@ async function findNear(lat,lon,label,pin){
   nearMsg(`Looking for golf courses within ${mi} miles${label?' of '+label:''}…`);
   let g,j,shown=false;
   const also=pin?.also||[];if(pin){pin={...pin};delete pin.also}
-  if(pin){near=[{...pin,pinned:true,mi:null},...also.map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon),from:pin.name})).filter(n=>n.mi<=mi).sort((a,b)=>a.mi-b.mi)];renderCourses()}
+  // Show and say the course they typed right away; the nearby search keeps running after.
+  if(pin){near=[{...pin,pinned:true,mi:null},...also.map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon),from:pin.name})).filter(n=>n.mi<=mi).sort((a,b)=>a.mi-b.mi)];renderCourses();
+    nearMsg(T.pinFirst(pin.name,mi),true);shown=true}
   const show=final=>{
     const seen=new Set(pin?[sameCourse(pin.name)]:[]);
     const fromG=(g||[]).map(n=>({...n,mi:dist(lat,lon,n.lat,n.lon)})).filter(n=>n.mi<=mi*1.05&&!seen.has(sameCourse(n.name)));
@@ -1446,7 +1451,7 @@ async function findNear(lat,lon,label,pin){
     renderCourses();
     // Speak only once, when the first list shows up; later updates just add courses quietly.
     const speak=!shown;shown=true;
-    if(pin)return nearMsg(T.pinned(pin.name,near.length-1,mi),speak);
+    if(pin)return nearMsg(T.pinned(pin.name,near.length-1,mi),final); // say the count once, when the search is done
     if(!near.length){if(final)nearMsg(T.noneNear(mi),true);return}
     const c=near[0];nearMsg(T.near(near.length,mi,c.name,c.mi<10?c.mi.toFixed(1):Math.round(c.mi)),speak);
   };
@@ -1454,7 +1459,7 @@ async function findNear(lat,lon,label,pin){
   const jP=overpass(`[out:json][timeout:25];nwr["leisure"="golf_course"](around:${Math.round(mi*1609.34)},${lat},${lon});out center tags;`).then(x=>{j=x}).catch(()=>{j=null});
   await Promise.all([gP,jP]);
   if(job!==nearBusy)return;
-  if(!g&&!j&&!shown){console.warn('Course search failed');return nearMsg(T.busy(),true)}
+  if(!g&&!j&&(pin||!shown)){console.warn('Course search failed');return nearMsg(T.busy(),true)}
   show(true);
 }
 $('rad').onchange=()=>{if(center)findNear(center.lat,center.lon,center.label,center.pin)};
@@ -1465,20 +1470,28 @@ $('townf').onsubmit=async e=>{
   const look=x=>placeLookup(x.toLowerCase());
   try{
     // Start the map lookup at the same time as Google, so a backup answer is ready right away.
-    const osm=Promise.all([look(q),/golf|links|country club/i.test(q)?[]:look(q+' golf course')]);
-    const g=await googleCourses(here?{q,lat:here.lat,lon:here.lon,miles:50}:{q});
+    const osm=Promise.all([look(q),/golf|links|country club/i.test(q)?[]:look(q+' golf course')]).catch(()=>[[],[]]);
+    const gP=googleCourses(here?{q,lat:here.lat,lon:here.lon,miles:50}:{q}).catch(()=>null);
+    const golfOf=([a,b])=>{const seen=new Set();return[...a,...b].filter(r=>r.type==='golf_course'&&r.osm_type&&!seen.has(r.osm_type+r.osm_id)&&seen.add(r.osm_type+r.osm_id))};
+    const pinOsm=r=>{const ad=r.address||{},la=+r.lat,lo=+r.lon;
+      const pin={key:r.osm_type+'/'+r.osm_id,osm:r.osm_type+'/'+r.osm_id,name:r.name||String(r.display_name).split(',')[0],city:[ad.city||ad.town||ad.village||ad.county,ad.state].filter(Boolean).join(', '),lat:la,lon:lo,holes:'',phone:''};
+      return findNear(la,lo,pin.name,pin)};
+    // Google usually has the best match, so give it a short head start (2.5 seconds).
+    // If it's slower than that, use whichever answers first with a golf course, so the course shows up fast.
+    let g=await Promise.race([gP,new Promise(r=>setTimeout(r,2500))]);
     if(job!==nearBusy)return;
+    if(g===undefined){
+      const r=await Promise.race([gP.then(x=>({g:x})),osm.then(golfOf).then(l=>l.length?{l}:gP.then(x=>({g:x})))]);
+      if(job!==nearBusy)return;
+      if(r.l)return pinOsm(r.l[0]);
+      g=r.g;
+    }
     // Google lists the best match first. Its other answers are shown at once while the full nearby search runs.
     if(g&&g.length)return findNear(g[0].lat,g[0].lon,g[0].name,{...g[0],also:g.slice(1).filter(x=>sameCourse(x.name)!==sameCourse(g[0].name))});
     const [a,b]=await osm;
     if(job!==nearBusy)return;
-    const seen=new Set();
-    const golf=[...a,...b].filter(r=>r.type==='golf_course'&&r.osm_type&&!seen.has(r.osm_type+r.osm_id)&&seen.add(r.osm_type+r.osm_id));
-    if(golf.length){
-      const r=golf[0],ad=r.address||{},la=+r.lat,lo=+r.lon;
-      const pin={key:r.osm_type+'/'+r.osm_id,osm:r.osm_type+'/'+r.osm_id,name:r.name||String(r.display_name).split(',')[0],city:[ad.city||ad.town||ad.village||ad.county,ad.state].filter(Boolean).join(', '),lat:la,lon:lo,holes:'',phone:''};
-      return findNear(la,lo,pin.name,pin);
-    }
+    const golf=golfOf([a,b]);
+    if(golf.length)return pinOsm(golf[0]);
     if(!a[0])return nearMsg(T.notFound(q),true);
     findNear(+(+a[0].lat).toFixed(4),+(+a[0].lon).toFixed(4),String(a[0].display_name||q).split(',').slice(0,2).join(','));
   }catch{nearMsg('Couldn’t search right now. Check your internet and try again.',true)}
