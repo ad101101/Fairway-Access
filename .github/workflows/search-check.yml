@@ -1,0 +1,11 @@
+name: Course search check (temporary)
+on: workflow_dispatch
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          w=https://fairway-courses.codeswap.workers.dev
+          curl -s -o b1.txt -w 'name search: %{http_code}\n' -X POST -H 'Origin: https://fairway-access.pages.dev' -H 'content-type: application/json' -d '{"q":"Pebble Beach Golf Links"}' "$w"; head -c 300 b1.txt; echo
+          curl -s -o b2.txt -w 'overpass: %{http_code}\n' "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%3Bnwr%5B%22leisure%22%3D%22golf_course%22%5D(around%3A2000%2C36.568%2C-121.95)%3Bout%20center%201%3B"; head -c 200 b2.txt; echo
