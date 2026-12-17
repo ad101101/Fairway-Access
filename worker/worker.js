@@ -80,7 +80,8 @@ export default {
       const hit = await cache.match(cacheKey);
       if (hit) return json(200, await hit.json());
       const API = 'https://api.opengolfapi.org/api/v1/courses';
-      const get = async url => { const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'FairwayAccess/1.0 (+https://fairway-access.pages.dev)' }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error('OpenGolfAPI answered ' + r.status); return r.json(); };
+      let lastStatus = 0;
+      const get = async url => { const r = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'FairwayAccess/1.0 (+https://fairway-access.pages.dev)' }, signal: AbortSignal.timeout(8000) }); lastStatus = r.status; if (!r.ok) throw new Error('bad status'); return r.json(); };
       const words = s => new Set(String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ')
         .replace(/\b(the|golf|course|courses|club|links|country|cc|gc|resort|and|at|of)\b/g, ' ').split(/\s+/).filter(Boolean));
       const want = words(name);
@@ -89,7 +90,8 @@ export default {
       let best = null, why = '';
       try {
         const lists = [];
-        const soft = e => { why = String(e && e.message || e); return { courses: [] }; };
+        const failed = () => `OpenGolfAPI lookup failed (${lastStatus || 'no answer'})`;
+        const soft = () => { why = failed(); return { courses: [] }; };
         if (name) lists.push(get(`${API}/search?q=${encodeURIComponent(name)}&limit=10`).catch(soft));
         if (hasLoc) lists.push(get(`${API}/search?lat=${lat}&lng=${lon}&radius_mi=3&limit=15`).catch(soft));
         const seen = new Map();
@@ -104,7 +106,7 @@ export default {
         }).filter(Boolean).sort((a, b) => b.score - a.score);
         best = scored.length ? scored[0].c : null;
         if (!best && !why) why = 'no matching course (' + seen.size + ' checked)';
-      } catch (e) { best = null; why = String(e && e.message || e); }
+      } catch { best = null; why = `OpenGolfAPI lookup failed (${lastStatus || 'no answer'})`; }
       let body = { pars: null, why };
       if (best) {
         try {
@@ -115,7 +117,7 @@ export default {
             const pars = Array.from({ length: n }, (_, k) => (holes.find(h => h.number === k + 1) || {}).par || null);
             body = { pars: pars.map(p => p || 4), found: pars.filter(Boolean).length, name: d.course_name || best.course_name, source: 'OpenGolfAPI' };
           } else body = { pars: null, why: 'no hole data for ' + best.course_name };
-        } catch (e) { body = { pars: null, why: String(e && e.message || e) }; }
+        } catch { body = { pars: null, why: `OpenGolfAPI lookup failed (${lastStatus || 'no answer'})` }; }
       }
       const save = (body.pars || /no matching|no hole data/.test(body.why || '')) && cache.put(cacheKey, new Response(JSON.stringify(body), { headers: { 'cache-control': `max-age=${body.pars ? 30 * 86400 : 86400}` } }))
       if (save && ctx && ctx.waitUntil) ctx.waitUntil(save.catch(() => {}));
