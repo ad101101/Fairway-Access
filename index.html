@@ -155,7 +155,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #hist{display:grid;gap:8px;margin-top:8px}
 .playc{display:grid;gap:6px;margin:10px 0 4px}
 .playc label{font-weight:700}
-.playc .row{flex-wrap:nowrap}
+.playc .row{display:flex;gap:8px;flex-wrap:nowrap;align-items:center}
 .playc .row input{flex:1 1 auto;min-width:0}
 .sharerow{margin-top:14px;display:grid;gap:6px}
 #share-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:19px;width:100%}
@@ -1183,13 +1183,42 @@ async function fetchPars(c){
   const n=Math.max(...Object.keys(by).map(Number))>9?18:9;
   return{pars:Array.from({length:n},(_,k)=>by[k+1]||4),found};
 }
-// Real par for every hole from OpenGolfAPI (a free, open US golf course database), through our Cloudflare worker.
-async function openParsLive(name,lat,lon){
+// Real par for every hole from OpenGolfAPI (a free, open US golf course database).
+// The phone asks OpenGolfAPI directly; if that's blocked, it asks through our Cloudflare worker.
+const OGA='https://api.opengolfapi.org/api/v1/courses';
+function pickCourse(list,name,lat,lon){
+  const words=x=>new Set(String(x||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ')
+    .replace(/\b(the|golf|course|courses|club|links|country|cc|gc|resort|and|at|of|tm)\b/g,' ').split(/\s+/).filter(Boolean));
+  const want=words(name),hasLoc=lat!=null&&lon!=null;
+  const match=c=>{const w=words(c.course_name);let n=0;for(const x of want)if(w.has(x))n++;return want.size?n/want.size:0};
+  const miles=c=>hasLoc&&Number.isFinite(c.lat)&&Number.isFinite(c.lng)?dist(lat,lon,c.lat,c.lng):null;
+  return list.map(c=>{const m=match(c),d=miles(c);
+    if(d!=null&&d>3)return null;if(d==null&&m<0.6)return null;if(want.size&&m===0&&(d==null||d>0.6))return null;
+    return{c,score:m*10+(d!=null?5-d*2:0)}}).filter(Boolean).sort((a,b)=>b.score-a.score)[0]?.c||null;
+}
+async function openParsDirect(name,lat,lon){
+  const get=u=>fetch(u,{signal:AbortSignal.timeout?.(8000)}).then(r=>{if(!r.ok)throw 0;return r.json()});
+  const hasLoc=lat!=null&&lon!=null;
+  const lists=await Promise.all([name?get(`${OGA}/search?q=${encodeURIComponent(name)}&limit=10`).catch(()=>null):null,
+    hasLoc?get(`${OGA}/search?lat=${(+lat).toFixed(4)}&lng=${(+lon).toFixed(4)}&radius_mi=3&limit=15`).catch(()=>null):null]);
+  if(lists.every(l=>!l))throw new Error('blocked');
+  const seen=new Map();for(const l of lists)for(const c of l?.courses||[])if(c&&c.id)seen.set(c.id,c);
+  const best=pickCourse([...seen.values()],name,hasLoc?+lat:null,hasLoc?+lon:null);if(!best)return null;
+  const d=await get(`${OGA}/${encodeURIComponent(best.id)}`);
+  const holes=(d.holes_data||[]).filter(h=>h&&h.number>=1&&h.number<=18&&h.par>=3&&h.par<=6);
+  if(holes.length<9)return null;
+  const n=holes.some(h=>h.number>9)?18:9,pars=Array.from({length:n},(_,k)=>holes.find(h=>h.number===k+1)?.par||null);
+  return{pars:pars.map(p=>p||4),found:pars.filter(Boolean).length,name:String(d.course_name||best.course_name||'')};
+}
+async function openParsWorker(name,lat,lon){
   const q=new URLSearchParams({name:name||''});if(lat!=null&&lon!=null){q.set('lat',(+lat).toFixed(4));q.set('lon',(+lon).toFixed(4))}
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
   try{const r=await fetch(COURSE_API+'/pars?'+q,{signal:ac.signal});if(!r.ok)return null;const j=await r.json();
     return Array.isArray(j.pars)&&j.pars.length>=9?{pars:j.pars.map(p=>p>=3&&p<=6?p:4),found:+j.found||j.pars.length,name:String(j.name||'')}:null}
   catch{return null}finally{clearTimeout(t)}
+}
+async function openParsLive(name,lat,lon){
+  try{return await openParsDirect(name,lat,lon)}catch{return openParsWorker(name,lat,lon)}
 }
 function applyPars(pars){
   const n=pars.length>9?18:9;
