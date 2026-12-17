@@ -158,6 +158,20 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #share-btn svg{width:24px;height:24px}
 #share-msg{margin:0;font-weight:700}
 #share-msg:empty{display:none}
+/* Round finished popup */
+#fin{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
+#fin::backdrop{background:#0008}
+#fin h2{margin:0 0 4px;font-size:28px}
+#fin-course{margin:0 0 8px;font-size:18px;font-weight:700}
+#fin .sum .mrow{display:none}
+#fin-card div{min-height:70px;padding:4px;display:grid;place-items:center;line-height:1.15;font-size:14px;border:2px solid var(--line);border-radius:12px;text-align:center}
+#fin-card div b{font-size:22px}
+#fin-share{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:19px;width:100%;margin-top:16px}
+#fin-share svg{width:24px;height:24px}
+#fin-msg{margin:8px 0 0;font-weight:700}
+#fin-msg:empty{display:none}
+#fin .row{display:flex;gap:10px;margin-top:12px}
+#fin .row button{flex:1;min-height:52px;font-size:18px}
 .bagpick{display:grid;gap:6px;margin-top:8px;background:var(--card);border:2px solid var(--green);border-radius:14px;padding:12px 14px}
 .bagpick label{font-weight:700}
 .bagpick input,#bagadd input{width:130px}
@@ -279,6 +293,15 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <button id="share-btn" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
     <p id="share-msg" role="status"></p>
   </div>
+  <dialog id="fin" aria-labelledby="fin-h">
+    <h2 id="fin-h">Round finished!</h2>
+    <p id="fin-course"></p>
+    <div class="sum" id="fin-sum"></div>
+    <div class="card" id="fin-card" role="list" aria-label="Your scorecard"></div>
+    <button id="fin-share" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
+    <p id="fin-msg" role="status"></p>
+    <div class="row"><button id="fin-new" type="button">Restart this course</button><button id="fin-x" type="button">Close</button></div>
+  </dialog>
 
   <details>
     <summary>Adaptive rules &amp; settings</summary>
@@ -829,6 +852,7 @@ function run(text){
    if(m){const y=+(m[1]||m[2]);if(y>0&&y<=400)return clubFor(y)}}
   {const pc=parCmd(en);if(pc)return setPar(pc.hole,pc.par)}
   {const c=clubsOf(en);if(c)return logShot(c)}
+  if(/\b(finish|end|done with)( (the|my|this))? round\b|\b(terminar|acabar) (la )?ronda\b|\bterminer (la )?partie\b/.test(en))return finishRound();
   const r=parse(en);
   if(r.cmd==='undo')return doUndo();
   if(r.cmd==='next')return move(1);
@@ -874,6 +898,7 @@ function doUndo(){
   round=JSON.parse(undo.pop());render();save();say(T.undone());
 }
 function move(d){
+  if(d>0&&round.cur===round.holes-1)return finishRound();
   const n=Math.max(0,Math.min(round.holes-1,round.cur+d));
   if(n===round.cur)return say(d>0?T.lastHole():T.firstHole());
   change(()=>round.cur=n);say(n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n]));
@@ -1066,8 +1091,23 @@ async function roundImage(){
   txt('Golf for every player · fairway-access.pages.dev',W/2,H-60,34,'400','#d6eedd');
   return new Promise(res=>cv.toBlob(res,'image/png'));
 }
-$('share-btn').onclick=async()=>{
-  const m=$('share-msg');m.textContent='';
+$('share-btn').onclick=()=>shareRound($('share-msg'));
+$('fin-share').onclick=()=>shareRound($('fin-msg'));
+// Round finished popup: totals, every hole, and a share button.
+function finishRound(){
+  const N=v=>Number.isFinite(+v)?Math.round(+v):0,n=played().length;
+  $('fin-course').textContent=round.course||'';
+  $('fin-sum').innerHTML=$('sum').innerHTML;$('fin-sum').querySelectorAll('.mrow').forEach(e=>e.remove()); // no duplicate mulligan buttons
+  $('fin-card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;
+    return`<div role="listitem" class="${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b></div>`}).join('');
+  $('fin-msg').textContent='';
+  const d=$('fin');if(!d.open)d.showModal();$('fin-share').focus();
+  say(n?T.card(n,total(),toPar(),Math.max(0,round.mullMax-round.mull)):T.cardEmpty());
+}
+$('fin-x').onclick=()=>$('fin').close();
+$('fin-new').onclick=()=>{$('fin').close();startRound(round.course,round.courseId);scrollTo({top:0})};
+async function shareRound(m){
+  m.textContent='';
   if(!played().length){m.textContent='Score at least one hole first, then share your round.';return say(m.textContent)}
   const tp=toPar(),course=round.course?` at ${round.course}`:'';
   const text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} holes${course} with Fairway Access, the golf app for every player.`;
@@ -1092,7 +1132,9 @@ function render(){
   $('par').textContent='Par '+p;
   $('sv').textContent=s??'–';
   $('vs').textContent=s==null?'Not scored yet':nameOf(s,p).replace(/^./,c=>c.toUpperCase());
-  $('prev').disabled=i===0;$('next').disabled=i===round.holes-1;
+  $('prev').disabled=i===0;
+  // On the last hole, the Next button finishes the round instead.
+  $('next').textContent=i===round.holes-1?'Finish round ✓':'Next hole ▶';
   const n=played().length,N=v=>Number.isFinite(+v)?Math.round(+v):0; // only plain numbers go into the page
   $('sum').innerHTML=`<div><b>${N(total())}</b><span>Strokes</span></div><div><b>${n?esc(fmtPar(N(toPar()))):'–'}</b><span>To par</span></div><div><b>${N(n)}/${N(round.holes)}</b><span>Holes played</span></div><div><b>${N(round.mull)}/${N(round.mullMax)}</b><span>Mulligans used</span><div class="mrow"><button id="mullb">Use one</button><button id="mulle" aria-label="Edit how many mulligans">Edit</button></div></div>`;
   $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b><small>${esc(clubLetters(round,k))}</small></button>`}).join('');
