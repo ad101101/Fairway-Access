@@ -11,6 +11,8 @@ ALLOWED_ORIGINS = "https://fairway-access.pages.dev,https://ad101101.github.io"
 # The proxy stops at these numbers, and the app falls back to OpenStreetMap.
 DAILY_LIMIT = "140"
 MONTHLY_LIMIT = "4500"
+# Fairway Access Pro ($5 one-time on Gumroad). The product ID is not a secret.
+GUMROAD_PRODUCT_ID = "5VfqQF54td7hw4eGW_NHDA=="
 
 # Each visitor (by IP address): 10 course searches per minute.
 [[ratelimits]]
