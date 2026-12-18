@@ -94,7 +94,10 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 #pro-sell,#pro-active{display:grid;gap:10px}
 #pro-sell label{font-weight:700}
 .pro-keyrow{display:flex;gap:8px}.pro-keyrow input{flex:1 1 auto;min-width:0}.pro-keyrow button{flex:0 0 auto}
-.pro-refund{margin-top:12px;width:100%;border-color:var(--flag);color:var(--flag)}.pro-refund[data-sure="1"]{background:var(--flag);color:#fff}
+.pro-refund{margin-top:12px;width:100%;border-color:var(--flag);color:var(--flag)}
+.pro-rf{display:grid;gap:8px;margin-top:10px;background:var(--bg);border:2px solid var(--flag);border-radius:14px;padding:12px}
+.pro-rf label{font-weight:700}.pro-rf .row{display:flex;gap:8px;flex-wrap:wrap}.pro-rf .row button{flex:1;white-space:nowrap;padding:0 10px}
+.pro-rf-go{background:var(--flag);border-color:var(--flag);color:#fff}
 #pro-msg{margin:0;font-weight:700}#pro-msg:empty{display:none}#pro-msg.err{color:var(--flag)}
 .pro-on{margin:0;font-size:19px;font-weight:800}
 .prolockb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:8px;font-weight:700;background:#fff3c4;color:#3b2a00;border:2px dashed #e0a800}
@@ -709,7 +712,12 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <p class="pro-on">✅ Pro is on in this browser. Thank you!</p>
       <p class="pro-note">Key: <span id="pro-keyshow"></span></p>
       <div class="row"><button id="pro-done" class="pri" type="button">Done</button><button id="pro-remove" type="button">Turn off Pro on this browser</button></div>
-      <button id="pro-refund" type="button" class="pro-refund">Refund my $5</button>
+      <button id="pro-refund" type="button" class="pro-refund" aria-expanded="false" aria-controls="pro-rf">Refund my $5</button>
+      <div id="pro-rf" class="pro-rf" hidden>
+        <label for="pro-rf-text">Before you go: why are you getting a refund? (optional)</label>
+        <textarea id="pro-rf-text" rows="3" maxlength="2000" placeholder="Like: a feature didn’t work, too hard to use, didn’t need it"></textarea>
+        <div class="row"><button id="pro-rf-go" type="button" class="pro-rf-go">Refund my $5</button><button id="pro-rf-keep" type="button" class="pri">Keep Pro</button></div>
+      </div>
       <p class="pro-note">Refunds work within 1 hour of buying. Pro turns off and Gumroad sends the money back to how you paid.</p>
     </div>
     <p id="pro-msg" role="status" aria-live="polite"></p>
@@ -2346,6 +2354,7 @@ function openPro(why){
     holeclubs:'🔒 Saving the clubs you hit on each hole is a Pro feature. Putts like “2putt” stay free.'}[why]||'';
   $('pro-why').textContent=reason;$('pro-why').hidden=!reason;
   $('pro-msg').textContent='';$('pro-msg').className='';$('pro-key').value='';
+  $('pro-rf').hidden=true;$('pro-refund').hidden=false;$('pro-refund').setAttribute('aria-expanded','false');
   proUI();$('pro-win').hidden=false;
   setTimeout(()=>(PRO.on?$('pro-done'):$('pro-buy')).focus(),30);
   if(reason)say(reason.replace('🔒 ',''));
@@ -2375,19 +2384,25 @@ $('pro-remove').onclick=()=>{
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Really turn off Pro here?';setTimeout(()=>{b.dataset.sure='';b.textContent='Turn off Pro on this browser'},4000);return}
   b.dataset.sure='';b.textContent='Turn off Pro on this browser';try{localStorage.removeItem(PRO_KEY)}catch{}PRO.key='';proSet(false);
 };
-// Refund within 1 hour: the worker checks the time with Gumroad and refunds automatically. Two taps to be sure.
-$('pro-refund').onclick=async()=>{
-  const b=$('pro-refund'),lbl='Refund my $5',msg=(t,err)=>{$('pro-msg').textContent=t;$('pro-msg').className=err?'err':'';say(t)};
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to refund and turn off Pro';clearTimeout(b._t);b._t=setTimeout(()=>{b.dataset.sure='';b.textContent=lbl},5000);return}
-  clearTimeout(b._t);b.dataset.sure='';b.disabled=true;b.textContent='Refunding…';
+// Refund within 1 hour: tap Refund -> an optional "why?" box -> Refund my $5. The worker checks the time with
+// Gumroad and refunds automatically. The "why" is sent like normal feedback, marked [Refund].
+const rfOpen=on=>{$('pro-rf').hidden=!on;$('pro-refund').hidden=on;$('pro-refund').setAttribute('aria-expanded',on);
+  if(on){$('pro-rf-text').value='';setTimeout(()=>$('pro-rf-text').focus(),30)}else $('pro-refund').focus()};
+$('pro-refund').onclick=()=>{$('pro-msg').textContent='';rfOpen(true)};
+$('pro-rf-keep').onclick=()=>rfOpen(false);
+$('pro-rf-go').onclick=async()=>{
+  const b=$('pro-rf-go'),why=$('pro-rf-text').value.trim(),msg=(t,err)=>{$('pro-msg').textContent=t;$('pro-msg').className=err?'err':'';say(t)};
+  b.disabled=true;b.textContent='Refunding…';
+  if(why)fetch(FB_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:('[Refund] '+why).slice(0,2000),from:'',device:navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows|Linux/)?.[0]||''})}).catch(()=>{});
   try{
     const r=await fetch(COURSE_API+'/refund',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:PRO.key})});
     let d={};try{d=await r.json()}catch{}
     if(!d.refunded){msg(d.error||'The refund didn’t go through. Try again in a minute.',true);return}
+    $('pro-rf').hidden=true;$('pro-refund').hidden=false;
     try{localStorage.removeItem(PRO_KEY)}catch{}PRO.key='';proSet(false);
-    msg(d.already?'This purchase was already refunded. Pro is off.':'✅ Refunded. Your $5 is on its way back (it can take a few days to show). Pro is off.');
+    msg((d.already?'This purchase was already refunded. Pro is off.':'✅ Refunded. Your $5 is on its way back (it can take a few days to show). Pro is off.')+(why?' Thanks for telling us why.':''));
   }catch{msg('Couldn’t reach the refund service. Check your internet and try again.',true)}
-  finally{b.disabled=false;b.textContent=lbl}
+  finally{b.disabled=false;b.textContent='Refund my $5'}
 };
 // Any locked button (data-pro="stats", "clubs" ...) opens the Pro window
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(b){e.preventDefault();e.stopPropagation();openPro(b.dataset.pro)}},true);
