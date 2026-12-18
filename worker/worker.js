@@ -80,6 +80,57 @@ export default {
       return json(200, { pro: ok });
     }
 
+    // ---- Pro refund: POST /refund { key } refunds the $5 automatically if it was bought less than 1 hour ago ----
+    // Needs the secret GUMROAD_ACCESS_TOKEN (Gumroad > Settings > Advanced > Applications). The key is the proof:
+    // only the buyer has it. After 1 hour the answer is "too late" and nothing is refunded.
+    if (new URL(request.url).pathname === '/refund') {
+      const REFUND_WINDOW_MS = 60 * 60 * 1000;
+      if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
+      if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
+      if (!env.GUMROAD_PRODUCT_ID || !env.GUMROAD_ACCESS_TOKEN) return json(503, { refunded: false, error: 'Automatic refunds aren’t set up yet. Email the address on your Gumroad receipt.' });
+      let body = {};
+      try { body = await request.json(); } catch { return json(400, { refunded: false, error: 'Send JSON.' }); }
+      const key = String(body.key || '').trim().toUpperCase();
+      if (!/^[0-9A-F]{8}(-[0-9A-F]{8}){3}$/.test(key)) return json(400, { refunded: false, error: 'That isn’t a Fairway Access Pro key.' });
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'refund:' + ip })).success)
+        return json(429, { refunded: false, error: 'Too many tries. Wait a minute and try again.' });
+      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fa-pro:' + key)))]
+        .map(b => b.toString(16).padStart(2, '0')).join('');
+      const lockPro = async () => { if (env.USAGE) await env.USAGE.put('pro:' + hash, '0', { expirationTtl: 30 * 86400 }).catch(() => {}); };
+      let p;
+      try {
+        const r = await fetch('https://api.gumroad.com/v2/licenses/verify', {
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ product_id: env.GUMROAD_PRODUCT_ID, license_key: key, increment_uses_count: 'false' }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (r.status >= 500) throw new Error('down');
+        const d = await r.json().catch(() => ({}));
+        if (d.success !== true || !d.purchase) return json(200, { refunded: false, error: 'That key wasn’t found. Copy it again from your Gumroad receipt email.' });
+        p = d.purchase;
+      } catch { return json(503, { refunded: false, error: "Couldn't reach Gumroad right now. Try again in a minute." }); }
+      if (p.refunded) { await lockPro(); return json(200, { refunded: true, already: true }); }
+      if (p.chargebacked || p.disputed) return json(200, { refunded: false, error: 'This purchase is already being handled by your bank.' });
+      const bought = Date.parse(p.sale_timestamp || p.created_at || '');
+      if (!Number.isFinite(bought)) return json(200, { refunded: false, error: 'Couldn’t tell when this was bought. Email the address on your Gumroad receipt.' });
+      if (Date.now() - bought > REFUND_WINDOW_MS)
+        return json(200, { refunded: false, late: true, error: 'Refunds are only possible within 1 hour of buying, and that time has passed.' });
+      try {
+        const r = await fetch('https://api.gumroad.com/v2/sales/' + encodeURIComponent(p.sale_id) + '/refund', {
+          method: 'PUT',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ access_token: env.GUMROAD_ACCESS_TOKEN }),
+          signal: AbortSignal.timeout(10000),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || d.success !== true) throw new Error('refund failed');
+      } catch { return json(502, { refunded: false, error: 'The refund didn’t go through. Try again in a minute, or email the address on your Gumroad receipt.' }); }
+      await lockPro();
+      return json(200, { refunded: true });
+    }
+
     // ---- Feedback: POST /feedback saves a message. There is no way to read it from the web:
     // only the "Read feedback" GitHub workflow (with the Cloudflare key) can read it. ----
     if (new URL(request.url).pathname === '/feedback') {
