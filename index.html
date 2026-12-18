@@ -79,6 +79,30 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 #mute svg{width:22px;height:22px}
 #cc{display:flex;align-items:center;gap:8px;min-height:44px}
 #big{display:flex;align-items:center;gap:8px;min-height:44px}
+#pro-btn{min-height:44px;background:linear-gradient(90deg,#ffe8a3,#ffd166);color:#3b2a00;border-color:#e0a800;font-weight:800}
+#pro-btn.on{background:#ffd166}
+#pro-win{position:fixed;inset:0;z-index:50;background:#000a;display:grid;place-items:center;padding:10px}
+#pro-win[hidden]{display:none}
+.pro-box{background:var(--card,#fff);color:inherit;border-radius:20px;padding:14px 16px 16px;width:min(460px,100%);max-height:100%;overflow:auto;display:grid;gap:10px;box-shadow:0 12px 40px #0008}
+.pro-box .mg-top h2{color:inherit}
+#pro-close{min-width:48px;min-height:48px;font-size:22px}
+.pro-why{margin:0;font-weight:700;background:#fff3c4;color:#3b2a00;border-radius:12px;padding:10px 12px}
+.pro-price{margin:0;font-size:20px}
+.pro-list{margin:0;padding-left:20px;display:grid;gap:6px}
+.pro-free,.pro-note{margin:0;font-size:15px;color:var(--mute)}
+.pro-buyl{display:block;text-align:center;padding:14px;border-radius:14px;font-weight:800;font-size:19px;background:#ffd166;color:#3b2a00;text-decoration:none;border:2px solid #e0a800}
+#pro-sell,#pro-active{display:grid;gap:10px}
+#pro-sell label{font-weight:700}
+.pro-keyrow{display:flex;gap:8px}.pro-keyrow input{flex:1 1 auto;min-width:0}.pro-keyrow button{flex:0 0 auto}
+#pro-msg{margin:0;font-weight:700}#pro-msg:empty{display:none}#pro-msg.err{color:var(--flag)}
+.pro-on{margin:0;font-size:19px;font-weight:800}
+.prolockb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:8px;font-weight:700;background:#fff3c4;color:#3b2a00;border:2px dashed #e0a800}
+html.pro .prolockb{display:none}
+.drlock{display:grid;justify-items:start;text-align:left;gap:2px;margin:0 0 8px}.drlock small{font-weight:400}
+[data-locked=true]::after{content:" 🔒"}
+html:not(.pro) #bag-box>:not(summary):not(.prolockb){display:none}
+html:not(.pro) #pickf>:not(.prolockb){display:none}
+html:not(.pro) #pickf{background:none;border:0;padding:0}
 .bigA{font-weight:800;font-size:22px;line-height:1}.bigA small{font-size:14px}
 #big[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
 /* Bigger size: everything (text, buttons, scorecard) about 30% larger, for low vision or shaky hands */
@@ -99,6 +123,7 @@ html.big .side{zoom:.85}
   <div id="status" role="status">Connecting…</div>
   <div class="topctl">
     <button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="mute-w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="mute-x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" hidden/></svg><span id="mute-l">Voice on</span></button>
+    <button id="pro-btn" type="button" hidden><span aria-hidden="true">⭐</span> <span id="pro-l">Go Pro</span></button>
     <button id="big" type="button" aria-pressed="false"><span aria-hidden="true" class="bigA">A<small>A</small></span><span id="big-l">Bigger size</span></button>
     <button id="cc" type="button" aria-pressed="true" aria-describedby="cc-d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-l">Club check on</span></button>
     <span id="cc-d" class="sr">After your putts, reminds you to pick up your wedge and other clubs before you leave the green.</span>
@@ -323,6 +348,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div class="voice">
       <button id="mic" class="pri" hidden><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span id="miclbl">Tap and say your score</span></button>
       <form id="pickf" class="bagpick">
+        <button type="button" class="prolockb" data-pro="clubs">🔒 Which club? is a Pro feature</button>
         <label for="pick-yd">How far to the pin?</label>
         <div class="row"><input id="pick-yd" type="number" inputmode="numeric" min="1" max="400" placeholder="Yards"><button class="pri" type="submit">Which club?</button></div>
         <p id="pick-out" role="status" aria-live="polite"></p>
@@ -398,6 +424,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 
   <details id="bag-box">
     <summary>My clubs &amp; distances</summary>
+    <button type="button" class="prolockb" data-pro="clubs">🔒 My clubs &amp; distances is Pro. Unlock it</button>
     <p class="bagnote">How far you hit each club, longest first. Change any number to your own distance. To pick a club for a shot, use “How far to the pin?” under the mic, or say “what club for 150”.</p>
     <p id="bag-count" class="bagcount" role="status"></p>
     <ul id="bag" class="bag"></ul>
@@ -653,6 +680,38 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <p class="src">Each drill has tips for seated players, one-arm players and players with low vision. Use the counter to track how you do; your best streak is saved on this device. Tip: say “putting drills” or “chipping drills” into the mic.</p>
 </div>
 <div id="like-tip" role="status" hidden></div>
+<div id="pro-win" role="dialog" aria-modal="true" aria-labelledby="pro-title" hidden>
+  <div class="pro-box">
+    <div class="mg-top">
+      <h2 id="pro-title">⭐ Fairway Access Pro</h2>
+      <button id="pro-close" type="button" aria-label="Close">✕</button>
+    </div>
+    <p id="pro-why" class="pro-why" hidden></p>
+    <div id="pro-sell">
+      <p class="pro-price"><b>$5 one time</b> · keep it forever</p>
+      <ul class="pro-list">
+        <li><b>My stats</b> across all your rounds: best round, putts, par 3/4/5 averages and favorite clubs</li>
+        <li><b>All your past rounds</b> (free keeps the last 5)</li>
+        <li><b>My clubs &amp; distances</b> and the <b>Which club?</b> picker</li>
+        <li><b>All 6 mini golf holes</b></li>
+        <li><b>Save the clubs you hit on each hole</b>, <b>Favorite courses</b> and <b>Share my round</b></li>
+        <li><b>Every putting and chipping drill</b> (the first 3 of each stay free)</li>
+      </ul>
+      <p class="pro-free">Voice scoring, Bigger size, finding courses, real pars, rules and your putts always stay free.</p>
+      <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener">Get Pro on Gumroad – $5</a>
+      <label for="pro-key">Already bought Pro? Paste your license key</label>
+      <div class="row pro-keyrow"><input id="pro-key" type="text" autocomplete="off" spellcheck="false" placeholder="6F0E4C97-B72A4E69-A11BF6C4-AF6517E7"><button id="pro-activate" class="pri" type="button">Activate</button></div>
+      <p class="pro-note">Your key is in the receipt email from Gumroad. It’s saved only in this browser.</p>
+      <p class="pro-note"><b>Refunds:</b> only within 24 hours of buying. Email the address on your Gumroad receipt.</p>
+    </div>
+    <div id="pro-active" hidden>
+      <p class="pro-on">✅ Pro is on in this browser. Thank you!</p>
+      <p class="pro-note">Key: <span id="pro-keyshow"></span></p>
+      <div class="row"><button id="pro-done" class="pri" type="button">Done</button><button id="pro-remove" type="button">Turn off Pro on this browser</button></div>
+    </div>
+    <p id="pro-msg" role="status" aria-live="polite"></p>
+  </div>
+</div>
 <div id="mg" role="dialog" aria-modal="true" aria-labelledby="mg-title" hidden>
   <div class="mg-box">
     <div class="mg-top">
@@ -712,6 +771,15 @@ if(!window.claude){
 <script>
 {
 const $=id=>document.getElementById(id);
+/* ---------- Fairway Access Pro ($5 one-time on Gumroad) ---------- */
+// Like Code Swap Pro: buyers paste the license key from their Gumroad receipt. It's saved only in this browser,
+// and our Cloudflare worker checks it with Gumroad (the browser is never trusted on its own).
+const PRO_BUY_URL='https://apikeys.gumroad.com/l/fairway-access-pro';
+const PRO_KEY='fa-pro-key',PRO_OK='fa-pro-ok-until';
+const PRO={ready:!!PRO_BUY_URL,key:'',on:false};
+const FREE_ROUNDS=5,FREE_MG_HOLES=3;
+try{PRO.key=localStorage.getItem(PRO_KEY)||'';PRO.on=PRO.ready&&!!PRO.key&&Number(localStorage.getItem(PRO_OK)||0)>Date.now()}catch{}
+const proLocked=()=>PRO.ready&&!PRO.on;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ---------- languages: what the app says out loud ---------- */
 const LANGS=[['en','English','en-US'],['es','Español','es-ES'],['fr','Français','fr-FR']];
@@ -1074,6 +1142,8 @@ function clubsOf(t){
 const holeClubs=(r,k)=>(Array.isArray(r.clubs)&&Array.isArray(r.clubs[k])?r.clubs[k]:[]).filter(c=>clubInfo(c));
 const clubLetters=(r,k)=>holeClubs(r,k).map(c=>clubInfo(c)[1]).join(' ');
 function logShot(list){
+  // Saving the clubs you hit on each hole is Pro. Putts ("2putt", "P") stay free so the hole still moves on.
+  if(proLocked()&&list.some(c=>c!=='putter'))return openPro('holeclubs');
   const i=round.cur;
   change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).concat(list)});
   const P=list.filter(c=>c==='putter').length,rest=[];
@@ -1151,6 +1221,7 @@ $('bagadd').onsubmit=e=>{e.preventDefault();const c=$('bag-club').value,y=Math.r
   bag.push({c,y});saveBag();$('bag-yd').value='';renderBag();say(`Added ${clubInfo(c)[2]}, ${y} yards.`)};
 // The club that gets there: the shortest club that still reaches. If none reaches, the longest club.
 function clubFor(yd){
+  if(proLocked())return openPro('clubs');
   if(!bag.length)return say('Add your clubs and how far you hit them under My clubs.');
   sortBag();const reach=bag.filter(x=>x.y>=yd),pick=reach.length?reach[reach.length-1]:bag[0];
   const nm=clubInfo(pick.c)[2],diff=pick.y-yd;
@@ -1211,6 +1282,7 @@ function finishRound(){
 $('fin-x').onclick=()=>$('fin').close();
 $('fin-new').onclick=()=>{$('fin').close();startRound(round.course,round.courseId);scrollTo({top:0})};
 async function shareRound(m){
+  if(proLocked())return openPro('share');
   m.textContent='';
   if(!played().length){m.textContent='Score at least one hole first, then share your round.';return say(m.textContent)}
   const tp=toPar(),course=round.course?` at ${round.course}`:'';
@@ -1263,6 +1335,7 @@ function statsHTML(st,{many=false}={}){
   </ul>`;
 }
 function renderStats(){
+  if(proLocked()&&$('stats')){$('stats').innerHTML='<button type="button" class="prolockb" data-pro="stats">🔒 My stats across all your rounds is Pro. Unlock it</button>';return}
   const all=[round,...rounds.filter(r=>r.id!==round.id)],st=statsOf(all),el=$('stats');if(!el)return;
   const done=all.filter(r=>(r.strokes||[]).some(v=>v!=null));
   let best=null;for(const r of done){const pl=r.strokes.map((s,k)=>[s,r.par[k]]).filter(([s])=>s!=null);if(pl.length<9)continue;
@@ -1333,6 +1406,7 @@ const MG=(()=>{
   function holeOut(){
     const h=H_();sunk=true;vel={x:0,y:0};ball={x:h.cup[0],y:h.cup[1]};phase='done';total+=strokes;scores[hole]=strokes;
     const d=strokes-h.par,word=strokes===1?'Hole in one!':d<=-2?'Eagle!':d===-1?'Birdie!':d===0?'Par!':d===1?'Bogey.':`${d} over par.`;
+    if(hole+1>=FREE_MG_HOLES&&hole<HOLES.length-1&&proLocked()){phase='locked';status(`${word} ${strokes} stroke${strokes>1?'s':''} on hole ${hole+1}. That’s the ${FREE_MG_HOLES} free holes! Holes ${FREE_MG_HOLES+1} to 6 are Pro.`,true);$m('mg-shoot').textContent='⭐ Unlock holes 4–6';return}
     if(hole<HOLES.length-1){status(`${word} ${strokes} stroke${strokes>1?'s':''} on hole ${hole+1}. Next hole coming up.`,true);setTimeout(()=>{if(open)startHole(hole+1)},1800)}
     else{
       const par=HOLES.reduce((a,x)=>a+x.par,0),diff=total-par;let best=null;try{best=+localStorage.getItem('fa-minigolf-best')||null;if(!best||total<best)localStorage.setItem('fa-minigolf-best',total)}catch{}
@@ -1371,6 +1445,7 @@ const MG=(()=>{
   function rr(r,rad){g.beginPath();g.roundRect(r[0],r[1],r[2],r[3],rad)}
   function loop(){step();draw();if(open)raf=requestAnimationFrame(loop)}
   function press(){
+    if(phase==='locked'){if(proLocked())return openPro('minigolf');return startHole(hole+1)}
     if(phase==='done'&&hole===HOLES.length-1){total=0;scores=[];return startHole(0)}
     if(phase==='aim'){phase='power';pow=0;powDir=1;$m('mg-shoot').textContent='Putt!';status('Now tap Putt when the power is right.')}
     else if(phase==='power'){putt(pow)}
@@ -1418,10 +1493,10 @@ function render(){
   renderStats();
 }
 function renderHist(){
-  const list=rounds.filter(r=>r.id!==round.id).sort((a,b)=>b.started-a.started).slice(0,12);
+  const allPast=rounds.filter(r=>r.id!==round.id).sort((a,b)=>b.started-a.started),list=proLocked()?allPast.slice(0,FREE_ROUNDS):allPast;
   if(!list.length){$('hist').innerHTML='<p>No past rounds yet.</p>';return}
   $('hist').innerHTML=list.map(r=>{const pl=r.strokes.map((s,k)=>[s,r.par[k]]).filter(([s])=>s!=null);const t=pl.reduce((a,[s])=>a+s,0),d=pl.reduce((a,[s,p])=>a+s-p,0);
-    return`<div><span><b>${esc(r.course||'No course')}</b> · ${esc(new Date(r.started).toLocaleDateString())} · ${pl.length}/${esc(r.holes)} holes · ${t} strokes (${pl.length?fmtPar(d):'–'})</span><span class="hb"><button data-r="${esc(r.id)}" aria-label="Open round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Open</button><button class="del" data-del="${esc(r.id)}" aria-label="Delete round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Delete</button></span></div>`}).join('');
+    return`<div><span><b>${esc(r.course||'No course')}</b> · ${esc(new Date(r.started).toLocaleDateString())} · ${pl.length}/${esc(r.holes)} holes · ${t} strokes (${pl.length?fmtPar(d):'–'})</span><span class="hb"><button data-r="${esc(r.id)}" aria-label="Open round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Open</button><button class="del" data-del="${esc(r.id)}" aria-label="Delete round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Delete</button></span></div>`}).join('')+(allPast.length>list.length?`<button type="button" class="prolockb" data-pro="rounds">🔒 ${allPast.length-list.length} older round${allPast.length-list.length>1?'s':''} saved. Pro shows them all</button>`:'');
 }
 
 /* ---------- play events ---------- */
@@ -1601,6 +1676,7 @@ function renderFavs(){
     :'<li style="display:block">No favorites yet. Tap <b>☆ Favorite</b> on any course below to keep it here.</li>';
 }
 function toggleFav(key){
+  if(proLocked())return openPro('favs');
   const i=favs.findIndex(f=>f.key===key);
   if(i>=0){const n=favs[i].name;favs.splice(i,1);say(`Removed ${n} from favorites.`)}
   else{const o=favSrc[key];if(!o)return;favs.unshift({key,...o});say(`Added ${o.name} to favorites!`)}
@@ -1615,7 +1691,7 @@ document.addEventListener('click',e=>{
 });
 renderFavs();
 if(!window.claude?.local)$('rated-note').querySelector('span').innerHTML='Courses you’ve rated for wheelchair and mobility access. <b>Only you can see these</b>, unless you share this app with someone.';
-$('favs-btn').onclick=()=>{const open=$('favs').hidden;$('favs').hidden=!open;$('favs-btn').setAttribute('aria-expanded',open)};
+$('favs-btn').onclick=()=>{if(proLocked())return openPro('favs');const open=$('favs').hidden;$('favs').hidden=!open;$('favs-btn').setAttribute('aria-expanded',open)};
 
 /* ---------- accessible courses (researched Dec 2026, each with its public source) ---------- */
 // f = features from FEATS that the source says the course has. Only what the source says is listed.
@@ -1967,7 +2043,8 @@ function renderDrills(){
   $('drills-cats').innerHTML=S.cats.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${k===dcat}">${l}</button>`).join('');
   const list=S.list().map((d,i)=>[d,S.id(d,i)]).filter(([d])=>dcat==='all'||d.c===dcat);
   $('drills-count').textContent=`${list.length} drills`;
-  $('drills-list').innerHTML=list.map(([d,i])=>`<details><summary><span>${d.n}</span><small>${d.t}</small></summary>
+  const all=S.list(),locked=d=>proLocked()&&all.indexOf(d)>=3;
+  $('drills-list').innerHTML=list.map(([d,i])=>locked(d)?`<button type="button" class="prolockb drlock" data-pro="drills"><span>🔒 ${d.n}</span><small>${d.t}</small></button>`:`<details><summary><span>${d.n}</span><small>${d.t}</small></summary>
     ${PIC(d.k)}<h4>Set up</h4><p>${d.set}</p><h4>How</h4><ul>${d.how.map(x=>`<li>${x}</li>`).join('')}</ul>
     <h4>Goal</h4><p>${d.goal}</p><div class="adapt"><b>Adaptive tips:</b> ${d.ad}</div>
     <div class="tally" aria-label="${d.n} counter"><span>Made / tried:</span><output id="tal-${i}" aria-live="polite">${tallyText(i)}</output>
@@ -2232,6 +2309,77 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
     render();
   },()=>{});
 });
+/* ---------- Pro window (see the Fairway Access Pro section near the top) ---------- */
+async function proCheck(key){
+  const r=await fetch(COURSE_API+'/pro',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});
+  let d={};try{d=await r.json()}catch{}
+  if(!r.ok&&r.status!==200)throw new Error(d.error||'Couldn’t check your key. Try again in a minute.');
+  return !!d.pro;
+}
+function proSet(on){
+  PRO.on=on;try{if(on)localStorage.setItem(PRO_OK,String(Date.now()+864e5));else localStorage.removeItem(PRO_OK)}catch{}
+  proUI();
+}
+function proUI(){
+  document.documentElement.classList.toggle('pro',PRO.on||!PRO.ready);
+  $('pro-btn').hidden=!PRO.ready;
+  $('pro-l').textContent=PRO.on?'Pro':'Go Pro';
+  $('pro-btn').classList.toggle('on',PRO.on);
+  $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
+  $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
+  // a lock after the name of each locked button
+  for(const id of ['share-btn','fin-share','favs-btn','club-btn'])$(id)?.setAttribute('data-locked',proLocked());
+  renderHist();renderStats();if(!$('drills-panel').hidden)renderDrills();
+}
+// why: 'stats', 'rounds', 'clubs' or 'minigolf' when a locked feature was tapped
+function openPro(why){
+  const reason={stats:'🔒 My stats across all your rounds is a Pro feature. Stats for the round you’re playing stay free.',
+    rounds:`🔒 Free keeps your last ${FREE_ROUNDS} rounds. Pro shows them all.`,
+    clubs:'🔒 My clubs & distances and the Which club? picker are Pro features.',
+    minigolf:`🔒 Mini golf holes ${FREE_MG_HOLES+1} to 6 are Pro.`,
+    drills:'🔒 This drill is a Pro feature. The first 3 putting and chipping drills stay free.',
+    favs:'🔒 Favorite courses is a Pro feature.',
+    share:'🔒 Sharing your round is a Pro feature.',
+    holeclubs:'🔒 Saving the clubs you hit on each hole is a Pro feature. Putts like “2putt” stay free.'}[why]||'';
+  $('pro-why').textContent=reason;$('pro-why').hidden=!reason;
+  $('pro-msg').textContent='';$('pro-msg').className='';$('pro-key').value='';
+  proUI();$('pro-win').hidden=false;
+  setTimeout(()=>(PRO.on?$('pro-done'):$('pro-buy')).focus(),30);
+  if(reason)say(reason.replace('🔒 ',''));
+}
+const proClose=()=>{$('pro-win').hidden=true;$('pro-btn').focus()};
+async function proActivate(){
+  const key=$('pro-key').value.trim().toUpperCase(),msg=(t,err)=>{$('pro-msg').textContent=t;$('pro-msg').className=err?'err':'';say(t)};
+  if(!/^[0-9A-F]{8}(-[0-9A-F]{8}){3}$/.test(key)){msg('That doesn’t look like a Fairway Access Pro key. It looks like 6F0E4C97-B72A4E69-A11BF6C4-AF6517E7 and is in your Gumroad receipt email.',true);$('pro-key').focus();return}
+  const b=$('pro-activate');b.disabled=true;b.textContent='Checking…';
+  try{
+    if(!(await proCheck(key))){msg('That key isn’t active. Copy it again from your Gumroad receipt email.',true);return}
+    PRO.key=key;try{localStorage.setItem(PRO_KEY,key)}catch{}
+    proSet(true);msg('🎉 Pro is on! Thanks for supporting Fairway Access.');
+    setTimeout(()=>{if(!$('pro-win').hidden)proClose()},1800);
+  }catch(e){msg(e.message||'Couldn’t check your key. Check your internet and try again.',true)}
+  finally{b.disabled=false;b.textContent='Activate'}
+}
+$('pro-buy').href=PRO_BUY_URL||'#';
+$('pro-btn').onclick=()=>openPro('');
+$('pro-activate').onclick=proActivate;
+$('pro-key').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();proActivate()}});
+$('pro-close').onclick=$('pro-done').onclick=proClose;
+$('pro-win').addEventListener('click',e=>{if(e.target===$('pro-win'))proClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pro-win').hidden)proClose()});
+$('pro-remove').onclick=()=>{
+  const b=$('pro-remove');
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Really turn off Pro here?';setTimeout(()=>{b.dataset.sure='';b.textContent='Turn off Pro on this browser'},4000);return}
+  b.dataset.sure='';b.textContent='Turn off Pro on this browser';try{localStorage.removeItem(PRO_KEY)}catch{}PRO.key='';proSet(false);
+};
+// Any locked button (data-pro="stats", "clubs" ...) opens the Pro window
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(b){e.preventDefault();e.stopPropagation();openPro(b.dataset.pro)}},true);
+// Re-check a saved key with Gumroad (through the worker) once a day.
+if(PRO.ready&&PRO.key&&!PRO.on)proCheck(PRO.key).then(proSet).catch(()=>{});
+proUI();
+// Gumroad's "Activate Fairway Access Pro" button links to fairway-access.pages.dev/?pro=1, which opens this window.
+try{const u=new URL(location.href);if(u.searchParams.get('pro')==='1'){u.searchParams.delete('pro');history.replaceState(null,'',u.pathname+u.search+u.hash);openPro('')}}catch{}
+
 }
 </script>
 <!-- Cloudflare Web Analytics. Owner switch: open /?me once on a device to stop counting its views, /?me=off to count them again. -->

@@ -41,6 +41,45 @@ export default {
       return json(200, { likes: n });
     }
 
+    // ---- Fairway Access Pro: POST /pro { key } checks a Gumroad license key -> { pro: true/false } ----
+    // The browser is never trusted: the key is checked with Gumroad here. One-time $5 purchase, so a key stays
+    // good unless the sale was refunded or charged back. Answers are kept 6 hours (good) or 10 minutes (bad).
+    if (new URL(request.url).pathname === '/pro') {
+      if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
+      if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
+      if (!env.GUMROAD_PRODUCT_ID) return json(503, { pro: false, error: 'Pro is not set up yet.' });
+      let body = {};
+      try { body = await request.json(); } catch { return json(400, { pro: false, error: 'Send JSON.' }); }
+      const key = String(body.key || '').trim().toUpperCase();
+      if (!/^[0-9A-F]{8}(-[0-9A-F]{8}){3}$/.test(key)) return json(200, { pro: false });
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fa-pro:' + key)))]
+        .map(b => b.toString(16).padStart(2, '0')).join('');
+      const cached = env.USAGE ? await env.USAGE.get('pro:' + hash) : null;
+      if (cached === '1' || cached === '0') return json(200, { pro: cached === '1' });
+      // Asking Gumroad is limited per visitor, so nobody can use this to spam Gumroad with guessed keys.
+      if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'pro:' + ip })).success)
+        return json(429, { pro: false, error: 'Too many tries. Wait a minute and try again.' });
+      let ok;
+      try {
+        const r = await fetch('https://api.gumroad.com/v2/licenses/verify', {
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ product_id: env.GUMROAD_PRODUCT_ID, license_key: key, increment_uses_count: 'false' }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (r.status >= 500) throw new Error('down');
+        const d = await r.json().catch(() => ({}));
+        const p = d.purchase || {};
+        ok = d.success === true && !p.refunded && !p.chargebacked && !p.disputed;
+      } catch { return json(503, { pro: false, error: "Couldn't check your key right now. Try again in a minute." }); }
+      if (env.USAGE) {
+        const save = env.USAGE.put('pro:' + hash, ok ? '1' : '0', { expirationTtl: ok ? 6 * 3600 : 600 }).catch(() => {});
+        if (ctx && ctx.waitUntil) ctx.waitUntil(save); else await save;
+      }
+      return json(200, { pro: ok });
+    }
+
     // ---- Feedback: POST /feedback saves a message. There is no way to read it from the web:
     // only the "Read feedback" GitHub workflow (with the Cloudflare key) can read it. ----
     if (new URL(request.url).pathname === '/feedback') {
