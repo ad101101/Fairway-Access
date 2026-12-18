@@ -1202,7 +1202,7 @@ function statsHTML(st,{many=false}={}){
   if(!st.holes)return'<p>No holes scored yet. Play a few holes and your stats show up here.</p>';
   const avg=(a,b)=>b?(a/b).toFixed(1):'–',tile=(big,small)=>`<div><b>${esc(big)}</b><span>${esc(small)}</span></div>`;
   const k=st.kinds,parAvg=p=>st.byPar[p][1]?`${avg(st.byPar[p][0],st.byPar[p][1])} (${st.byPar[p][1]} hole${st.byPar[p][1]>1?'s':''})`:'not played yet';
-  const holeTxt=h=>`${many&&h.course?esc(h.course)+', ':''}hole ${h.hole}: ${h.s} on a par ${h.p} (${vsPar(h.d)})`;
+  const n=v=>Math.round(+v)||0,holeTxt=h=>`${many&&h.course?esc(h.course)+', ':''}hole ${n(h.hole)}: ${n(h.s)} on a par ${n(h.p)} (${esc(vsPar(n(h.d)))})`;
   return`<div class="sum stsum">${tile(avg(st.strokes,st.holes),'Strokes per hole')}${tile(st.puttHoles?avg(st.putts,st.puttHoles):'–','Putts per hole')}${tile(String(k.par+k.birdie+k.eagle),'Pars or better')}${tile(String(st.holes),'Holes played')}</div>
   <ul class="stlist">
     <li><b>Best hole:</b> ${holeTxt(st.best)}</li>
@@ -1218,7 +1218,7 @@ function renderStats(){
   const done=all.filter(r=>(r.strokes||[]).some(v=>v!=null));
   let best=null;for(const r of done){const pl=r.strokes.map((s,k)=>[s,r.par[k]]).filter(([s])=>s!=null);if(pl.length<9)continue;
     const d=pl.reduce((a,[s,p])=>a+s-p,0),per=d/pl.length;if(!best||per<best.per)best={per,d,n:pl.length,t:pl.reduce((a,[s])=>a+s,0),course:r.course,day:r.started}}
-  el.innerHTML=`<p class="stnote">${done.length} round${done.length===1?'':'s'} on this device, including this one.${best?` Best round (9+ holes): <b>${best.t}</b> over ${best.n} holes (${vsPar(best.d)})${best.course?' at '+esc(best.course):''}, ${esc(new Date(best.day).toLocaleDateString())}.`:''}</p>`+statsHTML(st,{many:true});
+  el.innerHTML=`<p class="stnote">${+done.length} round${done.length===1?'':'s'} on this device, including this one.${best?` Best round (9+ holes): <b>${Math.round(+best.t)||0}</b> over ${Math.round(+best.n)||0} holes (${esc(vsPar(Math.round(+best.d)||0))})${best.course?' at '+esc(best.course):''}, ${esc(new Date(best.day).toLocaleDateString())}.`:''}</p>`+statsHTML(st,{many:true});
 }
 
 /* ---------- mini golf game ---------- */
