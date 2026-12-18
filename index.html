@@ -94,6 +94,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 #pro-sell,#pro-active{display:grid;gap:10px}
 #pro-sell label{font-weight:700}
 .pro-keyrow{display:flex;gap:8px}.pro-keyrow input{flex:1 1 auto;min-width:0}.pro-keyrow button{flex:0 0 auto}
+.pro-refund{margin-top:12px;width:100%;border-color:var(--flag);color:var(--flag)}.pro-refund[data-sure="1"]{background:var(--flag);color:#fff}
 #pro-msg{margin:0;font-weight:700}#pro-msg:empty{display:none}#pro-msg.err{color:var(--flag)}
 .pro-on{margin:0;font-size:19px;font-weight:800}
 .prolockb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:8px;font-weight:700;background:#fff3c4;color:#3b2a00;border:2px dashed #e0a800}
@@ -702,12 +703,14 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <label for="pro-key">Already bought Pro? Paste your license key</label>
       <div class="row pro-keyrow"><input id="pro-key" type="text" autocomplete="off" spellcheck="false" placeholder="6F0E4C97-B72A4E69-A11BF6C4-AF6517E7"><button id="pro-activate" class="pri" type="button">Activate</button></div>
       <p class="pro-note">Your key is in the receipt email from Gumroad. It’s saved only in this browser.</p>
-      <p class="pro-note"><b>Refunds:</b> only within 24 hours of buying. Email the address on your Gumroad receipt.</p>
+      <p class="pro-note"><b>Refunds:</b> changed your mind? Within 1 hour of buying, turn on Pro and tap <b>Refund my $5</b>. The money goes back automatically.</p>
     </div>
     <div id="pro-active" hidden>
       <p class="pro-on">✅ Pro is on in this browser. Thank you!</p>
       <p class="pro-note">Key: <span id="pro-keyshow"></span></p>
       <div class="row"><button id="pro-done" class="pri" type="button">Done</button><button id="pro-remove" type="button">Turn off Pro on this browser</button></div>
+      <button id="pro-refund" type="button" class="pro-refund">Refund my $5</button>
+      <p class="pro-note">Refunds work within 1 hour of buying. Pro turns off and Gumroad sends the money back to how you paid.</p>
     </div>
     <p id="pro-msg" role="status" aria-live="polite"></p>
   </div>
@@ -2371,6 +2374,20 @@ $('pro-remove').onclick=()=>{
   const b=$('pro-remove');
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Really turn off Pro here?';setTimeout(()=>{b.dataset.sure='';b.textContent='Turn off Pro on this browser'},4000);return}
   b.dataset.sure='';b.textContent='Turn off Pro on this browser';try{localStorage.removeItem(PRO_KEY)}catch{}PRO.key='';proSet(false);
+};
+// Refund within 1 hour: the worker checks the time with Gumroad and refunds automatically. Two taps to be sure.
+$('pro-refund').onclick=async()=>{
+  const b=$('pro-refund'),lbl='Refund my $5',msg=(t,err)=>{$('pro-msg').textContent=t;$('pro-msg').className=err?'err':'';say(t)};
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to refund and turn off Pro';clearTimeout(b._t);b._t=setTimeout(()=>{b.dataset.sure='';b.textContent=lbl},5000);return}
+  clearTimeout(b._t);b.dataset.sure='';b.disabled=true;b.textContent='Refunding…';
+  try{
+    const r=await fetch(COURSE_API+'/refund',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:PRO.key})});
+    let d={};try{d=await r.json()}catch{}
+    if(!d.refunded){msg(d.error||'The refund didn’t go through. Try again in a minute.',true);return}
+    try{localStorage.removeItem(PRO_KEY)}catch{}PRO.key='';proSet(false);
+    msg(d.already?'This purchase was already refunded. Pro is off.':'✅ Refunded. Your $5 is on its way back (it can take a few days to show). Pro is off.');
+  }catch{msg('Couldn’t reach the refund service. Check your internet and try again.',true)}
+  finally{b.disabled=false;b.textContent=lbl}
 };
 // Any locked button (data-pro="stats", "clubs" ...) opens the Pro window
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(b){e.preventDefault();e.stopPropagation();openPro(b.dataset.pro)}},true);
