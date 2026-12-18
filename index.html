@@ -100,12 +100,12 @@ html.big .side{zoom:.85}
   <div class="topctl">
     <button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="mute-w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="mute-x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" hidden/></svg><span id="mute-l">Voice on</span></button>
     <button id="big" type="button" aria-pressed="false"><span aria-hidden="true" class="bigA">A<small>A</small></span><span id="big-l">Bigger size</span></button>
+    <label class="sr" for="lang">Language</label>
+    <select id="lang"></select>
     <button id="cc" type="button" aria-pressed="true" aria-describedby="cc-d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-l">Club check on</span></button>
     <span id="cc-d" class="sr">After your putts, reminds you to pick up your wedge and other clubs before you leave the green.</span>
     <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like the app?</span><span id="like-c"></span></button>
     <span id="like-n" class="sr" aria-live="polite"></span>
-    <label class="sr" for="lang">Language</label>
-    <select id="lang"></select>
   </div>
 </div>
 <div id="live" class="sr" aria-live="polite"></div>
@@ -251,11 +251,53 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div class="heatbox">
     <form id="heatf">
       <label for="heatcity">City you’re playing in (for heat warnings)</label>
-      <div class="hrow"><input id="heatcity" placeholder="Like: Phoenix, AZ" autocomplete="address-level2"><button class="pri" type="submit">Check heat</button></div>
+      <div class="hrow"><input id="heatcity" placeholder="City, like Phoenix, AZ" autocomplete="address-level2"><button class="pri" type="submit">Check heat</button></div>
     </form>
     <div id="heat" role="status" aria-live="polite"></div>
   </div>
 
+  <style>
+  /* no empty gap under "How far to the pin?" until the mic has heard something */
+  #heard:empty{display:none}
+  .nav2 button{white-space:nowrap;padding:0 8px}
+  /* Phones: smaller setup buttons so the hole, par, strokes and score box fit on the first screen.
+     Setup buttons stay 40px tall; the scoring buttons stay 44px or more. */
+  @media(max-width:600px){
+    nav{margin-top:8px}
+    nav a{padding:9px 6px;font-size:17px}
+    .topbar{padding-top:6px;gap:6px}
+    #status{font-size:13px}
+    .topctl{gap:6px}
+    header .wrap{padding-top:6px}
+    header h1{font-size:26px}
+    .topctl{width:100%}
+    .topctl #mute,.topctl #big,.topctl #cc,.topctl #like,.topctl #lang{min-height:40px;font-size:14px;padding:0 9px;gap:5px}
+    #mute svg,#cc svg{width:18px;height:18px}
+    #like svg{width:16px;height:16px}
+    .bigA{font-size:17px}.bigA small{font-size:11px}
+    #play{padding-top:4px}
+    .roundbar{gap:6px}
+    .roundbar b{font-size:17px}
+    .roundbar button{min-height:40px;font-size:14px;padding:0 9px}
+    .roundbar>div:last-child{gap:6px!important}
+    .heatbox{margin:8px 0 0;gap:4px}
+    /* label stays for screen readers; the box's own hint says what it's for */
+    .heatbox label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .heatbox input,.heatbox button{min-height:42px;font-size:16px}
+    .board{margin-top:8px;gap:10px}
+    .hole{padding:10px 14px 12px;gap:8px}
+    .hole .num{font-size:40px}
+    .par{font-size:19px;gap:6px}
+    .par button{min-width:44px;min-height:44px}
+    .strokes{grid-template-columns:76px minmax(0,1fr) 76px}
+    .strokes button{height:64px;font-size:38px;border-radius:16px}
+    .strokes output{font-size:56px}
+    .vs{font-size:18px}
+    .nav2 button{min-height:44px;font-size:16px}
+    .voice{padding:12px 14px;gap:10px}
+    #mic{min-height:64px;font-size:19px}
+  }
+  </style>
   <div class="board">
     <div class="hole" aria-label="Current hole">
       <div class="top">
