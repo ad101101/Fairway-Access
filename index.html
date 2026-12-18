@@ -104,7 +104,6 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 html.pro .prolockb{display:none}
 .drlock{display:grid;justify-items:start;text-align:left;gap:2px;margin:0 0 8px}.drlock small{font-weight:400}
 [data-locked=true]::after{content:" 🔒"}
-html:not(.pro) #bag-box>:not(summary):not(.prolockb){display:none}
 html:not(.pro) #pickf>:not(.prolockb){display:none}
 html:not(.pro) #pickf{background:none;border:0;padding:0}
 .bigA{font-weight:800;font-size:22px;line-height:1}.bigA small{font-size:14px}
@@ -428,7 +427,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 
   <details id="bag-box">
     <summary>My clubs &amp; distances</summary>
-    <button type="button" class="prolockb" data-pro="clubs">🔒 My clubs &amp; distances is Pro. Unlock it</button>
     <p class="bagnote">How far you hit each club, longest first. Change any number to your own distance. To pick a club for a shot, use “How far to the pin?” under the mic, or say “what club for 150”.</p>
     <p id="bag-count" class="bagcount" role="status"></p>
     <ul id="bag" class="bag"></ul>
@@ -696,7 +694,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <ul class="pro-list">
         <li><b>My stats</b> across all your rounds: best round, putts, par 3/4/5 averages and favorite clubs</li>
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
-        <li><b>My clubs &amp; distances</b> and the <b>Which club?</b> picker</li>
+        <li>The <b>Which club?</b> picker</li>
+        <li><b>Courses more than 25 miles away</b> in course search</li>
         <li><b>All 6 mini golf holes</b></li>
         <li><b>Save the clubs you hit on each hole</b>, <b>Favorite courses</b> and <b>Share my round</b></li>
         <li><b>Every putting and chipping drill</b> (the first 3 of each stay free)</li>
@@ -791,6 +790,7 @@ const PRO={ready:!!PRO_BUY_URL,key:'',on:false};
 const FREE_ROUNDS=5,FREE_MG_HOLES=3;
 try{PRO.key=localStorage.getItem(PRO_KEY)||'';PRO.on=PRO.ready&&!!PRO.key&&Number(localStorage.getItem(PRO_OK)||0)>Date.now()}catch{}
 const proLocked=()=>PRO.ready&&!PRO.on;
+const FREE_MILES=25; // free course search shows courses up to this far; farther ones are Pro
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ---------- languages: what the app says out loud ---------- */
 const LANGS=[['en','English','en-US'],['es','Español','es-ES'],['fr','Français','fr-FR']];
@@ -1666,13 +1666,16 @@ function renderNear(){
   if(!near.length){$('nlist').innerHTML='';return}
   const list=near.filter(n=>{const r=ratedFor(n);return(!q||(n.name+' '+n.city).toLowerCase().includes(q))&&[...filters].every(f=>r?.feats?.[f])});
   if(!list.length){$('nlist').innerHTML=`<div class="empty"><p>No nearby courses match. Try fewer filters or a bigger distance.</p></div>`;return}
-  $('nlist').innerHTML=list.map(n=>{const r=ratedFor(n);
+  // Free: courses more than FREE_MILES away are locked (the course they searched for always shows).
+  const far=proLocked()?list.filter(n=>!n.pinned&&n.mi!=null&&n.mi>FREE_MILES).length:0;
+  const shown=far?list.filter(n=>n.pinned||n.mi==null||n.mi<=FREE_MILES):list;
+  $('nlist').innerHTML=shown.map(n=>{const r=ratedFor(n);
     const where=`${n.pinned?'<span class="dist">The course you searched for</span>':n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles ${n.from?'from '+esc(n.from):'away'}</span>`:''}${(n.pinned||n.mi!=null)&&n.city?' · ':''}${esc(n.city)}${n.holes?' · '+esc(n.holes)+' holes':''}`;
     const dir=n.maps||`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(n.lat+','+n.lon)}`;
     const A=n.access||{},acc=[['wheelchairAccessibleParking','accessible parking'],['wheelchairAccessibleEntrance','accessible entrance'],['wheelchairAccessibleRestroom','accessible restroom'],['wheelchairAccessibleSeating','accessible seating']].filter(([k])=>A[k]===true).map(([,l])=>'✓ '+l);
     return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
     `${n.closed?`<p class="gacc"><b>Google Maps says it’s closed for now.</b></p>`:''}${acc.length?`<p class="gacc">Google Maps lists: ${acc.join(' · ')}</p>`:''}${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
-    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
+    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(far?`<button type="button" class="prolockb" data-pro="far">🔒 ${far} more course${far>1?'s':''} more than ${FREE_MILES} miles away. Pro shows them all</button>`:'')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
 }
 /* ---------- favorites (saved on this device) ---------- */
 let favs=[];try{favs=JSON.parse(localStorage.getItem('fa-favs')||'[]');if(!Array.isArray(favs))favs=[]}catch{}
@@ -2341,12 +2344,14 @@ function proUI(){
   // a lock after the name of each locked button
   for(const id of ['share-btn','fin-share','favs-btn','club-btn'])$(id)?.setAttribute('data-locked',proLocked());
   renderHist();renderStats();if(!$('drills-panel').hidden)renderDrills();
+  if(typeof near!=='undefined'&&near.length)renderNear();
 }
 // why: 'stats', 'rounds', 'clubs' or 'minigolf' when a locked feature was tapped
 function openPro(why){
   const reason={stats:'🔒 My stats across all your rounds is a Pro feature. Stats for the round you’re playing stay free.',
     rounds:`🔒 Free keeps your last ${FREE_ROUNDS} rounds. Pro shows them all.`,
-    clubs:'🔒 My clubs & distances and the Which club? picker are Pro features.',
+    clubs:'🔒 The Which club? picker is a Pro feature. My clubs & distances stays free.',
+    far:`🔒 Courses more than ${FREE_MILES} miles away are Pro. Courses within ${FREE_MILES} miles stay free.`,
     minigolf:`🔒 Mini golf holes ${FREE_MG_HOLES+1} to 6 are Pro.`,
     drills:'🔒 This drill is a Pro feature. The first 3 putting and chipping drills stay free.',
     favs:'🔒 Favorite courses is a Pro feature.',
