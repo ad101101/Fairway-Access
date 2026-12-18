@@ -696,7 +696,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
         <li>The <b>Which club?</b> picker</li>
         <li><b>Every nearby course</b> around the one you search for (the course you search for stays free)</li>
-        <li><b>All 6 mini golf holes</b></li>
         <li><b>Save the clubs you hit on each hole</b>, <b>Favorite courses</b> and <b>Share my round</b></li>
         <li><b>Every putting and chipping drill</b> (the first 3 of each stay free)</li>
       </ul>
@@ -787,7 +786,7 @@ const $=id=>document.getElementById(id);
 const PRO_BUY_URL='https://apikeys.gumroad.com/l/fairway-access-pro';
 const PRO_KEY='fa-pro-key',PRO_OK='fa-pro-ok-until';
 const PRO={ready:!!PRO_BUY_URL,key:'',on:false};
-const FREE_ROUNDS=5,FREE_MG_HOLES=3;
+const FREE_ROUNDS=5,FREE_MG_HOLES=6; // all 6 mini golf holes are free
 try{PRO.key=localStorage.getItem(PRO_KEY)||'';PRO.on=PRO.ready&&!!PRO.key&&Number(localStorage.getItem(PRO_OK)||0)>Date.now()}catch{}
 const proLocked=()=>PRO.ready&&!PRO.on;
 const FREE_MILES=25; // free course search shows courses up to this far; farther ones are Pro
@@ -2346,7 +2345,7 @@ function proUI(){
   $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
   // a lock after the name of each locked button
-  for(const id of ['share-btn','fin-share','favs-btn','club-btn'])$(id)?.setAttribute('data-locked',proLocked());
+  for(const id of ['share-btn','fin-share','favs-btn','club-btn','pick'])$(id)?.setAttribute('data-locked',proLocked());
   renderHist();renderStats();if(!$('drills-panel').hidden)renderDrills();
   if(typeof near!=='undefined'&&near.length)renderNear();
 }
