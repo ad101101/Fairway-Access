@@ -695,7 +695,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>My stats</b> across all your rounds: best round, putts, par 3/4/5 averages and favorite clubs</li>
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
         <li>The <b>Which club?</b> picker</li>
-        <li><b>Courses more than 25 miles away</b> in course search</li>
+        <li><b>Every nearby course</b> around the one you search for (the course you search for stays free)</li>
         <li><b>All 6 mini golf holes</b></li>
         <li><b>Save the clubs you hit on each hole</b>, <b>Favorite courses</b> and <b>Share my round</b></li>
         <li><b>Every putting and chipping drill</b> (the first 3 of each stay free)</li>
@@ -1666,16 +1666,17 @@ function renderNear(){
   if(!near.length){$('nlist').innerHTML='';return}
   const list=near.filter(n=>{const r=ratedFor(n);return(!q||(n.name+' '+n.city).toLowerCase().includes(q))&&[...filters].every(f=>r?.feats?.[f])});
   if(!list.length){$('nlist').innerHTML=`<div class="empty"><p>No nearby courses match. Try fewer filters or a bigger distance.</p></div>`;return}
-  // Free: courses more than FREE_MILES away are locked (the course they searched for always shows).
-  const far=proLocked()?list.filter(n=>!n.pinned&&n.mi!=null&&n.mi>FREE_MILES).length:0;
-  const shown=far?list.filter(n=>n.pinned||n.mi==null||n.mi<=FREE_MILES):list;
-  $('nlist').innerHTML=shown.map(n=>{const r=ratedFor(n);
+  // Free: when they searched for a course, that course is open and every other course around it is locked.
+  // Searching near a town or their location: courses more than FREE_MILES away are locked.
+  const isLocked=n=>proLocked()&&!n.pinned&&(n.from||(n.mi!=null&&n.mi>FREE_MILES));
+  $('nlist').innerHTML=list.map(n=>{const r=ratedFor(n);
+    if(isLocked(n))return`<article class="course locked"><div><h3>${esc(n.name)}</h3><div class="city">${n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles ${n.from?'from '+esc(n.from):'away'}</span>`:''}${n.mi!=null&&n.city?' · ':''}${esc(n.city)}</div></div><button type="button" class="prolockb" data-pro="${n.from?'nearby':'far'}">🔒 Pro: access details, Play here and directions</button></article>`;
     const where=`${n.pinned?'<span class="dist">The course you searched for</span>':n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles ${n.from?'from '+esc(n.from):'away'}</span>`:''}${(n.pinned||n.mi!=null)&&n.city?' · ':''}${esc(n.city)}${n.holes?' · '+esc(n.holes)+' holes':''}`;
     const dir=n.maps||`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(n.lat+','+n.lon)}`;
     const A=n.access||{},acc=[['wheelchairAccessibleParking','accessible parking'],['wheelchairAccessibleEntrance','accessible entrance'],['wheelchairAccessibleRestroom','accessible restroom'],['wheelchairAccessibleSeating','accessible seating']].filter(([k])=>A[k]===true).map(([,l])=>'✓ '+l);
     return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
     `${n.closed?`<p class="gacc"><b>Google Maps says it’s closed for now.</b></p>`:''}${acc.length?`<p class="gacc">Google Maps lists: ${acc.join(' · ')}</p>`:''}${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
-    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(far?`<button type="button" class="prolockb" data-pro="far">🔒 ${far} more course${far>1?'s':''} more than ${FREE_MILES} miles away. Pro shows them all</button>`:'')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
+    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
 }
 /* ---------- favorites (saved on this device) ---------- */
 let favs=[];try{favs=JSON.parse(localStorage.getItem('fa-favs')||'[]');if(!Array.isArray(favs))favs=[]}catch{}
@@ -2352,6 +2353,7 @@ function openPro(why){
     rounds:`🔒 Free keeps your last ${FREE_ROUNDS} rounds. Pro shows them all.`,
     clubs:'🔒 The Which club? picker is a Pro feature. My clubs & distances stays free.',
     far:`🔒 Courses more than ${FREE_MILES} miles away are Pro. Courses within ${FREE_MILES} miles stay free.`,
+    nearby:'🔒 The other courses around the one you searched for are Pro. The course you searched for stays free.',
     minigolf:`🔒 Mini golf holes ${FREE_MG_HOLES+1} to 6 are Pro.`,
     drills:'🔒 This drill is a Pro feature. The first 3 putting and chipping drills stay free.',
     favs:'🔒 Favorite courses is a Pro feature.',
