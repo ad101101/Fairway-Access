@@ -157,6 +157,21 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #share-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:19px;width:100%}
 #share-btn svg{width:24px;height:24px}
 #share-msg{margin:0;font-weight:700}
+#mg-open{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font-size:18px;width:100%;background:linear-gradient(90deg,#ffe8a3,#ffd166);color:#3b2a00;border-color:#e0a800}
+#mg-open svg{width:24px;height:24px}
+#mg{position:fixed;inset:0;z-index:40;background:#000a;display:grid;place-items:center;padding:10px}
+#mg[hidden]{display:none}
+.mg-box{background:var(--deep);color:#fff;border-radius:20px;padding:12px 14px 14px;width:min(420px,100%);max-height:100%;overflow:auto;display:grid;gap:8px;box-shadow:0 12px 40px #0008}
+.mg-top{display:flex;align-items:center;justify-content:space-between}
+.mg-top h2{margin:0;font-size:22px;color:#fff}
+#mg-close{min-width:48px;min-height:48px;font-size:22px;background:transparent;color:#fff;border-color:#fff6}
+#mg-status{margin:0;font-weight:700;min-height:2.6em}
+#mg-c{width:min(100%,calc(58vh * 2 / 3));aspect-ratio:2/3;height:auto;justify-self:center;border-radius:14px;touch-action:none;background:#2f9a5c}
+.mg-ctl{display:flex;gap:8px}
+.mg-ctl button{flex:1;min-height:56px;font-size:19px}
+#mg-shoot{background:#ffd166;color:#3b2a00;border-color:#ffd166}
+#mg-reset{background:transparent;color:#fff;border-color:#fff8}
+.mg-help{margin:0;font-size:14px;color:#d6eedd}
 #share-msg:empty{display:none}
 /* Round finished popup */
 #fin{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
@@ -294,6 +309,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div class="card" id="card" aria-label="Scorecard, all holes"></div>
   <div class="sharerow">
     <button id="share-btn" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
+    <button id="mg-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3l9 3.5L7 10" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="9" cy="21" rx="6" ry="1.6" fill="currentColor" opacity=".5"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Play mini golf</button>
     <p id="share-msg" role="status"></p>
   </div>
   <dialog id="fin" aria-labelledby="fin-h">
@@ -568,6 +584,21 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <p class="src">Each drill has tips for seated players, one-arm players and players with low vision. Use the counter to track how you do; your best streak is saved on this device. Tip: say “putting drills” or “chipping drills” into the mic.</p>
 </div>
 <div id="like-tip" role="status" hidden></div>
+<div id="mg" role="dialog" aria-modal="true" aria-labelledby="mg-title" hidden>
+  <div class="mg-box">
+    <div class="mg-top">
+      <h2 id="mg-title">Mini golf</h2>
+      <button id="mg-close" type="button" aria-label="Close mini golf">✕</button>
+    </div>
+    <p id="mg-status" role="status" aria-live="polite"></p>
+    <canvas id="mg-c" width="360" height="540" role="img" aria-label="Mini golf hole. The white ball, the hole with a red flag, walls, sand and water."></canvas>
+    <div class="mg-ctl">
+      <button id="mg-shoot" class="pri" type="button">Aim</button>
+      <button id="mg-reset" type="button">Restart hole</button>
+    </div>
+    <p class="mg-help">Tap <b>Aim</b> to stop the arrow, tap again to set the power and putt. Or drag back from the ball and let go. Keyboard: arrows aim, space putts.</p>
+  </div>
+</div>
 <div id="cc-pop" role="alert" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-text"></span><button id="cc-ok" type="button">OK</button><i id="cc-bar" aria-hidden="true"></i></div>
 <div id="rem-toast" role="alert" hidden><span id="rem-text"></span><button id="rem-ok">Got it</button></div>
 
@@ -1126,6 +1157,134 @@ async function shareRound(m){
   m.textContent=(blob?'Saved a picture of your scorecard. ':'')+(copied?'The message is copied, so you can paste it anywhere.':'');
   say(m.textContent);
 };
+
+/* ---------- mini golf game ---------- */
+// A small top-down putting game. Works with one tap (sweeping aim, then a power meter), dragging, or the keyboard.
+const MG=(()=>{
+  const W=360,H=540,R=7,CUP=11;
+  // Each hole: start, cup, par, walls (solid), sand (slow), water (back to the last spot, 1 stroke), mover (sliding wall)
+  const HOLES=[
+    {name:'Straight shot',start:[180,470],cup:[180,90],par:2,walls:[],sand:[],water:[]},
+    {name:'The block',start:[180,470],cup:[180,90],par:2,walls:[[110,250,140,28]],sand:[],water:[]},
+    {name:'Zig zag',start:[60,480],cup:[300,80],par:3,walls:[[0,340,240,24],[120,190,240,24]],sand:[],water:[]},
+    {name:'Beach',start:[180,480],cup:[180,90],par:2,walls:[],sand:[[70,190,220,130]],water:[]},
+    {name:'Lake',start:[60,480],cup:[300,90],par:3,walls:[],sand:[[200,380,160,60]],water:[[0,230,260,80]]},
+    {name:'Windmill',start:[180,480],cup:[180,80],par:3,walls:[[0,250,120,26],[240,250,120,26]],sand:[],water:[],mover:{y:300,w:70,h:22,min:20,max:270,speed:1.6}},
+  ];
+  let c,g,hole=0,strokes=0,total=0,ball,vel,last,phase='aim',ang=-Math.PI/2,angDir=1,pow=0,powDir=1,raf=0,drag=null,mover=0,moverDir=1,sunk=false,open=false,scores=[];
+  const $m=id=>document.getElementById(id);
+  const H_=()=>HOLES[hole];
+  const status=(t,speak)=>{$m('mg-status').textContent=t;if(speak&&typeof say==='function')say(t)};
+  const inRect=(x,y,r,pad=0)=>x>r[0]-pad&&x<r[0]+r[2]+pad&&y>r[1]-pad&&y<r[1]+r[3]+pad;
+  const moverRect=()=>{const m=H_().mover;return m?[mover,m.y,m.w,m.h]:null};
+  function startHole(i){
+    hole=i;strokes=0;sunk=false;const h=H_();ball={x:h.start[0],y:h.start[1]};vel={x:0,y:0};last={...ball};
+    phase='aim';pow=0;ang=Math.atan2(h.cup[1]-ball.y,h.cup[0]-ball.x);mover=h.mover?h.mover.min:0;
+    $m('mg-shoot').textContent='Aim';
+    status(`Hole ${i+1} of ${HOLES.length}: ${h.name}. Par ${h.par}.`,true);
+  }
+  function putt(power){
+    if(sunk||moving())return;
+    last={...ball};strokes++;const sp=2+power*13;vel={x:Math.cos(ang)*sp,y:Math.sin(ang)*sp};phase='roll';
+    $m('mg-shoot').textContent='Rolling…';status(`Putt ${strokes}… rolling.`);
+  }
+  const moving=()=>Math.hypot(vel.x,vel.y)>0.05;
+  function bounce(r){
+    // push the ball out of a rectangle on the side it came in from, and flip that direction
+    const cx=Math.max(r[0],Math.min(ball.x,r[0]+r[2])),cy=Math.max(r[1],Math.min(ball.y,r[1]+r[3]));
+    const dx=ball.x-cx,dy=ball.y-cy;if(dx*dx+dy*dy>R*R)return;
+    if(Math.abs(dx)>Math.abs(dy)){ball.x=cx+(dx>=0?R:-R);vel.x=-vel.x*0.8}
+    else{ball.y=cy+(dy>=0?R:-R);vel.y=-vel.y*0.8}
+  }
+  function step(){
+    const h=H_();
+    if(h.mover){const m=h.mover;mover+=m.speed*moverDir;if(mover>m.max||mover<m.min)moverDir*=-1}
+    if(phase==='aim'&&!drag){ang+=0.025*angDir;const base=Math.atan2(h.cup[1]-ball.y,h.cup[0]-ball.x);if(ang>base+1.2||ang<base-1.2)angDir*=-1}
+    if(phase==='power'){pow+=0.018*powDir;if(pow>=1||pow<=0){powDir*=-1;pow=Math.max(0,Math.min(1,pow))}}
+    if(phase==='roll'){
+      for(let k=0;k<4;k++){ // small steps so fast balls don't pass through walls
+        ball.x+=vel.x/4;ball.y+=vel.y/4;
+        if(ball.x<R){ball.x=R;vel.x=-vel.x*0.8}if(ball.x>W-R){ball.x=W-R;vel.x=-vel.x*0.8}
+        if(ball.y<R){ball.y=R;vel.y=-vel.y*0.8}if(ball.y>H-R){ball.y=H-R;vel.y=-vel.y*0.8}
+        h.walls.forEach(bounce);const mr=moverRect();if(mr)bounce(mr);
+      }
+      const inSand=h.sand.some(r=>inRect(ball.x,ball.y,r));
+      const f=inSand?0.93:0.982;vel.x*=f;vel.y*=f;
+      const d=Math.hypot(ball.x-h.cup[0],ball.y-h.cup[1]),sp=Math.hypot(vel.x,vel.y);
+      if(d<CUP&&sp<7){return holeOut()}
+      if(d<CUP*1.6&&sp<3){vel.x+=(h.cup[0]-ball.x)*0.04;vel.y+=(h.cup[1]-ball.y)*0.04} // the cup pulls a slow ball in
+      if(h.water.some(r=>inRect(ball.x,ball.y,r))){ball={...last};vel={x:0,y:0};strokes++;phase='aim';$m('mg-shoot').textContent='Aim';status(`Splash! Into the water. 1 stroke added. Strokes: ${strokes}.`,true);return}
+      if(!moving()){vel={x:0,y:0};phase='aim';ang=Math.atan2(h.cup[1]-ball.y,h.cup[0]-ball.x);$m('mg-shoot').textContent='Aim';
+        status(`Strokes: ${strokes}. Par ${h.par}. Tap Aim to putt again.`)}
+    }
+  }
+  function holeOut(){
+    const h=H_();sunk=true;vel={x:0,y:0};ball={x:h.cup[0],y:h.cup[1]};phase='done';total+=strokes;scores[hole]=strokes;
+    const d=strokes-h.par,word=strokes===1?'Hole in one!':d<=-2?'Eagle!':d===-1?'Birdie!':d===0?'Par!':d===1?'Bogey.':`${d} over par.`;
+    if(hole<HOLES.length-1){status(`${word} ${strokes} stroke${strokes>1?'s':''} on hole ${hole+1}. Next hole coming up.`,true);setTimeout(()=>{if(open)startHole(hole+1)},1800)}
+    else{
+      const par=HOLES.reduce((a,x)=>a+x.par,0),diff=total-par;let best=null;try{best=+localStorage.getItem('fa-minigolf-best')||null;if(!best||total<best)localStorage.setItem('fa-minigolf-best',total)}catch{}
+      status(`${word} Course done! ${total} strokes, ${diff===0?'even par':diff>0?diff+' over par':-diff+' under par'}.${best&&total<best?' New best!':best?` Your best is ${best}.`:''} Tap Play again.`,true);
+      $m('mg-shoot').textContent='Play again';
+    }
+  }
+  function draw(){
+    const h=H_();
+    // grass with mowing stripes
+    for(let i=0;i<9;i++){g.fillStyle=i%2?'#2f9a5c':'#34a463';g.fillRect(0,i*60,W,60)}
+    h.sand.forEach(r=>{g.fillStyle='#e9d39a';rr(r,14);g.fill()});
+    h.water.forEach(r=>{g.fillStyle='#3a8fd6';rr(r,14);g.fill();g.strokeStyle='#bfe3ff';g.lineWidth=2;for(let k=1;k<4;k++){g.beginPath();const y=r[1]+k*r[3]/4;g.moveTo(r[0]+12,y);for(let x=r[0]+12;x<r[0]+r[2]-12;x+=16)g.quadraticCurveTo(x+4,y-4,x+8,y),g.quadraticCurveTo(x+12,y+4,x+16,y);g.stroke()}});
+    g.fillStyle='#7a4a24';h.walls.forEach(r=>{rr(r,6);g.fill()});
+    const mr=moverRect();if(mr){g.fillStyle='#c0392b';rr(mr,6);g.fill();g.fillStyle='#fff';g.fillRect(mr[0]+8,mr[1]+mr[3]/2-2,mr[2]-16,4)}
+    // cup and flag
+    g.fillStyle='#0b1810';g.beginPath();g.arc(h.cup[0],h.cup[1],CUP,0,7);g.fill();
+    if(!sunk){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(h.cup[0],h.cup[1]);g.lineTo(h.cup[0],h.cup[1]-48);g.stroke();
+      g.fillStyle='#ff5a4a';g.beginPath();g.moveTo(h.cup[0],h.cup[1]-48);g.lineTo(h.cup[0]+28,h.cup[1]-40);g.lineTo(h.cup[0],h.cup[1]-32);g.fill()}
+    // aim arrow and power meter
+    if(phase==='aim'||phase==='power'){
+      const len=40+(phase==='power'?pow:0.35)*90;g.strokeStyle='#fff';g.lineWidth=4;g.setLineDash([8,6]);g.beginPath();g.moveTo(ball.x,ball.y);
+      g.lineTo(ball.x+Math.cos(ang)*len,ball.y+Math.sin(ang)*len);g.stroke();g.setLineDash([]);
+      const tx=ball.x+Math.cos(ang)*len,ty=ball.y+Math.sin(ang)*len;g.fillStyle='#fff';g.beginPath();
+      g.moveTo(tx+Math.cos(ang)*10,ty+Math.sin(ang)*10);g.lineTo(tx+Math.cos(ang+2.4)*10,ty+Math.sin(ang+2.4)*10);g.lineTo(tx+Math.cos(ang-2.4)*10,ty+Math.sin(ang-2.4)*10);g.fill();
+    }
+    if(phase==='power'||drag){const p=drag?drag.p:pow;g.fillStyle='#0008';rr([20,20,24,150],8);g.fill();
+      g.fillStyle=p>0.8?'#ff5a4a':p>0.5?'#ffcc33':'#7CFC9A';rr([24,24+142*(1-p),16,142*p],6);g.fill();
+      g.fillStyle='#fff';g.font='700 12px system-ui';g.textAlign='center';g.fillText('POWER',32,186)}
+    // ball
+    if(!sunk){g.fillStyle='#0004';g.beginPath();g.arc(ball.x+2,ball.y+3,R,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ball.x,ball.y,R,0,7);g.fill()}
+    // scoreboard
+    g.fillStyle='#0009';rr([W-128,10,118,52],10);g.fill();g.fillStyle='#fff';g.textAlign='right';g.font='700 15px system-ui';
+    g.fillText(`Hole ${hole+1}/${HOLES.length} · Par ${h.par}`,W-18,32);g.font='400 14px system-ui';g.fillText(`Strokes ${strokes} · Total ${total}`,W-18,52);
+  }
+  function rr(r,rad){g.beginPath();g.roundRect(r[0],r[1],r[2],r[3],rad)}
+  function loop(){step();draw();if(open)raf=requestAnimationFrame(loop)}
+  function press(){
+    if(phase==='done'&&hole===HOLES.length-1){total=0;scores=[];return startHole(0)}
+    if(phase==='aim'){phase='power';pow=0;powDir=1;$m('mg-shoot').textContent='Putt!';status('Now tap Putt when the power is right.')}
+    else if(phase==='power'){putt(pow)}
+  }
+  const pt=e=>{const b=c.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}};
+  function init(){
+    c=$m('mg-c');g=c.getContext('2d');
+    $m('mg-open').onclick=()=>{$m('mg').hidden=false;open=true;total=0;scores=[];startHole(0);$m('mg-shoot').focus();cancelAnimationFrame(raf);loop()};
+    const close=()=>{$m('mg').hidden=true;open=false;cancelAnimationFrame(raf);$m('mg-open').focus()};
+    $m('mg-close').onclick=close;
+    $m('mg-shoot').onclick=press;
+    $m('mg-reset').onclick=()=>{total-=0;startHole(hole)};
+    document.addEventListener('keydown',e=>{if(!open)return;
+      if(e.key==='Escape'){e.preventDefault();return close()}
+      if(phase==='aim'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();ang+=e.key==='ArrowLeft'?-0.06:0.06;angDir=0}
+      if((e.key===' '||e.key==='Enter')&&!e.target.closest?.('button')){e.preventDefault();press()}
+      if(e.key==='Tab'){const f=[...$m('mg').querySelectorAll('button')],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}
+    });
+    // drag back from the ball like a slingshot
+    c.addEventListener('pointerdown',e=>{if(phase!=='aim'&&phase!=='power')return;const p=pt(e);if(Math.hypot(p.x-ball.x,p.y-ball.y)>60)return;drag={p:0};c.setPointerCapture(e.pointerId);phase='aim'});
+    c.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e),dx=ball.x-p.x,dy=ball.y-p.y;ang=Math.atan2(dy,dx);drag.p=Math.min(1,Math.hypot(dx,dy)/150);angDir=0});
+    c.addEventListener('pointerup',()=>{if(!drag)return;const p=drag.p;drag=null;angDir=1;if(p>0.05)putt(p)});
+  }
+  return{init};
+})();
+MG.init();
 
 /* ---------- rendering: play ---------- */
 function render(){
