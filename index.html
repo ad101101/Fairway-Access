@@ -2335,10 +2335,13 @@ function proSet(on){
   PRO.on=on;try{if(on)localStorage.setItem(PRO_OK,String(Date.now()+864e5));else localStorage.removeItem(PRO_OK)}catch{}
   proUI();
 }
+const refundHour=()=>{try{const t=+localStorage.getItem('fa-pro-at')||0;return Date.now()-t<3600e3}catch{return false}};
 function proUI(){
   document.documentElement.classList.toggle('pro',PRO.on||!PRO.ready);
   $('pro-btn').hidden=!PRO.ready;
-  $('pro-l').textContent=PRO.on?'Pro':'Go Pro';
+  // With Pro on, the top button says Refund during the refund hour (counted from when Pro was turned on here)
+  $('pro-l').textContent=PRO.on?(refundHour()?'Refund':'Pro'):'Go Pro';
+  $('pro-btn').querySelector('[aria-hidden]').textContent=PRO.on&&refundHour()?'↩':'⭐';
   $('pro-btn').classList.toggle('on',PRO.on);
   $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
@@ -2374,13 +2377,16 @@ async function proActivate(){
   try{
     if(!(await proCheck(key))){msg('That key isn’t active. Copy it again from your Gumroad receipt email.',true);return}
     PRO.key=key;try{localStorage.setItem(PRO_KEY,key)}catch{}
+    try{localStorage.setItem('fa-pro-at',String(Date.now()))}catch{}
     proSet(true);msg('🎉 Pro is on! Thanks for supporting Fairway Access.');
     setTimeout(()=>{if(!$('pro-win').hidden)proClose()},1800);
   }catch(e){msg(e.message||'Couldn’t check your key. Check your internet and try again.',true)}
   finally{b.disabled=false;b.textContent='Activate'}
 }
 $('pro-buy').href=PRO_BUY_URL||'#';
-$('pro-btn').onclick=()=>openPro('');
+$('pro-btn').onclick=()=>{openPro('');if(PRO.on&&refundHour())rfOpen(true)};
+// After the refund hour, switch the label back to Pro
+setInterval(()=>{if(PRO.on)proUI()},60e3);
 $('pro-activate').onclick=proActivate;
 $('pro-key').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();proActivate()}});
 $('pro-close').onclick=$('pro-done').onclick=proClose;
