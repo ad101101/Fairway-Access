@@ -52,7 +52,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 <header>
   <div class="wrap">
     <div>
-      <h1>Fairway Access</h1>
+      <h1>Fairway Access<span id="pro-tag" hidden> Pro</span></h1>
       <p>Find courses you can play. Keep score with your voice.</p>
     </div>
     <svg viewBox="0 0 150 90" aria-hidden="true">
@@ -2383,6 +2383,7 @@ function proUI(){
   document.documentElement.classList.toggle('pro',PRO.on||!PRO.ready);
   $('pro-btn').hidden=!PRO.ready;
   // With Pro on, the top button says Refund during the refund hour (counted from when Pro was turned on here)
+  $('pro-tag').hidden=!PRO.on; // title says Fairway Access Pro for paying users
   $('pro-l').textContent=PRO.on?(refundHour()?'Refund':'Pro'):'Go Pro';
   $('pro-btn').querySelector('[aria-hidden]').textContent=PRO.on&&refundHour()?'↩':'⭐';
   $('pro-btn').classList.toggle('on',PRO.on);
