@@ -2397,7 +2397,7 @@ function openPro(why){
     drills:'🔒 This is a Pro bonus drill. Most putting and chipping drills are free.',
     favs:'🔒 Favorite courses is a Pro feature.',
     share:'🔒 Sharing your round is a Pro feature.',
-    holeclubs:'🔒 Saving the clubs you hit on each hole is a Pro feature. Putts like “2putt” stay free.'}[why]||'';
+    holeclubs:'🔒 You need Pro to save the clubs you hit. Get Pro for $5 one time. Putts like “2putt” stay free.'}[why]||'';
   $('pro-why').textContent=reason;$('pro-why').hidden=!reason;
   $('pro-msg').textContent='';$('pro-msg').className='';$('pro-key').value='';
   $('pro-rf').hidden=true;$('pro-refund').hidden=false;$('pro-refund').setAttribute('aria-expanded','false');
