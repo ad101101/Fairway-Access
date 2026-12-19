@@ -694,6 +694,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <ul class="pro-list">
         <li><b>My stats</b> across all your rounds: best round, putts, par 3/4/5 averages and favorite clubs</li>
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
+        <li><b>Unlimited course picks</b> (free gets 3 a day)</li>
         <li>The <b>Which club?</b> picker</li>
         <li><b>Every nearby course</b> around the one you search for (the course you search for stays free)</li>
         <li><b>Save the clubs you hit on each hole</b>, <b>Favorite courses</b> and <b>Share my round</b></li>
@@ -789,6 +790,13 @@ const PRO={ready:!!PRO_BUY_URL,key:'',on:false};
 const FREE_ROUNDS=5,FREE_MG_HOLES=6; // all 6 mini golf holes are free
 try{PRO.key=localStorage.getItem(PRO_KEY)||'';PRO.on=PRO.ready&&!!PRO.key&&Number(localStorage.getItem(PRO_OK)||0)>Date.now()}catch{}
 const proLocked=()=>PRO.ready&&!PRO.on;
+// Free: 3 course picks (Play here) a day, counted on this device; Pro is unlimited.
+const FREE_PICKS=3,PICKS_KEY='fa-picks',today=()=>new Date().toLocaleDateString('en-CA');
+function picksLeft(){try{const v=JSON.parse(localStorage.getItem(PICKS_KEY)||'{}');return v.d===today()?Math.max(0,FREE_PICKS-(+v.n||0)):FREE_PICKS}catch{return FREE_PICKS}}
+function usePick(){try{localStorage.setItem(PICKS_KEY,JSON.stringify({d:today(),n:FREE_PICKS-picksLeft()+1}))}catch{}pickLabel()}
+function pickLabel(){const b=document.getElementById('pick');if(!b)return;const n=picksLeft();
+  b.textContent=proLocked()?`Pick a course (${n})`:'Pick a course';
+  b.setAttribute('aria-label',proLocked()?`Pick a course, ${n} free ${n===1?'pick':'picks'} left today`:'Pick a course')}
 const FREE_MILES=25; // free course search shows courses up to this far; farther ones are Pro
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ---------- languages: what the app says out loud ---------- */
@@ -1636,6 +1644,7 @@ function applyPars(pars){
 }
 const parTotal=()=>round.par.reduce((a,b)=>a+b,0);
 async function playCourse(c){
+  if(proLocked()){if(picksLeft()<=0)return openPro('picks');usePick()}
   const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';heatForCourse(c);startRound(c.name,key,true);scrollTo({top:0});
   const saved=parsGet(key);
   if(saved?.pars?.length){applyPars(saved.pars);return say(T.ready(c.name,round.holes,parTotal(),round.par[0]))}
@@ -2345,9 +2354,10 @@ function proUI(){
   $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
   // a lock after the name of each locked button
-  for(const id of ['share-btn','fin-share','favs-btn','club-btn','pick'])$(id)?.setAttribute('data-locked',proLocked());
+  for(const id of ['share-btn','fin-share','favs-btn','club-btn'])$(id)?.setAttribute('data-locked',proLocked());
   renderHist();renderStats();if(!$('drills-panel').hidden)renderDrills();
   if(typeof near!=='undefined'&&near.length)renderNear();
+  pickLabel();
 }
 // why: 'stats', 'rounds', 'clubs' or 'minigolf' when a locked feature was tapped
 function openPro(why){
@@ -2355,6 +2365,7 @@ function openPro(why){
     rounds:`🔒 Free keeps your last ${FREE_ROUNDS} rounds. Pro shows them all.`,
     clubs:'🔒 The Which club? picker is a Pro feature. My clubs & distances stays free.',
     far:`🔒 Courses more than ${FREE_MILES} miles away are Pro. Courses within ${FREE_MILES} miles stay free.`,
+    picks:`🔒 You’ve used your ${FREE_PICKS} free course picks for today. They come back tomorrow, or Pro gives you unlimited picks.`,
     nearby:'🔒 The other courses around the one you searched for are Pro. The course you searched for stays free.',
     minigolf:`🔒 Mini golf holes ${FREE_MG_HOLES+1} to 6 are Pro.`,
     drills:'🔒 This drill is a Pro feature. The first 3 putting and chipping drills stay free.',
