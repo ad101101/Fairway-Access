@@ -104,6 +104,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 html.pro .prolockb{display:none}
 .drlock{display:grid;justify-items:start;text-align:left;gap:2px;margin:0 0 8px}.drlock small{font-weight:400}
 [data-locked=true]::after{content:" 🔒"}
+html.nopicks #pick::after,html.nopicks [data-play]::after,html.nopicks [data-nplay]::after,html.nopicks [data-fplay]::after,html.nopicks [data-aplay]::after{content:" 🔒"}
 html:not(.pro) #pickf>:not(.prolockb){display:none}
 html:not(.pro) #pickf{background:none;border:0;padding:0}
 .bigA{font-weight:800;font-size:22px;line-height:1}.bigA small{font-size:14px}
@@ -794,6 +795,8 @@ const FREE_PICKS=3,PICKS_KEY='fa-picks',today=()=>new Date().toLocaleDateString(
 function picksLeft(){try{const v=JSON.parse(localStorage.getItem(PICKS_KEY)||'{}');return v.d===today()?Math.max(0,FREE_PICKS-(+v.n||0)):FREE_PICKS}catch{return FREE_PICKS}}
 function usePick(){try{localStorage.setItem(PICKS_KEY,JSON.stringify({d:today(),n:FREE_PICKS-picksLeft()+1}))}catch{}pickLabel()}
 function pickLabel(){const b=document.getElementById('pick');if(!b)return;const n=picksLeft();
+  // after the 3 free picks are used, every Play here shows a lock (tapping it opens the Pro window)
+  document.documentElement.classList.toggle('nopicks',proLocked()&&n<=0);
   b.textContent=proLocked()?`Pick a course (${n})`:'Pick a course';
   b.setAttribute('aria-label',proLocked()?`Pick a course, ${n} free ${n===1?'pick':'picks'} left today`:'Pick a course')}
 const FREE_MILES=25; // free course search shows courses up to this far; farther ones are Pro
