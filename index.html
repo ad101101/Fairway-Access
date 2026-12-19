@@ -440,7 +440,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </details>
 
   <details id="stats-box">
-    <summary>My stats</summary>
+    <summary id="stats-sum">My stats</summary>
     <div id="stats"></div>
   </details>
 
@@ -2389,7 +2389,7 @@ function proUI(){
   $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
   // a lock after the name of each locked button
-  for(const id of ['favs-btn','club-btn'])$(id)?.setAttribute('data-locked',proLocked());
+  for(const id of ['favs-btn','club-btn','stats-sum'])$(id)?.setAttribute('data-locked',proLocked());
   renderHist();renderStats();if(!$('drills-panel').hidden)renderDrills();
   if(typeof near!=='undefined'&&near.length)renderNear();
   pickLabel();
