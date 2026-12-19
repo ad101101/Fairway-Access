@@ -693,7 +693,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div id="pro-sell">
       <p class="pro-price"><b>$5 one time</b> · keep it forever</p>
       <ul class="pro-list">
-        <li><b>My stats</b> across all your rounds: best round, putts, par 3/4/5 averages and favorite clubs</li>
+        <li><b>My stats</b> across all your rounds, and <b>Stats for this round</b> when you finish: best round, putts, par 3/4/5 averages and favorite clubs</li>
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
         <li><b>Unlimited course picks</b> (free gets 2 a day)</li>
         <li>The <b>Which club?</b> picker</li>
@@ -1295,7 +1295,7 @@ function finishRound(){
   $('fin-card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;
     return`<div role="listitem" class="${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b></div>`}).join('');
   $('fin-msg').textContent='';
-  $('fin-stats').innerHTML=statsHTML(statsOf([round]));
+  $('fin-stats').innerHTML=proLocked()?'<button type="button" class="prolockb" data-pro="roundstats">🔒 Stats for this round are Pro. Unlock it</button>':statsHTML(statsOf([round]));
   const d=$('fin');if(!d.open)d.showModal();$('fin-share').focus();
   say(n?T.card(n,total(),toPar(),Math.max(0,round.mullMax-round.mull)):T.cardEmpty());
 }
@@ -2361,7 +2361,8 @@ function proUI(){
 }
 // why: 'stats', 'rounds', 'clubs' or 'minigolf' when a locked feature was tapped
 function openPro(why){
-  const reason={stats:'🔒 My stats across all your rounds is a Pro feature. Stats for the round you’re playing stay free.',
+  const reason={stats:'🔒 My stats across all your rounds is a Pro feature.',
+    roundstats:'🔒 Stats for this round (best hole, averages, clubs you used most) are a Pro feature.',
     rounds:`🔒 Free keeps your last ${FREE_ROUNDS} rounds. Pro shows them all.`,
     clubs:'🔒 The Which club? picker is a Pro feature. My clubs & distances stays free.',
     far:`🔒 Courses more than ${FREE_MILES} miles away are Pro. Courses within ${FREE_MILES} miles stay free.`,
@@ -2428,7 +2429,7 @@ $('pro-rf-go').onclick=async()=>{
   finally{b.disabled=false;b.textContent='Refund my $5'}
 };
 // Any locked button (data-pro="stats", "clubs" ...) opens the Pro window
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(b){e.preventDefault();e.stopPropagation();openPro(b.dataset.pro)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(b){e.preventDefault();e.stopPropagation();if($('fin').open)$('fin').close();openPro(b.dataset.pro)}},true);
 // Re-check a saved key with Gumroad (through the worker) once a day.
 if(PRO.ready&&PRO.key&&!PRO.on)proCheck(PRO.key).then(proSet).catch(()=>{});
 proUI();
