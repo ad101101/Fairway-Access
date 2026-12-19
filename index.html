@@ -1295,7 +1295,7 @@ function finishRound(){
   $('fin-card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;
     return`<div role="listitem" class="${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b></div>`}).join('');
   $('fin-msg').textContent='';
-  $('fin-stats').innerHTML=proLocked()?'<button type="button" class="prolockb" data-pro="roundstats">🔒 Stats for this round are Pro. Unlock it</button>':statsHTML(statsOf([round]));
+  $('fin-stats').innerHTML=proLocked()?'<button type="button" class="prolockb" data-pro="roundstats">🔒 Stats for this round are Pro. Unlock for $5 one time</button>':statsHTML(statsOf([round]));
   const d=$('fin');if(!d.open)d.showModal();$('fin-share').focus();
   say(n?T.card(n,total(),toPar(),Math.max(0,round.mullMax-round.mull)):T.cardEmpty());
 }
@@ -1354,7 +1354,7 @@ function statsHTML(st,{many=false}={}){
   </ul>`;
 }
 function renderStats(){
-  if(proLocked()&&$('stats')){$('stats').innerHTML='<button type="button" class="prolockb" data-pro="stats">🔒 My stats across all your rounds is Pro. Unlock it</button>';return}
+  if(proLocked()&&$('stats')){$('stats').innerHTML='<button type="button" class="prolockb" data-pro="stats">🔒 My stats across all your rounds is Pro. Unlock for $5 one time</button>';return}
   const all=[round,...rounds.filter(r=>r.id!==round.id)],st=statsOf(all),el=$('stats');if(!el)return;
   const done=all.filter(r=>(r.strokes||[]).some(v=>v!=null));
   let best=null;for(const r of done){const pl=r.strokes.map((s,k)=>[s,r.par[k]]).filter(([s])=>s!=null);if(pl.length<9)continue;
