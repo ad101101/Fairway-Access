@@ -1169,7 +1169,10 @@ function logShot(list){
     change(()=>{round.strokes[i]=Math.min(20,(+round.strokes[i]||0)+add);
       if(P){if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).concat(Array(P).fill('putter'))}
       if(next)round.cur=i+1});
-    return say(`Added ${add} stroke${add>1?'s':''} on hole ${i+1}. That’s ${round.strokes[i]} on this hole.${next?' '+(i+1===round.holes-1?T.final(i+2,round.par[i+1]):T.onTo(i+2,round.par[i+1])):''} To save which clubs you hit, get Pro for $5 one time.`);
+    const msg=`Added ${add} stroke${add>1?'s':''} on hole ${i+1}. That’s ${round.strokes[i]} on this hole.${next?' '+(i+1===round.holes-1?T.final(i+2,round.par[i+1]):T.onTo(i+2,round.par[i+1])):''}`,tip=' To save which clubs you hit, get Pro for $5 one time.';
+    // The Pro tip is spoken only the first time on this device; after that it's only shown in the text box.
+    let told=false;try{told=localStorage.getItem('fa-clubtip')==='1';localStorage.setItem('fa-clubtip','1')}catch{}
+    say(told?msg:msg+tip);if(told)$('said').textContent=msg+tip;return;
   }
   const i=round.cur;
   change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).concat(list)});
