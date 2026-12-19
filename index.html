@@ -695,7 +695,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <ul class="pro-list">
         <li><b>My stats</b> across all your rounds: best round, putts, par 3/4/5 averages and favorite clubs</li>
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
-        <li><b>Unlimited course picks</b> (free gets 3 a day)</li>
+        <li><b>Unlimited course picks</b> (free gets 2 a day)</li>
         <li>The <b>Which club?</b> picker</li>
         <li><b>Save the clubs you hit on each hole</b>, <b>Favorite courses</b> and <b>Share my round</b></li>
         <li><b>Every putting and chipping drill</b> (the first 3 of each stay free)</li>
@@ -790,12 +790,12 @@ const PRO={ready:!!PRO_BUY_URL,key:'',on:false};
 const FREE_ROUNDS=5,FREE_MG_HOLES=6; // all 6 mini golf holes are free
 try{PRO.key=localStorage.getItem(PRO_KEY)||'';PRO.on=PRO.ready&&!!PRO.key&&Number(localStorage.getItem(PRO_OK)||0)>Date.now()}catch{}
 const proLocked=()=>PRO.ready&&!PRO.on;
-// Free: 3 course picks (Play here) a day, counted on this device; Pro is unlimited.
-const FREE_PICKS=3,PICKS_KEY='fa-picks',today=()=>new Date().toLocaleDateString('en-CA');
+// Free: 2 course picks (Play here) a day, counted on this device; Pro is unlimited.
+const FREE_PICKS=2,PICKS_KEY='fa-picks',today=()=>new Date().toLocaleDateString('en-CA');
 function picksLeft(){try{const v=JSON.parse(localStorage.getItem(PICKS_KEY)||'{}');return v.d===today()?Math.max(0,FREE_PICKS-(+v.n||0)):FREE_PICKS}catch{return FREE_PICKS}}
 function usePick(){try{localStorage.setItem(PICKS_KEY,JSON.stringify({d:today(),n:FREE_PICKS-picksLeft()+1}))}catch{}pickLabel()}
 function pickLabel(){const b=document.getElementById('pick');if(!b)return;const n=picksLeft();
-  // after the 3 free picks are used, every Play here shows a lock (tapping it opens the Pro window)
+  // after the free picks are used, every Play here shows a lock (tapping it opens the Pro window)
   document.documentElement.classList.toggle('nopicks',proLocked()&&n<=0);
   b.textContent=proLocked()?'Pick a course 🔒':'Pick a course';
   b.setAttribute('aria-label',proLocked()?`Pick a course, ${n} free ${n===1?'pick':'picks'} left today`:'Pick a course')}
