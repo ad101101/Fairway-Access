@@ -1162,8 +1162,15 @@ function clubsOf(t){
 const holeClubs=(r,k)=>(Array.isArray(r.clubs)&&Array.isArray(r.clubs[k])?r.clubs[k]:[]).filter(c=>clubInfo(c));
 const clubLetters=(r,k)=>holeClubs(r,k).map(c=>clubInfo(c)[1]).join(' ');
 function logShot(list){
-  // Saving the clubs you hit on each hole is Pro. Putts ("2putt", "P") stay free so the hole still moves on.
-  if(proLocked()&&list.some(c=>c!=='putter'))return openPro('holeclubs');
+  // Free: saying clubs ("driver, 7 iron, 2 putts") only adds that many strokes to the hole; which clubs isn't saved (Pro).
+  // Putts are still kept (free) and still move on to the next hole.
+  if(proLocked()&&list.some(c=>c!=='putter')){
+    const i=round.cur,P=list.filter(c=>c==='putter').length,add=list.length,next=P&&i<round.holes-1;
+    change(()=>{round.strokes[i]=Math.min(20,(+round.strokes[i]||0)+add);
+      if(P){if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).concat(Array(P).fill('putter'))}
+      if(next)round.cur=i+1});
+    return say(`Added ${add} stroke${add>1?'s':''} on hole ${i+1}. That’s ${round.strokes[i]} on this hole.${next?' '+(i+1===round.holes-1?T.final(i+2,round.par[i+1]):T.onTo(i+2,round.par[i+1])):''} To save which clubs you hit, get Pro for $5 one time.`);
+  }
   const i=round.cur;
   change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).concat(list)});
   const P=list.filter(c=>c==='putter').length,rest=[];
