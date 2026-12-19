@@ -697,7 +697,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
         <li><b>Unlimited course picks</b> (free gets 2 a day)</li>
         <li>The <b>Which club?</b> picker</li>
-        <li><b>Save the clubs you hit on each hole</b>, <b>Favorite courses</b> and <b>Share my round</b></li>
+        <li><b>Save the clubs you hit on each hole</b> and <b>Favorite courses</b></li>
         <li><b>Every putting and chipping drill</b> (the first 3 of each stay free)</li>
       </ul>
       <p class="pro-free">Voice scoring, Bigger size, finding courses, real pars, rules and your putts always stay free.</p>
@@ -1302,7 +1302,6 @@ function finishRound(){
 $('fin-x').onclick=()=>$('fin').close();
 $('fin-new').onclick=()=>{$('fin').close();startRound(round.course,round.courseId);scrollTo({top:0})};
 async function shareRound(m){
-  if(proLocked())return openPro('share');
   m.textContent='';
   if(!played().length){m.textContent='Score at least one hole first, then share your round.';return say(m.textContent)}
   const tp=toPar(),course=round.course?` at ${round.course}`:'';
@@ -2355,7 +2354,7 @@ function proUI(){
   $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
   // a lock after the name of each locked button
-  for(const id of ['share-btn','fin-share','favs-btn','club-btn'])$(id)?.setAttribute('data-locked',proLocked());
+  for(const id of ['favs-btn','club-btn'])$(id)?.setAttribute('data-locked',proLocked());
   renderHist();renderStats();if(!$('drills-panel').hidden)renderDrills();
   if(typeof near!=='undefined'&&near.length)renderNear();
   pickLabel();
