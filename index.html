@@ -1212,7 +1212,7 @@ function renderShots(){
   $('club-undo').disabled=!L;
 }
 const openClubForm=o=>{$('club-form').hidden=!o;$('club-btn').setAttribute('aria-expanded',o);if(o){$('club-in').value='';$('club-in').focus()}};
-$('club-btn').onclick=()=>openClubForm($('club-form').hidden);
+$('club-btn').onclick=()=>{if(proLocked()){openClubForm(false);return openPro('holeclubs')}openClubForm($('club-form').hidden)};
 $('club-form').onsubmit=e=>{
   e.preventDefault();
   const c=clubsOf($('club-in').value);
@@ -2407,7 +2407,7 @@ function openPro(why){
     drills:'🔒 This is a Pro drill. 13 putting and chipping drills stay free.',
     favs:'🔒 Favorite courses is a Pro feature.',
     share:'🔒 Sharing your round is a Pro feature.',
-    holeclubs:'🔒 You need Pro to save the clubs you hit. Get Pro for $5 one time. Putts like “2putt” stay free.'}[why]||'';
+    holeclubs:'🔒 You need Pro to save the clubs you hit. Get Pro for $5 one time. Putts like “2putt” stay free, in the Or type box or with the mic.'}[why]||'';
   $('pro-why').textContent=reason;$('pro-why').hidden=!reason;
   $('pro-msg').textContent='';$('pro-msg').className='';$('pro-key').value='';
   $('pro-rf').hidden=true;$('pro-refund').hidden=false;$('pro-refund').setAttribute('aria-expanded','false');
