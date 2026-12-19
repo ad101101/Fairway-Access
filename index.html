@@ -696,7 +696,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
         <li><b>Unlimited course picks</b> (free gets 3 a day)</li>
         <li>The <b>Which club?</b> picker</li>
-        <li><b>Every nearby course</b> around the one you search for (the course you search for stays free)</li>
         <li><b>Save the clubs you hit on each hole</b>, <b>Favorite courses</b> and <b>Share my round</b></li>
         <li><b>Every putting and chipping drill</b> (the first 3 of each stay free)</li>
       </ul>
@@ -1674,9 +1673,8 @@ function renderNear(){
   if(!near.length){$('nlist').innerHTML='';return}
   const list=near.filter(n=>{const r=ratedFor(n);return(!q||(n.name+' '+n.city).toLowerCase().includes(q))&&[...filters].every(f=>r?.feats?.[f])});
   if(!list.length){$('nlist').innerHTML=`<div class="empty"><p>No nearby courses match. Try fewer filters or a bigger distance.</p></div>`;return}
-  // Free: when they searched for a course, that course is open and every other course around it is locked.
-  // Searching near a town or their location: courses more than FREE_MILES away are locked.
-  const isLocked=n=>proLocked()&&!n.pinned&&(n.from||(n.mi!=null&&n.mi>FREE_MILES));
+  // Every course is open to free users; the free limit is 3 course picks (Play here) a day.
+  const isLocked=()=>false;
   $('nlist').innerHTML=list.map(n=>{const r=ratedFor(n);
     if(isLocked(n))return`<article class="course locked"><div><h3>${esc(n.name)}</h3><div class="city">${n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles ${n.from?'from '+esc(n.from):'away'}</span>`:''}${n.mi!=null&&n.city?' · ':''}${esc(n.city)}</div></div><button type="button" class="prolockb" data-pro="${n.from?'nearby':'far'}">🔒 Pro: access details, Play here and directions</button></article>`;
     const where=`${n.pinned?'<span class="dist">The course you searched for</span>':n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles ${n.from?'from '+esc(n.from):'away'}</span>`:''}${(n.pinned||n.mi!=null)&&n.city?' · ':''}${esc(n.city)}${n.holes?' · '+esc(n.holes)+' holes':''}`;
