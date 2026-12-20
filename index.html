@@ -90,6 +90,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 .pro-price{margin:0;font-size:20px}
 .pro-list{margin:0;padding-left:20px;display:grid;gap:6px}
 .pro-free,.pro-note{margin:0;font-size:15px;color:var(--mute)}
+.pro-agree{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}.pro-ok{display:flex!important;gap:10px;align-items:center;font-weight:700}.pro-ok input{width:26px;height:26px;min-height:0;flex:none}#pro-buy[aria-disabled=true]{opacity:.45;filter:grayscale(1);cursor:not-allowed}.site-foot{text-align:center;margin:28px 0 8px;font-size:16px}
 #pro-tag{color:#ffd166} /* gold Pro in the title, same as the Get Pro button */
 .pro-buyl{display:block;text-align:center;padding:14px;border-radius:14px;font-weight:800;font-size:19px;background:#ffd166;color:#3b2a00;text-decoration:none;border:2px solid #e0a800}
 #pro-sell,#pro-active{display:grid;gap:10px}
@@ -560,6 +561,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </form>
   <div id="clist" class="clist"></div>
 </section>
+<p class="site-foot"><a href="privacy.html">Privacy, data and refund policy</a></p>
 </main>
 
 <style>
@@ -702,7 +704,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>17 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Race to 21, Up and down, Par 2 game and Chip HORSE (the other 13 drills are free)</li>
       </ul>
       <p class="pro-free">Voice scoring, Bigger size, finding courses, real pars, rules and your putts always stay free.</p>
-      <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener">Click here to get Pro – $5 one time</a>
+      <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 1 year. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy, data and refund policy</a></p>
+      <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
+      <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
       <label for="pro-key">Already bought Pro? Paste your license key</label>
       <div class="row pro-keyrow"><input id="pro-key" type="text" autocomplete="off" spellcheck="false" placeholder="6F0E4C97-B72A4E69-A11BF6C4-AF6517E7"><button id="pro-activate" class="pri" type="button">Activate</button></div>
       <p class="pro-note">Your key is in the receipt email from Gumroad. It’s saved only in this browser.</p>
@@ -2432,6 +2436,8 @@ async function proActivate(){
   finally{b.disabled=false;b.textContent='Activate'}
 }
 $('pro-buy').href=PRO_BUY_URL||'#';
+{const ag=$('pro-agree'),buy=$('pro-buy');const sync=()=>buy.setAttribute('aria-disabled',ag.checked?'false':'true');ag.addEventListener('change',sync);sync();
+buy.addEventListener('click',e=>{if(!ag.checked){e.preventDefault();ag.focus();ag.closest('.pro-agree').scrollIntoView({block:'center'});const m='Please read the privacy and refund policy and check the box first.';try{say(m)}catch(_){}alert(m)}})}
 $('pro-btn').onclick=()=>{openPro('');if(PRO.on&&refundHour())rfOpen(true)};
 // After the refund hour, switch the label back to Pro
 setInterval(()=>{if(PRO.on)proUI()},60e3);
