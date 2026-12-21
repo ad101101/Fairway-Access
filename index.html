@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{if(localStorage.getItem('fa-big')==='1')document.documentElement.classList.add('big')}catch(e){}</script>
 <title>Fairway Access</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f4428">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fairway">
 <meta name="claude:search" content="An accessible golf app that lists golf courses near any course or town you type with their wheelchair and mobility access ratings, and a voice-controlled scorecard in English, Spanish or French with a mute button, water and snack reminders and a searchable rules of golf guide. Players say a score like bogey on hole five and hear it read back, or tap extra-large buttons. Big high-contrast text on a fairway-green header with a flag illustration. Similar to a golf GPS scorecard app built for adaptive golfers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fairway-courses.codeswap.workers.dev" crossorigin>
@@ -29,6 +37,18 @@ input,select,textarea{min-height:48px;border:2px solid var(--line);border-radius
 </style>
 </head>
 <body>
+<div id="one" role="dialog" aria-modal="true" aria-labelledby="one-h" hidden>
+  <div class="oh"><span id="one-h">Hole 1 · Par 4</span><span id="one-tot"></span></div>
+  <button id="one-plus" type="button"><span>+1 stroke</span><small id="one-n">0 strokes</small></button>
+  <button id="one-next" type="button" class="pri">Next hole ▶</button>
+  <div class="orow"><button id="one-undo" type="button">↩ Undo stroke</button><button id="one-x" type="button">✕ Regular view</button></div>
+</div>
+<div id="offline-bar" role="status" hidden>No signal. Scoring, drills and your rounds still work. Course search needs internet.</div>
+<div id="inst-panel" role="dialog" aria-labelledby="inst-h" hidden>
+  <h2 id="inst-h" style="margin:0 0 4px">Add Fairway Access to your home screen</h2>
+  <div id="inst-steps"></div>
+  <button id="inst-x" type="button" class="pri">Got it</button>
+</div>
 
 <style>
 header{background:var(--deep);color:#fff}
@@ -79,6 +99,21 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 #mute svg{width:22px;height:22px}
 #cc{display:flex;align-items:center;gap:8px;min-height:44px}
 #big{display:flex;align-items:center;gap:8px;min-height:44px}
+#onebtn{display:flex;align-items:center;gap:8px;min-height:44px}#onebtn[aria-pressed=true]{background:var(--green);color:#fff}
+#one{position:fixed;inset:0;z-index:58;background:var(--bg);display:flex;flex-direction:column;gap:12px;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}#one[hidden]{display:none}
+#one .oh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:26px;font-weight:800}
+#one-plus{flex:1;min-height:200px;font-size:clamp(40px,11vw,84px);font-weight:800;border-radius:24px;border:4px solid var(--green);background:var(--green);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#one-plus small{font-size:clamp(22px,5vw,34px);font-weight:700;opacity:.95}
+#one-next{min-height:110px;font-size:clamp(28px,7vw,48px);font-weight:800;border-radius:20px;border-width:4px}
+#one .orow{display:flex;gap:10px}#one .orow button{flex:1;min-height:60px;font-size:20px}
+#one button:focus-visible{outline:6px solid #ffc83d;outline-offset:3px}
+#install{display:flex;align-items:center;gap:8px;min-height:44px}#install[hidden]{display:none}
+#inst-panel{position:fixed;inset:auto 12px 12px 12px;max-width:520px;margin:0 auto;z-index:60;background:var(--bg);border:3px solid var(--green);border-radius:16px;padding:16px 18px;box-shadow:0 10px 40px #0006}
+#inst-panel ol{margin:8px 0;padding-left:22px}#inst-panel li{margin:6px 0}
+#offline-bar{position:sticky;top:0;z-index:55;background:#5b3a00;color:#fff;text-align:center;padding:8px 12px;font-weight:700}
+#hcp .hcpbig{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}#hcp .hcpbig b{font-size:44px;line-height:1}
+#hcp ol{padding-left:22px;font-size:15px}#hcp li.used{font-weight:700}
+.bkrow{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
 #pro-btn{min-height:44px;background:linear-gradient(90deg,#ffe8a3,#ffd166);color:#3b2a00;border-color:#e0a800;font-weight:800}
 #pro-btn.on{background:#ffd166}
 #pro-win{position:fixed;inset:0;z-index:50;background:#000a;display:grid;place-items:center;padding:10px}
@@ -131,6 +166,8 @@ html.big .side{zoom:.85}
     <button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="mute-w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="mute-x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" hidden/></svg><span id="mute-l">Voice on</span></button>
     <button id="pro-btn" type="button" hidden><span aria-hidden="true">⭐</span> <span id="pro-l">Go Pro</span></button>
     <button id="big" type="button" aria-pressed="false"><span aria-hidden="true" class="bigA">A<small>A</small></span><span id="big-l">Bigger size</span></button>
+    <button id="onebtn" type="button" aria-pressed="false"><span aria-hidden="true">🖐</span> One big button</button>
+    <button id="install" type="button" hidden><span aria-hidden="true">📲</span> Add to home screen</button>
     <button id="cc" type="button" aria-pressed="true" aria-describedby="cc-d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-l">Club check on</span></button>
     <span id="cc-d" class="sr">After your putts, reminds you to pick up your wedge and other clubs before you leave the green.</span>
     <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like the app?</span><span id="like-c"></span></button>
@@ -309,7 +346,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     header .wrap{padding-top:6px}
     header h1{font-size:26px}
     .topctl{width:100%}
-    .topctl #mute,.topctl #big,.topctl #cc,.topctl #like,.topctl #lang{min-height:40px;font-size:14px;padding:0 9px;gap:5px}
+    .topctl #mute,.topctl #big,.topctl #install,.topctl #onebtn,.topctl #cc,.topctl #like,.topctl #lang{min-height:40px;font-size:14px;padding:0 9px;gap:5px}
     #mute svg,#cc svg{width:18px;height:18px}
     #like svg{width:16px;height:16px}
     .bigA{font-size:17px}.bigA small{font-size:11px}
@@ -449,6 +486,19 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <details>
     <summary>Past rounds</summary>
     <div id="hist"><p>No past rounds yet.</p></div>
+  </details>
+
+  <details id="hcp-box">
+    <summary>My handicap <span aria-hidden="true">⭐</span></summary>
+    <div id="hcp"></div>
+  </details>
+
+  <details id="bk-box">
+    <summary>Back up my rounds</summary>
+    <p>Your rounds, clubs and favorites are saved only on this phone or computer. Save a backup file so you don’t lose them, or to move them to a new phone.</p>
+    <div class="bkrow"><button id="bk-save" type="button" class="pri">💾 Save a backup</button>
+    <label class="filebtn" for="bk-file"><span role="button" tabindex="0" id="bk-load">📂 Load a backup</span></label><input id="bk-file" type="file" accept=".json,application/json" class="sr"></div>
+    <p id="bk-msg" role="status"></p>
   </details>
 </section>
 
@@ -701,9 +751,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>Unlimited course picks</b> (free gets 2 a day)</li>
         <li>The <b>Which club?</b> picker</li>
         <li><b>Save the clubs you hit on each hole</b> and <b>Favorite courses</b></li>
+        <li><b>My handicap</b>: an estimated handicap from your last 20 rounds, and whether it’s going up or down</li>
         <li><b>17 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Race to 21, Up and down, Par 2 game and Chip HORSE (the other 13 drills are free)</li>
       </ul>
-      <p class="pro-free">Voice scoring, Bigger size, finding courses, real pars, rules and your putts always stay free.</p>
+      <p class="pro-free">Voice scoring, One big button, Bigger size, backups, finding courses, real pars, rules and your putts always stay free.</p>
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 1 year. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy, data and refund policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
@@ -1508,7 +1559,7 @@ const MG=(()=>{
 MG.init();
 
 /* ---------- rendering: play ---------- */
-function render(){
+function render(){try{renderOne()}catch{}
   const i=round.cur,p=round.par[i],s=round.strokes[i];
   $('course-name').textContent=round.course||'No course picked';
   $('hnum').textContent='Hole '+(i+1);
@@ -1524,7 +1575,7 @@ function render(){
   $('s-holes').value=round.holes;$('s-cap').value=round.cap;$('s-mull').value=round.mullMax;
   renderHist();
   renderShots();
-  renderStats();
+  renderStats();renderHcp();
 }
 function renderHist(){
   const allPast=rounds.filter(r=>r.id!==round.id).sort((a,b)=>b.started-a.started),list=proLocked()?allPast.slice(0,FREE_ROUNDS):allPast;
@@ -2372,6 +2423,114 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
     render();
   },()=>{});
 });
+
+
+/* ---------- One big button mode (free) ---------- */
+// For limited hand control: one giant "+1 stroke" button and a big "Next hole" button. Works with switch control,
+// a keyboard (Tab, Space, Enter) and screen readers, because they're plain buttons. Strokes count up from 0.
+function renderOne(){
+  const o=$('one');if(!o||o.hidden)return;
+  const i=round.cur,s=round.strokes[i],tot=round.strokes.reduce((a,v)=>a+(+v||0),0);
+  $('one-h').textContent=`Hole ${i+1} · Par ${round.par[i]}`;
+  $('one-n').textContent=s==null?'0 strokes':`${s} stroke${s===1?'':'s'} on this hole`;
+  $('one-tot').textContent=tot?`Total ${tot}`:'';
+  $('one-next').textContent=i===round.holes-1?'Finish round ✓':'Next hole ▶';
+  $('one-undo').disabled=s==null;
+}
+{
+  const btn=$('onebtn'),o=$('one');
+  const show=on=>{o.hidden=!on;btn.setAttribute('aria-pressed',String(on));document.body.style.overflow=on?'hidden':'';try{localStorage.setItem('fa-onebtn',on?'1':'0')}catch{}
+    if(on){renderOne();$('one-plus').focus()}else btn.focus()};
+  btn.addEventListener('click',()=>show(o.hidden));
+  $('one-x').addEventListener('click',()=>show(false));
+  $('one-plus').addEventListener('click',()=>{const i=round.cur;setScore(i,(round.strokes[i]??0)+1,false);renderOne()});
+  $('one-undo').addEventListener('click',()=>{const i=round.cur,s=round.strokes[i];if(s==null)return;if(s<=1){change(()=>round.strokes[i]=null);say(T.cleared(i+1))}else setScore(i,s-1,false);renderOne()});
+  $('one-next').addEventListener('click',()=>{const last=round.cur===round.holes-1;if(last)show(false);move(1);renderOne()});
+  o.addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
+  try{if(localStorage.getItem('fa-onebtn')==='1')setTimeout(()=>show(true),0)}catch{}
+}
+
+/* ---------- handicap (Pro) ---------- */
+// Estimate like the World Handicap System, but with each course's par in place of its rating and slope
+// (the app doesn't know those), so it's an estimate, not an official handicap.
+// Only full rounds count. Two 9-hole rounds in a row join into one 18. No hole counts worse than par + 5.
+function hcpScores(list){
+  const N=v=>v!=null&&v!==''&&Number.isFinite(+v)?+v:null,out=[];let nine=null;
+  const full=list.filter(r=>r&&Array.isArray(r.strokes)&&r.strokes.length>=9&&r.strokes.every(v=>N(v)!=null)).sort((a,b)=>(a.started||0)-(b.started||0));
+  for(const r of full){
+    const adj=r.strokes.reduce((a,v,k)=>{const p=N(r.par&&r.par[k])||4;return a+Math.min(+v,p+5)},0),par=(r.par||[]).slice(0,r.strokes.length).reduce((a,p)=>a+(N(p)||4),0);
+    if(r.strokes.length>=18)out.push({d:adj-par,t:adj,par,day:r.started,course:r.course||''});
+    else if(nine){out.push({d:nine.d+adj-par,t:nine.t+adj,par:nine.par+par,day:r.started,course:nine.course===r.course?r.course:'two 9-hole rounds'});nine=null}
+    else nine={d:adj-par,t:adj,par,course:r.course||''};
+  }
+  return out.slice(-20);
+}
+function hcpOf(sc){
+  const HCP_USE=[[3,1,-2],[4,1,-1],[5,1,0],[6,2,-1],[7,2,0],[9,3,0],[12,4,0],[15,5,0],[17,6,0],[19,7,0],[20,8,0]];
+  const row=[...HCP_USE].reverse().find(([n])=>sc.length>=n);if(!row)return null;
+  const [,take,adj]=row,low=sc.map((x,i)=>({...x,i})).sort((a,b)=>a.d-b.d).slice(0,take);
+  const v=Math.min(54,Math.round((low.reduce((a,x)=>a+x.d,0)/take+adj)*10)/10);
+  return{v,used:new Set(low.map(x=>x.i)),take};
+}
+function renderHcp(){
+  const el=$('hcp');if(!el)return;
+  if(proLocked()){el.innerHTML='<button type="button" class="prolockb" data-pro="hcp">🔒 My handicap is Pro. Unlock for $5 one time</button>';return}
+  const all=[round,...rounds.filter(r=>r.id!==round.id)],sc=hcpScores(all),h=hcpOf(sc);
+  const n=v=>Math.round(+v)||0,f=v=>(v<0?'+'+(-v).toFixed(1):(+v).toFixed(1));
+  if(!h){el.innerHTML=`<p>Play ${3-sc.length} more full round${3-sc.length===1?'':'s'} to see your handicap. It needs 3 full 18-hole rounds (two 9-hole rounds count as one).</p><p class="stnote">${sc.length} of 3 so far.</p>`;return}
+  const before=sc.length>3?hcpOf(sc.slice(0,-1)):null,diff=before?Math.round((h.v-before.v)*10)/10:0;
+  const trend=!before?'':diff<0?`<span>⬇ ${Math.abs(diff).toFixed(1)} better since your last round</span>`:diff>0?`<span>⬆ ${diff.toFixed(1)} higher since your last round</span>`:'<span>No change since your last round</span>';
+  el.innerHTML=`<div class="hcpbig"><b>${esc(f(h.v))}</b>${h.v<0?'<span>(better than scratch)</span>':''}${trend}</div>
+  <p class="stnote">From your ${n(sc.length)} most recent full round${sc.length===1?'':'s'} (up to 20). The best ${n(h.take)} count, shown in bold.</p>
+  <ol>${sc.map((x,i)=>`<li${h.used.has(i)?' class="used"':''}>${n(x.t)} (${esc(vsPar(n(x.d)))})${x.course?' at '+esc(x.course):''}${x.day?', '+esc(new Date(+x.day).toLocaleDateString()):''}</li>`).join('')}</ol>
+  <p class="stnote">This is an estimate. It uses each course’s par instead of its course rating and slope, so it won’t match an official USGA handicap exactly.</p>`;
+}
+
+/* ---------- backup (free) ---------- */
+var BK_SKIP=/^(fa_dont_count_me|fa-search-cache)$/;
+$('bk-save').addEventListener('click',()=>{
+  const data={};try{for(const k of Object.keys(localStorage))if(/^(fa[-_]|fairway)/.test(k)&&!BK_SKIP.test(k))data[k]=localStorage.getItem(k)}catch{}
+  const blob=new Blob([JSON.stringify({app:'fairway-access',v:1,saved:Date.now(),data})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fairway-access-backup-${new Date().toLocaleDateString('en-CA')}.json`;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  $('bk-msg').textContent='Backup saved to your downloads. Keep it somewhere safe, like your email or cloud drive.';
+});
+$('bk-load').addEventListener('click',()=>$('bk-file').click());
+$('bk-load').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('bk-file').click()}});
+$('bk-file').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    if(file.size>5e6)throw 0;
+    const j=JSON.parse(await file.text());
+    if(!j||j.app!=='fairway-access'||!j.data||typeof j.data!=='object')throw 0;
+    const keys=Object.keys(j.data).filter(k=>/^(fa[-_]|fairway)/.test(k)&&!BK_SKIP.test(k)&&typeof j.data[k]==='string');
+    if(!keys.length)throw 0;
+    if(!confirm('Load this backup? It replaces the rounds, clubs and settings on this device with the ones in the backup.'))return;
+    for(const k of keys)localStorage.setItem(k,j.data[k]);
+    $('bk-msg').textContent='Backup loaded. Reloading…';setTimeout(()=>location.reload(),700);
+  }catch{$('bk-msg').textContent='That file isn’t a Fairway Access backup. Pick the file that starts with “fairway-access-backup”.'}
+});
+
+/* ---------- offline + add to home screen ---------- */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+{const bar=$('offline-bar'),sync=()=>{bar.hidden=navigator.onLine};addEventListener('online',sync);addEventListener('offline',sync);sync()}
+{
+  const btn=$('install'),panel=$('inst-panel'),steps=$('inst-steps');let ev=null;
+  const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!installed()&&ios)btn.hidden=false;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!installed())btn.hidden=false});
+  addEventListener('appinstalled',()=>{btn.hidden=true;panel.hidden=true;try{say('Fairway Access is on your home screen.')}catch{}});
+  btn.addEventListener('click',async()=>{
+    if(ev){ev.prompt();const r=await ev.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')btn.hidden=true;ev=null;return}
+    steps.innerHTML=ios?'<ol><li>Tap the <b>Share</b> button <span aria-hidden="true">(the square with an arrow pointing up)</span>. In Safari it’s at the bottom of the screen; on iPad it’s at the top.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Fairway Access opens full screen from your home screen, even with no signal.</li></ol><p class="stnote">On iPhone this works in Safari. In other browsers, open this page in Safari first.</p>'
+      :'<ol><li>Open your browser’s menu <span aria-hidden="true">(⋮ or ☰)</span>.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li></ol>';
+    panel.hidden=false;$('inst-x').focus();
+  });
+  $('inst-x').addEventListener('click',()=>{panel.hidden=true;btn.focus()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;btn.focus()}});
+}
+
 /* ---------- Pro window (see the Fairway Access Pro section near the top) ---------- */
 async function proCheck(key){
   const r=await fetch(COURSE_API+'/pro',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});
@@ -2396,7 +2555,7 @@ function proUI(){
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
   // a lock after the name of each locked button
   for(const id of ['favs-btn','club-btn','stats-sum'])$(id)?.setAttribute('data-locked',proLocked());
-  renderHist();renderStats();if(!$('drills-panel').hidden)renderDrills();
+  renderHist();renderStats();renderHcp();if(!$('drills-panel').hidden)renderDrills();
   if(typeof near!=='undefined'&&near.length)renderNear();
   pickLabel();
 }
@@ -2413,6 +2572,7 @@ function openPro(why){
     drills:'🔒 This is a Pro drill. 13 putting and chipping drills stay free.',
     favs:'🔒 Favorite courses is a Pro feature.',
     share:'🔒 Sharing your round is a Pro feature.',
+    hcp:'🔒 My handicap is a Pro feature. It works out your handicap from your last 20 rounds.',
     holeclubs:'🔒 You need Pro to save the clubs you hit. Get Pro for $5 one time. Putts like “2putt” stay free, in the Or type box or with the mic.'}[why]||'';
   $('pro-why').textContent=reason;$('pro-why').hidden=!reason;
   $('pro-msg').textContent='';$('pro-msg').className='';$('pro-key').value='';
