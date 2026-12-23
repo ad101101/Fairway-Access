@@ -223,6 +223,7 @@ html.big .side{zoom:.85}
 .sum div{background:var(--card);border-radius:14px;padding:12px}
 .sum b{display:block;font-size:30px;line-height:1.1}
 .stsum{margin-top:8px}
+@media(min-width:561px){.sum.stsum{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .stlist{margin:12px 0 0;padding-left:20px;display:grid;gap:6px}
 .stnote{margin:8px 0 0}
 .sth{margin:16px 0 0;font-size:18px}
@@ -758,15 +759,15 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div id="pro-sell">
       <p class="pro-price"><b>$5 one time</b> · keep it forever</p>
       <ul class="pro-list">
-        <li><b>My stats</b> across all your rounds, and <b>Stats for this round</b> when you finish: best round, putts, par 3/4/5 averages and favorite clubs</li>
+        <li><b>My stats</b> across all your rounds, and <b>Stats for this round</b> when you finish: best round, average putts and chips per hole, par 3/4/5 averages and favorite clubs</li>
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
         <li><b>Unlimited course picks</b> (free gets 2 a day)</li>
         <li>The <b>Which club?</b> picker</li>
-        <li><b>Save the clubs you hit on each hole</b> and <b>Favorite courses</b></li>
+        <li><b>Favorite courses</b></li>
         <li><b>My handicap</b>: an estimated handicap from your last 20 rounds, and whether it’s going up or down</li>
         <li><b>17 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Race to 21, Up and down, Par 2 game and Chip HORSE (the other 13 drills are free)</li>
       </ul>
-      <p class="pro-free">Voice scoring, One big button, Bigger size, backups, finding courses, real pars, rules and your putts always stay free.</p>
+      <p class="pro-free">Voice scoring, One big button, Bigger size, backups, finding courses, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 1 year. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy, data and refund policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
@@ -1230,18 +1231,7 @@ function clubsOf(t){
 const holeClubs=(r,k)=>(Array.isArray(r.clubs)&&Array.isArray(r.clubs[k])?r.clubs[k]:[]).filter(c=>clubInfo(c));
 const clubLetters=(r,k)=>holeClubs(r,k).map(c=>clubInfo(c)[1]).join(' ');
 function logShot(list){
-  // Free: saying clubs ("driver, 7 iron, 2 putts") only adds that many strokes to the hole; which clubs isn't saved (Pro).
-  // Putts are still kept (free) and still move on to the next hole.
-  if(proLocked()&&list.some(c=>c!=='putter')){
-    const i=round.cur,P=list.filter(c=>c==='putter').length,add=list.length,next=P&&i<round.holes-1;
-    change(()=>{round.strokes[i]=Math.min(20,(+round.strokes[i]||0)+add);
-      if(P){if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).concat(Array(P).fill('putter'))}
-      if(next)round.cur=i+1});
-    const msg=`Added ${add} stroke${add>1?'s':''} on hole ${i+1}. That’s ${round.strokes[i]} on this hole.${next?' '+(i+1===round.holes-1?T.final(i+2,round.par[i+1]):T.onTo(i+2,round.par[i+1])):''}`,tip=' To save which clubs you hit, get Pro for $5 one time.';
-    // The Pro tip is spoken only the first time on this device; after that it's only shown in the text box.
-    let told=false;try{told=localStorage.getItem('fa-clubtip')==='1';localStorage.setItem('fa-clubtip','1')}catch{}
-    say(told?msg:msg+tip);if(told)$('said').textContent=msg+tip;return;
-  }
+  // Saving which clubs you hit on each hole is free for everyone. Pro shows the averages (putts, chips) in My stats.
   const i=round.cur;
   change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).concat(list)});
   const P=list.filter(c=>c==='putter').length,rest=[];
@@ -1280,7 +1270,7 @@ function renderShots(){
   $('club-undo').disabled=!L;
 }
 const openClubForm=o=>{$('club-form').hidden=!o;$('club-btn').setAttribute('aria-expanded',o);if(o){$('club-in').value='';$('club-in').focus()}};
-$('club-btn').onclick=()=>{if(proLocked()){openClubForm(false);return openPro('holeclubs')}openClubForm($('club-form').hidden)};
+$('club-btn').onclick=()=>openClubForm($('club-form').hidden);
 $('club-form').onsubmit=e=>{
   e.preventDefault();
   const c=clubsOf($('club-in').value);
@@ -1398,16 +1388,18 @@ async function shareRound(m){
 };
 
 /* ---------- round stats ---------- */
+// A chip is a shot with the chipper or any wedge (PW, GW, SW, LW, 46° to 64°).
+const isChip=c=>/^(pw|gw|sw|lw|ch|d\d\d)$/.test(c);
 // Works out stats from one or more rounds: scores against par, putts (from the putter in the club list), par 3/4/5 averages and favorite clubs.
 function statsOf(list){
-  const N=v=>v!=null&&v!==''&&Number.isFinite(+v)?+v:null,out={holes:0,strokes:0,toPar:0,putts:0,puttHoles:0,kinds:{eagle:0,birdie:0,par:0,bogey:0,double:0},byPar:{3:[0,0],4:[0,0],5:[0,0]},clubs:{},best:null,worst:null};
+  const N=v=>v!=null&&v!==''&&Number.isFinite(+v)?+v:null,out={holes:0,strokes:0,toPar:0,putts:0,puttHoles:0,chips:0,kinds:{eagle:0,birdie:0,par:0,bogey:0,double:0},byPar:{3:[0,0],4:[0,0],5:[0,0]},clubs:{},best:null,worst:null};
   for(const r of list)(r.strokes||[]).forEach((v,k)=>{
     const s=N(v),p=N(r.par&&r.par[k]);if(s==null||p==null)return;
     const d=s-p;out.holes++;out.strokes+=s;out.toPar+=d;
     out.kinds[d<=-2?'eagle':d===-1?'birdie':d===0?'par':d===1?'bogey':'double']++;
     if(out.byPar[p]){out.byPar[p][0]+=s;out.byPar[p][1]++}
     const cl=holeClubs(r,k);
-    if(cl.length){const pt=cl.filter(c=>c==='putter').length;out.putts+=pt;out.puttHoles++}
+    if(cl.length){const pt=cl.filter(c=>c==='putter').length;out.putts+=pt;out.chips+=cl.filter(isChip).length;out.puttHoles++}
     cl.filter(c=>c!=='putter').forEach(c=>out.clubs[c]=(out.clubs[c]||0)+1);
     const h={d,s,p,hole:k+1,course:r.course||''};
     if(!out.best||d<out.best.d)out.best=h;if(!out.worst||d>out.worst.d)out.worst=h;
@@ -1421,14 +1413,14 @@ function statsHTML(st,{many=false}={}){
   const avg=(a,b)=>b?(a/b).toFixed(1):'–',tile=(big,small)=>`<div><b>${esc(big)}</b><span>${esc(small)}</span></div>`;
   const k=st.kinds,parAvg=p=>st.byPar[p][1]?`${avg(st.byPar[p][0],st.byPar[p][1])} (${st.byPar[p][1]} hole${st.byPar[p][1]>1?'s':''})`:'not played yet';
   const n=v=>Math.round(+v)||0,holeTxt=h=>`${many&&h.course?esc(h.course)+', ':''}hole ${n(h.hole)}: ${n(h.s)} on a par ${n(h.p)} (${esc(vsPar(n(h.d)))})`;
-  return`<div class="sum stsum">${tile(avg(st.strokes,st.holes),'Strokes per hole')}${tile(st.puttHoles?avg(st.putts,st.puttHoles):'–','Putts per hole')}${tile(String(k.par+k.birdie+k.eagle),'Pars or better')}${tile(String(st.holes),'Holes played')}</div>
+  return`<div class="sum stsum">${tile(avg(st.strokes,st.holes),'Strokes per hole')}${tile(st.puttHoles?avg(st.putts,st.puttHoles):'–','Putts per hole')}${tile(st.puttHoles?avg(st.chips,st.puttHoles):'–','Chips per hole')}${tile(String(k.par+k.birdie+k.eagle),'Pars or better')}${tile(String(st.holes),'Holes played')}</div>
   <ul class="stlist">
     <li><b>Best hole:</b> ${holeTxt(st.best)}</li>
     <li><b>Toughest hole:</b> ${holeTxt(st.worst)}</li>
     <li><b>Scores:</b> ${[k.eagle&&`${k.eagle} eagle${k.eagle>1?'s':''} or better`,k.birdie&&`${k.birdie} birdie${k.birdie>1?'s':''}`,`${k.par} par${k.par===1?'':'s'}`,`${k.bogey} bogey${k.bogey===1?'':'s'}`,`${k.double} double bogey${k.double===1?'':'s'} or worse`].filter(Boolean).join(', ')}</li>
     <li><b>Average on par 3s:</b> ${parAvg(3)} · <b>par 4s:</b> ${parAvg(4)} · <b>par 5s:</b> ${parAvg(5)}</li>
     <li><b>Clubs you used most:</b> ${st.top.length?st.top.map(([c,n])=>`${esc(clubInfo(c)[2])} (${n})`).join(', '):'none yet. Log clubs with the club button to see this.'}</li>
-    ${st.puttHoles?'':'<li>Putts show up once you log your putts, like “2putt” or “P”.</li>'}
+    ${st.puttHoles?'':'<li>Putts and chips show up once you log your clubs, like “SW, 2putt” or “CH P”.</li>'}
   </ul>`;
 }
 function renderStats(){
@@ -2566,7 +2558,7 @@ function proUI(){
   $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
   // a lock after the name of each locked button
-  for(const id of ['favs-btn','club-btn','stats-sum'])$(id)?.setAttribute('data-locked',proLocked());
+  for(const id of ['favs-btn','stats-sum'])$(id)?.setAttribute('data-locked',proLocked());
   renderHist();renderStats();renderHcp();if(!$('drills-panel').hidden)renderDrills();
   if(typeof near!=='undefined'&&near.length)renderNear();
   pickLabel();
@@ -2585,7 +2577,7 @@ function openPro(why){
     favs:'🔒 Favorite courses is a Pro feature.',
     share:'🔒 Sharing your round is a Pro feature.',
     hcp:'🔒 My handicap is a Pro feature. It works out your handicap from your last 20 rounds.',
-    holeclubs:'🔒 You need Pro to save the clubs you hit. Get Pro for $5 one time. Putts like “2putt” stay free, in the Or type box or with the mic.'}[why]||'';
+    holeclubs:'🔒 Your average putts and chips per hole are a Pro feature. Saving the clubs you hit stays free.'}[why]||'';
   $('pro-why').textContent=reason;$('pro-why').hidden=!reason;
   $('pro-msg').textContent='';$('pro-msg').className='';$('pro-key').value='';
   $('pro-rf').hidden=true;$('pro-refund').hidden=false;$('pro-refund').setAttribute('aria-expanded','false');
