@@ -276,7 +276,18 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #share-msg:empty{display:none}
 /* Round finished popup */
 #fin{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
-#fin::backdrop{background:#0008}
+#fin::backdrop,#cmapd::backdrop{background:#0008}
+#cmapd{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:18px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
+.cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.cm-top h2{margin:0;font-size:24px}
+#cmap-msg{margin:8px 0;font-weight:700}#cmap-msg:empty{display:none}
+#cmap-wrap{background:#235f3a;border-radius:14px;overflow:hidden;touch-action:manipulation}
+#cmap-svg{display:block;width:100%;height:auto;max-height:62dvh}
+#cmap-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:15px;font-weight:700}#cmap-key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1px solid #0004}
+.cm-h3{margin:8px 0 6px;font-size:19px}
+.cm-holes{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.cm-holes button{min-height:56px;display:grid;gap:2px;line-height:1.15;font-size:14px;font-weight:400;padding:6px}.cm-holes button b{font-size:17px}
+.cm-holes button[aria-pressed=true]{border-color:var(--flag);border-width:3px}
+.cm-foot{font-size:14px;margin:12px 0 0}
 #fin h2{margin:0 0 4px;font-size:28px}
 #fin-course{margin:0 0 8px;font-size:18px;font-weight:700}
 #fin .sum .mrow{display:none}
@@ -815,6 +826,15 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <p class="mg-help">Tap <b>Aim</b> to stop the arrow, tap again to set the power and putt. Or drag back from the ball and let go. Keyboard: arrows aim, space putts.</p>
   </div>
 </div>
+  <dialog id="cmapd" aria-labelledby="cmap-h">
+    <div class="cm-top"><h2 id="cmap-h">Course map</h2><button id="cmap-x" type="button">Close</button></div>
+    <p id="cmap-msg" role="status"></p>
+    <div id="cmap-wrap"><svg id="cmap-svg" role="img" aria-labelledby="cmap-alt"><title id="cmap-alt">Course map</title></svg></div>
+    <div id="cmap-key" aria-hidden="true"><span><i style="background:#4fb377"></i>Fairway</span><span><i style="background:#8ee6a8"></i>Green</span><span><i style="background:#b8e3c4"></i>Tee</span><span><i style="background:#f0dca0"></i>Bunker</span><span><i style="background:#4aa3df"></i>Water</span><span><i style="background:#d9cfb6"></i>Cart path</span></div>
+    <h3 class="cm-h3">Holes</h3>
+    <div id="cmap-holes" class="cm-holes"></div>
+    <p class="cm-foot">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. Distances are measured along the map and are about right. <a id="cmap-sat" href="#" target="_blank" rel="noopener">Satellite view in Google Maps</a></p>
+  </dialog>
 <div id="cc-pop" role="alert" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-text"></span><button id="cc-ok" type="button">OK</button><i id="cc-bar" aria-hidden="true"></i></div>
 <div id="rem-toast" role="alert" hidden><span id="rem-text"></span><button id="rem-ok">Got it</button></div>
 
@@ -1815,8 +1835,76 @@ let favs=[];try{favs=JSON.parse(localStorage.getItem('fa-favs')||'[]');if(!Array
 const favSrc={},saveFavs=()=>{try{localStorage.setItem('fa-favs',JSON.stringify(favs))}catch{}};
 const isFav=k=>favs.some(f=>f.key===k);
 // Course map: a satellite view of the course, so players can see the holes, paths and cart routes before they go.
+// Course map: a 2D drawing of the course (holes, fairways, greens, bunkers, water, cart paths) from OpenStreetMap.
+const cmapSrc={};
 function courseMap(c){const la=+c.lat,lo=+c.lon;if(!Number.isFinite(la)||!Number.isFinite(lo))return'';
-  return`<a class="cmap" href="https://www.google.com/maps/@?api=1&map_action=map&center=${la.toFixed(5)},${lo.toFixed(5)}&zoom=16&basemap=satellite" target="_blank" rel="noopener">🗺️ Course map<span class="sr"> of ${esc(c.name)}, satellite view, opens Google Maps</span></a>`}
+  const k='m'+Object.keys(cmapSrc).length;cmapSrc[k]={name:c.name,lat:la,lon:lo};
+  return`<button type="button" class="cmap" data-cmap="${k}">🗺️ Course map<span class="sr"> of ${esc(c.name)}</span></button>`}
+const CM_COL={course:'#2f7d47',rough:'#3a8f55',fairway:'#4fb377',tee:'#b8e3c4',green:'#8ee6a8',bunker:'#f0dca0',water:'#4aa3df',water_hazard:'#4aa3df',lateral_water_hazard:'#4aa3df',driving_range:'#5cbf7f'};
+const CM_ORDER=['course','rough','driving_range','water','water_hazard','lateral_water_hazard','fairway','tee','green','bunker'];
+let cmapBox=null,cmapHoles=[];
+function cmDist(a,b){const R=6371e3,r=Math.PI/180,dla=(b[0]-a[0])*r,dlo=(b[1]-a[1])*r,x=Math.sin(dla/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dlo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+async function openCourseMap(c){
+  const d=$('cmapd');$('cmap-h').textContent=c.name||'Course map';$('cmap-holes').innerHTML='';$('cmap-svg').innerHTML='<title id="cmap-alt">Course map</title>';
+  $('cmap-sat').href=`https://www.google.com/maps/@?api=1&map_action=map&center=${c.lat.toFixed(5)},${c.lon.toFixed(5)}&zoom=16&basemap=satellite`;
+  $('cmap-msg').textContent='Loading the course map…';$('cmap-key').hidden=true;if(!d.open)d.showModal();
+  if(!canNet){$('cmap-msg').textContent='The course map needs the internet. Try again when you’re online.';return}
+  const la=c.lat.toFixed(5),lo=c.lon.toFixed(5);
+  let els=[];
+  try{
+    // The course outline closest to the spot, then everything golf inside it.
+    const j=await overpassLive(`[out:json][timeout:25];(way["leisure"="golf_course"](around:500,${la},${lo});rel["leisure"="golf_course"](around:500,${la},${lo}););out geom;`);
+    let course=(j.elements||[]).map(e=>{const g=e.geometry||(e.members||[]).flatMap(m=>m.role!=='inner'&&m.geometry||[]);let best=1e9;for(const p of g)best=Math.min(best,cmDist([c.lat,c.lon],[p.lat,p.lon]));return{e,best}}).sort((a,b)=>a.best-b.best)[0]?.e;
+    const area=course?`${course.type==='way'?'way':'rel'}(${course.id})->.c;.c map_to_area->.a;`:'';
+    const q=course?`[out:json][timeout:25];${area}(nwr["golf"](area.a);way["natural"="water"](area.a);way["highway"](area.a);)->.f;.f out geom;`
+      :`[out:json][timeout:25];(nwr["golf"](around:900,${la},${lo});way["natural"="water"](around:600,${la},${lo}););out geom;`;
+    const f=await overpassLive(q);els=(course?[course]:[]).concat(f.elements||[]);
+  }catch{$('cmap-msg').textContent='Couldn’t load the map right now. Check your internet and try again, or open the satellite view below.';return}
+  drawCourseMap(c,els);
+}
+function drawCourseMap(c,els){
+  const shapes=[],paths=[],holes=[];
+  for(const e of els){const t=e.tags||{};
+    const rings=e.type==='way'?[e.geometry||[]]:e.type==='relation'?(e.members||[]).filter(m=>m.geometry&&m.role!=='inner').map(m=>m.geometry):[];
+    const pts=r=>r.map(p=>[p.lat,p.lon]);
+    if(t.golf==='hole'){for(const r of rings)if(r.length>1)holes.push({pts:pts(r),ref:t.ref||'',par:t.par||'',name:t.name||''});continue}
+    if(t.golf==='cartpath'||t.golf==='path'||(t.highway&&/^(path|footway|track|service|cycleway)$/.test(t.highway))){for(const r of rings)if(r.length>1)paths.push(pts(r));continue}
+    const kind=t.leisure==='golf_course'?'course':t.natural==='water'?'water':t.golf;
+    if(!CM_COL[kind])continue;for(const r of rings)if(r.length>2)shapes.push({kind,pts:pts(r)});
+  }
+  if(!shapes.some(s=>s.kind!=='course')&&!holes.length){$('cmap-msg').innerHTML='';$('cmap-msg').textContent='This course hasn’t been drawn on the free map yet, so there’s no 2D map. Open the satellite view below to see it.';return}
+  // Fit the map to the course outline (or everything found).
+  const all=(shapes.some(s=>s.kind==='course')?shapes.filter(s=>s.kind==='course'):shapes).flatMap(s=>s.pts).concat(holes.flatMap(x=>x.pts));
+  let n=-90,s=90,w=180,ea=-180;for(const[a,b]of all){n=Math.max(n,a);s=Math.min(s,a);w=Math.min(w,b);ea=Math.max(ea,b)}
+  const k=Math.cos((n+s)/2*Math.PI/180),W=1000,sc=W/Math.max(1e-9,(ea-w)*k),H=Math.max(300,Math.min(1600,Math.round((n-s)*sc)));
+  const P=([a,b])=>[((b-w)*k*sc).toFixed(1),((n-a)*sc).toFixed(1)];
+  const poly=r=>r.map(P).map(x=>x.join(',')).join(' ');
+  let o='';
+  for(const kind of CM_ORDER)for(const sh of shapes)if(sh.kind===kind)o+=`<polygon points="${poly(sh.pts)}" fill="${CM_COL[kind]}" ${kind==='course'?'':'stroke="#0003" stroke-width="1.5"'}/>`;
+  for(const r of paths)o+=`<polyline points="${poly(r)}" fill="none" stroke="#d9cfb6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+  cmapHoles=holes.map(x=>{let m=0;for(let i=1;i<x.pts.length;i++)m+=cmDist(x.pts[i-1],x.pts[i]);return{...x,yd:Math.round(m*1.0936)}})
+    .sort((a,b)=>(parseInt(a.ref)||99)-(parseInt(b.ref)||99));
+  for(const x of cmapHoles){o+=`<polyline points="${poly(x.pts)}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" opacity=".85"/>`;
+    const[gx,gy]=P(x.pts[x.pts.length-1]);o+=`<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy-34}" stroke="#fff" stroke-width="3"/><path d="M${+gx+1} ${gy-34} l20 7 -20 7z" fill="#ff6157"/>`;
+    if(x.ref){const[tx,ty]=P(x.pts[0]);o+=`<circle cx="${tx}" cy="${ty}" r="17" fill="#0f4428" stroke="#fff" stroke-width="3"/><text x="${tx}" y="${+ty+6}" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">${esc(x.ref)}</text>`}}
+  const svg=$('cmap-svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);cmapBox=`0 0 ${W} ${H}`;
+  const nh=cmapHoles.length,alt=`2D map of ${c.name}${nh?`, ${nh} ${nh===1?'hole':'holes'} drawn`:''}. The list below has each hole’s par and length.`;
+  svg.innerHTML=`<title id="cmap-alt">${esc(alt)}</title>`+o;$('cmap-key').hidden=false;
+  $('cmap-msg').textContent=nh?'':'The holes aren’t numbered on the free map for this course yet, but you can see its fairways and greens.';
+  cmapHoles.P=P;
+  $('cmap-holes').innerHTML=(nh?`<button type="button" data-cmh="all" aria-pressed="true"><b>Whole course</b><span>${nh} holes</span></button>`:'')+cmapHoles.map((x,i)=>`<button type="button" data-cmh="${i}" aria-pressed="false"><b>Hole ${esc(x.ref||String(i+1))}</b><span>${x.par?'Par '+esc(x.par)+' · ':''}about ${x.yd} yd</span></button>`).join('');
+  say(nh?`Here’s the map of ${c.name}, with ${nh} holes. Tap a hole to zoom in.`:`Here’s the map of ${c.name}.`);
+}
+$('cmap-holes').onclick=e=>{const b=e.target.closest('[data-cmh]');if(!b)return;
+  for(const x of $('cmap-holes').children)x.setAttribute('aria-pressed',x===b);
+  if(b.dataset.cmh==='all'){$('cmap-svg').setAttribute('viewBox',cmapBox);return say('Whole course.')}
+  const x=cmapHoles[+b.dataset.cmh],pts=x.pts.map(cmapHoles.P).map(([a,c])=>[+a,+c]);
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[a,c]of pts){x0=Math.min(x0,a);y0=Math.min(y0,c);x1=Math.max(x1,a);y1=Math.max(y1,c)}
+  const pad=60;let wd=Math.max(220,x1-x0+pad*2),ht=Math.max(220,y1-y0+pad*2);ht=Math.max(ht,wd*.6);wd=Math.max(wd,ht*.6); // not too thin
+  $('cmap-svg').setAttribute('viewBox',`${(x0+x1)/2-wd/2} ${(y0+y1)/2-ht/2} ${wd} ${ht}`);
+  say(`Hole ${x.ref||+b.dataset.cmh+1}${x.par?', par '+x.par:''}, about ${x.yd} yards.`)};
+$('cmap-x').onclick=()=>$('cmapd').close();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cmap]');if(b&&cmapSrc[b.dataset.cmap])openCourseMap(cmapSrc[b.dataset.cmap])});
 function favBtn(key,obj){favSrc[key]=obj;const on=isFav(key);
   return`<button type="button" class="favb" data-fav="${esc(key)}" aria-pressed="${on}">${on?'★ Favorite':'☆ Favorite'}<span class="sr"> ${esc(obj.name)}</span></button>`}
 function renderFavs(){
