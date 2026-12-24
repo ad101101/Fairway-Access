@@ -502,7 +502,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </details>
 
   <details id="hcp-box">
-    <summary>My handicap <span aria-hidden="true">⭐</span></summary>
+    <summary>My handicap</summary>
     <div id="hcp"></div>
   </details>
 
@@ -764,10 +764,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>Unlimited course picks</b> (free gets 2 a day)</li>
         <li>The <b>Which club?</b> picker</li>
         <li><b>Favorite courses</b></li>
-        <li><b>My handicap</b>: an estimated handicap from your last 20 rounds, and whether it’s going up or down</li>
         <li><b>17 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Race to 21, Up and down, Par 2 game and Chip HORSE (the other 13 drills are free)</li>
       </ul>
-      <p class="pro-free">Voice scoring, One big button, Bigger size, backups, finding courses, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
+      <p class="pro-free">Voice scoring, My handicap, One big button, Bigger size, backups, finding courses, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 1 year. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy, data and refund policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
@@ -2490,7 +2489,6 @@ function hcpOf(sc){
 }
 function renderHcp(){
   const el=$('hcp');if(!el)return;
-  if(proLocked()){el.innerHTML='<button type="button" class="prolockb" data-pro="hcp">🔒 My handicap is Pro. Unlock for $5 one time</button>';return}
   const all=[round,...rounds.filter(r=>r.id!==round.id)],sc=hcpScores(all),h=hcpOf(sc);
   const n=v=>Math.round(+v)||0,f=v=>(v<0?'+'+(-v).toFixed(1):(+v).toFixed(1));
   if(!h){el.innerHTML=`<p>Play ${3-sc.length} more full round${3-sc.length===1?'':'s'} to see your handicap. It needs 3 full 18-hole rounds (two 9-hole rounds count as one).</p><p class="stnote">${sc.length} of 3 so far.</p>`;return}
@@ -2588,7 +2586,6 @@ function openPro(why){
     drills:'🔒 This is a Pro drill. 13 putting and chipping drills stay free.',
     favs:'🔒 Favorite courses is a Pro feature.',
     share:'🔒 Sharing your round is a Pro feature.',
-    hcp:'🔒 My handicap is a Pro feature. It works out your handicap from your last 20 rounds.',
     holeclubs:'🔒 Your average putts and chips per hole are a Pro feature. Saving the clubs you hit stays free.'}[why]||'';
   $('pro-why').textContent=reason;$('pro-why').hidden=!reason;
   $('pro-msg').textContent='';$('pro-msg').className='';$('pro-key').value='';
