@@ -1909,7 +1909,7 @@ let cmapBox=null,cmapHoles=[];
 function cmDist(a,b){const R=6371e3,r=Math.PI/180,dla=(b[0]-a[0])*r,dlo=(b[1]-a[1])*r,x=Math.sin(dla/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dlo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 // Loading the map: one request for the course outline and everything inside it, saved on this
 // device (last 8 courses, for a week) so opening the same course again is instant.
-const CM_KEY='fa-cmaps',CM_TTL=7*24*3600e3,cmMem=new Map();
+const CM_KEY='fa-cmaps2',CM_TTL=7*24*3600e3,cmMem=new Map();
 const cmKey=c=>(+c.lat).toFixed(3)+','+(+c.lon).toFixed(3);
 function cmSlim(els){const T=['leisure','golf','natural','highway','ref','par','name'],r=g=>g.map(p=>({lat:+p.lat.toFixed(6),lon:+p.lon.toFixed(6)}));
   return els.map(e=>{const t={};for(const k of T)if(e.tags?.[k])t[k]=e.tags[k];const o={type:e.type,id:e.id,tags:t};
@@ -1930,7 +1930,15 @@ function courseMapData(c,sig){const k=cmKey(c),hit=cmGet(k);if(hit)return Promis
     const outlines=els.filter(e=>e.tags?.leisure==='golf_course');
     if(outlines.length){ // keep only the course outline closest to this course, so the map fits it
       const near=e=>{const g=e.geometry||(e.members||[]).flatMap(m=>m.role!=='inner'&&m.geometry||[]);let b=1e9;for(const p of g)b=Math.min(b,cmDist([la,lo],[p.lat,p.lon]));return b};
-      const best=outlines.sort((a,b)=>near(a)-near(b))[0];els=els.filter(e=>e.tags?.leisure!=='golf_course'||e===best)}
+      const best=outlines.sort((a,b)=>near(a)-near(b))[0];
+      // Keep only what's inside this course's outline, so a course next door doesn't add its holes.
+      const rings=(best.geometry?[best.geometry]:(best.members||[]).filter(m=>m.role!=='inner'&&m.geometry).map(m=>m.geometry)).map(g=>g.map(p=>[p.lat,p.lon]));
+      const inside=([y,x])=>rings.some(r=>{let o=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[yi,xi]=r[i],[yj,xj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)o=!o}return o});
+      const pts=e=>(e.geometry||(e.members||[]).flatMap(m=>m.geometry||[])).map(p=>[p.lat,p.lon]);
+      const mid=a=>[a.reduce((s,p)=>s+p[0],0)/a.length,a.reduce((s,p)=>s+p[1],0)/a.length];
+      els=els.filter(e=>{if(e===best)return true;if(e.tags?.leisure==='golf_course')return false;const a=pts(e);if(!a.length)return false;
+        if(e.tags?.golf==='hole')return inside(a[0])||inside(a[a.length-1]); // a hole counts if its tee or green is on this course
+        return inside(mid(a))||inside(a[0])})}
     const v=cmSlim(els);if(v.length)cmPut(k,v);return v})();
   cmBusy.set(k,job);job.finally(()=>cmBusy.delete(k)).catch(()=>{});return job}
 // Start loading the map of the course someone searched for, so it's ready when they tap Course map.
