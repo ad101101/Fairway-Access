@@ -183,6 +183,7 @@ html.big .side{zoom:.85}
     <button id="install" type="button" hidden><span aria-hidden="true">📲</span> Add to home screen</button>
     <button id="cc" type="button" aria-pressed="true" aria-describedby="cc-d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-l">Club check on</span></button>
     <span id="cc-d" class="sr">After your putts, reminds you to pick up your wedge and other clubs before you leave the green.</span>
+    <button id="about-btn" type="button"><span aria-hidden="true">ℹ️</span> Why this app?</button>
     <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like the app?</span><span id="like-c"></span></button>
     <span id="like-n" class="sr" aria-live="polite"></span>
     <label class="sr" for="lang">Language</label>
@@ -208,6 +209,13 @@ html.big .side{zoom:.85}
 .vs{text-align:center;font-size:22px;font-weight:700;min-height:1.4em}
 .nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cmap{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border:2px solid var(--green);border-radius:12px;font-weight:700;color:inherit;text-decoration:none}
+.hx{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hx button{min-height:52px;font-size:16px}
+@media(max-width:420px){.hx{grid-template-columns:1fr}}
+.dist{margin:0;background:var(--bg);border:3px solid var(--green);border-radius:14px;padding:10px 12px;font-size:20px;font-weight:800;text-align:center}
+.dist small{display:block;font-size:15px;font-weight:700;opacity:.85}
+.note-show{margin:0;background:#fff3bf;color:#3d3000;border-radius:12px;padding:10px 12px;font-size:18px;font-weight:700}
+#note-form{display:grid;gap:8px}#note-form textarea{font:inherit;font-size:17px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:inherit}
+.finpdf{width:100%;min-height:52px;margin-top:10px;font-size:18px}
 .pace{margin:0;text-align:center;font-size:18px;font-weight:700}
 /* Left-handed layout: mic panel, + button and Next hole move to the left side */
 @media(min-width:761px){.lefty .board>.voice{order:-1}}
@@ -245,8 +253,8 @@ html.big .side{zoom:.85}
 .card{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:16px}
 .card button{min-height:70px;padding:4px;display:grid;line-height:1.15;font-weight:400;font-size:14px;border-color:var(--line)}
 .card button b{font-size:22px}
-.card button.cur{border-color:var(--flag);border-width:3px}
-.card .u{background:var(--grass)}.card .o{background:light-dark(#fdecea,#3a1815)}
+.card button.cur{border-color:#e0b400;border-width:3px}
+.card .u{background:var(--grass)}.card .o{background:light-dark(#e6edf5,#1f3040)} /* over par: calm blue-gray, not red */
 details{margin-top:18px;border-top:2px solid var(--line);padding-top:12px}
 summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:flex;align-items:center}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px}
@@ -276,7 +284,11 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #share-msg:empty{display:none}
 /* Round finished popup */
 #fin{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
-#fin::backdrop,#cmapd::backdrop{background:#0008}
+#fin::backdrop,#cmapd::backdrop,#aboutd::backdrop,#startd::backdrop{background:#0008}
+#startd{width:min(480px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:22px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005;text-align:center;font-size:18px}
+#startd h2{margin:0 0 8px;font-size:26px}#startd .row{display:grid;gap:10px;margin-top:14px}#startd .row button{min-height:60px;font-size:20px}
+#aboutd{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:18px 20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005;font-size:18px;line-height:1.5}
+#aboutd h3{margin:16px 0 6px;font-size:20px}.about-list{padding-left:22px;display:grid;gap:6px}.about-end{font-weight:700}
 #cmapd{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:18px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
 .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.cm-top h2{margin:0;font-size:24px}
 #cmap-msg{margin:8px 0;font-weight:700}#cmap-msg:empty{display:none}
@@ -418,6 +430,12 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <div class="vs" id="vs"></div>
       <div class="nav2"><button id="prev">◀ Previous hole</button><button id="next" class="pri">Next hole ▶</button></div>
       <p id="pace" class="pace" hidden></p>
+      <div class="hx"><button id="dist-btn" type="button">📍 Distance to the green</button><button id="note-btn" type="button">📝 Note for this hole</button></div>
+      <p id="dist" class="dist" role="status" hidden></p>
+      <p id="note-show" class="note-show" hidden></p>
+      <form id="note-form" hidden><label for="note-in">Your note for this hole (only you see it)</label>
+        <textarea id="note-in" maxlength="300" rows="2" placeholder="Like: aim left of the bunker, use the cart path on the right"></textarea>
+        <div class="row"><button class="pri" type="submit">Save note</button><button type="button" id="note-del">Delete note</button><button type="button" id="note-x">Cancel</button></div></form>
     </div>
 
     <div class="voice">
@@ -472,6 +490,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div class="card" id="card" aria-label="Scorecard, all holes"></div>
   <div class="sharerow">
     <button id="share-btn" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
+    <button id="pdf-btn" type="button">📄 Save scorecard as PDF</button>
     <button id="mg-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3l9 3.5L7 10" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="9" cy="21" rx="6" ry="1.6" fill="currentColor" opacity=".5"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Play mini golf</button>
     <p id="share-msg" role="status"></p>
   </div>
@@ -483,6 +502,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <h3 class="sth">Stats for this round</h3>
     <div id="fin-stats"></div>
     <button id="fin-share" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
+    <button id="fin-pdf" type="button" class="finpdf">📄 Save scorecard as PDF</button>
     <p id="fin-msg" role="status"></p>
     <div class="row"><button id="fin-new" type="button">Restart this course</button><button id="fin-x" type="button">Close</button></div>
   </dialog>
@@ -784,11 +804,13 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>My stats</b> across all your rounds, and <b>Stats for this round</b> when you finish: best round, average putts and chips per hole, par 3/4/5 averages and favorite clubs</li>
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
         <li>The <b>Which club?</b> picker</li>
+        <li><b>Distance to the green</b>: front, middle and back, using your phone’s location</li>
+        <li><b>Notes for each hole</b>, read out when you get there</li>
         <li><b>Favorite courses</b></li>
         <li><b>Backups</b> of your rounds, clubs and favorites, to keep them safe or move to a new phone</li>
         <li><b>18 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Race to 21, Putting golf, Up and down, Par 2 game and Chip HORSE (the other 22 drills are free)</li>
       </ul>
-      <p class="pro-free">Voice scoring, My handicap, One big button, Bigger size, loading a backup, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
+      <p class="pro-free">Voice scoring, My handicap, One big button, Bigger size, loading a backup, saving your scorecard as a PDF, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 1 year. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy, data and refund policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
@@ -827,6 +849,28 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <p class="mg-help">Tap <b>Aim</b> to stop the arrow, tap again to set the power and putt. Or drag back from the ball and let go. Keyboard: arrows aim, space putts.</p>
   </div>
 </div>
+  <dialog id="startd" aria-labelledby="start-h">
+    <h2 id="start-h">Ready to play?</h2>
+    <p id="start-p">Tap Start when you’re at the first tee. The timer for hole 1 starts then, and each hole gets its own timer when you move on.</p>
+    <div class="row"><button id="start-go" class="pri" type="button">▶ Start round</button><button id="start-no" type="button">Not yet</button></div>
+  </dialog>
+  <dialog id="aboutd" aria-labelledby="about-h">
+    <div class="cm-top"><h2 id="about-h">Why Fairway Access?</h2><button id="about-x" type="button">Close</button></div>
+    <p><b>Golf should be for every player.</b> Fairway Access started as a golf app for disabled golfers: players who use a wheelchair, play with one arm, have low vision, or get tired or hot more easily. Most golf apps are full of tiny buttons and expect you to type and read small text while you play. This one doesn’t.</p>
+    <h3>What makes it special</h3>
+    <ul class="about-list">
+      <li><b>Score with your voice.</b> Just say “bogey” or “5 on hole 3”, and it reads your score back. No small buttons needed.</li>
+      <li><b>Big, clear buttons and text</b>, Bigger size, One big button mode, and a left-handed layout.</li>
+      <li><b>Find courses you can actually play</b>, with access ratings from other players: carts, paved paths, ramps and accessible restrooms.</li>
+      <li><b>Adaptive rules</b>, like a stroke limit per hole and mulligans, so a round stays fun and not frustrating.</li>
+      <li><b>Drills made for every body</b>, with tips for seated players, one-arm players and players with low vision.</li>
+      <li><b>Safety built in</b>: heat warnings, water and snack reminders, and a reminder to pick up your clubs before you leave the green.</li>
+      <li><b>English, Spanish and French</b>, works offline, and the main features are free.</li>
+    </ul>
+    <h3>Now it helps a lot more people</h3>
+    <p>Things that make golf easier for disabled players make it easier for everyone. Fairway Access is also great for <b>beginners</b> learning to keep score, <b>older golfers</b> who want bigger text and less fuss, players <b>coming back from an injury</b>, <b>kids and families</b>, and anyone who just wants to keep their phone in their pocket and enjoy the round.</p>
+    <p class="about-end">Have an idea or found a problem? Tap <b>Feedback</b>. Every message is read.</p>
+  </dialog>
   <dialog id="cmapd" aria-labelledby="cmap-h">
     <div class="cm-top"><h2 id="cmap-h">Course map</h2><button id="cmap-x" type="button">Close</button></div>
     <p id="cmap-msg" role="status"></p>
@@ -1100,7 +1144,7 @@ function change(fn){
 // round.ht[k] = minutes spent on hole k so far, round.hs = when the current hole started.
 function paceTrack(was){
   const now=Date.now();
-  if(!round.t0){if(round.strokes.some(v=>v!=null)){round.t0=now;round.hs=now}return}
+  if(!round.t0){if(round.strokes.some(v=>v!=null)){round.t0=now;round.hs=now;closeStart()}return}
   if(round.cur!==was&&round.hs){if(!Array.isArray(round.ht))round.ht=[];
     round.ht[was]=(round.ht[was]||0)+Math.min(90,(now-round.hs)/60000);round.hs=now}
 }
@@ -1122,7 +1166,7 @@ function setScore(i,s,spoken){
   const was=round.cur;
   change(()=>{round.strokes[i]=s;if(spoken&&i===round.cur&&i<round.holes-1)round.cur++});
   // Moved on to the next hole by itself: tell the player which hole and par is next.
-  const turn=turnCall&&round.cur!==was?' '+T.turn(round.cur+1,round.par[round.cur]):'';
+  const turn=turnCall&&round.cur!==was?' '+T.turn(round.cur+1,round.par[round.cur])+noteSay(round.cur):'';
   say(T.scored(i+1,s,p,capped,total(),toPar())+turn);
 }
 
@@ -1168,7 +1212,10 @@ function run(text){
    if(m){const y=+(m[1]||m[2]);if(y>0&&y<=400)return clubFor(y)}}
   {const pc=parCmd(en);if(pc)return setPar(pc.hole,pc.par)}
   {const c=clubsOf(en);if(c)return logShot(c)}
+  if($('startd')?.open&&/^(yes|yeah|yep|ok|okay|start|go|let s go|let s play|start( the| my)? round|si|oui|empezar|commencer)[.!]?$/.test(en))return startPace();
+  if(/^start( the| my)? (round|timer)[.!]?$/.test(en))return startPace();
   if(FINISH_RE.test(en))return finishRound();
+  if(/^(distance|how far( is it)?( to the (green|hole|pin|flag))?|yards to the green)[.?!]?$/.test(en)){if(proLocked())return openPro('dist');if(distWatch==null)return $('dist-btn').click();return distRefresh(true)}
   const r=parse(en);
   if(r.cmd==='undo')return doUndo();
   if(r.cmd==='next')return move(1);
@@ -1217,7 +1264,7 @@ function move(d){
   if(d>0&&round.cur===round.holes-1)return finishRound();
   const n=Math.max(0,Math.min(round.holes-1,round.cur+d));
   if(n===round.cur)return say(d>0?T.lastHole():T.firstHole());
-  change(()=>round.cur=n);say(n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n]));
+  change(()=>round.cur=n);say((n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n]))+noteSay(n));
 }
 function useMull(){
   if(round.mull>=round.mullMax)return say(T.noMull());
@@ -1387,7 +1434,7 @@ renderBag();
 
 /* ---------- share a round ---------- */
 // Draws the scorecard as a picture, then opens the phone's share menu (Messages, Instagram, etc.).
-async function roundImage(){
+async function roundImage(type='image/png'){
   const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const F='"Atkinson Hyperlegible",system-ui,sans-serif';
   try{await Promise.all([document.fonts.load(`700 40px ${F}`),document.fonts.load(`400 40px ${F}`)])}catch{}
@@ -1406,17 +1453,17 @@ async function roundImage(){
   // total and to par
   const tp=toPar();
   txt(String(total()),W/2-170,600,170);txt('STROKES',W/2-170,650,30,'700','#bfe8cc');
-  txt(tp===0?'E':tp>0?'+'+tp:String(tp),W/2+170,600,170,'700',tp<0?'#9ff0b8':tp>0?'#ffb4a8':'#fff');txt('TO PAR',W/2+170,650,30,'700','#bfe8cc');
+  txt(tp===0?'E':tp>0?'+'+tp:String(tp),W/2+170,600,170,'700',tp<0?'#9ff0b8':tp>0?'#b9d4ee':'#fff');txt('TO PAR',W/2+170,650,30,'700','#bfe8cc');
   // holes: rows of 9
   const rows=Math.ceil(round.holes/9),cw=104,x0=(W-cw*9)/2;
   for(let r=0;r<rows;r++){const y=720+r*250;
     for(let k=0;k<9;k++){const i=r*9+k;if(i>=round.holes)break;const x=x0+k*cw,sv=round.strokes[i],pr=round.par[i];
-      g.fillStyle=sv==null?'#1d5a38':sv<pr?'#2e8c55':sv>pr?'#7a2d26':'#24693f';
+      g.fillStyle=sv==null?'#1d5a38':sv<pr?'#2e8c55':sv>pr?'#2f4a63':'#24693f';
       g.beginPath();g.roundRect(x+6,y,cw-12,200,18);g.fill();
       txt(String(i+1),x+cw/2,y+44,30,'700','#bfe8cc');txt('Par '+pr,x+cw/2,y+84,24,'400','#d6eedd');
       txt(sv==null?'–':String(sv),x+cw/2,y+160,62)}}
   txt('Golf for every player · fairway-access.pages.dev',W/2,H-60,34,'400','#d6eedd');
-  return new Promise(res=>cv.toBlob(res,'image/png'));
+  return new Promise(res=>cv.toBlob(res,type,.92));
 }
 $('share-btn').onclick=()=>shareRound($('share-msg'));
 $('fin-share').onclick=()=>shareRound($('fin-msg'));
@@ -1646,7 +1693,7 @@ function render(){try{renderOne()}catch{}
   renderHist();
   renderShots();
   renderStats();renderHcp();
-  renderPace();
+  renderPace();try{renderNote();distRefresh()}catch{} // these load further down the page
 }
 function renderHist(){
   const allPast=rounds.filter(r=>r.id!==round.id).sort((a,b)=>b.started-a.started),list=proLocked()?allPast.slice(0,FREE_ROUNDS):allPast;
@@ -1678,7 +1725,7 @@ $('card').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=
 $('typed').onsubmit=e=>{e.preventDefault();const v=$('cmd').value.trim();if(v){run(v);$('cmd').value=''}};
 $('s-cap').onchange=e=>change(()=>round.cap=e.target.value);
 $('s-mull').onchange=e=>{if(e.target.value.trim()!=='')setMull(e.target.value)};
-$('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);round=r})};
+$('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;for(const f of['ll','t0','hs','ht'])if(round[f]!=null)r[f]=round[f];r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);round=r})};
 $('newr').onclick=()=>startRound(round.course,round.courseId);
 $('pick').onclick=()=>{location.hash='courses'};
 // Restart holes: clears every score and club in this round and goes back to hole 1.
@@ -1689,7 +1736,7 @@ $('restart').onclick=()=>{
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to delete all scores';say('Tap again to delete all scores and start from hole 1.');
     clearTimeout(restartT);restartT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Restart holes'},6000);return}
   clearTimeout(restartT);b.classList.remove('armed');b.textContent='Restart holes';
-  change(()=>{round.strokes=round.strokes.map(()=>null);delete round.clubs;round.cur=0;round.mull=0});
+  change(()=>{round.strokes=round.strokes.map(()=>null);delete round.clubs;round.cur=0;round.mull=0;delete round.t0;delete round.hs;delete round.ht});setTimeout(()=>{try{askStart()}catch{}},2500);
   say('All scores deleted. Back to hole 1, par '+round.par[0]+'. Say undo to bring them back.');
 };
 $('hist').onclick=async e=>{
@@ -1705,10 +1752,12 @@ $('hist').onclick=async e=>{
   const b=e.target.closest('[data-r]');if(!b)return;const r=rounds.find(x=>x.id===b.dataset.r);if(r){flush();round=JSON.parse(JSON.stringify(r));undo=[];if(fillClubScores(round))save();render();say(T.opened(r.course));scrollTo({top:0})}};
 function startRound(course,courseId,quiet){
   if(played().length){round.done=true;flush()}
-  const keep={cap:round.cap,mullMax:round.mullMax,holes:round.holes};
+  const keep={cap:round.cap,mullMax:round.mullMax,holes:round.holes,ll:round.courseId===courseId?round.ll:null};
   round=Object.assign(mkRound(keep.holes,course,courseId),{cap:keep.cap,mullMax:keep.mullMax});
+  if(keep.ll)round.ll=keep.ll; // the course's spot on the map, for distance to the green
   undo=[];render();save();
   if(!quiet)say(T.newRound(course,round.par[0]));
+  setTimeout(()=>{try{askStart()}catch{}},quiet?2600:1800); // after the course is read out
 }
 /* ---------- course scorecards (par for every hole) ---------- */
 // Pars a player fixed by hand are remembered on this device and win over the map.
@@ -1776,13 +1825,14 @@ function applyPars(pars){
   const n=pars.length>9?18:9;
   change(()=>{const r=mkRound(n,round.course,round.courseId);
     Object.assign(r,{id:round.id,started:round.started,cap:round.cap,mullMax:round.mullMax,mull:round.mull});
+    for(const f of['ll','t0','hs','ht','clubs'])if(round[f]!=null)r[f]=round[f]; // keep course spot, pace timer and clubs
     for(let k=0;k<n;k++){r.par[k]=pars[k]||4;if(k<round.holes)r.strokes[k]=round.strokes[k]}
     round=r});
   undo=[]; // a loaded scorecard isn't something to undo
 }
 const parTotal=()=>round.par.reduce((a,b)=>a+b,0);
 async function playCourse(c){
-  const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';heatForCourse(c);startRound(c.name,key,true);scrollTo({top:0});
+  const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';heatForCourse(c);startRound(c.name,key,true);if(Number.isFinite(+c.lat)&&Number.isFinite(+c.lon)){round.ll=[+c.lat,+c.lon];save()}scrollTo({top:0});
   const saved=parsGet(key);
   if(saved?.pars?.length){applyPars(saved.pars);return say(T.ready(c.name,round.holes,parTotal(),round.par[0]))}
   if(!canNet)return say(T.par4(c.name));
@@ -2675,6 +2725,122 @@ function renderHcp(){
   <p class="stnote">This is an estimate. It uses each course’s par instead of its course rating and slope, so it won’t match an official USGA handicap exactly.</p>`;
 }
 
+$('about-btn').onclick=()=>{$('aboutd').showModal();$('about-x').focus();say('Fairway Access started as a golf app for disabled golfers. Now it helps beginners, older golfers, players coming back from injury, kids, and anyone who wants golf to be easier.')};
+$('about-x').onclick=()=>$('aboutd').close();
+/* ---------- start the round: popup + voice on hole 1, then the hole 1 timer starts ---------- */
+function askStart(){
+  if(!pacing||round.t0||round.cur!==0||played().length)return;
+  const d=$('startd');if(!d||d.open||$('fin')?.open)return;
+  const c=round.course;$('start-h').textContent=c?`Ready to play ${c}?`:'Ready to play?';
+  d.showModal();$('start-go').focus();
+  say(`${c?`Ready to start playing ${c}?`:'Ready to start your round?'} Tap Start round, or say start.`);
+}
+function closeStart(){const d=$('startd');if(d?.open)d.close()}
+function startPace(){if(!round.t0){const now=Date.now();round.t0=now;round.hs=now;round.ht=[];save()}closeStart();renderPace();
+  say(`Round started. Timer is on for hole 1, par ${round.par[0]}. Have fun!`)}
+$('start-go').onclick=startPace;
+$('start-no').onclick=()=>{closeStart();say('OK. The timer will start when you score your first hole.')};
+/* ---------- save scorecard as PDF (free) ---------- */
+// Page 1 is the scorecard picture; page 2 lists every hole as text, so screen readers can read it.
+const pdfTxt=s=>String(s).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/·/g,'-').replace(/[^\x20-\x7e]/g,'').replace(/[\\()]/g,m=>'\\'+m);
+function buildPDF(jpg,iw,ih,lines){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(n,body)=>{offs[n]=len;add(`${n} 0 obj\n`);for(const b of[].concat(body))add(b);add('\nendobj\n')};
+  add('%PDF-1.4\n%\xE2\xE3\n');
+  const W=612,H=792,m=36,sc=Math.min((W-2*m)/iw,(H-2*m)/ih),dw=(iw*sc).toFixed(1),dh=(ih*sc).toFixed(1),x=((W-iw*sc)/2).toFixed(1),y=((H-ih*sc)/2).toFixed(1);
+  const c1=`q ${dw} 0 0 ${dh} ${x} ${y} cm /Im1 Do Q`;
+  let c2='BT /F2 20 Tf 50 740 Td 24 TL ('+pdfTxt(lines[0])+") Tj /F1 13 Tf 18 TL";
+  for(const l of lines.slice(1))c2+=` T* (${pdfTxt(l)}) Tj`;c2+=' ET';
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4,[`<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`,jpg,'\nendstream']);
+  obj(5,`<< /Length ${c1.length} >>\nstream\n${c1}\nendstream`);
+  obj(6,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 7 0 R /F2 8 0 R >> >> /Contents 9 0 R >>`);
+  obj(7,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj(8,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  obj(9,`<< /Length ${c2.length} >>\nstream\n${c2}\nendstream`);
+  const xref=len;let t='xref\n0 10\n0000000000 65535 f \n';for(let n=1;n<=9;n++)t+=String(offs[n]).padStart(10,'0')+' 00000 n \n';
+  add(t+`trailer\n<< /Size 10 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function savePDF(m){
+  m.textContent='';
+  if(!played().length){m.textContent='Score at least one hole first, then save your scorecard.';return say(m.textContent)}
+  m.textContent='Making your PDF…';
+  try{
+    const jb=await roundImage('image/jpeg');const jpg=new Uint8Array(await jb.arrayBuffer());
+    const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+    const tp=toPar(),lines=['Fairway Access scorecard',`${round.course||'My round'} - ${day}`,`${total()} strokes, ${tp===0?'even par':tp>0?tp+' over par':(-tp)+' under par'}, ${played().length} of ${round.holes} holes`,''];
+    for(let k=0;k<round.holes;k++){const s=round.strokes[k],p=round.par[k],cl=clubLetters(round,k);
+      lines.push(`Hole ${k+1}, par ${p}: ${s==null?'not played':s+' '+(s===1?'stroke':'strokes')+' ('+nameOf(s,p)+')'}${cl?' - clubs: '+cl:''}`)}
+    lines.push('','Golf for every player - fairway-access.pages.dev');
+    const blob=buildPDF(jpg,1080,1350,lines);
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fairway-access-scorecard-${new Date(round.started||Date.now()).toLocaleDateString('en-CA')}.pdf`;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    m.textContent='Saved your scorecard as a PDF in your downloads.';say(m.textContent);
+  }catch{m.textContent='Couldn’t make the PDF on this device. Try Share my round instead.';say(m.textContent)}
+}
+$('pdf-btn').onclick=()=>savePDF($('share-msg'));
+$('fin-pdf').onclick=()=>savePDF($('fin-msg'));
+
+/* ---------- notes for each hole (Pro) ---------- */
+// Saved on this device for each course and hole, and read out when you get to that hole.
+const NOTE_KEY='fa-notes';
+const noteCourse=()=>round.courseId||round.course||'';
+function notesAll(){try{return JSON.parse(localStorage.getItem(NOTE_KEY)||'{}')}catch{return{}}}
+function noteGet(k){if(proLocked()||!noteCourse())return'';return notesAll()[noteCourse()]?.[k]||''}
+function noteSet(k,t){const m=notesAll(),c=noteCourse();m[c]=m[c]||{};if(t)m[c][k]=t;else delete m[c][k];if(!Object.keys(m[c]).length)delete m[c];try{localStorage.setItem(NOTE_KEY,JSON.stringify(m))}catch{}}
+const noteSay=k=>{const t=noteGet(k);return t?' Your note: '+t:''};
+function renderNote(){const t=noteGet(round.cur);$('note-show').textContent=t?'📝 '+t:'';$('note-show').hidden=!t;
+  $('note-btn').firstChild.textContent=t?'📝 Edit note':'📝 Note for this hole'}
+$('note-btn').onclick=()=>{if(proLocked())return openPro('notes');
+  if(!noteCourse()){return say('Pick a course first, so your notes are saved for that course.')}
+  const f=$('note-form');f.hidden=!f.hidden;if(!f.hidden){$('note-in').value=noteGet(round.cur);$('note-in').focus()}};
+$('note-form').onsubmit=e=>{e.preventDefault();const t=$('note-in').value.trim().slice(0,300);noteSet(round.cur,t);$('note-form').hidden=true;renderNote();
+  say(t?`Saved your note for hole ${round.cur+1}.`:`No note for hole ${round.cur+1}.`)};
+$('note-del').onclick=()=>{noteSet(round.cur,'');$('note-form').hidden=true;renderNote();say(`Deleted your note for hole ${round.cur+1}.`)};
+$('note-x').onclick=()=>{$('note-form').hidden=true};
+renderNote();
+
+/* ---------- distance to the green (Pro) ---------- */
+// Uses the phone's location and the green from the course map (OpenStreetMap). Location stays on the phone.
+var distWatch=null,distPos=null,distSpoken=-1; // var: the scorecard can ask for these before this part of the page loads
+const yd=m=>Math.round(m*1.0936);
+async function greenFor(k){
+  if(!round.ll)return{err:'Pick this course from Find courses first, so the app knows where it is.'};
+  const els=await courseMapData({lat:round.ll[0],lon:round.ll[1]});
+  const holes=els.filter(e=>e.tags?.golf==='hole'&&e.geometry?.length>1),h=holes.find(e=>String(parseInt(e.tags.ref))===String(k+1));
+  if(!h)return{err:`Hole ${k+1} isn’t on the free map for this course yet, so there’s no distance for it.`};
+  const end=h.geometry[h.geometry.length-1],pin=[end.lat,end.lon];
+  let best=null,bd=1e9;
+  for(const e of els){if(e.tags?.golf!=='green')continue;const g=e.geometry||(e.members||[]).flatMap(m=>m.role!=='inner'&&m.geometry||[]);if(!g.length)continue;
+    const c=[g.reduce((a,p)=>a+p.lat,0)/g.length,g.reduce((a,p)=>a+p.lon,0)/g.length],d=cmDist(c,pin);if(d<bd){bd=d;best={c,g:g.map(p=>[p.lat,p.lon])}}}
+  return bd<80?{mid:best.c,ring:best.g}:{mid:pin,ring:null};
+}
+async function distRefresh(speak){
+  if(distWatch==null||!distPos)return;
+  const k=round.cur;let g;try{g=await greenFor(k)}catch{g={err:'Couldn’t load the course map for distances. Check your internet.'}}
+  if(k!==round.cur)return;
+  const box=$('dist');box.hidden=false;
+  if(g.err){box.textContent=g.err;if(speak)say(g.err);return}
+  const me=[distPos.coords.latitude,distPos.coords.longitude],acc=distPos.coords.accuracy||0;
+  const mid=yd(cmDist(me,g.mid));let front=null,back=null;
+  if(g.ring){const ds=g.ring.map(p=>cmDist(me,p));front=yd(Math.min(...ds));back=yd(Math.max(...ds))}
+  box.innerHTML='';const b=document.createElement('span');b.textContent=`Hole ${k+1}: ${mid} yards to the middle of the green`;box.append(b);
+  const sm=document.createElement('small');sm.textContent=[front!=null?`Front ${front} · Back ${back}`:'',acc>25?`GPS is rough right now (about ${yd(acc)} yards off)`:'',mid>800?'You seem far from this hole. Distances work best on the course.':''].filter(Boolean).join(' · ');
+  if(sm.textContent)box.append(sm);
+  if(speak){distSpoken=k;say(`${mid} yards to the middle of the green${front!=null?`. Front ${front}, back ${back}`:''}.`)}
+}
+function distStop(){if(distWatch!=null)navigator.geolocation.clearWatch(distWatch);distWatch=null;distPos=null;distSpoken=-1;$('dist').hidden=true;$('dist-btn').firstChild.textContent='📍 Distance to the green'}
+$('dist-btn').onclick=()=>{if(proLocked())return openPro('dist');
+  if(distWatch!=null){distStop();return say('Distance off.')}
+  if(!navigator.geolocation){return say('This device can’t share its location, so distance isn’t available.')}
+  $('dist').hidden=false;$('dist').textContent='Finding where you are… If your phone asks, allow location.';$('dist-btn').firstChild.textContent='📍 Stop distance';
+  distWatch=navigator.geolocation.watchPosition(p=>{const first=!distPos;distPos=p;distRefresh(first)},
+    e=>{const t=e.code===1?'Location is turned off for this site. Allow it in your browser settings to see distances.':'Couldn’t find your location. Try again outside with a clear view of the sky.';distStop();$('dist').hidden=false;$('dist').textContent=t;say(t)},
+    {enableHighAccuracy:true,maximumAge:5000,timeout:20000})};
 /* ---------- backup: saving a backup is Pro; loading one stays free so nobody loses their rounds ---------- */
 var BK_SKIP=/^(fa_dont_count_me|fa-search-cache)$/;
 $('bk-save').addEventListener('click',()=>{
@@ -2744,7 +2910,7 @@ function proUI(){
   $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
   // a lock after the name of each locked button
-  for(const id of ['favs-btn','stats-sum','bk-save'])$(id)?.setAttribute('data-locked',proLocked());
+  for(const id of ['favs-btn','stats-sum','bk-save','note-btn','dist-btn'])$(id)?.setAttribute('data-locked',proLocked());
   renderHist();renderStats();renderHcp();if(!$('drills-panel').hidden)renderDrills();
   if(typeof near!=='undefined'&&near.length)renderNear();
   pickLabel();
@@ -2761,6 +2927,8 @@ function openPro(why){
     minigolf:`🔒 Mini golf holes ${FREE_MG_HOLES+1} to 6 are Pro.`,
     drills:'🔒 This is a Pro drill. 22 putting and chipping drills stay free.',
     favs:'🔒 Favorite courses is a Pro feature.',
+    notes:'🔒 Notes for each hole are a Pro feature.',
+    dist:'🔒 Distance to the green is a Pro feature.',
     backup:'🔒 Saving a backup of your rounds is a Pro feature. Loading a backup you already have stays free.',
     share:'🔒 Sharing your round is a Pro feature.',
     holeclubs:'🔒 Your average putts and chips per hole are a Pro feature. Saving the clubs you hit stays free.'}[why]||'';
