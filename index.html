@@ -987,6 +987,7 @@ en:{
   near:(n,mi,c,d)=>`Found ${n} golf ${pl(n,'course','courses')} within ${mi} miles. Closest is ${c}, ${d} miles away.`,
   noneNear:mi=>`No golf courses found within ${mi} miles. Try a bigger distance.`,
   busy:()=>'The course map is busy right now. Wait a minute, then try again.',
+  pinBusy:c=>`Found ${c}. The other courses nearby didn’t load because the map servers are busy. Try again in a minute.`,
   found:(n,q)=>`Found ${n} golf ${pl(n,'course','courses')} for “${q}”. Tap Play here to load its scorecard!`,
   pinned:(c,n,mi)=>n?`Found ${c}, plus ${n} more golf ${pl(n,'course','courses')} within ${mi} miles of it.`:`Found ${c}. No other golf courses within ${mi} miles of it.`,
   pinFirst:(c,mi)=>`Found ${c}. Looking for other courses within ${mi} miles…`,
@@ -1029,6 +1030,7 @@ es:{
   near:(n,mi,c,d)=>`Encontré ${n} ${pl(n,'campo','campos')} de golf a menos de ${mi} millas. El más cercano es ${c}, a ${d} millas.`,
   noneNear:mi=>`No encontré campos de golf a menos de ${mi} millas. Prueba una distancia mayor.`,
   busy:()=>'El mapa de campos está ocupado. Espera un minuto y vuelve a intentarlo.',
+  pinBusy:c=>`Encontré ${c}. Los otros campos cercanos no cargaron porque los servidores del mapa están ocupados. Inténtalo en un minuto.`,
   found:(n,q)=>`Encontré ${n} ${pl(n,'campo','campos')} de golf para “${q}”. ¡Toca Play here para cargar su tarjeta!`,
   pinned:(c,n,mi)=>n?`Encontré ${c}, y ${n} ${pl(n,'campo','campos')} más a menos de ${mi} millas.`:`Encontré ${c}. No hay otros campos a menos de ${mi} millas.`,
   pinFirst:(c,mi)=>`Encontré ${c}. Buscando otros campos a menos de ${mi} millas…`,
@@ -1071,6 +1073,7 @@ fr:{
   near:(n,mi,c,d)=>`J’ai trouvé ${n} ${pl(n,'parcours','parcours')} de golf à moins de ${mi} miles. Le plus proche est ${c}, à ${d} miles.`,
   noneNear:mi=>`Aucun parcours de golf à moins de ${mi} miles. Essaie une plus grande distance.`,
   busy:()=>'La carte des parcours est occupée. Attends une minute, puis réessaie.',
+  pinBusy:c=>`J’ai trouvé ${c}. Les autres parcours proches n’ont pas chargé, car les serveurs de la carte sont occupés. Réessaie dans une minute.`,
   found:(n,q)=>`J’ai trouvé ${n} parcours de golf pour « ${q} ». Touche Play here pour charger sa carte !`,
   pinned:(c,n,mi)=>n?`J’ai trouvé ${c}, et ${n} autres parcours à moins de ${mi} miles.`:`J’ai trouvé ${c}. Aucun autre parcours à moins de ${mi} miles.`,
   pinFirst:(c,mi)=>`J’ai trouvé ${c}. Je cherche d’autres parcours à moins de ${mi} miles…`,
@@ -1916,13 +1919,13 @@ function cmPut(k,v){cmMem.set(k,v);try{const m=JSON.parse(localStorage.getItem(C
   const keep=Object.entries(m).sort((a,b)=>b[1].t-a[1].t).slice(0,8);localStorage.setItem(CM_KEY,JSON.stringify(Object.fromEntries(keep)))}
   catch{try{localStorage.setItem(CM_KEY,JSON.stringify({[k]:{t:Date.now(),v}}))}catch{}}}
 const cmBusy=new Map();
-function courseMapData(c){const k=cmKey(c),hit=cmGet(k);if(hit)return Promise.resolve(hit);
+function courseMapData(c,sig){const k=cmKey(c),hit=cmGet(k);if(hit)return Promise.resolve(hit);
   if(cmBusy.has(k))return cmBusy.get(k); // already loading (for example, started early after a search)
   const job=(async()=>{const la=+c.lat,lo=+c.lon;
     // A simple box about 1.5 km around the course: the lightest kind of request for the map servers.
     const dla=.014,dlo=.014/Math.max(.2,Math.cos(la*Math.PI/180)),bb=[la-dla,lo-dlo,la+dla,lo+dlo].map(x=>x.toFixed(5)).join(',');
     const q=`[out:json][timeout:25][bbox:${bb}];(way["leisure"="golf_course"];rel["leisure"="golf_course"];nwr["golf"];way["natural"="water"];way["highway"]["golf_cart"];);out geom qt;`;
-    let j;try{j=await overpassLive(q,25000)}catch{await new Promise(r=>setTimeout(r,3000));j=await overpassLive(q,25000)} // busy? wait a moment and try once more
+    let j;try{j=await overpassLive(q,25000,sig)}catch(e){if(sig?.aborted)throw e;await new Promise(r=>setTimeout(r,3000));j=await overpassLive(q,25000,sig)} // busy? wait a moment and try once more
     let els=j.elements||[];
     const outlines=els.filter(e=>e.tags?.leisure==='golf_course');
     if(outlines.length){ // keep only the course outline closest to this course, so the map fits it
@@ -1931,7 +1934,7 @@ function courseMapData(c){const k=cmKey(c),hit=cmGet(k);if(hit)return Promise.re
     const v=cmSlim(els);if(v.length)cmPut(k,v);return v})();
   cmBusy.set(k,job);job.finally(()=>cmBusy.delete(k)).catch(()=>{});return job}
 // Start loading the map of the course someone searched for, so it's ready when they tap Course map.
-function cmPrefetch(c){if(!canNet||!c||!Number.isFinite(+c.lat)||!Number.isFinite(+c.lon))return;setTimeout(()=>courseMapData(c).catch(()=>{}),1500)}
+function cmPrefetch(c,sig){if(!canNet||!c||!Number.isFinite(+c.lat)||!Number.isFinite(+c.lon))return;setTimeout(()=>{if(!sig?.aborted)courseMapData(c,sig).catch(()=>{})},3000)}
 async function openCourseMap(c){
   const d=$('cmapd');$('cmap-h').textContent=c.name||'Course map';$('cmap-holes').innerHTML='';$('cmap-svg').innerHTML='<title id="cmap-alt">Course map</title>';
   $('cmap-sat').href=`https://www.google.com/maps/@?api=1&map_action=map&center=${c.lat.toFixed(5)},${c.lon.toFixed(5)}&zoom=16&basemap=satellite`;
@@ -2114,12 +2117,15 @@ function scPut(k,v){try{const m=JSON.parse(localStorage.getItem(SC_KEY)||'{}'),n
   const keep=Object.entries(m).filter(([,e])=>now-e.t<SC_TTL).sort((a,b)=>b[1].t-a[1].t).slice(0,SC_MAX);
   localStorage.setItem(SC_KEY,JSON.stringify(Object.fromEntries(keep)))}catch{}}
 // Wrap a search so a repeat of the same search comes from this device instead of the internet.
-const remembered=(name,fn,ok,slim=v=>v)=>async(...a)=>{const k=name+':'+JSON.stringify(a);const hit=scGet(k);if(hit)return hit;
+const remembered=(name,fn,ok,slim=v=>v)=>async(...a)=>{const k=name+':'+JSON.stringify(a.filter(x=>!(x instanceof AbortSignal)));const hit=scGet(k);if(hit)return hit;
   const v=await fn(...a);if(ok(v))scPut(k,slim(v));return v};
-async function overpassLive(q,ms=10000){
+// A new search cancels the old one, so the map servers (which allow only a couple of searches at once) aren't kept busy.
+let searchAC=new AbortController();
+async function overpassLive(q,ms=10000,sig){
   // Ask every server at once and use the first one that returns courses (faster than one by one).
   // A busy server can answer "OK" with zero results, so empty answers only count if all are empty.
   const acs=OVERPASS.map(()=>new AbortController());let empties=0;
+  if(sig){if(sig.aborted)throw new Error('cancelled');sig.addEventListener('abort',()=>acs.forEach(a=>a.abort()),{once:true})}
   const tries=OVERPASS.map((u,k)=>{
     const t=setTimeout(()=>acs[k].abort(),ms);
     return fetch(u+'?data='+encodeURIComponent(q),{signal:acs[k].signal}).then(r=>r.ok?r.json():Promise.reject(r.status+' from '+u))
@@ -2149,7 +2155,8 @@ const overpass=remembered('o',overpassLive,v=>v&&Array.isArray(v.elements)&&v.el
   v=>({elements:v.elements.map(e=>{const t=e.tags||{},k={};for(const f of['name','addr:city','holes','phone','contact:phone'])if(t[f])k[f]=t[f];
     return{type:e.type,id:e.id,lat:e.lat,lon:e.lon,center:e.center,tags:k}})}));
 const overpassFull=remembered('h',overpassLive,v=>v&&Array.isArray(v.elements)&&v.elements.length>0); // hole and par data: keep every tag
-const placeLookup=remembered('n',x=>fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&q='+encodeURIComponent(x)).then(r=>r.ok?r.json():[]).catch(()=>[]),v=>Array.isArray(v)&&v.length>0);
+const nomi=x=>fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&q='+encodeURIComponent(x));
+const placeLookup=remembered('n',x=>nomi(x).then(r=>r.ok?r.json():r.status===429||r.status>=500?new Promise(res=>setTimeout(res,1200)).then(()=>nomi(x)).then(r2=>r2.ok?r2.json():[]):[]).catch(()=>[]),v=>Array.isArray(v)&&v.length>0);
 const sameCourse=n=>n.toLowerCase().replace(/\b(the|golf|course|club|country|links|and|gc|cc|resort)\b/g,'').replace(/[^a-z0-9]/g,'');
 // pin = a course the player typed: it goes first, and the search covers the miles around it.
 let center=null;
@@ -2180,17 +2187,20 @@ async function findNear(lat,lon,label,pin){
     const c=near[0];nearMsg(T.near(near.length,mi,c.name,c.mi<10?c.mi.toFixed(1):Math.round(c.mi)),speak);
   };
   const gP=googleCourses({lat,lon,miles:mi}).then(x=>{g=x;if(job===nearBusy&&g&&g.length)show(false)});
-  const jP=overpass(`[out:json][timeout:25];nwr["leisure"="golf_course"](around:${Math.round(mi*1609.34)},${lat},${lon});out center tags;`).then(x=>{j=x}).catch(()=>{j=null});
+  const sig=searchAC.signal,nq=`[out:json][timeout:25];nwr["leisure"="golf_course"](around:${Math.round(mi*1609.34)},${lat},${lon});out center tags;`;
+  const jP=overpass(nq,12000,sig).catch(async()=>{if(sig.aborted)throw 0;await new Promise(r=>setTimeout(r,2500)); // busy? wait and try once more
+      if(sig.aborted||job!==nearBusy)throw 0;return overpass(nq,15000,sig)}).then(x=>{j=x}).catch(()=>{j=null});
   await Promise.all([gP,jP]);
   if(job!==nearBusy)return;
-  if(!g&&!j&&(pin||!shown)){console.warn('Course search failed');return nearMsg(T.busy(),true)}
+  if(!g&&!j&&(pin||!shown)){console.warn('Course search failed');return nearMsg(pin?T.pinBusy(pin.name):T.busy(),true)}
   show(true);
-  if(pin)cmPrefetch(pin);
+  if(pin)cmPrefetch(pin,sig);
 }
-$('rad').onchange=()=>{if(center)findNear(center.lat,center.lon,center.label,center.pin)};
+$('rad').onchange=()=>{searchAC.abort();searchAC=new AbortController();if(center)findNear(center.lat,center.lon,center.label,center.pin)};
 $('townf').onsubmit=async e=>{
   e.preventDefault();const q=$('town').value.trim();if(!q)return;
   if(!canNet)return offline();
+  searchAC.abort();searchAC=new AbortController(); // stop the last search's requests
   nearMsg(`Searching for “${q}”…`);const job=++nearBusy;
   const look=x=>placeLookup(x.toLowerCase());
   try{
