@@ -211,11 +211,13 @@ html.big .side{zoom:.85}
 .cmap{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border:2px solid var(--green);border-radius:12px;font-weight:700;color:inherit;text-decoration:none}
 .hx{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hx button{min-height:52px;font-size:16px}
 @media(max-width:420px){.hx{grid-template-columns:1fr}}
-.dist{margin:0;background:var(--bg);border:3px solid var(--green);border-radius:14px;padding:10px 12px;font-size:20px;font-weight:800;text-align:center}
-.dist small{display:block;font-size:15px;font-weight:700;opacity:.85}
+.gdist{margin:0;background:var(--bg);border:3px solid var(--green);border-radius:14px;padding:10px 12px;font-size:20px;font-weight:800;text-align:center}
+.gdist small{display:block;font-size:15px;font-weight:700;opacity:.85}
 .note-show{margin:0;background:#fff3bf;color:#3d3000;border-radius:12px;padding:10px 12px;font-size:18px;font-weight:700}
 #note-form{display:grid;gap:8px}#note-form textarea{font:inherit;font-size:17px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:inherit}
 .finpdf{width:100%;min-height:52px;margin-top:10px;font-size:18px}
+.tm{border:2px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:10px}.tm legend{font-weight:800;padding:0 6px}.tm-now{margin:0;font-weight:700}
+.tm .row{display:flex;gap:8px;flex-wrap:wrap}.tm .row button{flex:1;min-height:48px}.tm input{max-width:140px}
 .pace{margin:0;text-align:center;font-size:18px;font-weight:700}
 /* Left-handed layout: mic panel, + button and Next hole move to the left side */
 @media(min-width:761px){.lefty .board>.voice{order:-1}}
@@ -298,7 +300,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .cm-h3{margin:8px 0 6px;font-size:19px}
 .cm-holes{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .cm-holes button{min-height:56px;display:grid;gap:2px;line-height:1.15;font-size:14px;font-weight:400;padding:6px}.cm-holes button b{font-size:17px}
-.cm-holes button[aria-pressed=true]{border-color:var(--flag);border-width:3px}
+.cm-holes button[aria-pressed=true]{border-color:#e0b400;border-width:3px}
 .cm-foot{font-size:14px;margin:12px 0 0}
 #fin h2{margin:0 0 4px;font-size:28px}
 #fin-course{margin:0 0 8px;font-size:18px;font-weight:700}
@@ -431,7 +433,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <div class="nav2"><button id="prev">◀ Previous hole</button><button id="next" class="pri">Next hole ▶</button></div>
       <p id="pace" class="pace" hidden></p>
       <div class="hx"><button id="dist-btn" type="button">📍 Distance to the green</button><button id="note-btn" type="button">📝 Note for this hole</button></div>
-      <p id="dist" class="dist" role="status" hidden></p>
+      <p id="dist" class="gdist" role="status" hidden></p>
       <p id="note-show" class="note-show" hidden></p>
       <form id="note-form" hidden><label for="note-in">Your note for this hole (only you see it)</label>
         <textarea id="note-in" maxlength="300" rows="2" placeholder="Like: aim left of the bunker, use the cart path on the right"></textarea>
@@ -517,6 +519,11 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <label class="chk"><input type="checkbox" id="s-turn" checked> Say the next hole and par when I move on</label>
       <label class="chk"><input type="checkbox" id="s-lefty"> Left-handed layout (main buttons on the left)</label>
       <label class="chk"><input type="checkbox" id="s-pace" checked> Show pace of play timer</label>
+      <fieldset class="tm"><legend>Round timer</legend>
+        <p id="tm-now" class="tm-now" role="status">Not started yet.</p>
+        <div class="row"><button type="button" id="tm-pause">⏸ Pause timer</button><button type="button" id="tm-reset">↺ Restart timer</button></div>
+        <label>Change the round time (minutes so far)<span class="row"><input id="tm-min" type="number" inputmode="numeric" min="0" max="720" step="1" placeholder="Like 45"><button type="button" id="tm-set">Set time</button></span></label>
+      </fieldset>
     </div>
   </details>
 
@@ -1145,17 +1152,19 @@ function change(fn){
 function paceTrack(was){
   const now=Date.now();
   if(!round.t0){if(round.strokes.some(v=>v!=null)){round.t0=now;round.hs=now;closeStart()}return}
-  if(round.cur!==was&&round.hs){if(!Array.isArray(round.ht))round.ht=[];
-    round.ht[was]=(round.ht[was]||0)+Math.min(90,(now-round.hs)/60000);round.hs=now}
+  if(round.cur!==was&&round.hs){if(!Array.isArray(round.ht))round.ht=[];const end=round.paused||now;
+    round.ht[was]=(round.ht[was]||0)+Math.min(90,Math.max(0,end-round.hs)/60000);round.hs=end}
 }
 const paceMins=m=>{m=Math.round(m);return m<60?`${m} min`:`${Math.floor(m/60)} hr ${m%60} min`};
 function paceText(){
-  if(!round.t0)return'';const now=Date.now(),tot=(now-round.t0)/60000;
+  if(!round.t0)return'';const now=round.paused||Date.now(),tot=(now-round.t0)/60000;
   if(tot>12*60)return''; // left the round open overnight: don't show a silly time
   const here=(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0);
-  return`Round time ${paceMins(tot)} · This hole ${paceMins(Math.min(here,90))}`;
+  return`Round time ${paceMins(tot)} · This hole ${paceMins(Math.min(here,90))}${round.paused?' · paused':''}`;
 }
-function renderPace(){const t=pacing?paceText():'';$('pace').textContent=t;$('pace').hidden=!t}
+function renderPace(){const t=pacing?paceText():'';$('pace').textContent=t;$('pace').hidden=!t;
+  const tn=$('tm-now');if(tn){tn.textContent=round.t0?(paceText()||'Round time is over 12 hours. Restart or set the timer.'):'Not started yet. It starts when you tap Start round or score hole 1.';
+    $('tm-pause').textContent=round.paused?'▶ Resume timer':'⏸ Pause timer';$('tm-pause').disabled=!round.t0}}
 setInterval(renderPace,30000);
 
 /* ---------- applying a score ---------- */
@@ -1950,12 +1959,12 @@ function drawCourseMap(c,els){
   const poly=r=>r.map(P).map(x=>x.join(',')).join(' ');
   let o='';
   for(const kind of CM_ORDER)for(const sh of shapes)if(sh.kind===kind)o+=`<polygon points="${poly(sh.pts)}" fill="${CM_COL[kind]}" ${kind==='course'?'':'stroke="#0003" stroke-width="1.5"'}/>`;
-  for(const r of paths)o+=`<polyline points="${poly(r)}" fill="none" stroke="#d9cfb6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+  for(const r of paths)o+=`<polyline points="${poly(r)}" fill="none" stroke="#d9cfb6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
   cmapHoles=holes.map(x=>{let m=0;for(let i=1;i<x.pts.length;i++)m+=cmDist(x.pts[i-1],x.pts[i]);return{...x,yd:Math.round(m*1.0936)}})
     .sort((a,b)=>(parseInt(a.ref)||99)-(parseInt(b.ref)||99));
-  for(const x of cmapHoles){o+=`<polyline points="${poly(x.pts)}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" opacity=".85"/>`;
-    const[gx,gy]=P(x.pts[x.pts.length-1]);o+=`<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy-34}" stroke="#fff" stroke-width="3"/><path d="M${+gx+1} ${gy-34} l20 7 -20 7z" fill="#ff6157"/>`;
-    if(x.ref){const[tx,ty]=P(x.pts[0]);o+=`<circle cx="${tx}" cy="${ty}" r="17" fill="#0f4428" stroke="#fff" stroke-width="3"/><text x="${tx}" y="${+ty+6}" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">${esc(x.ref)}</text>`}}
+  for(const x of cmapHoles){o+=`<polyline points="${poly(x.pts)}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="16 12" opacity=".85"/>`;
+    const[gx,gy]=P(x.pts[x.pts.length-1]);o+=`<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy-56}" stroke="#fff" stroke-width="5"/><path d="M${+gx+2} ${gy-56} l32 11 -32 11z" fill="#ff6157"/>`;
+    if(x.ref){const[tx,ty]=P(x.pts[0]);o+=`<circle cx="${tx}" cy="${ty}" r="30" fill="#0f4428" stroke="#fff" stroke-width="5"/><text x="${tx}" y="${+ty+11}" text-anchor="middle" font-size="32" font-weight="800" fill="#fff">${esc(x.ref)}</text>`}}
   const svg=$('cmap-svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);cmapBox=`0 0 ${W} ${H}`;
   const nh=cmapHoles.length,alt=`2D map of ${c.name}${nh?`, ${nh} ${nh===1?'hole':'holes'} drawn`:''}. The list below has each hole’s par and length.`;
   svg.innerHTML=`<title id="cmap-alt">${esc(alt)}</title>`+o;$('cmap-key').hidden=false;
@@ -2740,6 +2749,16 @@ function startPace(){if(!round.t0){const now=Date.now();round.t0=now;round.hs=no
   say(`Round started. Timer is on for hole 1, par ${round.par[0]}. Have fun!`)}
 $('start-go').onclick=startPace;
 $('start-no').onclick=()=>{closeStart();say('OK. The timer will start when you score your first hole.')};
+/* ---------- round timer controls (Adaptive rules & settings) ---------- */
+function tmSave(msg){save();renderPace();if(msg)say(msg)}
+$('tm-pause').onclick=()=>{if(!round.t0)return;const now=Date.now();
+  if(round.paused){const gap=now-round.paused;round.t0+=gap;if(round.hs)round.hs+=gap;delete round.paused;tmSave('Timer back on.')}
+  else{round.paused=now;tmSave('Timer paused. Tap Resume when you’re ready.')}};
+$('tm-reset').onclick=()=>{const now=Date.now();round.t0=now;round.hs=now;round.ht=[];delete round.paused;closeStart();tmSave(`Timer restarted on hole ${round.cur+1}.`)};
+$('tm-set').onclick=()=>{const m=Math.round(+$('tm-min').value);if(!(m>=0&&m<=720)){$('tm-min').focus();return say('Type how many minutes you’ve played, from 0 to 720.')}
+  const now=round.paused||Date.now(),hereMs=round.hs?Math.max(0,now-round.hs):0;round.t0=now-m*60000;
+  if(!round.hs||hereMs>m*60000)round.hs=now-Math.min(hereMs,m*60000);closeStart();$('tm-min').value='';
+  tmSave(`Round time set to ${paceMins(m)}.`)};
 /* ---------- save scorecard as PDF (free) ---------- */
 // Page 1 is the scorecard picture; page 2 lists every hole as text, so screen readers can read it.
 const pdfTxt=s=>String(s).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/·/g,'-').replace(/[^\x20-\x7e]/g,'').replace(/[\\()]/g,m=>'\\'+m);
