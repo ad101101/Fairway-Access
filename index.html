@@ -1103,6 +1103,8 @@ function parse(raw){
   if(term==null&&strokes==null)return hole!=null?{cmd:'goto',hole}:{cmd:'?'};
   return{cmd:'score',hole,term,strokes};
 }
+// "finish round", "end my round", "I'm done", "terminar ronda", "terminer la partie"
+const FINISH_RE=/\b(finish|end|done with|close)( (the|my|this))? (round|game)\b|^(i m |i am |im |we re )?(done|finished)( playing)?[.!]?$|\b(terminar|acabar) (la )?ronda\b|\bterminer (la )?partie\b/;
 function run(text){
   const en=toEnglish(text);
   if(/^chip(ping)?( drills?)?\b/.test(en))return openDrills('chip');
@@ -1112,7 +1114,7 @@ function run(text){
    if(m){const y=+(m[1]||m[2]);if(y>0&&y<=400)return clubFor(y)}}
   {const pc=parCmd(en);if(pc)return setPar(pc.hole,pc.par)}
   {const c=clubsOf(en);if(c)return logShot(c)}
-  if(/\b(finish|end|done with)( (the|my|this))? round\b|\b(terminar|acabar) (la )?ronda\b|\bterminer (la )?partie\b/.test(en))return finishRound();
+  if(FINISH_RE.test(en))return finishRound();
   const r=parse(en);
   if(r.cmd==='undo')return doUndo();
   if(r.cmd==='next')return move(1);
@@ -2397,6 +2399,7 @@ use('dictation').then(d=>{
   const idleStop=ms=>{clearTimeout(idle);idle=setTimeout(()=>{if(!done)d.stop().catch(()=>{})},ms)}; // give up after a quiet spell
   // Stop listening on its own once we hear something we understand and the player pauses.
   const understood=t=>{const en=toEnglish(t);
+    if(FINISH_RE.test(en))return true; // "finish round": open the scorecard right away
     if(/^(chip|putting|drills?|rules?)\b/.test(en)||/\bclub (for|from|at) \d|\b\d{1,3} ?(yards?|yds?)\b/.test(en)||parCmd(en)||clubsOf(en))return true;
     const r=parse(en);if(r.cmd==='?')return false;
     // "bogey on…" or "6 on hole…": wait for the hole number
