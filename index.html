@@ -153,6 +153,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 html.pro .prolockb{display:none}
 .drlock{display:grid;justify-items:start;text-align:left;gap:2px;margin:0 0 8px}.drlock small{font-weight:400}
 [data-locked=true]::after{content:" 🔒"}
+html.favlock .favb::after{content:" 🔒"}
 html.nopicks [data-play]::after,html.nopicks [data-nplay]::after,html.nopicks [data-fplay]::after,html.nopicks [data-aplay]::after{content:" 🔒"}
 html:not(.pro) #pickf>:not(.prolockb){display:none}
 html:not(.pro) #pickf{background:none;border:0;padding:0}
@@ -206,6 +207,12 @@ html.big .side{zoom:.85}
 .strokes output{text-align:center;font-size:clamp(64px,14vw,96px);font-weight:700;line-height:1}
 .vs{text-align:center;font-size:22px;font-weight:700;min-height:1.4em}
 .nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmap{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border:2px solid var(--green);border-radius:12px;font-weight:700;color:inherit;text-decoration:none}
+.pace{margin:0;text-align:center;font-size:18px;font-weight:700}
+/* Left-handed layout: mic panel, + button and Next hole move to the left side */
+@media(min-width:761px){.lefty .board>.voice{order:-1}}
+.lefty .strokes,.lefty .nav2,.lefty .par{direction:rtl}
+.lefty .strokes>*,.lefty .nav2>*,.lefty .par>*{direction:ltr}
 .voice{border:2px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:12px;align-content:start}
 #mic{min-height:96px;font-size:22px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:12px}
 #mic.on{background:var(--flag);border-color:var(--flag);color:#fff}
@@ -399,6 +406,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       </div>
       <div class="vs" id="vs"></div>
       <div class="nav2"><button id="prev">◀ Previous hole</button><button id="next" class="pri">Next hole ▶</button></div>
+      <p id="pace" class="pace" hidden></p>
     </div>
 
     <div class="voice">
@@ -475,6 +483,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <label>Max strokes per hole<select id="s-cap"><option value="off">No limit</option><option value="p2">Par + 2</option><option value="p3">Par + 3</option><option value="dbl">Double par</option></select></label>
       <label>Mulligans allowed<input id="s-mull" type="number" inputmode="numeric" min="0" max="18" step="1"></label>
       <label class="chk"><input type="checkbox" id="s-read" checked> Read scores out loud</label>
+      <label class="chk"><input type="checkbox" id="s-turn" checked> Say the next hole and par when I move on</label>
+      <label class="chk"><input type="checkbox" id="s-lefty"> Left-handed layout (main buttons on the left)</label>
+      <label class="chk"><input type="checkbox" id="s-pace" checked> Show pace of play timer</label>
     </div>
   </details>
 
@@ -761,12 +772,11 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <ul class="pro-list">
         <li><b>My stats</b> across all your rounds, and <b>Stats for this round</b> when you finish: best round, average putts and chips per hole, par 3/4/5 averages and favorite clubs</li>
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
-        <li><b>Unlimited course picks</b> (free gets 2 a day)</li>
         <li>The <b>Which club?</b> picker</li>
         <li><b>Favorite courses</b></li>
-        <li><b>17 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Race to 21, Up and down, Par 2 game and Chip HORSE (the other 13 drills are free)</li>
+        <li><b>18 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Race to 21, Putting golf, Up and down, Par 2 game and Chip HORSE (the other 22 drills are free)</li>
       </ul>
-      <p class="pro-free">Voice scoring, My handicap, One big button, Bigger size, backups, finding courses, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
+      <p class="pro-free">Voice scoring, My handicap, One big button, Bigger size, backups, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 1 year. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy, data and refund policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
@@ -858,15 +868,15 @@ const PRO={ready:!!PRO_BUY_URL,key:'',on:false};
 const FREE_ROUNDS=5,FREE_MG_HOLES=6; // all 6 mini golf holes are free
 try{PRO.key=localStorage.getItem(PRO_KEY)||'';PRO.on=PRO.ready&&!!PRO.key&&Number(localStorage.getItem(PRO_OK)||0)>Date.now()}catch{}
 const proLocked=()=>PRO.ready&&!PRO.on;
-// Free: 2 course picks (Play here) a day, counted on this device; Pro is unlimited.
+// Play here is free and unlimited for everyone. Favorites stay Pro (they show a lock for free users).
 const FREE_PICKS=2,PICKS_KEY='fa-picks',today=()=>new Date().toLocaleDateString('en-CA');
 function picksLeft(){try{const v=JSON.parse(localStorage.getItem(PICKS_KEY)||'{}');return v.d===today()?Math.max(0,FREE_PICKS-(+v.n||0)):FREE_PICKS}catch{return FREE_PICKS}}
 function usePick(){try{localStorage.setItem(PICKS_KEY,JSON.stringify({d:today(),n:FREE_PICKS-picksLeft()+1}))}catch{}pickLabel()}
 function pickLabel(){const b=document.getElementById('pick');if(!b)return;const n=picksLeft();
-  // after the free picks are used, every Play here shows a lock (tapping it opens the Pro window)
-  document.documentElement.classList.toggle('nopicks',proLocked()&&n<=0);
-  b.textContent=proLocked()?'Pick a course 🔒':'Pick a course';
-  b.setAttribute('aria-label',proLocked()?`Pick a course, ${n} free ${n===1?'pick':'picks'} left today`:'Pick a course')}
+  b.textContent='Pick a course';b.removeAttribute('aria-label');
+  document.documentElement.classList.toggle('nopicks',false);
+  // free users see a lock on every Favorite button (tapping it opens the Pro window)
+  document.documentElement.classList.toggle('favlock',proLocked())}
 const FREE_MILES=25; // free course search shows courses up to this far; farther ones are Pro
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* ---------- languages: what the app says out loud ---------- */
@@ -889,6 +899,7 @@ en:{
   noUndo:()=>'Nothing to undo.', undone:()=>'Undone! No problem.',
   lastHole:()=>'That’s the last hole.', firstHole:()=>'That’s the first hole.',
   forgot:l=>l?`Before you leave the green, grab your ${l}.`:'Before you leave the green, check that you have all your clubs.',
+  turn:(h,p)=>`Your turn: hole ${h}, par ${p}.`,
   onTo:(h,p)=>`On to hole ${h}! Par ${p}.`, final:(h,p)=>`Last hole! Hole ${h}, par ${p}. Finish strong!`,
   noMull:()=>'No mulligans left this round.', mullUsed:l=>`Mulligan! Fresh start! ${l} left.`,
   mullSet:(max,n,l)=>`${max?'The most is 18. ':''}${n} ${pl(n,'mulligan','mulligans')} this round. ${l} left.`,
@@ -930,6 +941,7 @@ es:{
   noUndo:()=>'No hay nada que deshacer.', undone:()=>'¡Deshecho! No pasa nada.',
   lastHole:()=>'Ese es el último hoyo.', firstHole:()=>'Ese es el primer hoyo.',
   forgot:l=>l?`Antes de salir del green, recoge tu ${l}.`:'Antes de salir del green, revisa que tienes todos tus palos.',
+  turn:(h,p)=>`Te toca: hoyo ${h}, par ${p}.`,
   onTo:(h,p)=>`¡Vamos al hoyo ${h}! Par ${p}.`, final:(h,p)=>`¡Último hoyo! Hoyo ${h}, par ${p}. ¡Termina fuerte!`,
   noMull:()=>'No te quedan mulligans en esta ronda.', mullUsed:l=>`¡Mulligan! ¡Empieza de nuevo! Te ${pl(l,'queda','quedan')} ${l}.`,
   mullSet:(max,n,l)=>`${max?'El máximo es 18. ':''}${n} ${pl(n,'mulligan','mulligans')} en esta ronda. Te ${pl(l,'queda','quedan')} ${l}.`,
@@ -971,6 +983,7 @@ fr:{
   noUndo:()=>'Rien à annuler.', undone:()=>'Annulé ! Pas de problème.',
   lastHole:()=>'C’est le dernier trou.', firstHole:()=>'C’est le premier trou.',
   forgot:l=>l?`Avant de quitter le green, reprends ton ${l}.`:'Avant de quitter le green, vérifie que tu as tous tes clubs.',
+  turn:(h,p)=>`À toi : trou ${h}, par ${p}.`,
   onTo:(h,p)=>`En route pour le trou ${h} ! Par ${p}.`, final:(h,p)=>`Dernier trou ! Trou ${h}, par ${p}. Finis en beauté !`,
   noMull:()=>'Plus de mulligans pour cette partie.', mullUsed:l=>`Mulligan ! On recommence ! Il en reste ${l}.`,
   mullSet:(max,n,l)=>`${max?'Le maximum est 18. ':''}${n} ${pl(n,'mulligan','mulligans')} pour cette partie. Il en reste ${l}.`,
@@ -1059,16 +1072,37 @@ function status(t){$('status').textContent=t}
 
 function change(fn){
   undo.push(JSON.stringify(round));if(undo.length>60)undo.shift();
-  fn();render();save();
+  const was=round.cur;fn();paceTrack(was);render();save();
 }
+/* ---------- pace of play: time for the round and for each hole ---------- */
+// The clock starts with the first score, so opening the app early doesn't count.
+// round.ht[k] = minutes spent on hole k so far, round.hs = when the current hole started.
+function paceTrack(was){
+  const now=Date.now();
+  if(!round.t0){if(round.strokes.some(v=>v!=null)){round.t0=now;round.hs=now}return}
+  if(round.cur!==was&&round.hs){if(!Array.isArray(round.ht))round.ht=[];
+    round.ht[was]=(round.ht[was]||0)+Math.min(90,(now-round.hs)/60000);round.hs=now}
+}
+const paceMins=m=>{m=Math.round(m);return m<60?`${m} min`:`${Math.floor(m/60)} hr ${m%60} min`};
+function paceText(){
+  if(!round.t0)return'';const now=Date.now(),tot=(now-round.t0)/60000;
+  if(tot>12*60)return''; // left the round open overnight: don't show a silly time
+  const here=(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0);
+  return`Round time ${paceMins(tot)} · This hole ${paceMins(Math.min(here,90))}`;
+}
+function renderPace(){const t=pacing?paceText():'';$('pace').textContent=t;$('pace').hidden=!t}
+setInterval(renderPace,30000);
 
 /* ---------- applying a score ---------- */
 function setScore(i,s,spoken){
   const p=round.par[i];let capped=false;
   s=Math.max(1,Math.min(20,s));
   if(s>capFor(p)){s=capFor(p);capped=true}
+  const was=round.cur;
   change(()=>{round.strokes[i]=s;if(spoken&&i===round.cur&&i<round.holes-1)round.cur++});
-  say(T.scored(i+1,s,p,capped,total(),toPar()));
+  // Moved on to the next hole by itself: tell the player which hole and par is next.
+  const turn=turnCall&&round.cur!==was?' '+T.turn(round.cur+1,round.par[round.cur]):'';
+  say(T.scored(i+1,s,p,capped,total(),toPar())+turn);
 }
 
 /* ---------- voice / text parser ---------- */
@@ -1368,7 +1402,8 @@ $('fin-share').onclick=()=>shareRound($('fin-msg'));
 // Round finished popup: totals, every hole, and a share button.
 function finishRound(){
   const N=v=>Number.isFinite(+v)?Math.round(+v):0,n=played().length;
-  $('fin-course').textContent=round.course||'';
+  const pt=round.t0&&(Date.now()-round.t0)<12*3600e3?'Round time '+paceMins((Date.now()-round.t0)/60000):'';
+  $('fin-course').textContent=[round.course,pt].filter(Boolean).join(' · ');
   $('fin-sum').innerHTML=$('sum').innerHTML;$('fin-sum').querySelectorAll('.mrow').forEach(e=>e.remove()); // no duplicate mulligan buttons
   $('fin-card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;
     return`<div role="listitem" class="${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b></div>`}).join('');
@@ -1590,6 +1625,7 @@ function render(){try{renderOne()}catch{}
   renderHist();
   renderShots();
   renderStats();renderHcp();
+  renderPace();
 }
 function renderHist(){
   const allPast=rounds.filter(r=>r.id!==round.id).sort((a,b)=>b.started-a.started),list=proLocked()?allPast.slice(0,FREE_ROUNDS):allPast;
@@ -1725,7 +1761,6 @@ function applyPars(pars){
 }
 const parTotal=()=>round.par.reduce((a,b)=>a+b,0);
 async function playCourse(c){
-  if(proLocked()){if(picksLeft()<=0)return openPro('picks');usePick()}
   const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';heatForCourse(c);startRound(c.name,key,true);scrollTo({top:0});
   const saved=parsGet(key);
   if(saved?.pars?.length){applyPars(saved.pars);return say(T.ready(c.name,round.holes,parTotal(),round.par[0]))}
@@ -1740,6 +1775,15 @@ async function playCourse(c){
 }
 let clubCheck=true;try{clubCheck=localStorage.getItem('fa-clubcheck')!=='0'}catch{}
 try{readAloud=localStorage.getItem('fa-read')!=='0';$('s-read').checked=readAloud}catch{}
+// Display settings, saved on this device: hole call-outs, left-handed layout, pace timer.
+var turnCall=true,pacing=true;
+try{turnCall=localStorage.getItem('fa-turn')!=='0';pacing=localStorage.getItem('fa-pace')!=='0'}catch{}
+function setLefty(on){document.body.classList.toggle('lefty',on);$('s-lefty').checked=on;try{localStorage.setItem('fa-lefty',on?'1':'0')}catch{}}
+try{setLefty(localStorage.getItem('fa-lefty')==='1')}catch{}
+$('s-turn').checked=turnCall;$('s-pace').checked=pacing;
+$('s-turn').onchange=e=>{turnCall=e.target.checked;try{localStorage.setItem('fa-turn',turnCall?'1':'0')}catch{}};
+$('s-pace').onchange=e=>{pacing=e.target.checked;try{localStorage.setItem('fa-pace',pacing?'1':'0')}catch{}renderPace()};
+$('s-lefty').onchange=e=>setLefty(e.target.checked);
 
 /* ---------- rendering: courses ---------- */
 $('chips').innerHTML=FEATS.map(([k,l])=>`<button aria-pressed="false" data-f="${k}">${l}</button>`).join('');
@@ -1755,7 +1799,7 @@ function renderNear(){
   if(!near.length){$('nlist').innerHTML='';return}
   const list=near.filter(n=>{const r=ratedFor(n);return(!q||(n.name+' '+n.city).toLowerCase().includes(q))&&[...filters].every(f=>r?.feats?.[f])});
   if(!list.length){$('nlist').innerHTML=`<div class="empty"><p>No nearby courses match. Try fewer filters or a bigger distance.</p></div>`;return}
-  // Every course is open to free users; the free limit is 3 course picks (Play here) a day.
+  // Every course is open to free users, and Play here is unlimited.
   const isLocked=()=>false;
   $('nlist').innerHTML=list.map(n=>{const r=ratedFor(n);
     if(isLocked(n))return`<article class="course locked"><div><h3>${esc(n.name)}</h3><div class="city">${n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles ${n.from?'from '+esc(n.from):'away'}</span>`:''}${n.mi!=null&&n.city?' · ':''}${esc(n.city)}</div></div><button type="button" class="prolockb" data-pro="${n.from?'nearby':'far'}">🔒 Pro: access details, Play here and directions</button></article>`;
@@ -1764,12 +1808,15 @@ function renderNear(){
     const A=n.access||{},acc=[['wheelchairAccessibleParking','accessible parking'],['wheelchairAccessibleEntrance','accessible entrance'],['wheelchairAccessibleRestroom','accessible restroom'],['wheelchairAccessibleSeating','accessible seating']].filter(([k])=>A[k]===true).map(([,l])=>'✓ '+l);
     return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
     `${n.closed?`<p class="gacc"><b>Google Maps says it’s closed for now.</b></p>`:''}${acc.length?`<p class="gacc">Google Maps lists: ${acc.join(' · ')}</p>`:''}${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
-    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
+    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}${courseMap(n)}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
 }
 /* ---------- favorites (saved on this device) ---------- */
 let favs=[];try{favs=JSON.parse(localStorage.getItem('fa-favs')||'[]');if(!Array.isArray(favs))favs=[]}catch{}
 const favSrc={},saveFavs=()=>{try{localStorage.setItem('fa-favs',JSON.stringify(favs))}catch{}};
 const isFav=k=>favs.some(f=>f.key===k);
+// Course map: a satellite view of the course, so players can see the holes, paths and cart routes before they go.
+function courseMap(c){const la=+c.lat,lo=+c.lon;if(!Number.isFinite(la)||!Number.isFinite(lo))return'';
+  return`<a class="cmap" href="https://www.google.com/maps/@?api=1&map_action=map&center=${la.toFixed(5)},${lo.toFixed(5)}&zoom=16&basemap=satellite" target="_blank" rel="noopener">🗺️ Course map<span class="sr"> of ${esc(c.name)}, satellite view, opens Google Maps</span></a>`}
 function favBtn(key,obj){favSrc[key]=obj;const on=isFav(key);
   return`<button type="button" class="favb" data-fav="${esc(key)}" aria-pressed="${on}">${on?'★ Favorite':'☆ Favorite'}<span class="sr"> ${esc(obj.name)}</span></button>`}
 function renderFavs(){
@@ -2084,6 +2131,11 @@ const DRILLS=[
 {k:'putt369',c:'short',n:'3-6-9 drill',t:'Build up to longer makes',set:'Put balls 3, 6 and 9 feet from the hole in a straight line.',how:['Make the 3-footer, then the 6, then the 9.','If you miss one, start over at 3 feet.'],goal:'Make all three in a row.',ad:'Low vision: put a bright marker next to each ball spot. A helper can call out how far each ball is.',p:true},
 {k:'uphill',c:'long',n:'Uphill and downhill',t:'Learn how slopes change speed',set:'Find a slope on the practice green. Put one hole or target at the top and pick a spot at the bottom.',how:['Putt 5 balls uphill to the target, then 5 balls downhill.','Notice how much harder you hit uphill and how softly downhill.'],goal:'4 of 5 uphill and 4 of 5 downhill finish within 2 feet.',ad:'Wheelchair or walker: only use slopes you can reach safely; a gentle one is enough. A helper can roll the balls back to you.',p:true},
 {k:'game21',c:'short',n:'Race to 21',t:'A putting game with points',set:'Pick 3 spots: 3, 6 and 10 feet from a hole. Play alone or with a friend.',how:['Make from 3 feet = 1 point, 6 feet = 2 points, 10 feet = 3 points.','Pick any spot each turn and keep score out loud.','First to exactly 21 wins; go over and you drop back to 15.'],goal:'Reach 21 in 15 putts or fewer.',ad:'Low stamina: play to 11 instead. Voice: say your points to the app so a helper does not need to write them down.',p:true},
+{k:'p_spot',c:'aim',n:'Spot putting',t:'Aim at something close',set:'On a putt of 6 to 10 feet, pick a spot on your line about 1 foot in front of the ball, like a leaf, a dark blade of grass or a tee.',how:['Look at the spot, not the hole, and roll the ball over it.','Do 10 putts from different places.'],goal:'Roll over your spot 7 of 10 times.',ad:'Low vision: push a bright tee into the green as your spot. Seated: pick the spot before you set your chair, so you only have to look down once.'},
+{k:'p_hold',c:'aim',n:'Hold your finish',t:'A smooth, steady stroke',set:'Putt to a hole 5 to 8 feet away.',how:['After each putt, keep the putter still where it stopped and count “one, two” out loud before you look up.','Do 10 putts.'],goal:'Hold every finish for two counts.',ad:'One arm: this drill works the same with one hand. Seated: rest your elbow on your leg or armrest to help keep the putter still.'},
+{k:'p_fringe',c:'long',n:'Putt from the fringe',t:'Use your putter just off the green',set:'Put 5 balls on the short grass just off the green, 15 to 30 feet from a hole.',how:['Putt each one. Hit it a little firmer than normal, because the longer grass slows it down at first.','Count how many stop within 3 feet.'],goal:'3 of 5 within 3 feet.',ad:'Seated: this is often easier than chipping, so it’s a great choice when you’re just off the green. Low vision: a helper can tell you where the fringe ends.'},
+{k:'p_twoputt',c:'long',n:'Two-putt challenge',t:'Never three-putt',set:'Put 5 balls in different spots 20 to 40 feet from a hole.',how:['From each spot, putt until the ball is in.','Every ball that takes 2 putts or fewer is a point.'],goal:'5 points out of 5.',ad:'Low stamina: use 3 balls and shorter putts. Wheelchair: pick spots on flat ground you can reach, and let a helper fetch the balls.'},
+{k:'p_golf',c:'short',n:'Putting golf',t:'A real game on the practice green',p:true,set:'Pick 9 holes on the practice green, short and long, uphill and downhill. Each one is a par 2.',how:['Play all 9 holes and count every putt.','Try to beat your score next time, or play against a friend.'],goal:'18 or less for 9 holes (even par).',ad:'Seated: choose holes you can reach without moving your chair much. Low vision: a helper can call out the hole and how far it is.'},
 ];
 /* ---------- chipping drills (same layout as putting) ---------- */
 const CCATS=[['all','All drills'],['land','Landing & distance'],['contact','Clean contact'],['game','Games']];
@@ -2103,6 +2155,11 @@ const CHIPS=[
 {k:'c_par2',c:'game',n:'Par 2 game',t:'Chip and putt like a real hole',set:'Pick 9 spots just off the green, each with a different hole to chip to.',how:['From each spot, chip on and then putt out.','Getting it in with 2 shots (one chip, one putt) is par.','Add up your score for all 9.'],goal:'Score 22 or less for 9 holes.',ad:'Wheelchair: pick spots on firm, flat ground. Low stamina: play 3 or 6 holes and count par as 2 per hole.',p:true},
 {k:'c_rough',c:'contact',n:'Out of the rough',t:'Chip from long grass',set:'Drop 5 balls in long grass just off the green, then 5 in short grass.',how:['Chip all 10. In the long grass, swing a little firmer and expect less spin.','Notice how the ball comes out softer from the rough.'],goal:'Get 6 of 10 within 6 feet of the hole.',ad:'Limited strength: a hybrid or fairway wood slides through long grass more easily than a wedge. A helper can drop the balls for you.',p:true},
 {k:'c_horse',c:'game',n:'Chip HORSE',t:'A chipping game with friends',set:'Play with 1 or more friends. Each turn, one person picks a chip (a spot and a hole).',how:['The leader picks a chip and hits it.','Everyone else must get theirs closer than the leader’s ball or they get a letter: H, then O, R, S, E.','Spell HORSE and you are out.'],goal:'Be the last player left.',ad:'Mixed abilities: let each player choose the club they like best. Play “PIG” for a shorter game.',p:true},
+{k:'c_hilo',c:'land',n:'High and low',t:'Two ways to the same hole',set:'Pick a hole 10 to 15 yards away. Use one club, like a wedge.',how:['Chip one ball high, so it lands near the hole and stops fast.','Chip the next one low, so it lands early and rolls. Switch back and forth for 10 balls.'],goal:'Get 3 high and 3 low within 6 feet.',ad:'One arm: make the low chip first, it needs a smaller swing. Low vision: a helper can say where each ball landed.'},
+{k:'c_slope',c:'contact',n:'Uphill and downhill chips',t:'Chip from a slope',set:'Find a gentle slope next to the green. Put 5 balls going uphill and 5 going downhill.',how:['Uphill: the ball pops up higher and stops faster, so swing a little bigger.','Downhill: it comes out lower and rolls more, so swing smaller.'],goal:'5 of 10 within 6 feet.',ad:'Wheelchair: skip steep slopes and use a slight one, or practice from the flattest spot you can reach. Lock your brakes before you swing.'},
+{k:'c_feet',c:'contact',n:'Feet together chip',t:'Stay balanced',set:'Stand with your feet touching, or nearly touching. Chip from just off the green.',how:['Hit 10 chips without losing your balance.','If you wobble, make the swing smaller.'],goal:'10 chips with no wobble.',ad:'Seated: sit tall with both feet flat and hold still from the waist up. If standing is hard, do this drill seated, or hold a cane or cart for balance.'},
+{k:'c_oneball',c:'game',n:'One-ball challenge',t:'Practice like it counts',set:'Use only one ball. Pick a new spot around the green each time, 5 to 20 yards from a hole.',how:['Chip once from each spot, then putt it in. No do-overs.','Play 9 spots and count your total strokes.'],goal:'Beat your total from last time.',ad:'Low stamina: play 5 spots. Seated: choose spots you can reach easily, and let a helper bring the ball back.'},
+{k:'c_closest',c:'game',n:'Closest to the hole',t:'A fun game with friends',set:'Each player picks a spot 5 to 20 yards from a hole. Everyone chips from the same spot.',how:['Whoever is closest gets a point and picks the next spot.','First to 5 points wins.'],goal:'Win a game, or beat your own best distance.',ad:'Wheelchair: pick spots on firm, flat ground. Low vision: a friend can say how close each ball ended up.'},
 ];
 let dmode='putt';
 const SETS={putt:{title:'Putting drills',cats:DCATS,list:()=>DRILLS,id:(d,i)=>i,ok:'Made it',yes:'Made it! Nice putt!',no:'Missed. Reset and roll the next one.'},
@@ -2152,9 +2209,19 @@ const PIC=(()=>{
     c_tee:()=>G()+tee(160,96)+`<path d="M110 70 Q160 112 210 70" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/>`+lbl(160,130,'brush the tee out'),
     c_par2:()=>G()+ball(40,95)+curve(48,90,110,20,170,92)+go(176,95,230,95)+hole(245,95)+lbl(110,40,'1 chip')+lbl(205,120,'1 putt'),
     c_rough:()=>`<rect x="0" y="0" width="110" height="160" fill="#2f7d47"/>`+Array.from({length:14},(_,i)=>`<path d="M${8+i*7} 150 l3 -18 l3 18" stroke="#7bd88f" stroke-width="2" fill="none"/>`).join('')+ball(60,118)+curve(66,112,140,20,210,90)+hole(250,92)+lbl(55,30,'long grass'),
-    c_horse:()=>G()+ball(40,80)+ball(60,115)+curve(48,76,130,10,205,88)+hole(240,90)+lbl(160,140,'H O R S E')
+    c_horse:()=>G()+ball(40,80)+ball(60,115)+curve(48,76,130,10,205,88)+hole(240,90)+lbl(160,140,'H O R S E'),
+    p_spot:()=>ball(45,90)+tee(85,90)+go(55,90,238,90)+hole(255,90)+lbl(85,72,'your spot')+lbl(85,118,'1 ft')+lbl(175,118,'6–10 feet'),
+    p_hold:()=>`<rect x="190" y="70" width="10" height="40" rx="3" fill="#cfd8dc" stroke="#0d1f14"/>`+ball(60,90)+go(70,90,238,90)+hole(255,90)+lbl(195,60,'hold it: one, two')+lbl(150,130,'5–8 feet'),
+    p_twoputt:()=>{let o=hole(255,88);[[40,40],[30,90],[45,135],[110,30],[100,140]].forEach(([x,y])=>{o+=ball(x,y)});return o+go(60,90,236,88)+lbl(175,124,'20–40 feet, 2 putts each')},
+    p_golf:()=>{let o='';[[50,40,'1'],[150,30,'2'],[260,45,'3'],[90,100,'4'],[210,110,'5'],[290,130,'6']].forEach(([x,y,t])=>{o+=hole(x,y+12,false)+lbl(x,y+40,t)});return o+lbl(160,152,'9 holes, par 2 each')},
+    p_fringe:()=>`<rect x="0" y="0" width="90" height="160" fill="#2f7d47"/>`+ball(55,90)+go(65,90,236,90)+hole(255,90)+lbl(45,140,'fringe')+lbl(170,120,'15–30 feet, a bit firmer'),
+    c_hilo:()=>G()+ball(40,100)+curve(48,96,170,-30,240,92)+curve(48,100,90,70,140,100)+go(146,102,236,96)+hole(255,95)+lbl(110,128,'high: stops fast','start')+lbl(110,148,'low: lands early, rolls','start'),
+    c_slope:()=>`<path d="M0 150 L320 60" stroke="#fff" stroke-opacity=".3" stroke-width="44"/>`+ball(60,125)+curve(66,120,140,40,220,82)+hole(255,72)+lbl(90,152,'uphill: swing bigger')+lbl(230,110,'downhill: smaller'),
+    c_oneball:()=>{let o=G()+hole(220,85);[[30,72],[60,130],[150,145],[305,112],[300,30]].forEach(([x,y],k)=>{o+=`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#fff" stroke-width="2"/>`+lbl(x,y-12,String(k+1))});return o+ball(30,72)+curve(36,68,120,30,210,82)+lbl(232,150,'one ball, one try')},
+    c_feet:()=>G()+`<ellipse cx="70" cy="80" rx="9" ry="15" fill="#fff"/><ellipse cx="70" cy="102" rx="9" ry="15" fill="#fff"/>`+ball(95,91)+curve(103,86,160,20,215,90)+hole(255,92)+lbl(70,135,'feet together'),
+    c_closest:()=>G()+ball(40,95)+hole(240,90)+`<circle cx="222" cy="100" r="7" fill="#ffd43b" stroke="#0d1f14"/><circle cx="268" cy="70" r="7" fill="#3a86ff" stroke="#0d1f14"/>`+curve(48,90,130,10,215,98)+lbl(222,128,'closest wins')
   };
-  const ALT={string:'A string stretched from the ball to the hole, just above the green, showing the putting line.',twotee:'Two tees beside the putter head, one at the toe and one at the heel, with the ball between them.',stopzone:'Ball rolling past the hole into a small zone marked by a club 18 inches behind the hole.',putt369:'Three balls in a line, 9, 6 and 3 feet from the hole.',uphill:'A slope on the green with a ball putting uphill to a hole at the top.',game21:'Three balls at different distances from a hole, worth 1, 2 and 3 points.',c_bucket:'Ball chipped through the air into a bucket on the grass.',c_ladder:'Three towels on the green at 10, 20 and 30 feet, with a ball chipped to the first one.',c_tee:'A tee pushed into the grass with a brushing swing path over it.',c_par2:'Ball chipped onto the green, then putted into the hole: one chip and one putt.',c_rough:'Ball in long grass beside the green, chipped toward the hole.',c_horse:'Two balls chipped toward the same hole in a game of HORSE.',gate:'Ball, then a gate of two tees 1 foot ahead, then the hole 4 to 6 feet away.',clock:'Eight balls in a circle around the hole, each 3 feet away.',coin:'Ball rolling toward a coin 3 to 6 feet away.',ladder:'Ball putted to three targets at 10, 20 and 30 feet.',lag:'Five balls putted from far away toward a 3-foot circle around the hole.',past:'Ball putted past the hole, stopping in the zone before a club laid 18 inches behind it.',line:'Alignment stick on the ground pointing at the hole, with the putter moving back and through along it.',hand:'Two rows of 3-foot putts: one row with the lead hand only, one with the trail hand only.',listen:'Ball putted toward the hole with eyes closed, then guessing where it stopped.',
+  const ALT={p_fringe:'A ball on the fringe just off the green, putted toward the hole.',c_hilo:'Two chips to the same hole: one high that stops fast, one low that lands early and rolls.',c_slope:'A ball chipped up a slope toward a hole.',c_oneball:'Numbered spots around the green, chipping one ball from each.',p_spot:'A tee pushed into the green one foot in front of the ball, on the line to the hole.',p_hold:'A putter held still after the stroke while the ball rolls to the hole.',p_twoputt:'Five balls spread out 20 to 40 feet from one hole.',p_golf:'Six of nine numbered holes spread around a practice green.',c_feet:'Two feet side by side next to the ball, which is chipped onto the green toward the hole.',c_closest:'Two balls near a hole after a chip, the closer one wins.',string:'A string stretched from the ball to the hole, just above the green, showing the putting line.',twotee:'Two tees beside the putter head, one at the toe and one at the heel, with the ball between them.',stopzone:'Ball rolling past the hole into a small zone marked by a club 18 inches behind the hole.',putt369:'Three balls in a line, 9, 6 and 3 feet from the hole.',uphill:'A slope on the green with a ball putting uphill to a hole at the top.',game21:'Three balls at different distances from a hole, worth 1, 2 and 3 points.',c_bucket:'Ball chipped through the air into a bucket on the grass.',c_ladder:'Three towels on the green at 10, 20 and 30 feet, with a ball chipped to the first one.',c_tee:'A tee pushed into the grass with a brushing swing path over it.',c_par2:'Ball chipped onto the green, then putted into the hole: one chip and one putt.',c_rough:'Ball in long grass beside the green, chipped toward the hole.',c_horse:'Two balls chipped toward the same hole in a game of HORSE.',gate:'Ball, then a gate of two tees 1 foot ahead, then the hole 4 to 6 feet away.',clock:'Eight balls in a circle around the hole, each 3 feet away.',coin:'Ball rolling toward a coin 3 to 6 feet away.',ladder:'Ball putted to three targets at 10, 20 and 30 feet.',lag:'Five balls putted from far away toward a 3-foot circle around the hole.',past:'Ball putted past the hole, stopping in the zone before a club laid 18 inches behind it.',line:'Alignment stick on the ground pointing at the hole, with the putter moving back and through along it.',hand:'Two rows of 3-foot putts: one row with the lead hand only, one with the trail hand only.',listen:'Ball putted toward the hole with eyes closed, then guessing where it stopped.',
     c_towel:'Ball chipped from the fairway, landing on a towel just onto the green, then rolling to the hole.',c_three:'Three balls chipped to the same landing spot, rolling different distances: wedge shortest, 9-iron longer, 7-iron longest.',c_circle:'Ball chipped from 10 to 20 yards into a 6-foot circle around the hole.',c_behind:'A towel lies 6 inches behind the ball; the club must hit the ball without touching the towel.',c_line:'Ball just past a chalk line on the grass; the swing brushes the grass after the line.',c_hand:'Two rows of chips: one row with the lead hand only, one with the trail hand only.',c_hybrid:'Ball takes a small hop off a hybrid or putter, then rolls along the green to the hole.',c_updown:'A chip that stops near the hole, then one putt into the hole.',c_around:'Six balls placed all around the edge of the green, chipping to the hole in the middle.'};
   return k=>`<svg class="pic" viewBox="0 0 320 160" role="img" aria-label="Picture: ${ALT[k]}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#fff"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M10 0 L0 5 L10 10z" fill="#fff"/></marker></defs><rect width="320" height="160" rx="14" fill="#2f7d4c"/><rect x="6" y="6" width="308" height="148" rx="12" fill="${k.startsWith('c_')?'#3a8c55':'#4fb377'}"/>${D[k]()}</svg>`;
 })();
