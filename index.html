@@ -293,7 +293,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #aboutd h3{margin:16px 0 6px;font-size:20px}.about-list{padding-left:22px;display:grid;gap:6px}.about-end{font-weight:700}
 #cmapd{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:18px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
 .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.cm-top h2{margin:0;font-size:24px}
-#cmap-msg{margin:8px 0;font-weight:700}#cmap-msg:empty{display:none}
+#cmap-msg{margin:8px 0;font-weight:700}.cm-retry{margin-top:8px;min-height:48px;padding:0 18px}#cmap-msg:empty{display:none}
 #cmap-wrap{background:#235f3a;border-radius:14px;overflow:hidden;touch-action:manipulation}
 #cmap-svg{display:block;width:100%;height:auto;max-height:62dvh}
 #cmap-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:15px;font-weight:700}#cmap-key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1px solid #0004}
@@ -1918,14 +1918,16 @@ function cmPut(k,v){cmMem.set(k,v);try{const m=JSON.parse(localStorage.getItem(C
 const cmBusy=new Map();
 function courseMapData(c){const k=cmKey(c),hit=cmGet(k);if(hit)return Promise.resolve(hit);
   if(cmBusy.has(k))return cmBusy.get(k); // already loading (for example, started early after a search)
-  const job=(async()=>{const la=(+c.lat).toFixed(5),lo=(+c.lon).toFixed(5);
-    const j=await overpassLive(`[out:json][timeout:20];(way["leisure"="golf_course"](around:500,${la},${lo});rel["leisure"="golf_course"](around:500,${la},${lo}););(._;)->.c;.c out geom qt;.c map_to_area->.a;(nwr["golf"](area.a);way["natural"="water"](area.a);way["highway"~"^(path|footway|track|service|cycleway)$"](area.a););out geom qt;`);
+  const job=(async()=>{const la=+c.lat,lo=+c.lon;
+    // A simple box about 1.5 km around the course: the lightest kind of request for the map servers.
+    const dla=.014,dlo=.014/Math.max(.2,Math.cos(la*Math.PI/180)),bb=[la-dla,lo-dlo,la+dla,lo+dlo].map(x=>x.toFixed(5)).join(',');
+    const q=`[out:json][timeout:25][bbox:${bb}];(way["leisure"="golf_course"];rel["leisure"="golf_course"];nwr["golf"];way["natural"="water"];way["highway"]["golf_cart"];);out geom qt;`;
+    let j;try{j=await overpassLive(q,25000)}catch{await new Promise(r=>setTimeout(r,3000));j=await overpassLive(q,25000)} // busy? wait a moment and try once more
     let els=j.elements||[];
     const outlines=els.filter(e=>e.tags?.leisure==='golf_course');
-    if(outlines.length>1){ // keep only the course outline closest to this course, so the map fits it
-      const near=e=>{const g=e.geometry||(e.members||[]).flatMap(m=>m.role!=='inner'&&m.geometry||[]);let b=1e9;for(const p of g)b=Math.min(b,cmDist([+c.lat,+c.lon],[p.lat,p.lon]));return b};
+    if(outlines.length){ // keep only the course outline closest to this course, so the map fits it
+      const near=e=>{const g=e.geometry||(e.members||[]).flatMap(m=>m.role!=='inner'&&m.geometry||[]);let b=1e9;for(const p of g)b=Math.min(b,cmDist([la,lo],[p.lat,p.lon]));return b};
       const best=outlines.sort((a,b)=>near(a)-near(b))[0];els=els.filter(e=>e.tags?.leisure!=='golf_course'||e===best)}
-    if(!outlines.length){const f=await overpassLive(`[out:json][timeout:20];(nwr["golf"](around:900,${la},${lo});way["natural"="water"](around:600,${la},${lo}););out geom qt;`);els=f.elements||[]}
     const v=cmSlim(els);if(v.length)cmPut(k,v);return v})();
   cmBusy.set(k,job);job.finally(()=>cmBusy.delete(k)).catch(()=>{});return job}
 // Start loading the map of the course someone searched for, so it's ready when they tap Course map.
@@ -1933,11 +1935,13 @@ function cmPrefetch(c){if(!canNet||!c||!Number.isFinite(+c.lat)||!Number.isFinit
 async function openCourseMap(c){
   const d=$('cmapd');$('cmap-h').textContent=c.name||'Course map';$('cmap-holes').innerHTML='';$('cmap-svg').innerHTML='<title id="cmap-alt">Course map</title>';
   $('cmap-sat').href=`https://www.google.com/maps/@?api=1&map_action=map&center=${c.lat.toFixed(5)},${c.lon.toFixed(5)}&zoom=16&basemap=satellite`;
-  $('cmap-msg').textContent='Loading the course map…';$('cmap-key').hidden=true;if(!d.open)d.showModal();
+  $('cmap-msg').textContent='Loading the course map… This can take a few seconds.';$('cmap-key').hidden=true;$('cmap-wrap').hidden=true;if(!d.open)d.showModal();
   if(!canNet){$('cmap-msg').textContent='The course map needs the internet. Try again when you’re online.';return}
   let els;
   try{els=await courseMapData(c)}
-  catch{$('cmap-msg').textContent='Couldn’t load the map right now. Check your internet and try again, or open the satellite view below.';return}
+  catch{$('cmap-msg').innerHTML='';const t=document.createElement('span');t.textContent='The free map servers are busy right now, so the map didn’t load. Try again in a minute, or open the satellite view below. ';
+    const b=document.createElement('button');b.type='button';b.textContent='↻ Try again';b.className='cm-retry';b.onclick=()=>openCourseMap(c);$('cmap-msg').append(t,b);$('cmap-wrap').hidden=true;b.focus();say('The map servers are busy. Try again in a minute.');return}
+  $('cmap-wrap').hidden=false;
   drawCourseMap(c,els);
 }
 function drawCourseMap(c,els){
@@ -1950,7 +1954,7 @@ function drawCourseMap(c,els){
     const kind=t.leisure==='golf_course'?'course':t.natural==='water'?'water':t.golf;
     if(!CM_COL[kind])continue;for(const r of rings)if(r.length>2)shapes.push({kind,pts:pts(r)});
   }
-  if(!shapes.some(s=>s.kind!=='course')&&!holes.length){$('cmap-msg').innerHTML='';$('cmap-msg').textContent='This course hasn’t been drawn on the free map yet, so there’s no 2D map. Open the satellite view below to see it.';return}
+  if(!shapes.some(s=>s.kind!=='course')&&!holes.length){$('cmap-wrap').hidden=true;$('cmap-msg').innerHTML='';$('cmap-msg').textContent='This course hasn’t been drawn on the free map yet, so there’s no 2D map. Open the satellite view below to see it.';return}
   // Fit the map to the course outline (or everything found).
   const all=(shapes.some(s=>s.kind==='course')?shapes.filter(s=>s.kind==='course'):shapes).flatMap(s=>s.pts).concat(holes.flatMap(x=>x.pts));
   let n=-90,s=90,w=180,ea=-180;for(const[a,b]of all){n=Math.max(n,a);s=Math.min(s,a);w=Math.min(w,b);ea=Math.max(ea,b)}
@@ -2112,12 +2116,12 @@ function scPut(k,v){try{const m=JSON.parse(localStorage.getItem(SC_KEY)||'{}'),n
 // Wrap a search so a repeat of the same search comes from this device instead of the internet.
 const remembered=(name,fn,ok,slim=v=>v)=>async(...a)=>{const k=name+':'+JSON.stringify(a);const hit=scGet(k);if(hit)return hit;
   const v=await fn(...a);if(ok(v))scPut(k,slim(v));return v};
-async function overpassLive(q){
+async function overpassLive(q,ms=10000){
   // Ask every server at once and use the first one that returns courses (faster than one by one).
   // A busy server can answer "OK" with zero results, so empty answers only count if all are empty.
   const acs=OVERPASS.map(()=>new AbortController());let empties=0;
   const tries=OVERPASS.map((u,k)=>{
-    const t=setTimeout(()=>acs[k].abort(),10000);
+    const t=setTimeout(()=>acs[k].abort(),ms);
     return fetch(u+'?data='+encodeURIComponent(q),{signal:acs[k].signal}).then(r=>r.ok?r.json():Promise.reject(r.status+' from '+u))
       .then(j=>{if(!Array.isArray(j.elements))throw'bad answer from '+u;if(!j.elements.length||j.remark){empties++;throw'empty answer from '+u}return j})
       .finally(()=>clearTimeout(t));
