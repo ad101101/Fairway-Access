@@ -9,7 +9,7 @@ preview_urls = false
 ALLOWED_ORIGINS = "https://fairway-access.pages.dev,https://ad101101.github.io"
 # Free-use guard: Google gives 5,000 free Text Search Pro requests a month.
 # The proxy stops at these numbers, and the app falls back to OpenStreetMap.
-DAILY_LIMIT = "140"
+DAILY_LIMIT = "300"
 MONTHLY_LIMIT = "4500"
 # Fairway Access Pro ($5 one-time on Gumroad). The product ID is not a secret.
 GUMROAD_PRODUCT_ID = "5VfqQF54td7hw4eGW_NHDA=="

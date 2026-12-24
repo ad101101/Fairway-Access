@@ -991,7 +991,7 @@ en:{
   found:(n,q)=>`Found ${n} golf ${pl(n,'course','courses')} for “${q}”. Tap Play here to load its scorecard!`,
   pinned:(c,n,mi)=>n?`Found ${c}, plus ${n} more golf ${pl(n,'course','courses')} within ${mi} miles of it.`:`Found ${c}. No other golf courses within ${mi} miles of it.`,
   pinFirst:(c,mi)=>`Found ${c}. Looking for other courses within ${mi} miles…`,
-  notFound:q=>`Couldn’t find “${q}”. Try the full name of the golf course, like Pebble Beach Golf Links.`,
+  notFound:q=>`Couldn’t find a golf course called “${q}”. Check the spelling, or add the city, like “Deep Cliff Cupertino” or “Pebble Beach Golf Links”.`,
   water:()=>'Water break! Grab a drink and stay fresh!', snack:()=>'Snack time! Fuel up and keep crushing it!',
   remSet:(w,m)=>`${w?'Water':'Snack'} reminder every ${m}.`, remOff:w=>`${w?'Water':'Snack'} reminder off.`,
   mins:m=>m<60?m+' minutes':m%60===0?m/60+(m===60?' hour':' hours'):m%60===30?Math.floor(m/60)+'½ hours':Math.floor(m/60)+(m<120?' hour ':' hours ')+m%60+' minutes',
@@ -1034,7 +1034,7 @@ es:{
   found:(n,q)=>`Encontré ${n} ${pl(n,'campo','campos')} de golf para “${q}”. ¡Toca Play here para cargar su tarjeta!`,
   pinned:(c,n,mi)=>n?`Encontré ${c}, y ${n} ${pl(n,'campo','campos')} más a menos de ${mi} millas.`:`Encontré ${c}. No hay otros campos a menos de ${mi} millas.`,
   pinFirst:(c,mi)=>`Encontré ${c}. Buscando otros campos a menos de ${mi} millas…`,
-  notFound:q=>`No encontré “${q}”. Prueba el nombre completo del campo de golf.`,
+  notFound:q=>`No encontré un campo de golf llamado “${q}”. Revisa cómo se escribe o agrega la ciudad, como “Deep Cliff Cupertino”.`,
   water:()=>'¡Hora de tomar agua! ¡Bebe algo y mantente fresco!', snack:()=>'¡Hora del snack! ¡Recarga energía y sigue con todo!',
   remSet:(w,m)=>`Recordatorio de ${w?'agua':'snack'} cada ${m}.`, remOff:w=>`Recordatorio de ${w?'agua':'snack'} apagado.`,
   mins:m=>m<60?m+' minutos':m%60===0?m/60+(m===60?' hora':' horas'):Math.floor(m/60)+(m<120?' hora y ':' horas y ')+m%60+' minutos',
@@ -1077,7 +1077,7 @@ fr:{
   found:(n,q)=>`J’ai trouvé ${n} parcours de golf pour « ${q} ». Touche Play here pour charger sa carte !`,
   pinned:(c,n,mi)=>n?`J’ai trouvé ${c}, et ${n} autres parcours à moins de ${mi} miles.`:`J’ai trouvé ${c}. Aucun autre parcours à moins de ${mi} miles.`,
   pinFirst:(c,mi)=>`J’ai trouvé ${c}. Je cherche d’autres parcours à moins de ${mi} miles…`,
-  notFound:q=>`Je n’ai pas trouvé « ${q} ». Essaie le nom complet du parcours de golf.`,
+  notFound:q=>`Je n’ai pas trouvé de parcours de golf appelé « ${q} ». Vérifie l’orthographe ou ajoute la ville, comme « Deep Cliff Cupertino ».`,
   water:()=>'Pause eau ! Bois un coup et reste en forme !', snack:()=>'C’est l’heure du goûter ! Recharge tes batteries !',
   remSet:(w,m)=>`Rappel ${w?'eau':'goûter'} toutes les ${m}.`, remOff:w=>`Rappel ${w?'eau':'goûter'} désactivé.`,
   mins:m=>m<60?m+' minutes':m%60===0?(m===60?'heure':m/60+' heures'):Math.floor(m/60)+' h '+m%60,
@@ -2155,8 +2155,8 @@ const overpass=remembered('o',overpassLive,v=>v&&Array.isArray(v.elements)&&v.el
   v=>({elements:v.elements.map(e=>{const t=e.tags||{},k={};for(const f of['name','addr:city','holes','phone','contact:phone'])if(t[f])k[f]=t[f];
     return{type:e.type,id:e.id,lat:e.lat,lon:e.lon,center:e.center,tags:k}})}));
 const overpassFull=remembered('h',overpassLive,v=>v&&Array.isArray(v.elements)&&v.elements.length>0); // hole and par data: keep every tag
-const nomi=x=>fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&q='+encodeURIComponent(x));
-const placeLookup=remembered('n',x=>nomi(x).then(r=>r.ok?r.json():r.status===429||r.status>=500?new Promise(res=>setTimeout(res,1200)).then(()=>nomi(x)).then(r2=>r2.ok?r2.json():[]):[]).catch(()=>[]),v=>Array.isArray(v)&&v.length>0);
+const nomi=(x,vb)=>fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10'+(vb?'&viewbox='+vb:'')+'&q='+encodeURIComponent(x));
+const placeLookup=remembered('n',(x,vb)=>nomi(x,vb).then(r=>r.ok?r.json():r.status===429||r.status>=500?new Promise(res=>setTimeout(res,1200)).then(()=>nomi(x,vb)).then(r2=>r2.ok?r2.json():[]):[]).catch(()=>[]),v=>Array.isArray(v)&&v.length>0);
 const sameCourse=n=>n.toLowerCase().replace(/\b(the|golf|course|club|country|links|and|gc|cc|resort)\b/g,'').replace(/[^a-z0-9]/g,'');
 // pin = a course the player typed: it goes first, and the search covers the miles around it.
 let center=null;
@@ -2201,8 +2201,10 @@ $('townf').onsubmit=async e=>{
   e.preventDefault();const q=$('town').value.trim();if(!q)return;
   if(!canNet)return offline();
   searchAC.abort();searchAC=new AbortController(); // stop the last search's requests
+  const lastPlace=center;near=[];center=null;try{renderCourses()}catch{} // don't leave the last search's courses on screen
   nearMsg(`Searching for “${q}”…`);const job=++nearBusy;
-  const look=x=>placeLookup(x.toLowerCase());
+  const bias=here||lastPlace;const vb=bias?[bias.lon-1.5,bias.lat+1.2,bias.lon+1.5,bias.lat-1.2].map(v=>(+v).toFixed(2)).join(','):'';
+  const look=x=>placeLookup(x.toLowerCase(),vb); // prefer matches near you; places farther away still show up
   try{
     // Start the map lookup at the same time as Google, so a backup answer is ready right away.
     const osm=Promise.all([look(q),/golf|links|country club/i.test(q)?[]:look(q+' golf course')]).catch(()=>[[],[]]);
@@ -2227,8 +2229,10 @@ $('townf').onsubmit=async e=>{
     if(job!==nearBusy)return;
     const golf=golfOf([a,b]);
     if(golf.length)return pinOsm(golf[0]);
-    if(!a[0])return nearMsg(T.notFound(q),true);
-    findNear(+(+a[0].lat).toFixed(4),+(+a[0].lon).toFixed(4),String(a[0].display_name||q).split(',').slice(0,2).join(','));
+    // A town, city, county or zip code is fine to search around; a shelter, shop or street with a similar name isn't.
+    const place=a.find(r=>r.category==='place'||(r.category==='boundary'&&r.type==='administrative')||r.addresstype==='postcode');
+    if(!place)return nearMsg(T.notFound(q),true);
+    findNear(+(+place.lat).toFixed(4),+(+place.lon).toFixed(4),String(place.display_name||q).split(',').slice(0,2).join(','));
   }catch{nearMsg('Couldn’t search right now. Check your internet and try again.',true)}
 };
 
