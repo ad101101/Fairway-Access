@@ -785,9 +785,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
         <li>The <b>Which club?</b> picker</li>
         <li><b>Favorite courses</b></li>
+        <li><b>Backups</b> of your rounds, clubs and favorites, to keep them safe or move to a new phone</li>
         <li><b>18 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Race to 21, Putting golf, Up and down, Par 2 game and Chip HORSE (the other 22 drills are free)</li>
       </ul>
-      <p class="pro-free">Voice scoring, My handicap, One big button, Bigger size, backups, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
+      <p class="pro-free">Voice scoring, My handicap, One big button, Bigger size, loading a backup, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 1 year. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy, data and refund policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
@@ -2674,9 +2675,10 @@ function renderHcp(){
   <p class="stnote">This is an estimate. It uses each course’s par instead of its course rating and slope, so it won’t match an official USGA handicap exactly.</p>`;
 }
 
-/* ---------- backup (free) ---------- */
+/* ---------- backup: saving a backup is Pro; loading one stays free so nobody loses their rounds ---------- */
 var BK_SKIP=/^(fa_dont_count_me|fa-search-cache)$/;
 $('bk-save').addEventListener('click',()=>{
+  if(proLocked())return openPro('backup');
   const data={};try{for(const k of Object.keys(localStorage))if(/^(fa[-_]|fairway)/.test(k)&&!BK_SKIP.test(k))data[k]=localStorage.getItem(k)}catch{}
   const blob=new Blob([JSON.stringify({app:'fairway-access',v:1,saved:Date.now(),data})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fairway-access-backup-${new Date().toLocaleDateString('en-CA')}.json`;
@@ -2742,7 +2744,7 @@ function proUI(){
   $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
   // a lock after the name of each locked button
-  for(const id of ['favs-btn','stats-sum'])$(id)?.setAttribute('data-locked',proLocked());
+  for(const id of ['favs-btn','stats-sum','bk-save'])$(id)?.setAttribute('data-locked',proLocked());
   renderHist();renderStats();renderHcp();if(!$('drills-panel').hidden)renderDrills();
   if(typeof near!=='undefined'&&near.length)renderNear();
   pickLabel();
@@ -2757,8 +2759,9 @@ function openPro(why){
     picks:`🔒 You’ve used your ${FREE_PICKS} free course picks for today. They come back tomorrow, or Pro gives you unlimited picks.`,
     nearby:'🔒 The other courses around the one you searched for are Pro. The course you searched for stays free.',
     minigolf:`🔒 Mini golf holes ${FREE_MG_HOLES+1} to 6 are Pro.`,
-    drills:'🔒 This is a Pro drill. 13 putting and chipping drills stay free.',
+    drills:'🔒 This is a Pro drill. 22 putting and chipping drills stay free.',
     favs:'🔒 Favorite courses is a Pro feature.',
+    backup:'🔒 Saving a backup of your rounds is a Pro feature. Loading a backup you already have stays free.',
     share:'🔒 Sharing your round is a Pro feature.',
     holeclubs:'🔒 Your average putts and chips per hole are a Pro feature. Saving the clubs you hit stays free.'}[why]||'';
   $('pro-why').textContent=reason;$('pro-why').hidden=!reason;
