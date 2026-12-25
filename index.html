@@ -52,8 +52,8 @@ input,select,textarea{min-height:48px;border:2px solid var(--line);border-radius
 <div id="one" role="dialog" aria-modal="true" aria-labelledby="one-h" hidden>
   <div class="oh"><span id="one-h">Hole 1 · Par 4</span><span id="one-tot"></span></div>
   <button id="one-plus" type="button"><span>+1 stroke</span><small id="one-n">0 strokes</small></button>
-  <button id="one-next" type="button" class="pri">Next hole ▶</button>
-  <div class="orow"><button id="one-undo" type="button">↩ Undo stroke</button><button id="one-x" type="button">✕ Regular view</button></div>
+  <button id="one-next" type="button" class="pri">Next hole</button>
+  <div class="orow"><button id="one-undo" type="button">Undo stroke</button><button id="one-x" type="button">✕ Regular view</button></div>
 </div>
 <div id="offline-bar" role="status" hidden>No signal. Scoring, drills and your rounds still work. Course search needs internet.</div>
 <div id="inst-panel" role="dialog" aria-labelledby="inst-h" hidden>
@@ -177,13 +177,13 @@ html.big .side{zoom:.85}
   <div id="status" role="status">Connecting…</div>
   <div class="topctl">
     <button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="mute-w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="mute-x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" hidden/></svg><span id="mute-l">Voice on</span></button>
-    <button id="pro-btn" type="button" hidden><span aria-hidden="true">⭐</span> <span id="pro-l">Go Pro</span></button>
+    <button id="pro-btn" type="button" hidden><span id="pro-l">Go Pro</span></button>
     <button id="big" type="button" aria-pressed="false"><span aria-hidden="true" class="bigA">A<small>A</small></span><span id="big-l">Bigger size</span></button>
-    <button id="onebtn" type="button" aria-pressed="false"><span aria-hidden="true">🖐</span> One big button</button>
-    <button id="install" type="button" hidden><span aria-hidden="true">📲</span> Add to home screen</button>
+    <button id="onebtn" type="button" aria-pressed="false">One big button</button>
+    <button id="install" type="button" hidden>Add to home screen</button>
     <button id="cc" type="button" aria-pressed="true" aria-describedby="cc-d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-l">Club check on</span></button>
     <span id="cc-d" class="sr">After your putts, reminds you to pick up your wedge and other clubs before you leave the green.</span>
-    <button id="about-btn" type="button"><span aria-hidden="true">ℹ️</span> Why this app?</button>
+    <button id="about-btn" type="button">Why this app?</button>
     <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like the app?</span><span id="like-c"></span></button>
     <span id="like-n" class="sr" aria-live="polite"></span>
     <label class="sr" for="lang">Language</label>
@@ -430,9 +430,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <button id="sp" aria-label="One more stroke">+</button>
       </div>
       <div class="vs" id="vs"></div>
-      <div class="nav2"><button id="prev">◀ Previous hole</button><button id="next" class="pri">Next hole ▶</button></div>
+      <div class="nav2"><button id="prev">Previous hole</button><button id="next" class="pri">Next hole</button></div>
       <p id="pace" class="pace" hidden></p>
-      <div class="hx"><button id="dist-btn" type="button">📍 Distance to the green</button><button id="note-btn" type="button">📝 Note for this hole</button></div>
+      <div class="hx"><button id="dist-btn" type="button">Distance to the green</button><button id="note-btn" type="button">Note for this hole</button></div>
       <p id="dist" class="gdist" role="status" hidden></p>
       <p id="note-show" class="note-show" hidden></p>
       <form id="note-form" hidden><label for="note-in">Your note for this hole (only you see it)</label>
@@ -492,7 +492,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div class="card" id="card" aria-label="Scorecard, all holes"></div>
   <div class="sharerow">
     <button id="share-btn" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
-    <button id="pdf-btn" type="button">📄 Save scorecard as PDF</button>
+    <button id="pdf-btn" type="button">Save scorecard as PDF</button>
     <button id="mg-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3l9 3.5L7 10" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="9" cy="21" rx="6" ry="1.6" fill="currentColor" opacity=".5"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Play mini golf</button>
     <p id="share-msg" role="status"></p>
   </div>
@@ -504,7 +504,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <h3 class="sth">Stats for this round</h3>
     <div id="fin-stats"></div>
     <button id="fin-share" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
-    <button id="fin-pdf" type="button" class="finpdf">📄 Save scorecard as PDF</button>
+    <button id="fin-pdf" type="button" class="finpdf">Save scorecard as PDF</button>
     <p id="fin-msg" role="status"></p>
     <div class="row"><button id="fin-new" type="button">Restart this course</button><button id="fin-x" type="button">Close</button></div>
   </dialog>
@@ -521,7 +521,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <label class="chk"><input type="checkbox" id="s-pace" checked> Show pace of play timer</label>
       <fieldset class="tm"><legend>Round timer</legend>
         <p id="tm-now" class="tm-now" role="status">Not started yet.</p>
-        <div class="row"><button type="button" id="tm-pause">⏸ Pause timer</button><button type="button" id="tm-reset">↺ Restart timer</button></div>
+        <div class="row"><button type="button" id="tm-pause">Pause timer</button><button type="button" id="tm-reset">↺ Restart timer</button></div>
         <label>Change the round time (minutes so far)<span class="row"><input id="tm-min" type="number" inputmode="numeric" min="0" max="720" step="1" placeholder="Like 45"><button type="button" id="tm-set">Set time</button></span></label>
       </fieldset>
     </div>
@@ -558,8 +558,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <details id="bk-box">
     <summary>Back up my rounds</summary>
     <p>Your rounds, clubs and favorites are saved only on this phone or computer. Save a backup file so you don’t lose them, or to move them to a new phone.</p>
-    <div class="bkrow"><button id="bk-save" type="button" class="pri">💾 Save a backup</button>
-    <label class="filebtn" for="bk-file"><span role="button" tabindex="0" id="bk-load">📂 Load a backup</span></label><input id="bk-file" type="file" accept=".json,application/json" class="sr"></div>
+    <div class="bkrow"><button id="bk-save" type="button" class="pri">Save a backup</button>
+    <label class="filebtn" for="bk-file"><span role="button" tabindex="0" id="bk-load">Load a backup</span></label><input id="bk-file" type="file" accept=".json,application/json" class="sr"></div>
     <p id="bk-msg" role="status"></p>
   </details>
 </section>
@@ -801,7 +801,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 <div id="pro-win" role="dialog" aria-modal="true" aria-labelledby="pro-title" hidden>
   <div class="pro-box">
     <div class="mg-top">
-      <h2 id="pro-title">⭐ Fairway Access Pro</h2>
+      <h2 id="pro-title">Fairway Access Pro</h2>
       <button id="pro-close" type="button" aria-label="Close">✕</button>
     </div>
     <p id="pro-why" class="pro-why" hidden></p>
@@ -827,7 +827,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <p class="pro-note"><b>Refunds:</b> changed your mind? Within 1 hour of buying, turn on Pro and tap <b>Refund my $5</b>. The money goes back automatically.</p>
     </div>
     <div id="pro-active" hidden>
-      <p class="pro-on">✅ Pro is on in this browser. Thank you!</p>
+      <p class="pro-on">Pro is on in this browser. Thank you!</p>
       <p class="pro-note">Key: <span id="pro-keyshow"></span></p>
       <div class="row"><button id="pro-done" class="pri" type="button">Done</button><button id="pro-remove" type="button">Turn off Pro on this browser</button></div>
       <button id="pro-refund" type="button" class="pro-refund" aria-expanded="false" aria-controls="pro-rf">Refund my $5</button>
@@ -859,7 +859,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <dialog id="startd" aria-labelledby="start-h">
     <h2 id="start-h">Ready to play?</h2>
     <p id="start-p">Tap Start when you’re at the first tee. The timer for hole 1 starts then, and each hole gets its own timer when you move on.</p>
-    <div class="row"><button id="start-go" class="pri" type="button">▶ Start round</button><button id="start-no" type="button">Not yet</button></div>
+    <div class="row"><button id="start-go" class="pri" type="button">Start round</button><button id="start-no" type="button">Not yet</button></div>
   </dialog>
   <dialog id="aboutd" aria-labelledby="about-h">
     <div class="cm-top"><h2 id="about-h">Why Fairway Access?</h2><button id="about-x" type="button">Close</button></div>
@@ -1167,7 +1167,7 @@ function paceText(){
 }
 function renderPace(){const t=pacing?paceText():'';$('pace').textContent=t;$('pace').hidden=!t;
   const tn=$('tm-now');if(tn){tn.textContent=round.t0?(paceText()||'Round time is over 12 hours. Restart or set the timer.'):'Not started yet. It starts when you tap Start round or score hole 1.';
-    $('tm-pause').textContent=round.paused?'▶ Resume timer':'⏸ Pause timer';$('tm-pause').disabled=!round.t0}}
+    $('tm-pause').textContent=round.paused?'Resume timer':'Pause timer';$('tm-pause').disabled=!round.t0}}
 setInterval(renderPace,30000);
 
 /* ---------- applying a score ---------- */
@@ -1620,7 +1620,7 @@ const MG=(()=>{
   function holeOut(){
     const h=H_();sunk=true;vel={x:0,y:0};ball={x:h.cup[0],y:h.cup[1]};phase='done';total+=strokes;scores[hole]=strokes;
     const d=strokes-h.par,word=strokes===1?'Hole in one!':d<=-2?'Eagle!':d===-1?'Birdie!':d===0?'Par!':d===1?'Bogey.':`${d} over par.`;
-    if(hole+1>=FREE_MG_HOLES&&hole<HOLES.length-1&&proLocked()){phase='locked';status(`${word} ${strokes} stroke${strokes>1?'s':''} on hole ${hole+1}. That’s the ${FREE_MG_HOLES} free holes! Holes ${FREE_MG_HOLES+1} to 6 are Pro.`,true);$m('mg-shoot').textContent='⭐ Unlock holes 4–6';return}
+    if(hole+1>=FREE_MG_HOLES&&hole<HOLES.length-1&&proLocked()){phase='locked';status(`${word} ${strokes} stroke${strokes>1?'s':''} on hole ${hole+1}. That’s the ${FREE_MG_HOLES} free holes! Holes ${FREE_MG_HOLES+1} to 6 are Pro.`,true);$m('mg-shoot').textContent='Unlock holes 4–6';return}
     if(hole<HOLES.length-1){status(`${word} ${strokes} stroke${strokes>1?'s':''} on hole ${hole+1}. Next hole coming up.`,true);setTimeout(()=>{if(open)startHole(hole+1)},1800)}
     else{
       const par=HOLES.reduce((a,x)=>a+x.par,0),diff=total-par;let best=null;try{best=+localStorage.getItem('fa-minigolf-best')||null;if(!best||total<best)localStorage.setItem('fa-minigolf-best',total)}catch{}
@@ -1697,7 +1697,7 @@ function render(){try{renderOne()}catch{}
   $('vs').textContent=s==null?'Not scored yet':nameOf(s,p).replace(/^./,c=>c.toUpperCase());
   $('prev').disabled=i===0;
   // On the last hole, the Next button finishes the round instead.
-  $('next').textContent=i===round.holes-1?'Finish round ✓':'Next hole ▶';
+  $('next').textContent=i===round.holes-1?'Finish round ✓':'Next hole';
   const n=played().length,N=v=>Number.isFinite(+v)?Math.round(+v):0; // only plain numbers go into the page
   $('sum').innerHTML=`<div><b>${N(total())}</b><span>Strokes</span></div><div><b>${n?esc(fmtPar(N(toPar()))):'–'}</b><span>To par</span></div><div><b>${N(n)}/${N(round.holes)}</b><span>Holes played</span></div><div><b>${N(round.mull)}/${N(round.mullMax)}</b><span>Mulligans used</span><div class="mrow"><button id="mullb">Use one</button><button id="mulle" aria-label="Edit how many mulligans">Edit</button></div></div>`;
   $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b><small>${esc(clubLetters(round,k))}</small></button>`}).join('');
@@ -1902,7 +1902,7 @@ const isFav=k=>favs.some(f=>f.key===k);
 const cmapSrc={};
 function courseMap(c){const la=+c.lat,lo=+c.lon;if(!Number.isFinite(la)||!Number.isFinite(lo))return'';
   const k='m'+Object.keys(cmapSrc).length;cmapSrc[k]={name:c.name,lat:la,lon:lo};
-  return`<button type="button" class="cmap" data-cmap="${k}">🗺️ Course map<span class="sr"> of ${esc(c.name)}</span></button>`}
+  return`<button type="button" class="cmap" data-cmap="${k}">Course map<span class="sr"> of ${esc(c.name)}</span></button>`}
 const CM_COL={course:'#2f7d47',rough:'#3a8f55',fairway:'#4fb377',tee:'#b8e3c4',green:'#8ee6a8',bunker:'#f0dca0',water:'#4aa3df',water_hazard:'#4aa3df',lateral_water_hazard:'#4aa3df',driving_range:'#5cbf7f'};
 const CM_ORDER=['course','rough','driving_range','water','water_hazard','lateral_water_hazard','fairway','tee','green','bunker'];
 let cmapBox=null,cmapHoles=[];
@@ -2709,7 +2709,7 @@ function renderOne(){
   $('one-h').textContent=`Hole ${i+1} · Par ${round.par[i]}`;
   $('one-n').textContent=s==null?'0 strokes':`${s} stroke${s===1?'':'s'} on this hole`;
   $('one-tot').textContent=tot?`Total ${tot}`:'';
-  $('one-next').textContent=i===round.holes-1?'Finish round ✓':'Next hole ▶';
+  $('one-next').textContent=i===round.holes-1?'Finish round ✓':'Next hole';
   $('one-undo').disabled=s==null;
 }
 {
@@ -2753,7 +2753,7 @@ function renderHcp(){
   const n=v=>Math.round(+v)||0,f=v=>(v<0?'+'+(-v).toFixed(1):(+v).toFixed(1));
   if(!h){el.innerHTML=`<p>Play ${3-sc.length} more full round${3-sc.length===1?'':'s'} to see your handicap. It needs 3 full 18-hole rounds (two 9-hole rounds count as one).</p><p class="stnote">${sc.length} of 3 so far.</p>`;return}
   const before=sc.length>3?hcpOf(sc.slice(0,-1)):null,diff=before?Math.round((h.v-before.v)*10)/10:0;
-  const trend=!before?'':diff<0?`<span>⬇ ${Math.abs(diff).toFixed(1)} better since your last round</span>`:diff>0?`<span>⬆ ${diff.toFixed(1)} higher since your last round</span>`:'<span>No change since your last round</span>';
+  const trend=!before?'':diff<0?`<span>${Math.abs(diff).toFixed(1)} better since your last round</span>`:diff>0?`<span>${diff.toFixed(1)} higher since your last round</span>`:'<span>No change since your last round</span>';
   el.innerHTML=`<div class="hcpbig"><b>${esc(f(h.v))}</b>${h.v<0?'<span>(better than scratch)</span>':''}${trend}</div>
   <p class="stnote">From your ${n(sc.length)} most recent full round${sc.length===1?'':'s'} (up to 20). The best ${n(h.take)} count, shown in bold.</p>
   <ol>${sc.map((x,i)=>`<li${h.used.has(i)?' class="used"':''}>${n(x.t)} (${esc(vsPar(n(x.d)))})${x.course?' at '+esc(x.course):''}${x.day?', '+esc(new Date(+x.day).toLocaleDateString()):''}</li>`).join('')}</ol>
@@ -2838,8 +2838,8 @@ function notesAll(){try{return JSON.parse(localStorage.getItem(NOTE_KEY)||'{}')}
 function noteGet(k){if(proLocked()||!noteCourse())return'';return notesAll()[noteCourse()]?.[k]||''}
 function noteSet(k,t){const m=notesAll(),c=noteCourse();m[c]=m[c]||{};if(t)m[c][k]=t;else delete m[c][k];if(!Object.keys(m[c]).length)delete m[c];try{localStorage.setItem(NOTE_KEY,JSON.stringify(m))}catch{}}
 const noteSay=k=>{const t=noteGet(k);return t?' Your note: '+t:''};
-function renderNote(){const t=noteGet(round.cur);$('note-show').textContent=t?'📝 '+t:'';$('note-show').hidden=!t;
-  $('note-btn').firstChild.textContent=t?'📝 Edit note':'📝 Note for this hole'}
+function renderNote(){const t=noteGet(round.cur);$('note-show').textContent=t||'';$('note-show').hidden=!t;
+  $('note-btn').firstChild.textContent=t?'Edit note':'Note for this hole'}
 $('note-btn').onclick=()=>{if(proLocked())return openPro('notes');
   if(!noteCourse()){return say('Pick a course first, so your notes are saved for that course.')}
   const f=$('note-form');f.hidden=!f.hidden;if(!f.hidden){$('note-in').value=noteGet(round.cur);$('note-in').focus()}};
@@ -2878,11 +2878,11 @@ async function distRefresh(speak){
   if(sm.textContent)box.append(sm);
   if(speak){distSpoken=k;say(`${mid} yards to the middle of the green${front!=null?`. Front ${front}, back ${back}`:''}.`)}
 }
-function distStop(){if(distWatch!=null)navigator.geolocation.clearWatch(distWatch);distWatch=null;distPos=null;distSpoken=-1;$('dist').hidden=true;$('dist-btn').firstChild.textContent='📍 Distance to the green'}
+function distStop(){if(distWatch!=null)navigator.geolocation.clearWatch(distWatch);distWatch=null;distPos=null;distSpoken=-1;$('dist').hidden=true;$('dist-btn').firstChild.textContent='Distance to the green'}
 $('dist-btn').onclick=()=>{if(proLocked())return openPro('dist');
   if(distWatch!=null){distStop();return say('Distance off.')}
   if(!navigator.geolocation){return say('This device can’t share its location, so distance isn’t available.')}
-  $('dist').hidden=false;$('dist').textContent='Finding where you are… If your phone asks, allow location.';$('dist-btn').firstChild.textContent='📍 Stop distance';
+  $('dist').hidden=false;$('dist').textContent='Finding where you are… If your phone asks, allow location.';$('dist-btn').firstChild.textContent='Stop distance';
   distWatch=navigator.geolocation.watchPosition(p=>{const first=!distPos;distPos=p;distRefresh(first)},
     e=>{const t=e.code===1?'Location is turned off for this site. Allow it in your browser settings to see distances.':'Couldn’t find your location. Try again outside with a clear view of the sky.';distStop();$('dist').hidden=false;$('dist').textContent=t;say(t)},
     {enableHighAccuracy:true,maximumAge:5000,timeout:20000})};
@@ -2950,7 +2950,6 @@ function proUI(){
   // With Pro on, the top button says Refund during the refund hour (counted from when Pro was turned on here)
   $('pro-tag').hidden=!PRO.on; // title says Fairway Access Pro for paying users
   $('pro-l').textContent=PRO.on?(refundHour()?'Refund':'Pro'):'Go Pro';
-  $('pro-btn').querySelector('[aria-hidden]').textContent=PRO.on&&refundHour()?'↩':'⭐';
   $('pro-btn').classList.toggle('on',PRO.on);
   $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
@@ -2993,7 +2992,7 @@ async function proActivate(){
     if(!(await proCheck(key))){msg('That key isn’t active. Copy it again from your Gumroad receipt email.',true);return}
     PRO.key=key;try{localStorage.setItem(PRO_KEY,key)}catch{}
     try{localStorage.setItem('fa-pro-at',String(Date.now()))}catch{}
-    proSet(true);msg('🎉 Pro is on! Thanks for supporting Fairway Access.');
+    proSet(true);msg('Pro is on! Thanks for supporting Fairway Access.');
     setTimeout(()=>{if(!$('pro-win').hidden)proClose()},1800);
   }catch(e){msg(e.message||'Couldn’t check your key. Check your internet and try again.',true)}
   finally{b.disabled=false;b.textContent='Activate'}
@@ -3030,7 +3029,7 @@ $('pro-rf-go').onclick=async()=>{
     if(!d.refunded){msg(d.error||'The refund didn’t go through. Try again in a minute.',true);return}
     $('pro-rf').hidden=true;$('pro-refund').hidden=false;
     try{localStorage.removeItem(PRO_KEY)}catch{}PRO.key='';proSet(false);
-    msg((d.already?'This purchase was already refunded. Pro is off.':'✅ Refunded. Your $5 is on its way back (it can take a few days to show). Pro is off.')+(why?' Thanks for telling us why.':''));
+    msg((d.already?'This purchase was already refunded. Pro is off.':'Refunded. Your $5 is on its way back (it can take a few days to show). Pro is off.')+(why?' Thanks for telling us why.':''));
   }catch{msg('Couldn’t reach the refund service. Check your internet and try again.',true)}
   finally{b.disabled=false;b.textContent='Refund my $5'}
 };
