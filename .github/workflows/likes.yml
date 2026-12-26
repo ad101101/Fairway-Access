@@ -1,4 +1,4 @@
-name: Like count
+name: Like and view count
 
 # Reads how many likes Fairway Access has from the Cloudflare Worker.
 # Run it from the Actions tab (or ask Claude), then look at the run's summary.
@@ -24,4 +24,15 @@ jobs:
             echo "LIKES: not available (HTTP $code). The like server may not be online yet: add the Cloudflare secrets and run 'Deploy course search proxy'."
             echo "## Like count not available yet (HTTP $code)" >> "$GITHUB_STEP_SUMMARY"
             echo "The like server isn't online. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to this repo's secrets, then run **Deploy course search proxy**." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Get the view count
+        run: |
+          r=$(curl -s -m 20 -w '\n%{http_code}' -H 'Origin: https://ad101101.github.io' https://fairway-courses.codeswap.workers.dev/views || true)
+          code=$(echo "$r" | tail -1); body=$(echo "$r" | head -1)
+          n=$(echo "$body" | jq -r '.views // empty' 2>/dev/null || true)
+          if [ "$code" = "200" ] && [ -n "$n" ]; then
+            echo "VIEWS: $n"
+            echo "## Fairway Access has $n views" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "VIEWS: not available (HTTP $code). Run 'Deploy course search proxy' first."
           fi

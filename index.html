@@ -172,6 +172,9 @@ html.big .side{zoom:.85}
 #like-c:not(:empty){padding-inline-start:6px;margin-inline-start:2px;border-inline-start:1.5px solid currentColor;opacity:.9}
 #like-tip{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:max-content;text-align:center;z-index:30;background:var(--deep);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;max-width:calc(100vw - 24px)}
 #like-tip[hidden]{display:none}
+#views{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 4px;font-weight:700;color:var(--mute)}
+#views svg{width:20px;height:20px}
+#views[hidden]{display:none}
 </style>
 <div class="wrap topbar">
   <div id="status" role="status">Connecting…</div>
@@ -186,6 +189,7 @@ html.big .side{zoom:.85}
     <button id="about-btn" type="button">Why this app?</button>
     <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like the app?</span><span id="like-c"></span></button>
     <span id="like-n" class="sr" aria-live="polite"></span>
+    <span id="views" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span id="views-n"></span></span>
     <label class="sr" for="lang">Language</label>
     <select id="lang"></select>
   </div>
@@ -382,7 +386,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     #heard:empty{display:none}
     .nav2 button{white-space:nowrap;padding:0 8px}
     /* two rows instead of three: Voice, Bigger size, Language / Club check, Like */
-    .topctl #lang{order:1}.topctl #cc,.topctl #like{order:2}
+    .topctl #lang{order:1}.topctl #cc,.topctl #like,.topctl #views{order:2}
     nav{margin-top:8px}
     nav a{padding:9px 6px;font-size:17px}
     .topbar{padding-top:6px;gap:6px}
@@ -391,9 +395,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     header .wrap{padding-top:6px}
     header h1{font-size:26px}
     .topctl{width:100%}
-    .topctl #mute,.topctl #big,.topctl #install,.topctl #onebtn,.topctl #cc,.topctl #like,.topctl #lang{min-height:40px;font-size:14px;padding:0 9px;gap:5px}
+    .topctl #mute,.topctl #big,.topctl #install,.topctl #onebtn,.topctl #cc,.topctl #like,.topctl #views,.topctl #lang{min-height:40px;font-size:14px;padding:0 9px;gap:5px}
     #mute svg,#cc svg{width:18px;height:18px}
-    #like svg{width:16px;height:16px}
+    #like svg,#views svg{width:16px;height:16px}
     .bigA{font-size:17px}.bigA small{font-size:11px}
     #play{padding-top:4px}
     .roundbar{gap:6px}
@@ -2609,6 +2613,18 @@ $('fb-send').onclick=async()=>{
     }catch{tip('Couldn’t save your like right now. Please try again later.')}
     finally{setTimeout(()=>busy=false,1000)}
   };
+}
+
+/* ---------- views (counted on our Cloudflare server, one per browser per day) ---------- */
+if(window.claude?.local){
+  const VIEWS='https://fairway-courses.codeswap.workers.dev/views';
+  const day=new Date().toISOString().slice(0,10);
+  let seen=false;try{seen=localStorage.getItem('fa-viewed')===day}catch{}
+  fetch(VIEWS,seen?{}:{method:'POST'}).then(r=>r.ok?r.json():null).then(j=>{
+    const n=+j?.views;if(!Number.isFinite(n)||n<1)return;
+    if(!seen)try{localStorage.setItem('fa-viewed',day)}catch{}
+    $('views-n').textContent=n===1?'1 view':`${n.toLocaleString()} views`;$('views').hidden=false;
+  }).catch(()=>{});
 }
 
 /* ---------- mute and language (top of the page) ---------- */

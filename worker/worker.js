@@ -41,6 +41,23 @@ export default {
       return json(200, { likes: n });
     }
 
+    // ---- Views: GET /views shows the count, POST /views adds one. The site sends at most one
+    // view per browser per day, so refreshing the page doesn't count again. ----
+    if (new URL(request.url).pathname === '/views') {
+      if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
+      if (!env.USAGE) return json(503, { error: 'Views are not set up yet.' });
+      const count = async () => +(await env.USAGE.get('views')) || 0;
+      if (request.method === 'GET') return json(200, { views: await count() });
+      if (request.method !== 'POST') return json(405, { error: 'Use GET or POST.' });
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'view:' + ip })).success)
+        return json(200, { views: await count() });
+      const n = (await count()) + 1;
+      try { await env.USAGE.put('views', String(n)); }
+      catch { return json(200, { views: n - 1 }); }
+      return json(200, { views: n });
+    }
+
     // ---- Fairway Access Pro: POST /pro { key } checks a Gumroad license key -> { pro: true/false } ----
     // The browser is never trusted: the key is checked with Gumroad here. One-time $5 purchase, so a key stays
     // good unless the sale was refunded or charged back. Answers are kept 6 hours (good) or 10 minutes (bad).
