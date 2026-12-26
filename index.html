@@ -728,6 +728,17 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   #rem-panel{bottom:84px!important;top:auto!important;transform:none!important}
   #rules-panel,#drills-panel{bottom:84px}
 }
+/* Bigger size makes the page wider, so on laptop screens the side buttons would cover it:
+   use the bottom bar there too, until the screen is wide enough. */
+@media(min-width:1280px) and (max-width:1679px){
+  html.big .side{top:auto;bottom:0;left:0;right:0;transform:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;background:var(--deep);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #0003}
+  html.big .side button{border-radius:12px;border:0;box-shadow:none;padding:8px 4px;min-height:56px}
+  html.big .side button{max-width:none;font-size:13px;padding:8px 1px;letter-spacing:-.01em}
+  html.big body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  html.big{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  html.big #rem-panel{bottom:84px!important;top:auto!important;transform:none!important}
+  html.big #rules-panel,html.big #drills-panel{bottom:84px}
+}
 #rem-panel{position:fixed;right:12px;max-height:calc(100dvh - 24px);overflow:auto;top:50%;transform:translateY(-50%);z-index:21;width:min(340px,calc(100vw - 24px));background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;gap:12px;box-shadow:0 10px 40px #0004}
 @media(max-width:600px){#rem-panel{top:auto;bottom:12px;transform:none}}
 #rem-panel h2{font-size:22px}
