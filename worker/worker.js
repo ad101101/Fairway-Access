@@ -41,8 +41,8 @@ export default {
       return json(200, { likes: n });
     }
 
-    // ---- Views: GET /views shows the count, POST /views adds one. The site sends at most one
-    // view per browser per day, so refreshing the page doesn't count again. ----
+    // ---- Views: GET /views shows the count, POST /views adds one. The site sends one every
+    // time the page opens. The rate limit stops one person from running it up by refreshing. ----
     if (new URL(request.url).pathname === '/views') {
       if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
       if (!env.USAGE) return json(503, { error: 'Views are not set up yet.' });

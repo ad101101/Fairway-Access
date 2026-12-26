@@ -2659,14 +2659,10 @@ $('fb-send').onclick=async()=>{
   };
 }
 
-/* ---------- views (counted on our Cloudflare server, one per browser per day) ---------- */
+/* ---------- views (counted on our Cloudflare server, every time the page opens) ---------- */
 if(window.claude?.local){
-  const VIEWS='https://fairway-courses.codeswap.workers.dev/views';
-  const day=new Date().toISOString().slice(0,10);
-  let seen=false;try{seen=localStorage.getItem('fa-viewed')===day}catch{}
-  fetch(VIEWS,seen?{}:{method:'POST'}).then(r=>r.ok?r.json():null).then(j=>{
+  fetch('https://fairway-courses.codeswap.workers.dev/views',{method:'POST'}).then(r=>r.ok?r.json():null).then(j=>{
     const n=+j?.views;if(!Number.isFinite(n)||n<1)return;
-    if(!seen)try{localStorage.setItem('fa-viewed',day)}catch{}
     $('views-n').textContent=n===1?'1 view':`${n.toLocaleString()} views`;$('views').hidden=false;
   }).catch(()=>{});
 }
