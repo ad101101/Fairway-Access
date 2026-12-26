@@ -2662,16 +2662,13 @@ $('fb-send').onclick=async()=>{
 /* ---------- views (counted on our Cloudflare server, every time the page opens) ----------
    Switching to another tab and back never counts. Chrome sometimes reloads a tab that sat in
    the background for a while (document.wasDiscarded): that doesn't count either. A page opened
-   in a background tab counts the first time it's actually looked at. */
+   in a background tab never counts, even when it's looked at later. */
 if(window.claude?.local){
   const VIEWS='https://fairway-courses.codeswap.workers.dev/views';
   const show=j=>{const n=+j?.views;if(!Number.isFinite(n)||n<1)return;
     $('views-n').textContent=n===1?'1 view':`${n.toLocaleString()} views`;$('views').hidden=false};
   const get=opt=>fetch(VIEWS,opt).then(r=>r.ok?r.json():null).then(show).catch(()=>{});
-  if(document.wasDiscarded)get();
-  else if(document.visibilityState==='visible')get({method:'POST'});
-  else{get();const once=()=>{if(document.visibilityState!=='visible')return;document.removeEventListener('visibilitychange',once);get({method:'POST'})};
-    document.addEventListener('visibilitychange',once)}
+  get(!document.wasDiscarded&&document.visibilityState==='visible'?{method:'POST'}:undefined);
 }
 
 /* ---------- settings panel ---------- */
