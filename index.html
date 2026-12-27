@@ -1228,7 +1228,12 @@ function paceText(){
   const typed=round.hm?.[round.cur],here=(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0);
   return`Round time ${paceMins(tot)} · This hole is ${paceMins(typed!=null?typed:Math.min(here,90))}${round.paused?' · paused':''}`;
 }
-function renderPace(){const typed=round.hm?.[round.cur];const t=pacing?(paceText()||(round.t0?'':(typed!=null?`This hole is ${paceMins(typed)} · timer starts with your first score`:'Timer starts with your first score or when you go to the next hole'))):'';$('pace').textContent=t;$('pace').hidden=!t;
+function renderPace(){
+  // Next to the ⏱: round time and this hole's time (the time you typed in, or else the timer). Always shown while the pace timer setting is on.
+  const typed=round.hm?.[round.cur],now=round.paused||Date.now(),tot=round.t0?(now-round.t0)/60000:0;
+  const here=round.t0?(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0):0;
+  const t=`Round time ${tot>12*60?'over 12 hours':paceMins(tot)} · This hole is ${paceMins(typed!=null?typed:Math.min(here,90))}${round.paused?' · paused':''}`;
+  $('pace').textContent=t;$('pace').hidden=false;$('pace').closest('.pacerow').hidden=!pacing;
   const tn=$('tm-now');if(tn){tn.textContent=round.t0?(paceText()||'Round time is over 12 hours. Restart or set the timer.'):'Not started yet. It starts when you tap Start round or score hole 1.';
     $('tm-pause').textContent=round.paused?'Resume timer':'Pause timer';$('tm-pause').disabled=!round.t0}}
 setInterval(renderPace,30000);
