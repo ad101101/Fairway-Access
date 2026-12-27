@@ -36,6 +36,8 @@ I shared Fairway Access with golfers on Reddit to get feedback. Numbers are as o
 
 > "This is a great idea!" (comment on r/golfoutlaw)
 
+Unfortunately, I have since been banned after a user got upset that AI had helped me with the website and reported me. I just wanted feedback.
+
 <p align="center">
   <img src="reddit/r-golf-unfiltered-post.png" alt="Reddit post in r/Golf_Unfiltered titled practice golf website, introducing Fairway Access" width="80%">
 </p>
