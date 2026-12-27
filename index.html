@@ -320,6 +320,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .mg-help{margin:0;font-size:14px;color:#d6eedd}
 #share-msg:empty{display:none}
 /* Round finished popup */
+#pdfname{width:min(420px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0006}#pdfname::backdrop{background:#0008}#pdfname h2{margin:0 0 10px;font-size:24px}#pdfname label{font-weight:800;display:block;margin-bottom:6px}#pdfname input{width:100%;min-height:52px;font-size:20px;box-sizing:border-box}#pdfname .row{display:flex;gap:10px;flex-wrap:wrap}#pdfname .row button{flex:1;min-height:52px}
 #fin{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
 #fin::backdrop,#cmapd::backdrop,#aboutd::backdrop,#startd::backdrop{background:#0008}
 #startd{width:min(480px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:22px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005;text-align:center;font-size:18px}
@@ -545,6 +546,15 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <button id="mg-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3l9 3.5L7 10" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="9" cy="21" rx="6" ry="1.6" fill="currentColor" opacity=".5"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Play mini golf</button>
     <p id="share-msg" role="status"></p>
   </div>
+  <dialog id="pdfname" aria-labelledby="pdfname-h">
+    <form method="dialog" id="pdfname-f">
+      <h2 id="pdfname-h">Whose scorecard is this?</h2>
+      <label for="pdfname-in">Name for the PDF</label>
+      <input id="pdfname-in" type="text" maxlength="40" autocomplete="given-name" placeholder="Like: Alex">
+      <p class="stnote">It’s saved as “Fairway Access [name]’s Scorecard”. Leave it empty for no name.</p>
+      <div class="row"><button type="submit" class="pri" id="pdfname-ok">Save PDF</button><button type="button" id="pdfname-x">Cancel</button></div>
+    </form>
+  </dialog>
   <dialog id="fin" aria-labelledby="fin-h">
     <h2 id="fin-h">Round finished!</h2>
     <p id="fin-course"></p>
@@ -1567,6 +1577,7 @@ $('fin-share').onclick=()=>shareRound($('fin-msg'));
 // Round finished popup: totals, every hole, and a share button.
 // How long the round took, in minutes: the pace timer (paused time doesn't count), or else the hole times the player typed in. 0 if unknown.
 function roundTook(){
+  if(!pacing)return 0; // the player turned the timer off: don't show any time
   const tm=round.t0?((round.paused||Date.now())-round.t0)/60000:0,typed=(round.hm||[]).reduce((a,v)=>a+(+v>0?+v:0),0);
   return Math.round(tm>=1&&tm<12*60?tm:typed>=1?typed:0);
 }
@@ -1575,7 +1586,7 @@ function finishRound(){
   const N=v=>Number.isFinite(+v)?Math.round(+v):0,n=played().length;
   // How long the round took: the pace timer (paused time doesn't count), or else the hole times the player typed in
   const tm=round.t0?((round.paused||Date.now())-round.t0)/60000:0,typed=(round.hm||[]).reduce((a,v)=>a+(+v>0?+v:0),0);
-  const mins=tm>=1&&tm<12*60?tm:typed>=1?typed:0;
+  const mins=pacing?(tm>=1&&tm<12*60?tm:typed>=1?typed:0):0; // timer turned off: no time shown
   $('fin-course').textContent=round.course||'';$('fin-course').hidden=!round.course;
   const m=Math.round(mins),h=Math.floor(m/60),r=m%60,show=m<60?`${m} min`:`${h} hr${r?` ${r} min`:''}`;
   $('fin-time').textContent=mins?`⏱ This round took ${show}`:'';$('fin-time').hidden=!mins;
@@ -1597,7 +1608,7 @@ async function shareRound(m){
   const tp=toPar(),course=round.course?` at ${round.course}`:'';
   const took=roundTook(),ss=shareStats();
   const stats=ss?` ${ss.good} par${ss.good===1?'':'s'} or better${ss.birdies?`, ${ss.birdies} birdie${ss.birdies===1?'':'s'}`:''}${ss.putts?`, ${ss.putts} putts per hole`:''}${ss.st.best?`, best hole was ${ss.st.best.hole} (${vsPar(ss.st.best.d)})`:''}.`:'';
-  const text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} holes${course}${took?` in ${tookText(took)}`:''}.${stats} Made with Fairway Access, the golf app for every player.`;
+  const text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} hole${played().length===1?'':'s'}${course}${took?` in ${tookText(took)}`:''}.${stats} Made with Fairway Access, the golf app for every player.`;
   let blob=null;try{blob=await roundImage()}catch{}
   const file=blob&&new File([blob],'fairway-access-round.png',{type:'image/png'});
   try{
@@ -2959,14 +2970,14 @@ function buildPDF(jpg,iw,ih,lines){
   add(t+`trailer\n<< /Size 10 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
   return new Blob(parts,{type:'application/pdf'});
 }
-async function savePDF(m){
+async function savePDF(m,who=''){
   m.textContent='';m.title='';m.classList.remove('ckmsg');clearTimeout(m._ck);
   if(!played().length){m.textContent='Score at least one hole first, then save your scorecard.';return say(m.textContent)}
   m.textContent='Making your PDF…';
   try{
     const jb=await roundImage('image/jpeg');const jpg=new Uint8Array(await jb.arrayBuffer());
     const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
-    const tp=toPar(),lines=['Fairway Access scorecard',`${round.course||'My round'} - ${day}`,`${total()} strokes, ${tp===0?'even par':tp>0?tp+' over par':(-tp)+' under par'}, ${played().length} of ${round.holes} holes`,...(roundTook()?[`Round time: ${tookText(roundTook())}`]:[]),''];
+    const tp=toPar(),lines=[who?`Fairway Access ${who}'s Scorecard`:'Fairway Access scorecard',`${round.course||'My round'} - ${day}`,`${total()} strokes, ${tp===0?'even par':tp>0?tp+' over par':(-tp)+' under par'}, ${played().length} of ${round.holes} holes`,...(roundTook()?[`Round time: ${tookText(roundTook())}`]:[]),''];
     for(let k=0;k<round.holes;k++){const s=round.strokes[k],p=round.par[k],cl=clubLetters(round,k);
       lines.push(`Hole ${k+1}, par ${p}: ${s==null?'not played':s+' '+(s===1?'stroke':'strokes')+' ('+nameOf(s,p)+')'}${cl?' - clubs: '+cl:''}`)}
     const ss=shareStats();
@@ -2979,15 +2990,25 @@ async function savePDF(m){
       ...(ss.clubs?[`Clubs used most: ${ss.clubs}`]:[]))}
     lines.push('','Golf for every player - fairway-access.pages.dev');
     const blob=buildPDF(jpg,IMG_W,imgH(),lines);
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fairway-access-scorecard-${new Date(round.started||Date.now()).toLocaleDateString('en-CA')}.pdf`;
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fairway-access-${who?who.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'s-':''}scorecard-${new Date(round.started||Date.now()).toLocaleDateString('en-CA')}.pdf`;
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     m.textContent='Saved your scorecard as a PDF in your downloads.';say(m.textContent);
     // After 1 minute the message shrinks to a checkmark (unless something else was shown there since).
     const msg=m.textContent;clearTimeout(m._ck);m._ck=setTimeout(()=>{if(m.textContent===msg){m.textContent='✓';m.title='Scorecard saved as a PDF';m.classList.add('ckmsg')}},60e3);
   }catch{m.textContent='Couldn’t make the PDF on this device. Try Share my round instead.';say(m.textContent)}
 }
-$('pdf-btn').onclick=()=>savePDF($('share-msg'));
-$('fin-pdf').onclick=()=>savePDF($('fin-msg'));
+// Ask whose scorecard it is first. The name is remembered on this device for next time.
+function askPDF(m){
+  if(!played().length){m.textContent='Score at least one hole first, then save your scorecard.';return say(m.textContent)}
+  const d=$('pdfname'),inp=$('pdfname-in');let nm='';try{nm=localStorage.getItem('fa-pdf-name')||''}catch{}
+  inp.value=nm;d._m=m;if(!d.open)d.showModal();inp.focus();inp.select();
+}
+$('pdfname-f').onsubmit=e=>{e.preventDefault();const d=$('pdfname'),who=$('pdfname-in').value.replace(/\s+/g,' ').trim().slice(0,40);
+  try{if(who)localStorage.setItem('fa-pdf-name',who);else localStorage.removeItem('fa-pdf-name')}catch{}
+  d.close();savePDF(d._m||$('share-msg'),who)};
+$('pdfname-x').onclick=()=>$('pdfname').close();
+$('pdf-btn').onclick=()=>askPDF($('share-msg'));
+$('fin-pdf').onclick=()=>askPDF($('fin-msg'));
 
 /* ---------- notes for each hole (Pro) ---------- */
 // Saved on this device for each course and hole, and read out when you get to that hole.
