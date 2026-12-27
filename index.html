@@ -275,7 +275,7 @@ html.big .side{zoom:.85}
 .sum div{background:var(--card);border-radius:14px;padding:12px}
 .sum b{display:block;font-size:30px;line-height:1.1}
 .stsum{margin-top:8px}
-@media(min-width:561px){.sum.stsum{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:561px){.sum.stsum{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .stlist{margin:12px 0 0;padding-left:20px;display:grid;gap:6px}
 .stnote{margin:8px 0 0}
 .sth{margin:16px 0 0;font-size:18px}
@@ -873,7 +873,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div id="pro-sell">
       <p class="pro-price"><b>$5 one time</b> · keep it forever</p>
       <ul class="pro-list">
-        <li><b>My stats</b> across all your rounds, and <b>Stats for this round</b> when you finish: best round, average putts and chips per hole, par 3/4/5 averages and favorite clubs</li>
+        <li><b>My stats</b> across all your rounds, and <b>Stats for this round</b> when you finish: best round, average putts and chips per hole, greens in regulation (GIR), par 3/4/5 averages and favorite clubs</li>
         <li><b>Round stats on your PDF and when you share</b> your round with friends</li>
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
         <li>The <b>Which club?</b> picker</li>
@@ -1529,7 +1529,7 @@ renderBag();
 function shareStats(){
   if(proLocked())return null;const st=statsOf([round]);if(!st.holes)return null;
   const k=st.kinds,avg=(a,b)=>b?(a/b).toFixed(1):null,b=st.best,w=st.worst;
-  return{st,putts:st.puttHoles?avg(st.putts,st.puttHoles):null,chips:st.puttHoles?avg(st.chips,st.puttHoles):null,good:k.par+k.birdie+k.eagle,birdies:k.birdie+k.eagle,
+  return{st,gir:st.girHoles?`${st.gir}/${st.girHoles}`:null,girPct:st.girHoles?Math.round(st.gir/st.girHoles*100):null,putts:st.puttHoles?avg(st.putts,st.puttHoles):null,chips:st.puttHoles?avg(st.chips,st.puttHoles):null,good:k.par+k.birdie+k.eagle,birdies:k.birdie+k.eagle,
     best:b&&`Hole ${b.hole}: ${b.s} on a par ${b.p} (${vsPar(b.d)})`,worst:w&&`Hole ${w.hole}: ${w.s} on a par ${w.p} (${vsPar(w.d)})`,
     parAvg:[3,4,5].filter(p=>st.byPar[p][1]).map(p=>`par ${p}s ${avg(st.byPar[p][0],st.byPar[p][1])}`).join(', '),
     clubs:st.top.map(([c,n])=>`${clubInfo(c)[2]} (${n})`).join(', ')};
@@ -1567,11 +1567,11 @@ async function roundImage(type='image/png',who=''){
       txt(sv==null?'–':String(sv),x+cw/2,y+160,62)}}
   // Pro: a row of round stats above the footer
   const ss=shareStats();
-  if(ss){const y=H-300,tw=240,gap=16,x1=(W-(tw*4+gap*3))/2;
+  if(ss){const y=H-300,tw=196,gap=12,x1=(W-(tw*5+gap*4))/2;
     txt('ROUND STATS',W/2,y-14,28,'700','#ffc83d');
-    const tiles=[[ss.putts??'–','Putts per hole'],[String(ss.good),'Pars or better'],[String(ss.birdies),'Birdies or better'],[ss.st.best?vsPar(ss.st.best.d):'–',ss.st.best?'Best: hole '+ss.st.best.hole:'Best hole']];
+    const tiles=[[ss.putts??'–','Putts per hole'],[ss.gir??'–','Greens (GIR)'],[String(ss.good),'Pars or better'],[String(ss.birdies),'Birdies +'],[ss.st.best?vsPar(ss.st.best.d):'–',ss.st.best?'Best: hole '+ss.st.best.hole:'Best hole']];
     tiles.forEach(([big,small],i)=>{const x=x1+i*(tw+gap);g.fillStyle='#1d5a38';g.beginPath();g.roundRect(x,y+6,tw,170,18);g.fill();
-      txt(big,x+tw/2,y+100,64);txt(small,x+tw/2,y+150,26,'400','#d6eedd')});}
+      txt(big,x+tw/2,y+100,fit(big,tw-24,60));txt(small,x+tw/2,y+150,24,'400','#d6eedd')});}
   txt('Golf for every player · fairway-access.pages.dev',W/2,H-60,34,'400','#d6eedd');
   return new Promise(res=>cv.toBlob(res,type,.92));
 }
@@ -1610,7 +1610,7 @@ async function shareRound(m,who=''){
   if(!played().length){m.textContent='Score at least one hole first, then share your round.';return say(m.textContent)}
   const tp=toPar(),course=round.course?` at ${round.course}`:'';
   const took=roundTook(),ss=shareStats();
-  const stats=ss?` ${ss.good} par${ss.good===1?'':'s'} or better${ss.birdies?`, ${ss.birdies} birdie${ss.birdies===1?'':'s'}`:''}${ss.putts?`, ${ss.putts} putts per hole`:''}${ss.st.best?`, best hole was ${ss.st.best.hole} (${vsPar(ss.st.best.d)})`:''}.`:'';
+  const stats=ss?` ${ss.good} par${ss.good===1?'':'s'} or better${ss.birdies?`, ${ss.birdies} birdie${ss.birdies===1?'':'s'}`:''}${ss.gir?`, ${ss.st.gir} of ${ss.st.girHoles} greens in regulation`:''}${ss.putts?`, ${ss.putts} putts per hole`:''}${ss.st.best?`, best hole was ${ss.st.best.hole} (${vsPar(ss.st.best.d)})`:''}.`:'';
   const text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} hole${played().length===1?'':'s'}${course}${took?` in ${tookText(took)}`:''}.${stats} Made with Fairway Access, the golf app for every player.`;
   let blob=null;try{blob=await roundImage('image/png',who)}catch{}
   const file=blob&&new File([blob],'fairway-access-round.png',{type:'image/png'});
@@ -1630,14 +1630,16 @@ async function shareRound(m,who=''){
 const isChip=c=>/^(pw|gw|sw|lw|ch|d\d\d)$/.test(c);
 // Works out stats from one or more rounds: scores against par, putts (from the putter in the club list), par 3/4/5 averages and favorite clubs.
 function statsOf(list){
-  const N=v=>v!=null&&v!==''&&Number.isFinite(+v)?+v:null,out={holes:0,strokes:0,toPar:0,putts:0,puttHoles:0,chips:0,kinds:{eagle:0,birdie:0,par:0,bogey:0,double:0},byPar:{3:[0,0],4:[0,0],5:[0,0]},clubs:{},best:null,worst:null};
+  const N=v=>v!=null&&v!==''&&Number.isFinite(+v)?+v:null,out={holes:0,strokes:0,toPar:0,putts:0,puttHoles:0,chips:0,gir:0,girHoles:0,kinds:{eagle:0,birdie:0,par:0,bogey:0,double:0},byPar:{3:[0,0],4:[0,0],5:[0,0]},clubs:{},best:null,worst:null};
   for(const r of list)(r.strokes||[]).forEach((v,k)=>{
     const s=N(v),p=N(r.par&&r.par[k]);if(s==null||p==null)return;
     const d=s-p;out.holes++;out.strokes+=s;out.toPar+=d;
     out.kinds[d<=-2?'eagle':d===-1?'birdie':d===0?'par':d===1?'bogey':'double']++;
     if(out.byPar[p]){out.byPar[p][0]+=s;out.byPar[p][1]++}
     const cl=holeClubs(r,k);
-    if(cl.length){const pt=cl.filter(c=>c==='putter').length;out.putts+=pt;out.chips+=cl.filter(isChip).length;out.puttHoles++}
+    if(cl.length){const pt=cl.filter(c=>c==='putter').length;out.putts+=pt;out.chips+=cl.filter(isChip).length;out.puttHoles++;
+      // Green in regulation: on the green in par minus 2 shots or fewer (the shots before the first putt). Holed out with no putt counts if it took par minus 2 or fewer.
+      const fp=cl.indexOf('putter'),toGreen=fp<0?s:fp;out.girHoles++;if(toGreen<=p-2)out.gir++}
     cl.filter(c=>c!=='putter').forEach(c=>out.clubs[c]=(out.clubs[c]||0)+1);
     const h={d,s,p,hole:k+1,course:r.course||''};
     if(!out.best||d<out.best.d)out.best=h;if(!out.worst||d>out.worst.d)out.worst=h;
@@ -1651,14 +1653,15 @@ function statsHTML(st,{many=false}={}){
   const avg=(a,b)=>b?(a/b).toFixed(1):'–',tile=(big,small)=>`<div><b>${esc(big)}</b><span>${esc(small)}</span></div>`;
   const k=st.kinds,parAvg=p=>st.byPar[p][1]?`${avg(st.byPar[p][0],st.byPar[p][1])} (${st.byPar[p][1]} hole${st.byPar[p][1]>1?'s':''})`:'not played yet';
   const n=v=>Math.round(+v)||0,holeTxt=h=>`${many&&h.course?esc(h.course)+', ':''}hole ${n(h.hole)}: ${n(h.s)} on a par ${n(h.p)} (${esc(vsPar(n(h.d)))})`;
-  return`<div class="sum stsum">${tile(avg(st.strokes,st.holes),'Strokes per hole')}${tile(st.puttHoles?avg(st.putts,st.puttHoles):'–','Putts per hole')}${tile(st.puttHoles?avg(st.chips,st.puttHoles):'–','Chips per hole')}${tile(String(k.par+k.birdie+k.eagle),'Pars or better')}${tile(String(st.holes),'Holes played')}</div>
+  return`<div class="sum stsum">${tile(avg(st.strokes,st.holes),'Strokes per hole')}${tile(st.puttHoles?avg(st.putts,st.puttHoles):'–','Putts per hole')}${tile(st.puttHoles?avg(st.chips,st.puttHoles):'–','Chips per hole')}${tile(String(k.par+k.birdie+k.eagle),'Pars or better')}${tile(st.girHoles?`${st.gir}/${st.girHoles}`:'–','Greens in regulation (GIR)')}${tile(String(st.holes),'Holes played')}</div>
   <ul class="stlist">
     <li><b>Best hole:</b> ${holeTxt(st.best)}</li>
     <li><b>Toughest hole:</b> ${holeTxt(st.worst)}</li>
     <li><b>Scores:</b> ${[k.eagle&&`${k.eagle} eagle${k.eagle>1?'s':''} or better`,k.birdie&&`${k.birdie} birdie${k.birdie>1?'s':''}`,`${k.par} par${k.par===1?'':'s'}`,`${k.bogey} bogey${k.bogey===1?'':'s'}`,`${k.double} double bogey${k.double===1?'':'s'} or worse`].filter(Boolean).join(', ')}</li>
     <li><b>Average on par 3s:</b> ${parAvg(3)} · <b>par 4s:</b> ${parAvg(4)} · <b>par 5s:</b> ${parAvg(5)}</li>
     <li><b>Clubs you used most:</b> ${st.top.length?st.top.map(([c,n])=>`${esc(clubInfo(c)[2])} (${n})`).join(', '):'none yet. Log clubs with the club button to see this.'}</li>
-    ${st.puttHoles?'':'<li>Putts and chips show up once you log your clubs, like “SW, 2putt” or “CH P”.</li>'}
+    ${st.girHoles?`<li><b>Greens in regulation:</b> ${st.gir} of ${st.girHoles} hole${st.girHoles===1?'':'s'} (${Math.round(st.gir/st.girHoles*100)}%), from the holes where you logged your clubs</li>`:''}
+    ${st.puttHoles?'':'<li>Putts, chips and greens in regulation (GIR) show up once you log your clubs, like “SW, 2putt” or “CH P”.</li>'}
   </ul>`;
 }
 function renderStats(){
@@ -2987,6 +2990,7 @@ async function savePDF(m,who=''){
     if(ss){lines.push('','Round stats',
       `Strokes per hole: ${(ss.st.strokes/ss.st.holes).toFixed(1)}`,
       ...(ss.putts?[`Putts per hole: ${ss.putts}`,`Chips per hole: ${ss.chips}`]:[]),
+      ...(ss.gir?[`Greens in regulation (GIR): ${ss.st.gir} of ${ss.st.girHoles} holes (${ss.girPct}%)`]:[]),
       `Pars or better: ${ss.good}, birdies or better: ${ss.birdies}, bogeys: ${ss.st.kinds.bogey}, double bogeys or worse: ${ss.st.kinds.double}`,
       ...(ss.best?[`Best hole: ${ss.best}`,`Toughest hole: ${ss.worst}`]:[]),
       ...(ss.parAvg?[`Average score: ${ss.parAvg}`]:[]),
