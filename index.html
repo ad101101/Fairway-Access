@@ -503,7 +503,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       </form>
       <div class="penrow" role="group" aria-label="Penalty strokes">
         <button id="pen-water" type="button">Water +1</button>
-        <button id="pen-lost" type="button">Lost ball +1</button>
+        <button id="pen-lost" type="button">Lost ball +2</button>
       </div>
       <div class="fwrow" id="fwrow" role="group" aria-labelledby="fw-h">
         <span id="fw-h" class="fwh">Tee shot</span>
@@ -1447,7 +1447,7 @@ const clubLetters=(r,k)=>holeClubs(r,k).map(c=>clubInfo(c)[1]).join(' ');
 // if the player typed a bigger score themselves (like a penalty), that score is kept.
 function clubStrokes(i,before){
   // Penalty strokes (water, lost ball) count too
-  const pn=holePens(round,i).length,n=holeClubs(round,i).length+pn,cur=round.strokes[i],fromClubs=cur==null||cur===''||+cur===before+pn;
+  const pn=penStrokes(round,i),n=holeClubs(round,i).length+pn,cur=round.strokes[i],fromClubs=cur==null||cur===''||+cur===before+pn;
   if(fromClubs)round.strokes[i]=n?Math.min(20,n):null;else if(n>+cur)round.strokes[i]=Math.min(20,n);
 }
 // Rounds saved before clubs counted as strokes: a hole with clubs but no score gets the club count.
@@ -1470,7 +1470,7 @@ function logShot(list){
   // After the putts are logged: tell the player if they hit the green in regulation (same rule as the GIR stat)
   let gir='';
   if(P){const cl=holeClubs(round,i),fp=cl.indexOf('putter'),par=round.par[i];
-    if(fp>=0&&fp+holePens(round,i).length<=par-2)gir=' You hit the green in regulation!'}
+    if(fp>=0&&fp+penStrokes(round,i)<=par-2)gir=' You hit the green in regulation!'}
   if(P&&n<round.holes){
     change(()=>{round.cur=n});
     return ccSay(`${rest.join(', ')} on hole ${i+1}. That’s ${round.strokes[i]}.${gir} ${n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n])}`,fg);
@@ -1664,7 +1664,7 @@ function statsOf(list){
     const cl=holeClubs(r,k),pens=holePens(r,k);pens.forEach(x=>{if(out.pen[x]!=null)out.pen[x]++});
     if(cl.length){const pt=cl.filter(c=>c==='putter').length;out.putts+=pt;out.chips+=cl.filter(isChip).length;out.puttHoles++;
       // Green in regulation: on the green in par minus 2 shots or fewer (the shots before the first putt). Holed out with no putt counts if it took par minus 2 or fewer.
-      const fp=cl.indexOf('putter'),toGreen=fp<0?s:fp+pens.length;out.girHoles++;if(toGreen<=p-2)out.gir++}
+      const fp=cl.indexOf('putter'),toGreen=fp<0?s:fp+penStrokes(r,k);out.girHoles++;if(toGreen<=p-2)out.gir++}
     cl.filter(c=>c!=='putter').forEach(c=>out.clubs[c]=(out.clubs[c]||0)+1);
     const h={d,s,p,hole:k+1,course:r.course||''};
     if(!out.best||d<out.best.d)out.best=h;if(!out.worst||d>out.worst.d)out.worst=h;
@@ -1685,7 +1685,7 @@ function statsHTML(st,{many=false}={}){
     <li><b>Scores:</b> ${[k.eagle&&`${k.eagle} eagle${k.eagle>1?'s':''} or better`,k.birdie&&`${k.birdie} birdie${k.birdie>1?'s':''}`,`${k.par} par${k.par===1?'':'s'}`,`${k.bogey} bogey${k.bogey===1?'':'s'}`,`${k.double} double bogey${k.double===1?'':'s'} or worse`].filter(Boolean).join(', ')}</li>
     <li><b>Average on par 3s:</b> ${parAvg(3)} · <b>par 4s:</b> ${parAvg(4)} · <b>par 5s:</b> ${parAvg(5)}</li>
     ${(()=>{const f=st.fw,n=f.hit+f.left+f.right;return n?`<li><b>Fairways hit:</b> ${f.hit} of ${n} (${Math.round(f.hit/n*100)}%)${f.left+f.right?` · missed left ${f.left}, right ${f.right}${f.left!==f.right?` (you miss ${f.left>f.right?'left':'right'} more)`:''}`:''}</li>`:''})()}
-    ${st.pen.water+st.pen.lost?`<li><b>Penalty strokes:</b> ${st.pen.water+st.pen.lost} (${[st.pen.water&&`${st.pen.water} in the water`,st.pen.lost&&`${st.pen.lost} lost ball${st.pen.lost===1?'':'s'}`].filter(Boolean).join(', ')})</li>`:''}
+    ${st.pen.water+st.pen.lost?`<li><b>Penalty strokes:</b> ${st.pen.water+2*st.pen.lost} (${[st.pen.water&&`${st.pen.water} in the water`,st.pen.lost&&`${st.pen.lost} lost ball${st.pen.lost===1?'':'s'}`].filter(Boolean).join(', ')})</li>`:''}
     <li><b>Clubs you used most:</b> ${st.top.length?st.top.map(([c,n])=>`${esc(clubInfo(c)[2])} (${n})`).join(', '):'none yet. Log clubs with the club button to see this.'}</li>
     ${st.girHoles?`<li><b>Greens in regulation:</b> ${st.gir} of ${st.girHoles} hole${st.girHoles===1?'':'s'} (${Math.round(st.gir/st.girHoles*100)}%), from the holes where you logged your clubs</li>`:''}
     ${st.puttHoles?'':'<li>Putts, chips and greens in regulation (GIR) show up once you log your clubs, like “SW, 2putt” or “CH P”.</li>'}
@@ -2952,25 +2952,26 @@ function renderFw(){
 $('fwrow').addEventListener('click',e=>{const b=e.target.closest('[data-fw]');if(b)setFairway(round.cur,b.dataset.fw)});
 
 /* ---------- penalty strokes: water and lost ball (free) ----------
-   round.pen[k] = list like ['water','lost'] for hole k. Each one adds 1 stroke to the hole's score.
-   A lost ball (or out of bounds) is stroke and distance: 1 penalty stroke, then the player hits again
-   (that new shot is counted like any other stroke). */
+   round.pen[k] = list like ['water','lost'] for hole k. Water adds 1 stroke to the hole's score.
+   A lost ball (or out of bounds) adds 2: like the common local rule E-5, the player drops near where
+   it was lost for 2 penalty strokes instead of walking back. */
 const holePens=(r,k)=>(Array.isArray(r.pen)&&Array.isArray(r.pen[k])?r.pen[k]:[]).filter(x=>x==='water'||x==='lost');
-function penText(r,k){const p=holePens(r,k);if(!p.length)return'';const w=p.filter(x=>x==='water').length,l=p.length-w;
-  return`${p.length} penalty stroke${p.length===1?'':'s'} (${[w&&(w===1?'water':w+' water'),l&&(l===1?'lost ball':l+' lost balls')].filter(Boolean).join(', ')})`}
+const PEN_COST={water:1,lost:2},penStrokes=(r,k)=>holePens(r,k).reduce((a,x)=>a+PEN_COST[x],0);
+function penText(r,k){const p=holePens(r,k);if(!p.length)return'';const w=p.filter(x=>x==='water').length,l=p.length-w,n=penStrokes(r,k);
+  return`${n} penalty stroke${n===1?'':'s'} (${[w&&(w===1?'water':w+' water'),l&&(l===1?'lost ball':l+' lost balls')].filter(Boolean).join(', ')})`}
 function addPenalty(k,kind){
   // No score yet: count the clubs logged so far (if any) plus this penalty, like the club logging does
-  const base=round.strokes[k]??(holeClubs(round,k).length+holePens(round,k).length),ns=Math.min(20,base+1);
+  const base=round.strokes[k]??(holeClubs(round,k).length+penStrokes(round,k)),ns=Math.min(20,base+PEN_COST[kind]);
   change(()=>{if(!Array.isArray(round.pen))round.pen=[];if(!Array.isArray(round.pen[k]))round.pen[k]=[];round.pen[k].push(kind);round.strokes[k]=ns});
-  say(`${kind==='water'?'In the water':'Lost ball'}: 1 penalty stroke on hole ${k+1}. That’s ${ns} so far.${kind==='lost'?' Hit again from where you played your last shot.':' Drop and play on.'} Change the score with plus or minus if you need to.`);
+  say(`${kind==='water'?'In the water: 1 penalty stroke':'Lost ball: 2 penalty strokes'} on hole ${k+1}. That’s ${ns} so far.${kind==='lost'?' Drop near where it was lost and play on.':' Drop and play on.'} Change the score with plus or minus if you need to.`);
 }
 function renderPen(){
   const t=penText(round,round.cur);$('pen-txt').textContent=t?t.replace(/^./,c=>c.toUpperCase())+'.':'';$('pen-info').hidden=!t;
 }
 $('pen-water').onclick=()=>addPenalty(round.cur,'water');
 $('pen-lost').onclick=()=>addPenalty(round.cur,'lost');
-$('pen-undo').onclick=()=>{const k=round.cur,p=holePens(round,k);if(!p.length)return;const s=round.strokes[k];
-  change(()=>{round.pen[k].pop();if(s!=null&&s>1)round.strokes[k]=s-1});say(`Removed a penalty stroke on hole ${k+1}.`)};
+$('pen-undo').onclick=()=>{const k=round.cur,p=holePens(round,k);if(!p.length)return;const s=round.strokes[k],c=PEN_COST[p[p.length-1]];
+  change(()=>{round.pen[k].pop();if(s!=null)round.strokes[k]=Math.max(1,s-c)});say(`Removed ${c===2?'a lost ball (2 penalty strokes)':'a penalty stroke'} on hole ${k+1}.`)};
 
 /* ---------- time on a hole, typed or said by the player (free) ----------
    round.hm[k] = minutes the player entered for hole k. The pace timer keeps its own time (round.ht) too, and both are shown. */
@@ -3098,7 +3099,7 @@ async function savePDF(m,who=''){
       ...(ss.gir?[`Greens in regulation (GIR): ${ss.st.gir} of ${ss.st.girHoles} holes (${ss.girPct}%)`]:[]),
       ...((f=>{const n=f.hit+f.left+f.right;return n?[`Fairways hit: ${f.hit} of ${n} (${Math.round(f.hit/n*100)}%), missed left ${f.left}, missed right ${f.right}`]:[]})(ss.st.fw)),
       `Pars or better: ${ss.good}, birdies or better: ${ss.birdies}, bogeys: ${ss.st.kinds.bogey}, double bogeys or worse: ${ss.st.kinds.double}`,
-      ...(ss.st.pen.water+ss.st.pen.lost?[`Penalty strokes: ${ss.st.pen.water+ss.st.pen.lost} (${ss.st.pen.water} water, ${ss.st.pen.lost} lost ball)`]:[]),
+      ...(ss.st.pen.water+ss.st.pen.lost?[`Penalty strokes: ${ss.st.pen.water+2*ss.st.pen.lost} (${ss.st.pen.water} water, ${ss.st.pen.lost} lost ball${ss.st.pen.lost===1?'':'s'})`]:[]),
       ...(ss.best?[`Best hole: ${ss.best}`,`Toughest hole: ${ss.worst}`]:[]),
       ...(ss.parAvg?[`Average score: ${ss.parAvg}`]:[]),
       ...(ss.clubs?[`Clubs used most: ${ss.clubs}`]:[]))}
