@@ -476,11 +476,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <button id="sp" aria-label="One more stroke">+</button>
       </div>
       <div class="vs" id="vs"></div>
-      <div class="penrow" role="group" aria-label="Penalty strokes">
-        <button id="pen-water" type="button"><span aria-hidden="true">💧</span> Water +1</button>
-        <button id="pen-lost" type="button"><span aria-hidden="true">🔍</span> Lost ball +1</button>
-      </div>
-      <p id="pen-info" class="peninfo" hidden><span id="pen-txt"></span> <button id="pen-undo" type="button" class="linkbtn">Remove one</button></p>
       <div class="nav2"><button id="prev">Previous hole</button><button id="next" class="pri">Next hole</button></div>
       <div class="pacerow"><button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form" aria-label="Change the time for this hole" title="Change the time for this hole">⏱</button><p id="pace" class="pace" hidden></p>
       <form id="ht-form" class="htform" role="dialog" aria-labelledby="ht-lab" hidden>
@@ -505,6 +500,11 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <div class="row"><input id="pick-yd" type="number" inputmode="numeric" min="1" max="400" placeholder="Yards"><button class="pri" type="submit">Which club?</button></div>
         <p id="pick-out" role="status" aria-live="polite"></p>
       </form>
+      <div class="penrow" role="group" aria-label="Penalty strokes">
+        <button id="pen-water" type="button"><span aria-hidden="true">💧</span> Water +1</button>
+        <button id="pen-lost" type="button"><span aria-hidden="true">🔍</span> Lost ball +1</button>
+      </div>
+      <p id="pen-info" class="peninfo" hidden><span id="pen-txt"></span> <button id="pen-undo" type="button" class="linkbtn">Remove one</button></p>
       <div id="heard" aria-hidden="true"></div>
       <form class="typed" id="typed">
         <label class="sr" for="cmd">Type a score</label>
