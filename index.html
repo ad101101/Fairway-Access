@@ -195,7 +195,6 @@ html.big .side{zoom:.85}
 #setp h2{grid-column:1/-1;margin:0;font-size:18px}
 #setp button{width:100%;justify-content:flex-start;gap:8px;border-style:solid;color:var(--ink);background:var(--bg)}
 #setp button[aria-pressed]::after{content:'Off';margin-inline-start:auto;font-size:14px;padding:2px 10px;border-radius:999px;border:2px solid var(--mute);color:var(--mute)}
-#setp #cc::after{display:none}
 #setp #tm-pause,#setp #tm-off{text-align:left}
 #setp #cc[aria-pressed=false]{border-style:solid;color:var(--ink)}
 #setp button[aria-pressed=true]::after{content:'On';background:var(--green);border-color:var(--green);color:#fff}
@@ -2756,7 +2755,7 @@ function showBig(){const on=document.documentElement.classList.contains('big');$
 $('big').onclick=()=>{const on=document.documentElement.classList.toggle('big');try{localStorage.setItem('fa-big',on?'1':'0')}catch{}showBig();
   say(on?'Bigger size on. Everything is larger now.':'Normal size.')};
 showBig();
-function showCC(){$('cc').setAttribute('aria-pressed',clubCheck);$('cc-l').textContent=clubCheck?(T.ui.ccOn||TX.en.ui.ccOn):(T.ui.ccOff||TX.en.ui.ccOff)}
+function showCC(){$('cc').setAttribute('aria-pressed',clubCheck);$('cc-l').textContent=(T.ui.ccOn||TX.en.ui.ccOn).replace(/( on|\s*:\s*\S+)$/,'')} // the On/Off pill on the button shows the state
 $('cc').onclick=()=>{clubCheck=!clubCheck;try{localStorage.setItem('fa-clubcheck',clubCheck?'1':'0')}catch{}showCC();say(clubCheck?'Club check on. After your putts, I’ll remind you to grab your clubs.':'Club check off.')};
 $('s-read').onchange=e=>setRead(e.target.checked);
 $('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('fa-lang',lang)}catch{}applyLang();say(T.hello())};
