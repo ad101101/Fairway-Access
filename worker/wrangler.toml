@@ -13,6 +13,11 @@ DAILY_LIMIT = "300"
 MONTHLY_LIMIT = "4500"
 # Fairway Access Pro ($5 one-time on Gumroad). The product ID is not a secret.
 GUMROAD_PRODUCT_ID = "5VfqQF54td7hw4eGW_NHDA=="
+# The view counter shows Cloudflare Web Analytics page views for fairway-access.pages.dev.
+# These aren't secret. The read-only analytics token is the worker secret CF_ANALYTICS_TOKEN.
+ANALYTICS_ACCOUNT = "3f29c1d600c2523ea5e8781ca7ba3f22"
+ANALYTICS_SITE = "b0a08ea397864d40b41fa4f8ff8bcc37"
+ANALYTICS_START = "2026-12-01T00:00:00Z"
 
 # Each visitor (by IP address): 10 course searches per minute.
 [[ratelimits]]
