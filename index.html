@@ -1226,9 +1226,9 @@ function paceText(){
   if(!round.t0)return'';const now=round.paused||Date.now(),tot=(now-round.t0)/60000;
   if(tot>12*60)return''; // left the round open overnight: don't show a silly time
   const typed=round.hm?.[round.cur],here=(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0);
-  return`Round time ${paceMins(tot)} · This hole ${paceMins(Math.min(here,90))} on the timer${typed!=null?`, ${paceMins(typed)} you entered`:''}${round.paused?' · paused':''}`;
+  return`Round time ${paceMins(tot)} · ${typed!=null?`This hole took ${paceMins(typed)}`:`This hole ${paceMins(Math.min(here,90))} on the timer`}${round.paused?' · paused':''}`;
 }
-function renderPace(){const typed=round.hm?.[round.cur];const t=pacing?(paceText()||(round.t0?'':(typed!=null?`This hole ${paceMins(typed)} you entered · timer starts with your first score`:'Timer starts with your first score or when you go to the next hole'))):'';$('pace').textContent=t;$('pace').hidden=!t;
+function renderPace(){const typed=round.hm?.[round.cur];const t=pacing?(paceText()||(round.t0?'':(typed!=null?`This hole took ${paceMins(typed)} · timer starts with your first score`:'Timer starts with your first score or when you go to the next hole'))):'';$('pace').textContent=t;$('pace').hidden=!t;
   const tn=$('tm-now');if(tn){tn.textContent=round.t0?(paceText()||'Round time is over 12 hours. Restart or set the timer.'):'Not started yet. It starts when you tap Start round or score hole 1.';
     $('tm-pause').textContent=round.paused?'Resume timer':'Pause timer';$('tm-pause').disabled=!round.t0}}
 setInterval(renderPace,30000);
