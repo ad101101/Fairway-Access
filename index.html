@@ -242,7 +242,8 @@ html.big .side{zoom:.85}
 .vs{text-align:center;font-size:22px;font-weight:700;min-height:1.4em}
 .nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cmap{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border:2px solid var(--green);border-radius:12px;font-weight:700;color:inherit;text-decoration:none}
-.pacerow{display:flex;align-items:center;justify-content:flex-start;gap:10px}.pacerow .pace{text-align:left}.htbtn{flex:none;width:52px;height:52px;min-height:52px;padding:0;font-size:26px;line-height:1;border-radius:50%}.htform{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}.htform label{font-weight:800}.htform .row{display:flex;gap:8px;flex-wrap:wrap}.htform input{flex:1;min-width:110px;min-height:52px;font-size:20px}.htform button{min-height:52px}
+.pacerow{display:flex;align-items:center;justify-content:flex-start;gap:10px}.pacerow .pace{text-align:left}.htbtn{flex:none;width:52px;height:52px;min-height:52px;padding:0;font-size:26px;line-height:1;border-radius:50%}.ckmsg{font-size:28px;font-weight:800;color:var(--green);text-align:center}
+.htform{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}.htform label{font-weight:800}.htform .row{display:flex;gap:8px;flex-wrap:wrap}.htform input{flex:1;min-width:110px;min-height:52px;font-size:20px}.htform button{min-height:52px}
 .hx{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hx button{min-height:52px;font-size:16px}
 @media(max-width:420px){.hx{grid-template-columns:1fr}}
 .gdist{margin:0;background:var(--bg);border:3px solid var(--green);border-radius:14px;padding:10px 12px;font-size:20px;font-weight:800;text-align:center}
@@ -1532,7 +1533,7 @@ async function roundImage(type='image/png'){
   txt('FAIRWAY ACCESS',W/2,80,40,'700','#bfe8cc');
   const course=round.course||'My round',cs=fit(course,W-120,64);txt(course,W/2,350,cs);
   const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
-  const n=played().length;txt(`${day} · ${n} of ${round.holes} holes`,W/2,410,34,'400','#d6eedd');
+  const n=played().length,took=roundTook();txt(`${day} · ${n} of ${round.holes} holes${took?` · ⏱ ${tookText(took)}`:''}`,W/2,410,34,'400','#d6eedd');
   // total and to par
   const tp=toPar();
   txt(String(total()),W/2-170,600,170);txt('STROKES',W/2-170,650,30,'700','#bfe8cc');
@@ -1551,6 +1552,12 @@ async function roundImage(type='image/png'){
 $('share-btn').onclick=()=>shareRound($('share-msg'));
 $('fin-share').onclick=()=>shareRound($('fin-msg'));
 // Round finished popup: totals, every hole, and a share button.
+// How long the round took, in minutes: the pace timer (paused time doesn't count), or else the hole times the player typed in. 0 if unknown.
+function roundTook(){
+  const tm=round.t0?((round.paused||Date.now())-round.t0)/60000:0,typed=(round.hm||[]).reduce((a,v)=>a+(+v>0?+v:0),0);
+  return Math.round(tm>=1&&tm<12*60?tm:typed>=1?typed:0);
+}
+const tookText=m=>m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`;
 function finishRound(){
   const N=v=>Number.isFinite(+v)?Math.round(+v):0,n=played().length;
   // How long the round took: the pace timer (paused time doesn't count), or else the hole times the player typed in
@@ -1575,7 +1582,7 @@ async function shareRound(m){
   m.textContent='';
   if(!played().length){m.textContent='Score at least one hole first, then share your round.';return say(m.textContent)}
   const tp=toPar(),course=round.course?` at ${round.course}`:'';
-  const text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} holes${course} with Fairway Access, the golf app for every player.`;
+  const took=roundTook(),text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} holes${course}${took?` in ${tookText(took)}`:''} with Fairway Access, the golf app for every player.`;
   let blob=null;try{blob=await roundImage()}catch{}
   const file=blob&&new File([blob],'fairway-access-round.png',{type:'image/png'});
   try{
@@ -2940,13 +2947,13 @@ function buildPDF(jpg,iw,ih,lines){
   return new Blob(parts,{type:'application/pdf'});
 }
 async function savePDF(m){
-  m.textContent='';
+  m.textContent='';m.title='';m.classList.remove('ckmsg');clearTimeout(m._ck);
   if(!played().length){m.textContent='Score at least one hole first, then save your scorecard.';return say(m.textContent)}
   m.textContent='Making your PDF…';
   try{
     const jb=await roundImage('image/jpeg');const jpg=new Uint8Array(await jb.arrayBuffer());
     const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
-    const tp=toPar(),lines=['Fairway Access scorecard',`${round.course||'My round'} - ${day}`,`${total()} strokes, ${tp===0?'even par':tp>0?tp+' over par':(-tp)+' under par'}, ${played().length} of ${round.holes} holes`,''];
+    const tp=toPar(),lines=['Fairway Access scorecard',`${round.course||'My round'} - ${day}`,`${total()} strokes, ${tp===0?'even par':tp>0?tp+' over par':(-tp)+' under par'}, ${played().length} of ${round.holes} holes`,...(roundTook()?[`Round time: ${tookText(roundTook())}`]:[]),''];
     for(let k=0;k<round.holes;k++){const s=round.strokes[k],p=round.par[k],cl=clubLetters(round,k);
       lines.push(`Hole ${k+1}, par ${p}: ${s==null?'not played':s+' '+(s===1?'stroke':'strokes')+' ('+nameOf(s,p)+')'}${cl?' - clubs: '+cl:''}`)}
     lines.push('','Golf for every player - fairway-access.pages.dev');
@@ -2954,6 +2961,8 @@ async function savePDF(m){
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fairway-access-scorecard-${new Date(round.started||Date.now()).toLocaleDateString('en-CA')}.pdf`;
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     m.textContent='Saved your scorecard as a PDF in your downloads.';say(m.textContent);
+    // After 1 minute the message shrinks to a checkmark (unless something else was shown there since).
+    const msg=m.textContent;clearTimeout(m._ck);m._ck=setTimeout(()=>{if(m.textContent===msg){m.textContent='✓';m.title='Scorecard saved as a PDF';m.classList.add('ckmsg')}},60e3);
   }catch{m.textContent='Couldn’t make the PDF on this device. Try Share my round instead.';say(m.textContent)}
 }
 $('pdf-btn').onclick=()=>savePDF($('share-msg'));
