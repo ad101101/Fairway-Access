@@ -242,6 +242,7 @@ html.big .side{zoom:.85}
 .vs{text-align:center;font-size:22px;font-weight:700;min-height:1.4em}
 .nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cmap{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border:2px solid var(--green);border-radius:12px;font-weight:700;color:inherit;text-decoration:none}
+.htbtn{width:100%;min-height:52px;font-size:17px}.htform{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}.htform label{font-weight:800}.htform .row{display:flex;gap:8px;flex-wrap:wrap}.htform input{flex:1;min-width:110px;min-height:52px;font-size:20px}.htform button{min-height:52px}
 .hx{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hx button{min-height:52px;font-size:16px}
 @media(max-width:420px){.hx{grid-template-columns:1fr}}
 .gdist{margin:0;background:var(--bg);border:3px solid var(--green);border-radius:14px;padding:10px 12px;font-size:20px;font-weight:800;text-align:center}
@@ -473,6 +474,12 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <div class="nav2"><button id="prev">Previous hole</button><button id="next" class="pri">Next hole</button></div>
       <p id="pace" class="pace" hidden></p>
       <div class="hx"><button id="dist-btn" type="button">Distance to the green</button><button id="note-btn" type="button">Note for this hole</button></div>
+      <button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form"><span aria-hidden="true">⏱</span> <span id="ht-l">How long did this hole take?</span></button>
+      <form id="ht-form" class="htform" hidden>
+        <label for="ht-min" id="ht-lab">Minutes on hole 1</label>
+        <div class="row"><input id="ht-min" type="number" inputmode="numeric" step="1" placeholder="Like 12"><button type="submit" class="pri">Save</button><button type="button" id="ht-clear">Clear</button></div>
+        <p id="ht-msg" class="stnote" role="status"></p>
+      </form>
       <p id="dist" class="gdist" role="status" hidden></p>
       <p id="note-show" class="note-show" hidden></p>
       <form id="note-form" hidden><label for="note-in">Your note for this hole (only you see it)</label>
@@ -1216,8 +1223,8 @@ const paceMins=m=>{m=Math.round(m);return m<60?`${m} min`:`${Math.floor(m/60)} h
 function paceText(){
   if(!round.t0)return'';const now=round.paused||Date.now(),tot=(now-round.t0)/60000;
   if(tot>12*60)return''; // left the round open overnight: don't show a silly time
-  const here=(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0);
-  return`Round time ${paceMins(tot)} · This hole ${paceMins(Math.min(here,90))}${round.paused?' · paused':''}`;
+  const typed=round.hm?.[round.cur],here=(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0);
+  return`Round time ${paceMins(tot)} · This hole ${paceMins(Math.min(here,90))} on the timer${typed!=null?`, ${paceMins(typed)} you entered`:''}${round.paused?' · paused':''}`;
 }
 function renderPace(){const t=pacing?paceText():'';$('pace').textContent=t;$('pace').hidden=!t;
   const tn=$('tm-now');if(tn){tn.textContent=round.t0?(paceText()||'Round time is over 12 hours. Restart or set the timer.'):'Not started yet. It starts when you tap Start round or score hole 1.';
@@ -1277,6 +1284,9 @@ function run(text){
   {const m=en.match(/^(?:what|which)?\s*club (?:for|from|at) (\d{1,3})(?: yards?| yds?)?$|^(\d{1,3}) ?(?:yards?|yds?)(?: out| away| to (?:the )?(?:pin|hole|green))?$/);
    if(m){const y=+(m[1]||m[2]);if(y>0&&y<=400)return clubFor(y)}}
   {const pc=parCmd(en);if(pc)return setPar(pc.hole,pc.par)}
+  // "took 12 minutes", "12 minutes on hole 5", "hole 5 took 12 minutes"
+  {const m=en.match(/^(?:(?:hole (\d{1,2}) )?(?:took|i took|it took|spent|i spent) )?(\d{1,2}) ?(?:minutes?|mins?)(?: on (?:hole (\d{1,2})|this hole))?[.!]?$/);
+   if(m&&(/took|spent/.test(en)||/ on /.test(en))){const h=+(m[1]||m[3]||round.cur+1)-1;if(h>=0&&h<round.holes)return setHoleTime(h,+m[2])}}
   {const c=clubsOf(en);if(c)return logShot(c)}
   if($('startd')?.open&&/^(yes|yeah|yep|ok|okay|start|go|let s go|let s play|start( the| my)? round|si|oui|empezar|commencer)[.!]?$/.test(en))return startPace();
   if(/^start( the| my)? (round|timer)[.!]?$/.test(en))return startPace();
@@ -1759,7 +1769,7 @@ function render(){try{renderOne()}catch{}
   renderHist();
   renderShots();
   renderStats();renderHcp();
-  renderPace();try{renderNote();distRefresh()}catch{} // these load further down the page
+  renderPace();try{renderHt()}catch{}try{renderNote();distRefresh()}catch{} // these load further down the page
 }
 function renderHist(){
   const allPast=rounds.filter(r=>r.id!==round.id).sort((a,b)=>b.started-a.started),list=proLocked()?allPast.slice(0,FREE_ROUNDS):allPast;
@@ -1802,7 +1812,7 @@ $('restart').onclick=()=>{
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to delete all scores';say('Tap again to delete all scores and start from hole 1.');
     clearTimeout(restartT);restartT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Restart holes'},6000);return}
   clearTimeout(restartT);b.classList.remove('armed');b.textContent='Restart holes';
-  change(()=>{round.strokes=round.strokes.map(()=>null);delete round.clubs;round.cur=0;round.mull=0;delete round.t0;delete round.hs;delete round.ht});setTimeout(()=>{try{askStart()}catch{}},2500);
+  change(()=>{round.strokes=round.strokes.map(()=>null);delete round.clubs;round.cur=0;round.mull=0;delete round.t0;delete round.hs;delete round.ht;delete round.hm});setTimeout(()=>{try{askStart()}catch{}},2500);
   say('All scores deleted. Back to hole 1, par '+round.par[0]+'. Say undo to bring them back.');
 };
 $('hist').onclick=async e=>{
@@ -2802,6 +2812,33 @@ function renderOne(){
   $('one-next').addEventListener('click',()=>{const last=round.cur===round.holes-1;if(last)show(false);move(1);renderOne()});
   o.addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
   try{if(localStorage.getItem('fa-onebtn')==='1')setTimeout(()=>show(true),0)}catch{}
+}
+
+
+/* ---------- time on a hole, typed or said by the player (free) ----------
+   round.hm[k] = minutes the player entered for hole k. The pace timer keeps its own time (round.ht) too, and both are shown. */
+function setHoleTime(k,min){
+  min=Math.round(+min);
+  if(!(min>=1&&min<=90)){say('Type a time from 1 to 90 minutes.');return false}
+  change(()=>{if(!Array.isArray(round.hm))round.hm=[];round.hm[k]=min});
+  say(`Saved: ${min} minute${min===1?'':'s'} on hole ${k+1}.`);return true;
+}
+function renderHt(){
+  const k=round.cur,v=round.hm?.[k];
+  $('ht-l').textContent=v!=null?`You entered ${v} min for hole ${k+1} · change`:'How long did this hole take?';
+  $('ht-lab').textContent=`Minutes on hole ${k+1}`;
+  if($('ht-form').hidden)$('ht-min').value=v??'';
+  $('ht-clear').hidden=v==null;
+}
+{
+  const f=$('ht-form'),b=$('ht-btn');
+  const open=on=>{f.hidden=!on;b.setAttribute('aria-expanded',on);if(on){$('ht-msg').textContent='';$('ht-min').value=round.hm?.[round.cur]??'';$('ht-min').focus()}};
+  b.onclick=()=>open(f.hidden);
+  f.onsubmit=e=>{e.preventDefault();const v=$('ht-min').value.trim();
+    if(!v){$('ht-msg').textContent='Type how many minutes, like 12.';return $('ht-min').focus()}
+    if(setHoleTime(round.cur,v))open(false);else $('ht-msg').textContent='Type a time from 1 to 90 minutes.'};
+  $('ht-clear').onclick=()=>{const k=round.cur;change(()=>{if(round.hm)round.hm[k]=null});say(`Cleared the time for hole ${k+1}.`);open(false)};
+  f.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);b.focus()}});
 }
 
 /* ---------- handicap (Pro) ---------- */
