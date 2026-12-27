@@ -117,7 +117,7 @@ Fairway Access is a single web page. There's no server and no account.
 
 - HTML, CSS and JavaScript in a single page, hosted on GitHub Pages
 - [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API) for voice input and reading scores aloud
-- [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) font from Google Fonts
+- [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) font (SIL Open Font License, served from this site in `fonts/`)
 
 ## Author
 

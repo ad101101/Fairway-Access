@@ -1,8 +1,7 @@
 // Fairway Access offline helper. Keeps a copy of the app on the phone so it opens with no signal.
 // Course search, pars, weather and Pro checks still need internet; they are never cached here.
 const V = 'fa-app-v1';
-const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'];
-const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
+const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png', './fonts/atkinson-hyperlegible-latin-400-normal.woff2', './fonts/atkinson-hyperlegible-latin-700-normal.woff2'];
 
 // A redirected response can't be used for a page load, so copy it into a plain one.
 const plain = async r => r.redirected ? new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
@@ -48,9 +47,5 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // The app font: save it once.
-  if (FONTS.test(req.url)) {
-    e.respondWith(caches.open(V).then(async cache => (await cache.match(req)) || fetch(req).then(r => { if (r.ok || r.type === 'opaque') cache.put(req, r.clone()); return r; })));
-  }
   // Everything else (course search, pars, weather, Pro, feedback) goes straight to the internet.
 });
