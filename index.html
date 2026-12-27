@@ -1514,8 +1514,18 @@ renderBag();
 
 /* ---------- share a round ---------- */
 // Draws the scorecard as a picture, then opens the phone's share menu (Messages, Instagram, etc.).
+// Short stats for one round, for Pro users' PDF and shared picture/message. null if nothing to show.
+function shareStats(){
+  if(proLocked())return null;const st=statsOf([round]);if(!st.holes)return null;
+  const k=st.kinds,avg=(a,b)=>b?(a/b).toFixed(1):null,b=st.best,w=st.worst;
+  return{st,putts:st.puttHoles?avg(st.putts,st.puttHoles):null,chips:st.puttHoles?avg(st.chips,st.puttHoles):null,good:k.par+k.birdie+k.eagle,birdies:k.birdie+k.eagle,
+    best:b&&`Hole ${b.hole}: ${b.s} on a par ${b.p} (${vsPar(b.d)})`,worst:w&&`Hole ${w.hole}: ${w.s} on a par ${w.p} (${vsPar(w.d)})`,
+    parAvg:[3,4,5].filter(p=>st.byPar[p][1]).map(p=>`par ${p}s ${avg(st.byPar[p][0],st.byPar[p][1])}`).join(', '),
+    clubs:st.top.map(([c,n])=>`${clubInfo(c)[2]} (${n})`).join(', ')};
+}
+const IMG_W=1080,imgH=()=>shareStats()?1590:1350;
 async function roundImage(type='image/png'){
-  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const W=IMG_W,H=imgH(),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const F='"Atkinson Hyperlegible",system-ui,sans-serif';
   try{await Promise.all([document.fonts.load(`700 40px ${F}`),document.fonts.load(`400 40px ${F}`)])}catch{}
   const txt=(t,x,y,size,w='700',col='#fff',al='center')=>{g.font=`${w} ${size}px ${F}`;g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y)};
@@ -1542,6 +1552,13 @@ async function roundImage(type='image/png'){
       g.beginPath();g.roundRect(x+6,y,cw-12,200,18);g.fill();
       txt(String(i+1),x+cw/2,y+44,30,'700','#bfe8cc');txt('Par '+pr,x+cw/2,y+84,24,'400','#d6eedd');
       txt(sv==null?'–':String(sv),x+cw/2,y+160,62)}}
+  // Pro: a row of round stats above the footer
+  const ss=shareStats();
+  if(ss){const y=H-300,tw=240,gap=16,x1=(W-(tw*4+gap*3))/2;
+    txt('ROUND STATS',W/2,y-14,28,'700','#ffc83d');
+    const tiles=[[ss.putts??'–','Putts per hole'],[String(ss.good),'Pars or better'],[String(ss.birdies),'Birdies or better'],[ss.st.best?vsPar(ss.st.best.d):'–',ss.st.best?'Best: hole '+ss.st.best.hole:'Best hole']];
+    tiles.forEach(([big,small],i)=>{const x=x1+i*(tw+gap);g.fillStyle='#1d5a38';g.beginPath();g.roundRect(x,y+6,tw,170,18);g.fill();
+      txt(big,x+tw/2,y+100,64);txt(small,x+tw/2,y+150,26,'400','#d6eedd')});}
   txt('Golf for every player · fairway-access.pages.dev',W/2,H-60,34,'400','#d6eedd');
   return new Promise(res=>cv.toBlob(res,type,.92));
 }
@@ -1578,7 +1595,9 @@ async function shareRound(m){
   m.textContent='';
   if(!played().length){m.textContent='Score at least one hole first, then share your round.';return say(m.textContent)}
   const tp=toPar(),course=round.course?` at ${round.course}`:'';
-  const took=roundTook(),text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} holes${course}${took?` in ${tookText(took)}`:''} with Fairway Access, the golf app for every player.`;
+  const took=roundTook(),ss=shareStats();
+  const stats=ss?` ${ss.good} par${ss.good===1?'':'s'} or better${ss.birdies?`, ${ss.birdies} birdie${ss.birdies===1?'':'s'}`:''}${ss.putts?`, ${ss.putts} putts per hole`:''}${ss.st.best?`, best hole was ${ss.st.best.hole} (${vsPar(ss.st.best.d)})`:''}.`:'';
+  const text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} holes${course}${took?` in ${tookText(took)}`:''}.${stats} Made with Fairway Access, the golf app for every player.`;
   let blob=null;try{blob=await roundImage()}catch{}
   const file=blob&&new File([blob],'fairway-access-round.png',{type:'image/png'});
   try{
@@ -2948,8 +2967,16 @@ async function savePDF(m){
     const tp=toPar(),lines=['Fairway Access scorecard',`${round.course||'My round'} - ${day}`,`${total()} strokes, ${tp===0?'even par':tp>0?tp+' over par':(-tp)+' under par'}, ${played().length} of ${round.holes} holes`,...(roundTook()?[`Round time: ${tookText(roundTook())}`]:[]),''];
     for(let k=0;k<round.holes;k++){const s=round.strokes[k],p=round.par[k],cl=clubLetters(round,k);
       lines.push(`Hole ${k+1}, par ${p}: ${s==null?'not played':s+' '+(s===1?'stroke':'strokes')+' ('+nameOf(s,p)+')'}${cl?' - clubs: '+cl:''}`)}
+    const ss=shareStats();
+    if(ss){lines.push('','Round stats',
+      `Strokes per hole: ${(ss.st.strokes/ss.st.holes).toFixed(1)}`,
+      ...(ss.putts?[`Putts per hole: ${ss.putts}`,`Chips per hole: ${ss.chips}`]:[]),
+      `Pars or better: ${ss.good}, birdies or better: ${ss.birdies}, bogeys: ${ss.st.kinds.bogey}, double bogeys or worse: ${ss.st.kinds.double}`,
+      ...(ss.best?[`Best hole: ${ss.best}`,`Toughest hole: ${ss.worst}`]:[]),
+      ...(ss.parAvg?[`Average score: ${ss.parAvg}`]:[]),
+      ...(ss.clubs?[`Clubs used most: ${ss.clubs}`]:[]))}
     lines.push('','Golf for every player - fairway-access.pages.dev');
-    const blob=buildPDF(jpg,1080,1350,lines);
+    const blob=buildPDF(jpg,IMG_W,imgH(),lines);
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fairway-access-scorecard-${new Date(round.started||Date.now()).toLocaleDateString('en-CA')}.pdf`;
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     m.textContent='Saved your scorecard as a PDF in your downloads.';say(m.textContent);
