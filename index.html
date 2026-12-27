@@ -242,6 +242,7 @@ html.big .side{zoom:.85}
 .strokes button{height:88px;font-size:44px;border-radius:20px;padding:0}
 .strokes output{text-align:center;font-size:clamp(64px,14vw,96px);font-weight:700;line-height:1}
 .vs{text-align:center;font-size:22px;font-weight:700;min-height:1.4em}
+.fwrow{display:grid;gap:6px;margin-top:4px}.fwrow[hidden]{display:none}.fwh{font-weight:800;font-size:16px}.fwbtns{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px}.fwbtns button{min-height:52px;font-size:15px;padding:4px 6px;line-height:1.2}.fwbtns button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}.fwbtns button[data-fw=hit][aria-pressed=true]{background:#17603a}
 .penrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.penrow button{min-height:52px;font-size:17px}
 .peninfo{margin:0;text-align:center;font-weight:700;color:#8a4b00}.linkbtn{background:none;border:0;padding:0 4px;min-height:44px;color:var(--green);text-decoration:underline;font:inherit;font-weight:700;cursor:pointer}
 .nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -503,6 +504,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <div class="penrow" role="group" aria-label="Penalty strokes">
         <button id="pen-water" type="button"><span aria-hidden="true">💧</span> Water +1</button>
         <button id="pen-lost" type="button"><span aria-hidden="true">🔍</span> Lost ball +1</button>
+      </div>
+      <div class="fwrow" id="fwrow" role="group" aria-labelledby="fw-h">
+        <span id="fw-h" class="fwh">Tee shot</span>
+        <div class="fwbtns"><button type="button" data-fw="left" aria-pressed="false"><span aria-hidden="true">⬅</span> Missed left</button><button type="button" data-fw="hit" aria-pressed="false"><span aria-hidden="true">✅</span> Fairway</button><button type="button" data-fw="right" aria-pressed="false">Missed right <span aria-hidden="true">➡</span></button></div>
       </div>
       <p id="pen-info" class="peninfo" hidden><span id="pen-txt"></span> <button id="pen-undo" type="button" class="linkbtn">Remove one</button></p>
       <div id="heard" aria-hidden="true"></div>
@@ -880,7 +885,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div id="pro-sell">
       <p class="pro-price"><b>$5 one time</b> · keep it forever</p>
       <ul class="pro-list">
-        <li><b>My stats</b> across all your rounds, and <b>Stats for this round</b> when you finish: best round, average putts and chips per hole, greens in regulation (GIR), par 3/4/5 averages and favorite clubs</li>
+        <li><b>My stats</b> across all your rounds, and <b>Stats for this round</b> when you finish: best round, average putts and chips per hole, fairways hit, greens in regulation (GIR), par 3/4/5 averages and favorite clubs</li>
         <li><b>Round stats on your PDF and when you share</b> your round with friends</li>
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
         <li>The <b>Which club?</b> picker</li>
@@ -1306,6 +1311,10 @@ function run(text){
   {const m=en.match(/^(?:what|which)?\s*club (?:for|from|at) (\d{1,3})(?: yards?| yds?)?$|^(\d{1,3}) ?(?:yards?|yds?)(?: out| away| to (?:the )?(?:pin|hole|green))?$/);
    if(m){const y=+(m[1]||m[2]);if(y>0&&y<=400)return clubFor(y)}}
   {const pc=parCmd(en);if(pc)return setPar(pc.hole,pc.par)}
+  // Fairway: "fairway", "hit the fairway", "missed left", "missed the fairway right", "left rough", "fairway on hole 5" (not "fairway wood")
+  {const hm=en.match(/\bhole (\d{1,2})\b/),h=hm?+hm[1]-1:round.cur;
+   const fw=/\bwood\b|\b(water|lake|pond|creek|lost|out of bounds)\b/.test(en)?null:/\b(miss(ed)?( the fairway)? left|left rough|pulled it|hooked it|went left)\b/.test(en)?'left':/\b(miss(ed)?( the fairway)? right|right rough|pushed it|sliced it|went right)\b/.test(en)?'right':/^(i )?(hit (the )?)?fairway( hit)?( on hole \d{1,2})?[.!]?$|\bhit the fairway\b|\bin the fairway\b/.test(en)?'hit':null;
+   if(fw&&h>=0&&h<round.holes)return setFairway(h,fw)}
   // Penalties: "I hit my second shot in the water", "water", "lost ball", "lost my ball on hole 5", "out of bounds"
   {const kind=/\b(water|lake|pond|creek|river|splash|agua|eau)\b/.test(en)?'water':/\b(lost (my |the )?ball|lost it|out of bounds|o ?b|ob)\b/.test(en)?'lost':null;
    if(kind){const hm=en.match(/\bhole (\d{1,2})\b/),h=hm?+hm[1]-1:round.cur;if(h>=0&&h<round.holes)return addPenalty(h,kind)}}
@@ -1625,7 +1634,7 @@ async function shareRound(m,who=''){
   if(!played().length){m.textContent='Score at least one hole first, then share your round.';return say(m.textContent)}
   const tp=toPar(),course=round.course?` at ${round.course}`:'';
   const took=roundTook(),ss=shareStats();
-  const stats=ss?` ${ss.good} par${ss.good===1?'':'s'} or better${ss.birdies?`, ${ss.birdies} birdie${ss.birdies===1?'':'s'}`:''}${ss.gir?`, ${ss.st.gir} of ${ss.st.girHoles} greens in regulation`:''}${ss.putts?`, ${ss.putts} putts per hole`:''}${ss.st.best?`, best hole was ${ss.st.best.hole} (${vsPar(ss.st.best.d)})`:''}.`:'';
+  const stats=ss?` ${ss.good} par${ss.good===1?'':'s'} or better${ss.birdies?`, ${ss.birdies} birdie${ss.birdies===1?'':'s'}`:''}${(f=>{const n=f.hit+f.left+f.right;return n?`, ${f.hit} of ${n} fairways`:''})(ss.st.fw)}${ss.gir?`, ${ss.st.gir} of ${ss.st.girHoles} greens in regulation`:''}${ss.putts?`, ${ss.putts} putts per hole`:''}${ss.st.best?`, best hole was ${ss.st.best.hole} (${vsPar(ss.st.best.d)})`:''}.`:'';
   const text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} hole${played().length===1?'':'s'}${course}${took?` in ${tookText(took)}`:''}.${stats} Made with Fairway Access, the golf app for every player.`;
   let blob=null;try{blob=await roundImage('image/png',who)}catch{}
   const file=blob&&new File([blob],'fairway-access-round.png',{type:'image/png'});
@@ -1645,12 +1654,13 @@ async function shareRound(m,who=''){
 const isChip=c=>/^(pw|gw|sw|lw|ch|d\d\d)$/.test(c);
 // Works out stats from one or more rounds: scores against par, putts (from the putter in the club list), par 3/4/5 averages and favorite clubs.
 function statsOf(list){
-  const N=v=>v!=null&&v!==''&&Number.isFinite(+v)?+v:null,out={holes:0,strokes:0,toPar:0,putts:0,puttHoles:0,chips:0,gir:0,girHoles:0,pen:{water:0,lost:0},kinds:{eagle:0,birdie:0,par:0,bogey:0,double:0},byPar:{3:[0,0],4:[0,0],5:[0,0]},clubs:{},best:null,worst:null};
+  const N=v=>v!=null&&v!==''&&Number.isFinite(+v)?+v:null,out={holes:0,strokes:0,toPar:0,putts:0,puttHoles:0,chips:0,gir:0,girHoles:0,pen:{water:0,lost:0},fw:{hit:0,left:0,right:0},kinds:{eagle:0,birdie:0,par:0,bogey:0,double:0},byPar:{3:[0,0],4:[0,0],5:[0,0]},clubs:{},best:null,worst:null};
   for(const r of list)(r.strokes||[]).forEach((v,k)=>{
     const s=N(v),p=N(r.par&&r.par[k]);if(s==null||p==null)return;
     const d=s-p;out.holes++;out.strokes+=s;out.toPar+=d;
     out.kinds[d<=-2?'eagle':d===-1?'birdie':d===0?'par':d===1?'bogey':'double']++;
     if(out.byPar[p]){out.byPar[p][0]+=s;out.byPar[p][1]++}
+    {const f=holeFw(r,k);if(f&&p>=4)out.fw[f]++}
     const cl=holeClubs(r,k),pens=holePens(r,k);pens.forEach(x=>{if(out.pen[x]!=null)out.pen[x]++});
     if(cl.length){const pt=cl.filter(c=>c==='putter').length;out.putts+=pt;out.chips+=cl.filter(isChip).length;out.puttHoles++;
       // Green in regulation: on the green in par minus 2 shots or fewer (the shots before the first putt). Holed out with no putt counts if it took par minus 2 or fewer.
@@ -1674,6 +1684,7 @@ function statsHTML(st,{many=false}={}){
     <li><b>Toughest hole:</b> ${holeTxt(st.worst)}</li>
     <li><b>Scores:</b> ${[k.eagle&&`${k.eagle} eagle${k.eagle>1?'s':''} or better`,k.birdie&&`${k.birdie} birdie${k.birdie>1?'s':''}`,`${k.par} par${k.par===1?'':'s'}`,`${k.bogey} bogey${k.bogey===1?'':'s'}`,`${k.double} double bogey${k.double===1?'':'s'} or worse`].filter(Boolean).join(', ')}</li>
     <li><b>Average on par 3s:</b> ${parAvg(3)} · <b>par 4s:</b> ${parAvg(4)} · <b>par 5s:</b> ${parAvg(5)}</li>
+    ${(()=>{const f=st.fw,n=f.hit+f.left+f.right;return n?`<li><b>Fairways hit:</b> ${f.hit} of ${n} (${Math.round(f.hit/n*100)}%)${f.left+f.right?` · missed left ${f.left}, right ${f.right}${f.left!==f.right?` (you miss ${f.left>f.right?'left':'right'} more)`:''}`:''}</li>`:''})()}
     ${st.pen.water+st.pen.lost?`<li><b>Penalty strokes:</b> ${st.pen.water+st.pen.lost} (${[st.pen.water&&`${st.pen.water} in the water`,st.pen.lost&&`${st.pen.lost} lost ball${st.pen.lost===1?'':'s'}`].filter(Boolean).join(', ')})</li>`:''}
     <li><b>Clubs you used most:</b> ${st.top.length?st.top.map(([c,n])=>`${esc(clubInfo(c)[2])} (${n})`).join(', '):'none yet. Log clubs with the club button to see this.'}</li>
     ${st.girHoles?`<li><b>Greens in regulation:</b> ${st.gir} of ${st.girHoles} hole${st.girHoles===1?'':'s'} (${Math.round(st.gir/st.girHoles*100)}%), from the holes where you logged your clubs</li>`:''}
@@ -1827,7 +1838,7 @@ function render(){try{renderOne()}catch{}
   $('par').textContent='Par '+p;
   $('sv').textContent=s??'–';
   $('vs').textContent=s==null?'Not scored yet':nameOf(s,p).replace(/^./,c=>c.toUpperCase());
-  try{renderPen()}catch{}
+  try{renderPen()}catch{}try{renderFw()}catch{}
   $('prev').disabled=i===0;
   // On the last hole, the Next button finishes the round instead.
   $('next').textContent=i===round.holes-1?'Finish round ✓':'Next hole';
@@ -1881,7 +1892,7 @@ $('restart').onclick=()=>{
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to delete all scores';say('Tap again to delete all scores and start from hole 1.');
     clearTimeout(restartT);restartT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Restart holes'},6000);return}
   clearTimeout(restartT);b.classList.remove('armed');b.textContent='Restart holes';
-  change(()=>{round.strokes=round.strokes.map(()=>null);delete round.clubs;round.cur=0;round.mull=0;delete round.t0;delete round.hs;delete round.ht;delete round.hm;delete round.pen});setTimeout(()=>{try{askStart()}catch{}},2500);
+  change(()=>{round.strokes=round.strokes.map(()=>null);delete round.clubs;round.cur=0;round.mull=0;delete round.t0;delete round.hs;delete round.ht;delete round.hm;delete round.pen;delete round.fw});setTimeout(()=>{try{askStart()}catch{}},2500);
   say('All scores deleted. Back to hole 1, par '+round.par[0]+'. Say undo to bring them back.');
 };
 $('hist').onclick=async e=>{
@@ -2885,6 +2896,22 @@ function renderOne(){
 
 
 
+
+/* ---------- fairways hit (saving it is free; the stat is in Pro's My stats) ----------
+   round.fw[k] = 'hit' | 'left' | 'right' for the tee shot on a par 4 or 5. Tapping the same button again clears it. */
+const holeFw=(r,k)=>{const v=Array.isArray(r.fw)?r.fw[k]:null;return v==='hit'||v==='left'||v==='right'?v:null};
+function setFairway(k,v){
+  if(round.par[k]<4){say(`Hole ${k+1} is a par 3, so there's no fairway to hit. Greens in regulation still count.`);return}
+  const same=holeFw(round,k)===v;
+  change(()=>{if(!Array.isArray(round.fw))round.fw=[];round.fw[k]=same?null:v});
+  say(same?`Cleared the tee shot on hole ${k+1}.`:v==='hit'?`Fairway hit on hole ${k+1}. Nice drive!`:`Missed the fairway ${v} on hole ${k+1}.`);
+}
+function renderFw(){
+  const k=round.cur,row=$('fwrow');row.hidden=round.par[k]<4;const v=holeFw(round,k);
+  row.querySelectorAll('[data-fw]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fw===v)));
+}
+$('fwrow').addEventListener('click',e=>{const b=e.target.closest('[data-fw]');if(b)setFairway(round.cur,b.dataset.fw)});
+
 /* ---------- penalty strokes: water and lost ball (free) ----------
    round.pen[k] = list like ['water','lost'] for hole k. Each one adds 1 stroke to the hole's score.
    A lost ball (or out of bounds) is stroke and distance: 1 penalty stroke, then the player hits again
@@ -3024,12 +3051,13 @@ async function savePDF(m,who=''){
     const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
     const tp=toPar(),lines=[who?`Fairway Access ${who}'s Scorecard`:'Fairway Access scorecard',`${round.course||'My round'} - ${day}`,`${total()} strokes, ${tp===0?'even par':tp>0?tp+' over par':(-tp)+' under par'}, ${played().length} of ${round.holes} holes`,...(roundTook()?[`Round time: ${tookText(roundTook())}`]:[]),''];
     for(let k=0;k<round.holes;k++){const s=round.strokes[k],p=round.par[k],cl=clubLetters(round,k);
-      lines.push(`Hole ${k+1}, par ${p}: ${s==null?'not played':s+' '+(s===1?'stroke':'strokes')+' ('+nameOf(s,p)+')'}${penText(round,k)?' - '+penText(round,k):''}${cl?' - clubs: '+cl:''}`)}
+      lines.push(`Hole ${k+1}, par ${p}: ${s==null?'not played':s+' '+(s===1?'stroke':'strokes')+' ('+nameOf(s,p)+')'}${holeFw(round,k)?' - '+(holeFw(round,k)==='hit'?'fairway hit':'missed fairway '+holeFw(round,k)):''}${penText(round,k)?' - '+penText(round,k):''}${cl?' - clubs: '+cl:''}`)}
     const ss=shareStats();
     if(ss){lines.push('','Round stats',
       `Strokes per hole: ${(ss.st.strokes/ss.st.holes).toFixed(1)}`,
       ...(ss.putts?[`Putts per hole: ${ss.putts}`,`Chips per hole: ${ss.chips}`]:[]),
       ...(ss.gir?[`Greens in regulation (GIR): ${ss.st.gir} of ${ss.st.girHoles} holes (${ss.girPct}%)`]:[]),
+      ...((f=>{const n=f.hit+f.left+f.right;return n?[`Fairways hit: ${f.hit} of ${n} (${Math.round(f.hit/n*100)}%), missed left ${f.left}, missed right ${f.right}`]:[]})(ss.st.fw)),
       `Pars or better: ${ss.good}, birdies or better: ${ss.birdies}, bogeys: ${ss.st.kinds.bogey}, double bogeys or worse: ${ss.st.kinds.double}`,
       ...(ss.st.pen.water+ss.st.pen.lost?[`Penalty strokes: ${ss.st.pen.water+ss.st.pen.lost} (${ss.st.pen.water} water, ${ss.st.pen.lost} lost ball)`]:[]),
       ...(ss.best?[`Best hole: ${ss.best}`,`Toughest hole: ${ss.worst}`]:[]),
