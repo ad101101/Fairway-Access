@@ -2674,7 +2674,9 @@ if(window.claude?.local){
   const show=j=>{const n=+j?.views;if(!Number.isFinite(n)||n<1)return;
     $('views-n').textContent=n===1?'1 view':`${n.toLocaleString()} views`;$('views').hidden=false};
   const get=opt=>fetch(VIEWS,opt).then(r=>r.ok?r.json():null).then(show).catch(()=>{});
-  get(!document.wasDiscarded&&document.visibilityState==='visible'?{method:'POST'}:undefined);
+  // The owner's devices (opened once with /?me) never add a view, same as Cloudflare.
+  let me=false;try{me=localStorage.getItem('fa_dont_count_me')==='1'||new URLSearchParams(location.search).has('me')&&new URLSearchParams(location.search).get('me')!=='off'}catch{}
+  get(!me&&!document.wasDiscarded&&document.visibilityState==='visible'?{method:'POST'}:undefined);
   // Phones have no hover: a tap shows the note for 4 seconds.
   $('views').addEventListener('click',()=>{const v=$('views');v.classList.add('tip');clearTimeout(v._t);v._t=setTimeout(()=>v.classList.remove('tip'),4000)});
   $('views').addEventListener('keydown',e=>{if(e.key==='Escape')$('views').blur()});
