@@ -8,42 +8,27 @@ const FIELDS = 'places.id,places.displayName,places.shortFormattedAddress,places
 
 
 
-// ---- Views from Cloudflare Web Analytics ----
-// Shows the same "page views" number as the Cloudflare dashboard, added up since the site started.
-// Cloudflare only keeps 6 months of data, so each finished month's total is saved in KV forever.
-// The live total is saved for 10 minutes so the analytics API isn't asked on every page load.
+// ---- Views from Cloudflare Web Analytics (past 7 days) ----
+// Used only if the read-only analytics token CF_ANALYTICS_TOKEN is added. Saved for 10 minutes.
 async function cfViews(env) {
   if (!env.CF_ANALYTICS_TOKEN || !env.ANALYTICS_ACCOUNT || !env.ANALYTICS_SITE || !env.USAGE) return null;
-  const hit = await env.USAGE.get('views-cf', 'json');
+  const hit = await env.USAGE.get('views-cf7', 'json');
   if (hit && Date.now() - hit.at < 10 * 60e3) return hit.n;
   const q = 'query($a:String!,$t:String!,$s:Time!,$e:Time!){viewer{accounts(filter:{accountTag:$a}){rumPageloadEventsAdaptiveGroups(limit:1,filter:{AND:[{datetime_geq:$s,datetime_lt:$e},{siteTag:$t}]}){count}}}}';
-  const ask = async (start, end) => {
+  try {
+    const now = new Date(), start = new Date(now - 7 * 86400e3);
     const r = await fetch('https://api.cloudflare.com/client/v4/graphql', {
       method: 'POST',
       headers: { authorization: 'Bearer ' + env.CF_ANALYTICS_TOKEN, 'content-type': 'application/json' },
-      body: JSON.stringify({ query: q, variables: { a: env.ANALYTICS_ACCOUNT, t: env.ANALYTICS_SITE, s: start.toISOString(), e: end.toISOString() } }),
+      body: JSON.stringify({ query: q, variables: { a: env.ANALYTICS_ACCOUNT, t: env.ANALYTICS_SITE, s: start.toISOString(), e: now.toISOString() } }),
     });
     const j = await r.json();
     if (!r.ok || j.errors?.length) throw new Error('analytics');
-    return +j.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups?.[0]?.count || 0;
-  };
-  try {
-    const first = new Date(env.ANALYTICS_START || '2026-12-01T00:00:00Z'), now = new Date();
-    let total = 0;
-    for (let m = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), 1)); m < now; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1))) {
-      const next = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1));
-      if (next <= now) {
-        // A finished month never changes, so it's asked once and kept.
-        const key = 'views-cf-m:' + m.toISOString().slice(0, 7);
-        let n = await env.USAGE.get(key);
-        if (n === null) { n = String(await ask(m, next)); await env.USAGE.put(key, n); }
-        total += +n;
-      } else total += await ask(m, now);
-    }
-    await env.USAGE.put('views-cf', JSON.stringify({ n: total, at: Date.now() }));
-    return total;
+    const n = +j.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups?.[0]?.count || 0;
+    await env.USAGE.put('views-cf7', JSON.stringify({ n, at: Date.now() }));
+    return n;
   } catch {
-    return hit ? hit.n : null; // if Cloudflare can't be reached, show the last number we had
+    return hit ? hit.n : null;
   }
 }
 
@@ -105,21 +90,24 @@ export default {
 
     // ---- Views: GET /views shows the count, POST /views adds one. The site sends one every
     // time the page opens. The rate limit stops one person from running it up by refreshing. ----
+    // ---- Views in the past 7 days. GET /views shows the number, POST /views adds one. ----
+    // Each day (UTC) has its own count in KV, kept for 9 days; the number shown adds up today and the 6 days before.
+    // If the read-only Cloudflare analytics token is added, Cloudflare's own past-week number is shown instead.
     if (new URL(request.url).pathname === '/views') {
       if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
       if (!env.USAGE) return json(503, { error: 'Views are not set up yet.' });
-      const count = async () => +(await env.USAGE.get('views')) || 0;
+      const day = d => 'views-d:' + new Date(Date.now() - d * 86400e3).toISOString().slice(0, 10);
+      const week = async () => (await Promise.all([0, 1, 2, 3, 4, 5, 6].map(d => env.USAGE.get(day(d))))).reduce((a, v) => a + (+v || 0), 0);
       const cf = await cfViews(env);
-      if (cf !== null) return json(200, { views: cf, source: 'cloudflare' });
-      if (request.method === 'GET') return json(200, { views: await count() });
+      if (cf !== null) return json(200, { views: cf, days: 7, source: 'cloudflare' });
+      if (request.method === 'GET') return json(200, { views: await week(), days: 7 });
       if (request.method !== 'POST') return json(405, { error: 'Use GET or POST.' });
       const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
       if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'view:' + ip })).success)
-        return json(200, { views: await count() });
-      const n = (await count()) + 1;
-      try { await env.USAGE.put('views', String(n)); }
-      catch { return json(200, { views: n - 1 }); }
-      return json(200, { views: n });
+        return json(200, { views: await week(), days: 7 });
+      const today = day(0);
+      try { await env.USAGE.put(today, String((+(await env.USAGE.get(today)) || 0) + 1), { expirationTtl: 9 * 86400 }); } catch {}
+      return json(200, { views: await week(), days: 7 });
     }
 
     // ---- Fairway Access Pro: POST /pro { key } checks a Gumroad license key -> { pro: true/false } ----

@@ -91,7 +91,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
     <div class="hmeta">
       <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like the app?</span><span id="like-c"></span></button>
       <span id="like-n" class="sr" aria-live="polite"></span>
-      <span id="views" hidden tabindex="0" aria-describedby="views-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span id="views-n"></span><span id="views-tip" role="tooltip">Counted by Cloudflare. Each view is one time someone opened Fairway Access.</span></span>
+      <span id="views" hidden tabindex="0" aria-describedby="views-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span id="views-n"></span><span id="views-tip" role="tooltip">Views in the past 7 days. Each view is one time someone opened Fairway Access, so one person can add more than one.</span></span>
       <button id="about-btn" type="button">Why this app?</button>
       <button id="pro-btn" type="button" hidden><span id="pro-l">Go Pro</span></button>
     </div>
@@ -2671,8 +2671,8 @@ $('fb-send').onclick=async()=>{
    in a background tab never counts, even when it's looked at later. */
 if(window.claude?.local){
   const VIEWS='https://fairway-courses.codeswap.workers.dev/views';
-  const show=j=>{const n=+j?.views;if(!Number.isFinite(n)||n<1)return;
-    $('views-n').textContent=n===1?'1 view':`${n.toLocaleString()} views`;$('views').hidden=false};
+  const show=j=>{const n=+j?.views;if(!Number.isFinite(n)||n<1||!j.days)return;
+    $('views-n').textContent=n===1?'1 view this week':`${n.toLocaleString()} views this week`;$('views').hidden=false};
   const get=opt=>fetch(VIEWS,opt).then(r=>r.ok?r.json():null).then(show).catch(()=>{});
   // The owner's devices (opened once with /?me) never add a view, same as Cloudflare.
   let me=false;try{me=localStorage.getItem('fa_dont_count_me')==='1'||new URLSearchParams(location.search).has('me')&&new URLSearchParams(location.search).get('me')!=='off'}catch{}
