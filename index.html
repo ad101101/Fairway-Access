@@ -983,10 +983,13 @@ const $=id=>document.getElementById(id);
 // Like Code Swap Pro: buyers paste the license key from their Gumroad receipt. It's saved only in this browser,
 // and our Cloudflare worker checks it with Gumroad (the browser is never trusted on its own).
 const PRO_BUY_URL='https://apikeys.gumroad.com/l/fairway-access-pro';
-const PRO_KEY='fa-pro-key',PRO_OK='fa-pro-ok-until';
+const PRO_KEY='fa-pro-key',PRO_PASS='fa-pro-pass';
+// Public half of the server's Pro pass key. It can only check passes; only the server can make them.
+const PRO_PUB={kty:'EC',crv:'P-256',x:'RQVf7Y032VMHZxS88i7GyqDP8feVltzzA5e_G5ug3TQ',y:'oFYJfF4Avjpekpey0FkG72NrTBlYN36RZABYWlTOln4'};
 const PRO={ready:!!PRO_BUY_URL,key:'',on:false};
 const FREE_ROUNDS=5,FREE_MG_HOLES=6; // all 6 mini golf holes are free
-try{PRO.key=localStorage.getItem(PRO_KEY)||'';PRO.on=PRO.ready&&!!PRO.key&&Number(localStorage.getItem(PRO_OK)||0)>Date.now()}catch{}
+// Pro starts off. It only turns on after a pass signed by the server checks out (see proPassOk), so editing saved data can't unlock it.
+try{PRO.key=localStorage.getItem(PRO_KEY)||'';localStorage.removeItem('fa-pro-ok-until')}catch{}
 const proLocked=()=>PRO.ready&&!PRO.on;
 // Play here is free and unlimited for everyone. Favorites stay Pro (they show a lock for free users).
 const FREE_PICKS=2,PICKS_KEY='fa-picks',today=()=>new Date().toLocaleDateString('en-CA');
@@ -3005,11 +3008,25 @@ async function proCheck(key){
   const r=await fetch(COURSE_API+'/pro',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});
   let d={};try{d=await r.json()}catch{}
   if(!r.ok&&r.status!==200)throw new Error(d.error||'Couldn’t check your key. Try again in a minute.');
+  if(d.pro&&!(await proPassOk(key,d.pass)))throw new Error('Couldn’t check your key. Try again in a minute.');
+  if(d.pro)try{localStorage.setItem(PRO_PASS,d.pass)}catch{}
   return !!d.pro;
 }
 function proSet(on){
-  PRO.on=on;try{if(on)localStorage.setItem(PRO_OK,String(Date.now()+864e5));else localStorage.removeItem(PRO_OK)}catch{}
+  PRO.on=!!on;if(!on)try{localStorage.removeItem(PRO_PASS)}catch{}
   proUI();
+}
+// A pass is "data.signature". data says which key it's for and when it runs out (7 days). Works offline.
+async function proPassOk(key,pass){
+  try{
+    if(!key||!pass||!crypto.subtle)return false;
+    const [body,sig]=String(pass).split('.'),d=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const pub=await crypto.subtle.importKey('jwk',PRO_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+    if(!(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,d(sig),new TextEncoder().encode(body))))return false;
+    const j=JSON.parse(new TextDecoder().decode(d(body)));
+    const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fa-pro:'+key)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    return j.h===h.slice(0,32)&&+j.exp>Date.now();
+  }catch{return false}
 }
 const refundHour=()=>{try{const t=+localStorage.getItem('fa-pro-at')||0;return Date.now()-t<3600e3}catch{return false}};
 function proUI(){
@@ -3104,7 +3121,10 @@ $('pro-rf-go').onclick=async()=>{
 // Any locked button (data-pro="stats", "clubs" ...) opens the Pro window
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(b){e.preventDefault();e.stopPropagation();if($('fin').open)$('fin').close();openPro(b.dataset.pro)}},true);
 // Re-check a saved key with Gumroad (through the worker) once a day.
-if(PRO.ready&&PRO.key&&!PRO.on)proCheck(PRO.key).then(proSet).catch(()=>{});
+// On every visit: turn Pro on from the saved pass (works offline), then ask the server for a fresh pass.
+// If the purchase was refunded, the server says no and Pro turns off.
+if(PRO.ready&&PRO.key){let pass='';try{pass=localStorage.getItem(PRO_PASS)||''}catch{}
+  proPassOk(PRO.key,pass).then(ok=>{if(ok)proSet(true)}).finally(()=>{if(navigator.onLine)proCheck(PRO.key).then(proSet).catch(()=>{})})}
 proUI();
 // Gumroad's "Activate Fairway Access Pro" button links to fairway-access.pages.dev/?pro=1, which opens this window.
 try{const u=new URL(location.href);if(u.searchParams.get('pro')==='1'){u.searchParams.delete('pro');history.replaceState(null,'',u.pathname+u.search+u.hash);openPro('')}}catch{}
