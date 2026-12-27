@@ -246,7 +246,7 @@ html.big .side{zoom:.85}
 .nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cmap{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border:2px solid var(--green);border-radius:12px;font-weight:700;color:inherit;text-decoration:none}
 .pacerow{display:flex;align-items:center;justify-content:flex-start;gap:10px}.pacerow .pace{text-align:left}.htbtn{flex:none;width:52px;height:52px;min-height:52px;padding:0;font-size:26px;line-height:1;border-radius:50%}.ckmsg{font-size:28px;font-weight:800;color:var(--green);text-align:center}
-.htform{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}.htform label{font-weight:800}.htform .row{display:flex;gap:8px;flex-wrap:wrap}.htform input{flex:1;min-width:110px;min-height:52px;font-size:20px}.htform button{min-height:52px}
+.pacerow{position:relative}.htform{position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:min(360px,calc(100vw - 48px));background:var(--card);box-shadow:0 8px 28px #0006;border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}.htform label{font-weight:800}.htform .row{display:flex;gap:8px;flex-wrap:wrap}.htform input{flex:1;min-width:110px;min-height:52px;font-size:20px}.htform button{min-height:52px}
 .hx{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hx button{min-height:52px;font-size:16px}
 @media(max-width:420px){.hx{grid-template-columns:1fr}}
 .gdist{margin:0;background:var(--bg);border:3px solid var(--green);border-radius:14px;padding:10px 12px;font-size:20px;font-weight:800;text-align:center}
@@ -475,13 +475,14 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       </div>
       <div class="vs" id="vs"></div>
       <div class="nav2"><button id="prev">Previous hole</button><button id="next" class="pri">Next hole</button></div>
-      <div class="pacerow"><button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form" aria-label="Change the time for this hole" title="Change the time for this hole">⏱</button><p id="pace" class="pace" hidden></p></div>
-      <div class="hx"><button id="dist-btn" type="button">Distance to the green</button><button id="note-btn" type="button">Note for this hole</button></div>
-      <form id="ht-form" class="htform" hidden>
+      <div class="pacerow"><button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form" aria-label="Change the time for this hole" title="Change the time for this hole">⏱</button><p id="pace" class="pace" hidden></p>
+      <form id="ht-form" class="htform" role="dialog" aria-labelledby="ht-lab" hidden>
         <label for="ht-min" id="ht-lab">Minutes on hole 1</label>
         <div class="row"><input id="ht-min" type="number" inputmode="numeric" step="1" placeholder="Like 12"><button type="submit" class="pri">Save</button><button type="button" id="ht-clear">Clear</button></div>
         <p id="ht-msg" class="stnote" role="status"></p>
       </form>
+      </div>
+      <div class="hx"><button id="dist-btn" type="button">Distance to the green</button><button id="note-btn" type="button">Note for this hole</button></div>
       <p id="dist" class="gdist" role="status" hidden></p>
       <p id="note-show" class="note-show" hidden></p>
       <form id="note-form" hidden><label for="note-in">Your note for this hole (only you see it)</label>
@@ -2875,6 +2876,8 @@ function renderHt(){
     if(setHoleTime(round.cur,v))open(false);else $('ht-msg').textContent='Type a time from 1 to 90 minutes, or 0 to clear it.'};
   $('ht-clear').onclick=()=>{const k=round.cur;change(()=>{if(round.hm)round.hm[k]=null});say(`Cleared the time you entered for hole ${k+1}.`);open(false)};
   f.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);b.focus()}});
+  // It's a pop-up: tapping anywhere outside it closes it
+  document.addEventListener('pointerdown',e=>{if(!f.hidden&&!f.contains(e.target)&&!b.contains(e.target))open(false)});
 }
 
 /* ---------- handicap (Pro) ---------- */
