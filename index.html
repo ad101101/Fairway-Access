@@ -338,6 +338,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .cm-foot{font-size:14px;margin:12px 0 0}
 #fin h2{margin:0 0 4px;font-size:28px}
 #fin-course{margin:0 0 8px;font-size:18px;font-weight:700}
+#fin-time{margin:0 0 10px;font-size:20px;font-weight:800}
 #fin .sum .mrow{display:none}
 #fin-card div{min-height:70px;padding:4px;display:grid;place-items:center;line-height:1.15;font-size:14px;border:2px solid var(--line);border-radius:12px;text-align:center}
 #fin-card div b{font-size:22px}
@@ -545,6 +546,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <dialog id="fin" aria-labelledby="fin-h">
     <h2 id="fin-h">Round finished!</h2>
     <p id="fin-course"></p>
+    <p id="fin-time" hidden></p>
     <div class="sum" id="fin-sum"></div>
     <div class="card" id="fin-card" role="list" aria-label="Your scorecard"></div>
     <h3 class="sth">Stats for this round</h3>
@@ -1545,15 +1547,21 @@ $('fin-share').onclick=()=>shareRound($('fin-msg'));
 // Round finished popup: totals, every hole, and a share button.
 function finishRound(){
   const N=v=>Number.isFinite(+v)?Math.round(+v):0,n=played().length;
-  const pt=round.t0&&(Date.now()-round.t0)<12*3600e3?'Round time '+paceMins((Date.now()-round.t0)/60000):'';
-  $('fin-course').textContent=[round.course,pt].filter(Boolean).join(' · ');
+  // How long the round took: the pace timer (paused time doesn't count), or else the hole times the player typed in
+  const tm=round.t0?((round.paused||Date.now())-round.t0)/60000:0,typed=(round.hm||[]).reduce((a,v)=>a+(+v>0?+v:0),0);
+  const mins=tm>=1&&tm<12*60?tm:typed>=1?typed:0;
+  $('fin-course').textContent=round.course||'';$('fin-course').hidden=!round.course;
+  const m=Math.round(mins),h=Math.floor(m/60),r=m%60,show=m<60?`${m} min`:`${h} hr${r?` ${r} min`:''}`;
+  $('fin-time').textContent=mins?`⏱ This round took ${show}`:'';$('fin-time').hidden=!mins;
   $('fin-sum').innerHTML=$('sum').innerHTML;$('fin-sum').querySelectorAll('.mrow').forEach(e=>e.remove()); // no duplicate mulligan buttons
   $('fin-card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;
     return`<div role="listitem" class="${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b></div>`}).join('');
   $('fin-msg').textContent='';
   $('fin-stats').innerHTML=proLocked()?'<button type="button" class="prolockb" data-pro="roundstats">🔒 Stats for this round are Pro. Unlock for $5 one time</button>':statsHTML(statsOf([round]));
   const d=$('fin');if(!d.open)d.showModal();$('fin-share').focus();
-  say(n?T.card(n,total(),toPar(),Math.max(0,round.mullMax-round.mull)):T.cardEmpty());
+  const hm=m<60?`${m} min`:`${h} h${r?` ${r} min`:''}`,en=m<60?`${m} minute${m===1?'':'s'}`:`${h} hour${h>1?'s':''}${r?` ${r} minute${r===1?'':'s'}`:''}`;
+  const took=mins?' '+({es:`La ronda duró ${hm}.`,fr:`La partie a duré ${hm}.`}[lang]||`This round took ${en}.`):'';
+  say((n?T.card(n,total(),toPar(),Math.max(0,round.mullMax-round.mull)):T.cardEmpty())+took);
 }
 $('fin-x').onclick=()=>$('fin').close();
 $('fin-new').onclick=()=>{$('fin').close();startRound(round.course,round.courseId);scrollTo({top:0})};
