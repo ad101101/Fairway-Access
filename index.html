@@ -1535,7 +1535,7 @@ function shareStats(){
     clubs:st.top.map(([c,n])=>`${clubInfo(c)[2]} (${n})`).join(', ')};
 }
 const IMG_W=1080,imgH=()=>shareStats()?1590:1350;
-async function roundImage(type='image/png'){
+async function roundImage(type='image/png',who=''){
   const W=IMG_W,H=imgH(),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const F='"Atkinson Hyperlegible",system-ui,sans-serif';
   try{await Promise.all([document.fonts.load(`700 40px ${F}`),document.fonts.load(`400 40px ${F}`)])}catch{}
@@ -1547,7 +1547,9 @@ async function roundImage(type='image/png'){
   g.fillStyle='#0b1810';g.beginPath();g.ellipse(W/2+40,248,11,5,0,0,7);g.fill();
   g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.moveTo(W/2+40,248);g.lineTo(W/2+40,120);g.stroke();
   g.fillStyle='#ff6b5b';g.beginPath();g.moveTo(W/2+43,122);g.lineTo(W/2+120,145);g.lineTo(W/2+43,168);g.fill();
-  txt('FAIRWAY ACCESS',W/2,80,40,'700','#bfe8cc');
+  // The player's name (from the PDF name box) goes at the top: FAIRWAY ACCESS · ALEX'S SCORECARD
+  if(!who)try{who=localStorage.getItem('fa-pdf-name')||''}catch{}
+  const head=who?`FAIRWAY ACCESS · ${who.toUpperCase()}’S SCORECARD`:'FAIRWAY ACCESS';txt(head,W/2,80,fit(head,W-80,40),'700','#bfe8cc');
   const course=round.course||'My round',cs=fit(course,W-120,64);txt(course,W/2,350,cs);
   const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
   const n=played().length,took=roundTook();txt(`${day} · ${n} of ${round.holes} holes${took?` · ⏱ ${tookText(took)}`:''}`,W/2,410,34,'400','#d6eedd');
@@ -2976,7 +2978,7 @@ async function savePDF(m,who=''){
   if(!played().length){m.textContent='Score at least one hole first, then save your scorecard.';return say(m.textContent)}
   m.textContent='Making your PDF…';
   try{
-    const jb=await roundImage('image/jpeg');const jpg=new Uint8Array(await jb.arrayBuffer());
+    const jb=await roundImage('image/jpeg',who);const jpg=new Uint8Array(await jb.arrayBuffer());
     const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
     const tp=toPar(),lines=[who?`Fairway Access ${who}'s Scorecard`:'Fairway Access scorecard',`${round.course||'My round'} - ${day}`,`${total()} strokes, ${tp===0?'even par':tp>0?tp+' over par':(-tp)+' under par'}, ${played().length} of ${round.holes} holes`,...(roundTook()?[`Round time: ${tookText(roundTook())}`]:[]),''];
     for(let k=0;k<round.holes;k++){const s=round.strokes[k],p=round.par[k],cl=clubLetters(round,k);
