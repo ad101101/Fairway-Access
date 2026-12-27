@@ -1216,7 +1216,8 @@ function change(fn){
 // round.ht[k] = minutes spent on hole k so far, round.hs = when the current hole started.
 function paceTrack(was){
   const now=Date.now();
-  if(!round.t0){if(round.strokes.some(v=>v!=null)){round.t0=now;round.hs=now;closeStart()}return}
+  // Starts with the first score, or when the player moves to another hole (that hole starts at 0 min).
+  if(!round.t0){if(round.strokes.some(v=>v!=null)||round.cur!==was){round.t0=now;round.hs=now;round.ht=[];closeStart()}return}
   if(round.cur!==was&&round.hs){if(!Array.isArray(round.ht))round.ht=[];const end=round.paused||now;
     round.ht[was]=(round.ht[was]||0)+Math.min(90,Math.max(0,end-round.hs)/60000);round.hs=end}
 }
@@ -1227,7 +1228,7 @@ function paceText(){
   const typed=round.hm?.[round.cur],here=(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0);
   return`Round time ${paceMins(tot)} · This hole ${paceMins(Math.min(here,90))} on the timer${typed!=null?`, ${paceMins(typed)} you entered`:''}${round.paused?' · paused':''}`;
 }
-function renderPace(){const typed=round.hm?.[round.cur];const t=pacing?(paceText()||(round.t0?'':(typed!=null?`This hole ${paceMins(typed)} you entered · timer starts with your first score`:'Timer starts with your first score'))):'';$('pace').textContent=t;$('pace').hidden=!t;
+function renderPace(){const typed=round.hm?.[round.cur];const t=pacing?(paceText()||(round.t0?'':(typed!=null?`This hole ${paceMins(typed)} you entered · timer starts with your first score`:'Timer starts with your first score or when you go to the next hole'))):'';$('pace').textContent=t;$('pace').hidden=!t;
   const tn=$('tm-now');if(tn){tn.textContent=round.t0?(paceText()||'Round time is over 12 hours. Restart or set the timer.'):'Not started yet. It starts when you tap Start round or score hole 1.';
     $('tm-pause').textContent=round.paused?'Resume timer':'Pause timer';$('tm-pause').disabled=!round.t0}}
 setInterval(renderPace,30000);
