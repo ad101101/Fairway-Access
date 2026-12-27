@@ -56,7 +56,7 @@ button{min-height:48px;border-radius:12px;border:2px solid #b3261e;background:va
 <ul>
 <li><b>Local storage instead:</b> the things listed above under “What stays on your device” are saved in your browser’s local storage. This is not a cookie. It’s never sent to us with your visits, and nothing outside the app can read it.</li>
 <li><b>Offline copy:</b> so the app works on the course without signal, your browser keeps a copy of the app’s pages, icons and fonts. This holds no information about you.</li>
-<li><b>Visit counts:</b> Cloudflare Web Analytics counts visits without cookies and without following you to other sites.</li>
+<li><b>Visit counts:</b> the app adds one to a daily total each time it opens. Nothing is saved on your device for this, and nothing about who you are is kept.</li>
 <li><b>Gumroad:</b> if you buy Pro, you pay on Gumroad’s own site, and Gumroad may set its own cookies there. Those are covered by <a href="https://gumroad.com/privacy">Gumroad’s privacy policy</a>.</li>
 </ul>
 <p>To remove everything the app saved, use the <b>Delete everything</b> button above or clear this site’s data in your browser settings.</p>
@@ -65,10 +65,11 @@ button{min-height:48px;border-radius:12px;border:2px solid #b3261e;background:va
 <table>
 <thead><tr><th>What</th><th>Why</th><th>How long</th></tr></thead>
 <tbody>
-<tr><td>Feedback you send: your message, the name you typed (optional) and your device type (like “iPhone”)</td><td>So the app can be improved</td><td>Deleted automatically after 1 year</td></tr>
-<tr><td>Refund reason, if you give one</td><td>Saved as feedback</td><td>Deleted automatically after 1 year</td></tr>
+<tr><td>Feedback you send: your message and the name you typed (optional)</td><td>So the app can be improved</td><td>Deleted automatically after 90 days</td></tr>
+<tr><td>Refund reason, if you give one</td><td>Saved as feedback</td><td>Deleted automatically after 90 days</td></tr>
 <tr><td>A scrambled code made from your Pro license key (a one-way hash, not the key itself) and whether the key worked</td><td>So Pro turns on quickly without asking Gumroad every time</td><td>6 hours (10 minutes if the key didn’t work). After a refund: 30 days, so the refunded key can’t turn Pro back on.</td></tr>
 <tr><td>Daily and monthly totals of course searches (just numbers, nothing about who searched)</td><td>To stay under the free limits of the course search service</td><td>3 days (daily) and 40 days (monthly)</td></tr>
+<tr><td>Daily totals of how many times the app was opened (just numbers, nothing about who)</td><td>To show the “views this week” count</td><td>9 days</td></tr>
 <tr><td>The total number of likes</td><td>To show the like count</td><td>Kept as one number</td></tr>
 </tbody>
 </table>
@@ -91,7 +92,6 @@ button{min-height:48px;border-radius:12px;border:2px solid #b3261e;background:va
 <li><b>Course search:</b> Google Maps (through our Cloudflare server, so Google sees our server, not you), OpenStreetMap (Overpass and Nominatim) and OpenGolfAPI for pars</li>
 <li><b>Weather for heat reminders:</b> Open-Meteo, which gets the city you type</li>
 <li><b>Voice:</b> the microphone uses your browser’s built-in speech recognition. The app never records or saves audio. Some browsers, like Chrome, send what you say to their own speech service to turn it into text.</li>
-<li><b>Visit counts:</b> Cloudflare Web Analytics counts page visits without cookies and without tracking you across sites</li>
 <li><b>Hosting:</b> Cloudflare Pages and GitHub Pages</li>
 </ul>
 <p>The app doesn’t ask for your location. You choose what to search for.</p>

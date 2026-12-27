@@ -900,7 +900,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>22 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Putting golf, Eyes on the hole, Up and down, Par 2 game, Clock swings and Beat the pro (the other 26 drills are free)</li>
       </ul>
       <p class="pro-free">Voice scoring, My handicap, One big button, Bigger size, loading a backup, Share my round, saving your scorecard as a PDF, all 6 mini golf holes, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
-      <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 1 year. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the Privacy Data, Cookie Policy, and Refund Policy</a></p>
+      <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 90 days. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the Privacy Data, Cookie Policy, and Refund Policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
       <label for="pro-key">Already bought Pro? Paste your license key</label>
@@ -2766,7 +2766,7 @@ $('fb-send').onclick=async()=>{
   if(!window.claude?.local){$('fb-msg').textContent='Feedback can only be sent from the website, fairway-access.pages.dev.';return}
   $('fb-send').disabled=true;$('fb-msg').textContent='Sending…';
   try{
-    const r=await fetch(FB_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:text.slice(0,2000),from:from.slice(0,100),device:navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows|Linux/)?.[0]||''})});
+    const r=await fetch(FB_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:text.slice(0,2000),from:from.slice(0,100)})});
     if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'');
     $('fb-text').value='';$('fb-msg').textContent='Sent! Thank you for your feedback.';say('Thanks for your feedback!');
   }catch(e){$('fb-msg').textContent=`Couldn’t send right now. ${e.message||'Please try again in a minute.'}`}
@@ -2807,8 +2807,11 @@ if(window.claude?.local){
   const show=j=>{const n=+j?.views;if(!Number.isFinite(n)||n<1||!j.days)return;
     $('views-n').textContent=n===1?'1 view this week':`${n.toLocaleString()} views this week`;$('views').hidden=false};
   const get=opt=>fetch(VIEWS,opt).then(r=>r.ok?r.json():null).then(show).catch(()=>{});
-  // The owner's devices (opened once with /?me) never add a view, same as Cloudflare.
-  let me=false;try{me=localStorage.getItem('fa_dont_count_me')==='1'||new URLSearchParams(location.search).has('me')&&new URLSearchParams(location.search).get('me')!=='off'}catch{}
+  // Owner switch: open /?me once on a device so it never adds a view, /?me=off to count it again.
+  let me=false;try{const q=new URLSearchParams(location.search),m=q.get('me');
+    if(m!==null){if(m==='off')localStorage.removeItem('fa_dont_count_me');else localStorage.setItem('fa_dont_count_me','1');
+      q.delete('me');const rest=q.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash)}
+    me=localStorage.getItem('fa_dont_count_me')==='1'}catch{}
   get(!me&&!document.wasDiscarded&&document.visibilityState==='visible'?{method:'POST'}:undefined);
   // Phones have no hover: a tap shows the note for 4 seconds.
   $('views').addEventListener('click',()=>{const v=$('views');v.classList.add('tip');clearTimeout(v._t);v._t=setTimeout(()=>v.classList.remove('tip'),4000)});
@@ -3343,7 +3346,7 @@ $('pro-rf-keep').onclick=()=>rfOpen(false);
 $('pro-rf-go').onclick=async()=>{
   const b=$('pro-rf-go'),why=$('pro-rf-text').value.trim(),msg=(t,err)=>{$('pro-msg').textContent=t;$('pro-msg').className=err?'err':'';say(t)};
   b.disabled=true;b.textContent='Refunding…';
-  if(why)fetch(FB_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:('[Refund] '+why).slice(0,2000),from:'',device:navigator.userAgent.match(/iPhone|iPad|Android|Mac|Windows|Linux/)?.[0]||''})}).catch(()=>{});
+  if(why)fetch(FB_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:('[Refund] '+why).slice(0,2000),from:''})}).catch(()=>{});
   try{
     const r=await fetch(COURSE_API+'/refund',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:PRO.key})});
     let d={};try{d=await r.json()}catch{}
@@ -3367,30 +3370,5 @@ try{const u=new URL(location.href);if(u.searchParams.get('pro')==='1'){u.searchP
 
 }
 </script>
-<!-- Cloudflare Web Analytics. Owner switch: open /?me once on a device to stop counting its views, /?me=off to count them again. -->
-<script>
-(function(){
-  var KEY='fa_dont_count_me', q=new URLSearchParams(location.search), me=q.get('me'), skip=false;
-  try{
-    if(me!==null){
-      if(me==='off')localStorage.removeItem(KEY);else localStorage.setItem(KEY,'1');
-      q.delete('me');var rest=q.toString();
-      history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
-    }
-    skip=localStorage.getItem(KEY)==='1';
-  }catch(e){}
-  if(me!==null){
-    var msg=skip?'Views from this device are no longer counted.':'Views from this device are counted again.';
-    var n=document.createElement('div');n.setAttribute('role','status');n.textContent=msg;
-    n.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#1b3d2a;color:#fff;padding:10px 16px;border-radius:10px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:90vw;text-align:center';
-    document.body.appendChild(n);setTimeout(function(){n.remove()},5000);
-  }
-  if(skip)return;
-  var b=document.createElement('script');b.defer=true;b.src='https://static.cloudflareinsights.com/beacon.min.js';
-  b.setAttribute('data-cf-beacon','{"token": "be27bcf96c5143be845d8b63f188a361", "spa": true}'); // public Web Analytics site token, not a secret. gitleaks:allow
-  document.body.appendChild(b);
-})();
-</script>
-<!-- End Cloudflare Web Analytics -->
 </body>
 </html>

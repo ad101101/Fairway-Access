@@ -8,30 +8,6 @@ const FIELDS = 'places.id,places.displayName,places.shortFormattedAddress,places
 
 
 
-// ---- Views from Cloudflare Web Analytics (past 7 days) ----
-// Used only if the read-only analytics token CF_ANALYTICS_TOKEN is added. Saved for 10 minutes.
-async function cfViews(env) {
-  if (!env.CF_ANALYTICS_TOKEN || !env.ANALYTICS_ACCOUNT || !env.ANALYTICS_SITE || !env.USAGE) return null;
-  const hit = await env.USAGE.get('views-cf7', 'json');
-  if (hit && Date.now() - hit.at < 10 * 60e3) return hit.n;
-  const q = 'query($a:String!,$t:String!,$s:Time!,$e:Time!){viewer{accounts(filter:{accountTag:$a}){rumPageloadEventsAdaptiveGroups(limit:1,filter:{AND:[{datetime_geq:$s,datetime_lt:$e},{siteTag:$t}]}){count}}}}';
-  try {
-    const now = new Date(), start = new Date(now - 7 * 86400e3);
-    const r = await fetch('https://api.cloudflare.com/client/v4/graphql', {
-      method: 'POST',
-      headers: { authorization: 'Bearer ' + env.CF_ANALYTICS_TOKEN, 'content-type': 'application/json' },
-      body: JSON.stringify({ query: q, variables: { a: env.ANALYTICS_ACCOUNT, t: env.ANALYTICS_SITE, s: start.toISOString(), e: now.toISOString() } }),
-    });
-    const j = await r.json();
-    if (!r.ok || j.errors?.length) throw new Error('analytics');
-    const n = +j.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups?.[0]?.count || 0;
-    await env.USAGE.put('views-cf7', JSON.stringify({ n, at: Date.now() }));
-    return n;
-  } catch {
-    return hit ? hit.n : null;
-  }
-}
-
 // ---- Signed Pro passes ----
 // The worker makes its own signing key the first time and keeps the private half in KV, which only the worker can read.
 // The app has the public half built in, so it can check a pass offline, and nobody can make a pass by editing the browser.
@@ -92,14 +68,11 @@ export default {
     // time the page opens. The rate limit stops one person from running it up by refreshing. ----
     // ---- Views in the past 7 days. GET /views shows the number, POST /views adds one. ----
     // Each day (UTC) has its own count in KV, kept for 9 days; the number shown adds up today and the 6 days before.
-    // If the read-only Cloudflare analytics token is added, Cloudflare's own past-week number is shown instead.
     if (new URL(request.url).pathname === '/views') {
       if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
       if (!env.USAGE) return json(503, { error: 'Views are not set up yet.' });
       const day = d => 'views-d:' + new Date(Date.now() - d * 86400e3).toISOString().slice(0, 10);
       const week = async () => (await Promise.all([0, 1, 2, 3, 4, 5, 6].map(d => env.USAGE.get(day(d))))).reduce((a, v) => a + (+v || 0), 0);
-      const cf = await cfViews(env);
-      if (cf !== null) return json(200, { views: cf, days: 7, source: 'cloudflare' });
       if (request.method === 'GET') return json(200, { views: await week(), days: 7 });
       if (request.method !== 'POST') return json(405, { error: 'Use GET or POST.' });
       const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -219,11 +192,11 @@ export default {
       let b;
       try { b = await request.json(); } catch { return json(400, { error: 'Bad request.' }); }
       const clean = (v, n) => (typeof v === 'string' ? v : '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, n);
-      const text = clean(b.text, 2000), from = clean(b.from, 100), device = clean(b.device, 20);
+      const text = clean(b.text, 2000), from = clean(b.from, 100);
       if (!text) return json(400, { error: 'Type your feedback first.' });
       const t = Date.now();
       try {
-        await env.USAGE.put(`fb:${t}:${crypto.randomUUID().slice(0, 8)}`, JSON.stringify({ t, text, from, device }), { expirationTtl: 365 * 86400 });
+        await env.USAGE.put(`fb:${t}:${crypto.randomUUID().slice(0, 8)}`, JSON.stringify({ t, text, from }), { expirationTtl: 90 * 86400 });
       } catch { return json(429, { error: 'Busy right now. Try again in a minute.' }); }
       return json(200, { ok: true });
     }
