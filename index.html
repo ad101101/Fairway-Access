@@ -196,7 +196,7 @@ html.big .side{zoom:.85}
 #setp button{width:100%;justify-content:flex-start;gap:8px;border-style:solid;color:var(--ink);background:var(--bg)}
 #setp button[aria-pressed]::after{content:'Off';margin-inline-start:auto;font-size:14px;padding:2px 10px;border-radius:999px;border:2px solid var(--mute);color:var(--mute)}
 #setp #tm-pause,#setp #tm-off{text-align:left}
-#setp #cc[aria-pressed=false]{border-style:solid;color:var(--ink)}
+#setp #cc[aria-pressed=false],#setp #onebtn[aria-pressed=false]{border-color:var(--mute);border-style:dashed;color:var(--mute)} /* off looks like Voice off */
 #setp button[aria-pressed=true]::after{content:'On';background:var(--green);border-color:var(--green);color:#fff}
 #setp #onebtn[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 #views{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 4px;font-weight:700;color:var(--mute)}
