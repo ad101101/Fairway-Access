@@ -91,7 +91,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
     <div class="hmeta">
       <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like the app?</span><span id="like-c"></span></button>
       <span id="like-n" class="sr" aria-live="polite"></span>
-      <span id="views" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span id="views-n"></span></span>
+      <span id="views" hidden tabindex="0" aria-describedby="views-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span id="views-n"></span><span id="views-tip" role="tooltip">Counted by Cloudflare. Each view is one time someone opened Fairway Access.</span></span>
       <button id="about-btn" type="button">Why this app?</button>
       <button id="pro-btn" type="button" hidden><span id="pro-l">Go Pro</span></button>
     </div>
@@ -202,6 +202,9 @@ html.big .side{zoom:.85}
 #views{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 4px;font-weight:700;color:var(--mute)}
 #views svg{width:20px;height:20px}
 #views[hidden]{display:none}
+#views{position:relative;cursor:help}#views:focus-visible{outline:3px solid #ffc83d;outline-offset:2px;border-radius:8px}
+#views-tip{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:240px;background:#0d1f14;color:#fff;border:2px solid #2e8c55;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;line-height:1.35;white-space:normal;text-align:left;z-index:70;box-shadow:0 6px 20px #0005;opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none}
+#views:hover #views-tip,#views:focus #views-tip,#views.tip #views-tip{opacity:1;visibility:visible}
 </style>
 <div class="wrap topbar">
   <div id="status" role="status">Connecting…</div>
@@ -2672,6 +2675,9 @@ if(window.claude?.local){
     $('views-n').textContent=n===1?'1 view':`${n.toLocaleString()} views`;$('views').hidden=false};
   const get=opt=>fetch(VIEWS,opt).then(r=>r.ok?r.json():null).then(show).catch(()=>{});
   get(!document.wasDiscarded&&document.visibilityState==='visible'?{method:'POST'}:undefined);
+  // Phones have no hover: a tap shows the note for 4 seconds.
+  $('views').addEventListener('click',()=>{const v=$('views');v.classList.add('tip');clearTimeout(v._t);v._t=setTimeout(()=>v.classList.remove('tip'),4000)});
+  $('views').addEventListener('keydown',e=>{if(e.key==='Escape')$('views').blur()});
 }
 
 /* ---------- settings panel ---------- */
