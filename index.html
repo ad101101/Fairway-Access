@@ -242,7 +242,7 @@ html.big .side{zoom:.85}
 .vs{text-align:center;font-size:22px;font-weight:700;min-height:1.4em}
 .nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cmap{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border:2px solid var(--green);border-radius:12px;font-weight:700;color:inherit;text-decoration:none}
-.htbtn{width:100%;min-height:52px;font-size:17px}.htform{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}.htform label{font-weight:800}.htform .row{display:flex;gap:8px;flex-wrap:wrap}.htform input{flex:1;min-width:110px;min-height:52px;font-size:20px}.htform button{min-height:52px}
+.pacerow{display:flex;align-items:center;justify-content:center;gap:10px}.htbtn{flex:none;width:52px;height:52px;min-height:52px;padding:0;font-size:26px;line-height:1;border-radius:50%}.htform{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px}.htform label{font-weight:800}.htform .row{display:flex;gap:8px;flex-wrap:wrap}.htform input{flex:1;min-width:110px;min-height:52px;font-size:20px}.htform button{min-height:52px}
 .hx{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hx button{min-height:52px;font-size:16px}
 @media(max-width:420px){.hx{grid-template-columns:1fr}}
 .gdist{margin:0;background:var(--bg);border:3px solid var(--green);border-radius:14px;padding:10px 12px;font-size:20px;font-weight:800;text-align:center}
@@ -472,12 +472,11 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       </div>
       <div class="vs" id="vs"></div>
       <div class="nav2"><button id="prev">Previous hole</button><button id="next" class="pri">Next hole</button></div>
-      <p id="pace" class="pace" hidden></p>
+      <div class="pacerow"><p id="pace" class="pace" hidden></p><button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form" aria-label="Change the time for this hole" title="Change the time for this hole">⏱</button></div>
       <div class="hx"><button id="dist-btn" type="button">Distance to the green</button><button id="note-btn" type="button">Note for this hole</button></div>
-      <button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form"><span aria-hidden="true">⏱</span> <span id="ht-l">How long did this hole take?</span></button>
       <form id="ht-form" class="htform" hidden>
         <label for="ht-min" id="ht-lab">Minutes on hole 1</label>
-        <div class="row"><input id="ht-min" type="number" inputmode="numeric" step="1" placeholder="Like 12"><button type="submit" class="pri">Save</button><button type="button" id="ht-clear">Clear</button></div>
+        <div class="row"><input id="ht-min" type="number" inputmode="numeric" step="1" placeholder="Like 12"><button type="submit" class="pri">Save</button><button type="button" id="ht-clear">Use the timer</button></div>
         <p id="ht-msg" class="stnote" role="status"></p>
       </form>
       <p id="dist" class="gdist" role="status" hidden></p>
@@ -1224,7 +1223,7 @@ function paceText(){
   if(!round.t0)return'';const now=round.paused||Date.now(),tot=(now-round.t0)/60000;
   if(tot>12*60)return''; // left the round open overnight: don't show a silly time
   const typed=round.hm?.[round.cur],here=(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0);
-  return`Round time ${paceMins(tot)} · This hole ${paceMins(Math.min(here,90))} on the timer${typed!=null?`, ${paceMins(typed)} you entered`:''}${round.paused?' · paused':''}`;
+  return`Round time ${paceMins(tot)} · This hole ${paceMins(Math.min(typed??here,90))}${round.paused?' · paused':''}`;
 }
 function renderPace(){const t=pacing?paceText():'';$('pace').textContent=t;$('pace').hidden=!t;
   const tn=$('tm-now');if(tn){tn.textContent=round.t0?(paceText()||'Round time is over 12 hours. Restart or set the timer.'):'Not started yet. It starts when you tap Start round or score hole 1.';
@@ -2816,7 +2815,7 @@ function renderOne(){
 
 
 /* ---------- time on a hole, typed or said by the player (free) ----------
-   round.hm[k] = minutes the player entered for hole k. The pace timer keeps its own time (round.ht) too, and both are shown. */
+   round.hm[k] = minutes the player entered for hole k. It's shown as the hole's time; the pace timer still keeps counting in round.ht. */
 function setHoleTime(k,min){
   min=Math.round(+min);
   if(!(min>=1&&min<=90)){say('Type a time from 1 to 90 minutes.');return false}
@@ -2825,19 +2824,17 @@ function setHoleTime(k,min){
 }
 function renderHt(){
   const k=round.cur,v=round.hm?.[k];
-  $('ht-l').textContent=v!=null?`You entered ${v} min for hole ${k+1} · change`:'How long did this hole take?';
   $('ht-lab').textContent=`Minutes on hole ${k+1}`;
-  if($('ht-form').hidden)$('ht-min').value=v??'';
   $('ht-clear').hidden=v==null;
 }
 {
   const f=$('ht-form'),b=$('ht-btn');
-  const open=on=>{f.hidden=!on;b.setAttribute('aria-expanded',on);if(on){$('ht-msg').textContent='';$('ht-min').value=round.hm?.[round.cur]??'';$('ht-min').focus()}};
+  const open=on=>{f.hidden=!on;b.setAttribute('aria-expanded',on);if(on){$('ht-msg').textContent='';const k=round.cur,now=round.paused||Date.now(),auto=(round.ht?.[k]||0)+(round.hs&&round.t0?(now-round.hs)/60000:0);$('ht-min').value=round.hm?.[k]??(round.t0?Math.max(1,Math.round(Math.min(auto,90))):'');$('ht-min').focus();$('ht-min').select()}};
   b.onclick=()=>open(f.hidden);
   f.onsubmit=e=>{e.preventDefault();const v=$('ht-min').value.trim();
     if(!v){$('ht-msg').textContent='Type how many minutes, like 12.';return $('ht-min').focus()}
     if(setHoleTime(round.cur,v))open(false);else $('ht-msg').textContent='Type a time from 1 to 90 minutes.'};
-  $('ht-clear').onclick=()=>{const k=round.cur;change(()=>{if(round.hm)round.hm[k]=null});say(`Cleared the time for hole ${k+1}.`);open(false)};
+  $('ht-clear').onclick=()=>{const k=round.cur;change(()=>{if(round.hm)round.hm[k]=null});say(`Hole ${k+1} uses the timer again.`);open(false)};
   f.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);b.focus()}});
 }
 
