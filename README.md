@@ -25,27 +25,6 @@ It does two things:
 1. **Keeps score with your voice.** Tap the mic once and just say a number, like "5", or say "bogey on 5". The mic turns itself off when it hears your score, and it writes the score down and reads it back to you. Great for golfers with limited hand movement, tremors or low vision, who find tiny scorecard buttons and pencils hard to use.
 2. **Finds courses you can actually play.** Save golf courses and check off the access features each one has, like single-rider adaptive carts, paved paths and accessible restrooms, then filter for the ones you need.
 
-## Fairway Access on Reddit
-
-I shared Fairway Access with golfers on Reddit to get feedback. Numbers are as of December 26, 2026.
-
-| Post | Community | Upvotes | Comments |
-|---|---|---:|---:|
-| practice golf website | r/Golf_Unfiltered | **3** | **1** |
-| golf website | r/golfoutlaw | **1** | **1** |
-
-> "This is a great idea!" (comment on r/golfoutlaw)
-
-Unfortunately, I have since been banned after a user got upset that AI had helped me with the website and reported me. I just wanted feedback.
-
-<p align="center">
-  <img src="reddit/r-golf-unfiltered-post.png" alt="Reddit post in r/Golf_Unfiltered titled practice golf website, introducing Fairway Access" width="80%">
-</p>
-
-<p align="center">
-  <img src="reddit/r-golfoutlaw-post.png" alt="Reddit post in r/golfoutlaw titled golf website, introducing Fairway Access" width="80%">
-</p>
-
 ## Features
 
 ### Voice scorecard
