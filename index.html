@@ -3033,7 +3033,9 @@ async function proPassOk(key,pass){
     if(!(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,d(sig),new TextEncoder().encode(body))))return false;
     const j=JSON.parse(new TextDecoder().decode(d(body)));
     const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fa-pro:'+key)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-    return j.h===h.slice(0,32)&&+j.exp>Date.now();
+    // A pass never lasts more than 7 days, so one that says it has longer left means the clock was set back
+    const left=+j.exp-Date.now();
+    return j.h===h.slice(0,32)&&left>0&&left<=7*86400e3+3600e3;
   }catch{return false}
 }
 const refundHour=()=>{try{const t=+localStorage.getItem('fa-pro-at')||0;return Date.now()-t<3600e3}catch{return false}};
