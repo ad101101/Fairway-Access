@@ -2996,8 +2996,8 @@ async function savePDF(m,who=''){
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fairway-access-${who?who.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'s-':''}scorecard-${new Date(round.started||Date.now()).toLocaleDateString('en-CA')}.pdf`;
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     m.textContent='Saved your scorecard as a PDF in your downloads.';say(m.textContent);
-    // After 1 minute the message goes away (unless something else was shown there since).
-    const msg=m.textContent;clearTimeout(m._ck);m._ck=setTimeout(()=>{if(m.textContent===msg)m.textContent=''},60e3);
+    // After 5 minutes the message goes away (unless something else was shown there since).
+    const msg=m.textContent;clearTimeout(m._ck);m._ck=setTimeout(()=>{if(m.textContent===msg)m.textContent=''},5*60e3);
   }catch{m.textContent='Couldn’t make the PDF on this device. Try Share my round instead.';say(m.textContent)}
 }
 // Ask whose scorecard it is first. The name is remembered on this device for next time.
