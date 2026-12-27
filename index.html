@@ -2827,7 +2827,9 @@ function renderOne(){
    round.hm[k] = minutes the player entered for hole k. The pace timer keeps its own time (round.ht) too, and both are shown. */
 function setHoleTime(k,min){
   min=Math.round(+min);
-  if(!(min>=1&&min<=90)){say('Type a time from 1 to 90 minutes.');return false}
+  // 0 clears the time you entered for that hole
+  if(min===0){change(()=>{if(round.hm)round.hm[k]=null});say(`Cleared the time you entered for hole ${k+1}.`);return true}
+  if(!(min>=1&&min<=90)){say('Type a time from 1 to 90 minutes, or 0 to clear it.');return false}
   change(()=>{if(!Array.isArray(round.hm))round.hm=[];round.hm[k]=min});
   say(`Saved: ${min} minute${min===1?'':'s'} on hole ${k+1}.`);return true;
 }
@@ -2842,7 +2844,7 @@ function renderHt(){
   b.onclick=()=>open(f.hidden);
   f.onsubmit=e=>{e.preventDefault();const v=$('ht-min').value.trim();
     if(!v){$('ht-msg').textContent='Type how many minutes, like 12.';return $('ht-min').focus()}
-    if(setHoleTime(round.cur,v))open(false);else $('ht-msg').textContent='Type a time from 1 to 90 minutes.'};
+    if(setHoleTime(round.cur,v))open(false);else $('ht-msg').textContent='Type a time from 1 to 90 minutes, or 0 to clear it.'};
   $('ht-clear').onclick=()=>{const k=round.cur;change(()=>{if(round.hm)round.hm[k]=null});say(`Cleared the time you entered for hole ${k+1}.`);open(false)};
   f.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);b.focus()}});
 }
