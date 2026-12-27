@@ -6,6 +6,28 @@
 // Do NOT add phone, website or rating: those switch every search to the pricier Enterprise level.
 const FIELDS = 'places.id,places.displayName,places.shortFormattedAddress,places.location,places.googleMapsUri,places.businessStatus,places.accessibilityOptions';
 
+
+// ---- Signed Pro passes ----
+// The worker makes its own signing key the first time and keeps the private half in KV, which only the worker can read.
+// The app has the public half built in, so it can check a pass offline, and nobody can make a pass by editing the browser.
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function proSigner(env) {
+  let jwk = await env.USAGE.get('pro-signing-jwk');
+  if (!jwk) {
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    await env.USAGE.put('pro-signing-jwk', JSON.stringify(await crypto.subtle.exportKey('jwk', kp.privateKey)));
+    jwk = await env.USAGE.get('pro-signing-jwk');
+  }
+  const priv = JSON.parse(jwk);
+  return { priv, key: await crypto.subtle.importKey('jwk', priv, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']) };
+}
+async function proPass(env, hash) {
+  const { key } = await proSigner(env);
+  const body = b64u(new TextEncoder().encode(JSON.stringify({ h: hash.slice(0, 32), exp: Date.now() + 7 * 86400e3 })));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(body));
+  return body + '.' + b64u(sig);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
@@ -61,6 +83,13 @@ export default {
     // ---- Fairway Access Pro: POST /pro { key } checks a Gumroad license key -> { pro: true/false } ----
     // The browser is never trusted: the key is checked with Gumroad here. One-time $5 purchase, so a key stays
     // good unless the sale was refunded or charged back. Answers are kept 6 hours (good) or 10 minutes (bad).
+    // GET /pro-pub: the public half of the pass-signing key (safe to share; it can only check passes, not make them)
+    if (new URL(request.url).pathname === '/pro-pub') {
+      if (!env.USAGE) return json(503, { error: 'Not set up.' });
+      const { priv } = await proSigner(env);
+      return json(200, { kty: priv.kty, crv: priv.crv, x: priv.x, y: priv.y });
+    }
+
     if (new URL(request.url).pathname === '/pro') {
       if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
       if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
@@ -73,7 +102,7 @@ export default {
       const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fa-pro:' + key)))]
         .map(b => b.toString(16).padStart(2, '0')).join('');
       const cached = env.USAGE ? await env.USAGE.get('pro:' + hash) : null;
-      if (cached === '1' || cached === '0') return json(200, { pro: cached === '1' });
+      if (cached === '1' || cached === '0') return json(200, cached === '1' && env.USAGE ? { pro: true, pass: await proPass(env, hash) } : { pro: cached === '1' });
       // Asking Gumroad is limited per visitor, so nobody can use this to spam Gumroad with guessed keys.
       if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'pro:' + ip })).success)
         return json(429, { pro: false, error: 'Too many tries. Wait a minute and try again.' });
@@ -94,7 +123,7 @@ export default {
         const save = env.USAGE.put('pro:' + hash, ok ? '1' : '0', { expirationTtl: ok ? 6 * 3600 : 600 }).catch(() => {});
         if (ctx && ctx.waitUntil) ctx.waitUntil(save); else await save;
       }
-      return json(200, { pro: ok });
+      return json(200, ok && env.USAGE ? { pro: true, pass: await proPass(env, hash) } : { pro: ok });
     }
 
     // ---- Pro refund: POST /refund { key } refunds the $5 automatically if it was bought less than 1 hour ago ----
