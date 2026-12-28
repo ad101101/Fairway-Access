@@ -914,7 +914,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <ul class="pro-list">
         <li><b>My stats</b> across all your rounds, and <b>Stats for this round</b> when you finish: best round, average putts and chips per hole, fairways hit, greens in regulation (GIR), par 3/4/5 averages and favorite clubs</li>
         <li><b>Round stats on your PDF and when you share</b> your round with friends</li>
-        <li><b>Stats for each player</b> when friends play with you: best hole, pars, birdies and averages for everyone</li>
+        <li><b>Stats for each player</b> when other people play with you: best hole, pars, birdies and averages for everyone</li>
         <li><b>All your past rounds</b> (free keeps the last 5)</li>
         <li>The <b>Which club?</b> picker</li>
         <li><b>Distance to the green</b>: front, middle and back, using your phone’s location</li>
@@ -923,7 +923,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>Backups</b> of your rounds, clubs and favorites, to keep them safe or move to a new phone</li>
         <li><b>22 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Putting golf, Eyes on the hole, Up and down, Par 2 game, Clock swings and Beat the pro (the other 26 drills are free)</li>
       </ul>
-      <p class="pro-free">Voice scoring, keeping score for friends playing with you, My handicap, One big button, Bigger size, loading a backup, Share my round, saving your scorecard as a PDF, all 6 mini golf holes, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
+      <p class="pro-free">Voice scoring, keeping score for people playing with you, My handicap, One big button, Bigger size, loading a backup, Share my round, saving your scorecard as a PDF, all 6 mini golf holes, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 90 days. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the Privacy Data, Cookie Policy, and Refund Policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
@@ -965,8 +965,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <dialog id="startd" aria-labelledby="start-h">
     <h2 id="start-h">Ready to play?</h2>
     <p id="start-p">Tap Start when you’re at the first tee. The timer for hole 1 starts then, and each hole gets its own timer when you move on.</p>
-    <div id="start-pl"><p class="stq" id="pl-q">How many are playing, including you?</p>
-      <div id="pl-num" role="group" aria-labelledby="pl-q"><button type="button" data-n="1" aria-label="1, just me">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button></div>
+    <div id="start-pl"><p class="stq" id="pl-q">How many people are playing with you?</p><p class="stnote" style="text-align:center;margin:0 0 8px">Tap 0 if you’re playing by yourself.</p>
+      <div id="pl-num" role="group" aria-labelledby="pl-q"><button type="button" data-n="0" aria-label="0, just me">0</button><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div>
       <div id="pl-names"></div></div>
     <div class="row"><button id="start-go" class="pri" type="button">Start round</button><button id="start-no" type="button">Not yet</button></div>
   </dialog>
@@ -3093,12 +3093,12 @@ function askStart(force){
   const pl=force||!round.asked;d._force=!!force;
   const c=round.course;$('start-h').textContent=force?'Who’s playing?':c?`Ready to play ${c}?`:'Ready to play?';
   $('start-p').hidden=!!force||!timer;$('start-pl').hidden=!pl;
-  if(pl){const last=frSaved();plPick(force?frList().length+1:Math.min(6,last.n+1))}
+  if(pl){const last=frSaved();plPick(force?frList().length:last.n)}
   $('start-go').textContent=force?'Save':'Start round';
   $('start-no').textContent=force?'Cancel':'Not yet';$('start-no').hidden=!force&&!timer;
   d.showModal();(pl?$('pl-num').querySelector('[aria-pressed=true]'):$('start-go')).focus();
-  say(force?'How many are playing, including you? Then type your friends’ names and tap Save.':
-    `${c?`Ready to start playing ${c}?`:'Ready to start your round?'}${pl?' How many are playing, including you? Type your friends’ names, then':''} Tap Start round, or say start.`);
+  say(force?'How many people are playing with you? Tap 0 if you’re playing by yourself. Then type their names and tap Save.':
+    `${c?`Ready to start playing ${c}?`:'Ready to start your round?'}${pl?' How many people are playing with you? Tap 0 if you’re playing by yourself. Type their names, then':''} Tap Start round, or say start.`);
 }
 function closeStart(){const d=$('startd');if(d?.open)d.close()}
 // The Start/Save button (or saying "start"): keep the players, then start the timer if it's on
@@ -3131,23 +3131,23 @@ function frPar(f){return f.s.reduce((a,v,k)=>a+(v!=null?v-round.par[k]:0),0)}
 function frPlayed(f){return f.s.filter(v=>v!=null).length}
 // The names and how many friends from last time, so the next round is quick to set up
 function frSaved(){try{const v=JSON.parse(localStorage.getItem('fa-friends')||'{}');return{n:Math.max(0,Math.min(FR_MAX,+v.n||0)),names:Array.isArray(v.names)?v.names.filter(x=>typeof x==='string').map(x=>x.slice(0,20)).slice(0,FR_MAX):[]}}catch{return{n:0,names:[]}}}
-function plPick(n){
+function plPick(n){ // n = how many friends (0 = just you)
   for(const b of $('pl-num').children)b.setAttribute('aria-pressed',String(+b.dataset.n===n));
   const box=$('pl-names'),typed=[...box.querySelectorAll('input')].map(i=>i.value),cur=frList().map(f=>f.n),last=frSaved().names;
   box.replaceChildren();
-  for(let k=0;k<n-1;k++){const l=document.createElement('label'),i=document.createElement('input');
-    i.id='pl-in-'+k;l.htmlFor=i.id;l.textContent=`Friend ${k+1}’s name`;i.maxLength=20;i.autocomplete='off';i.placeholder='Like: Sam';
+  for(let k=0;k<n;k++){const l=document.createElement('label'),i=document.createElement('input');
+    i.id='pl-in-'+k;l.htmlFor=i.id;l.textContent=`Person ${k+1}’s name`;i.maxLength=20;i.autocomplete='off';i.placeholder='Like: Sam';
     i.value=typed[k]??cur[k]??last[k]??'';i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();(box.querySelectorAll('input')[k+1]||$('start-go')).focus()}});
     box.append(l,i)}
 }
 $('pl-num').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;plPick(n);
-  say(n===1?'Just you.':`${n} players. Type the ${n===2?'name of your friend':`names of your ${n-1} friends`}.`);if(n>1)$('pl-in-0')?.focus()});
+  say(n===0?'Just you. Have a great round!':`${n} ${n===1?'person':'people'}. Type ${n===1?'their name':'their names'}.`);if(n>0)$('pl-in-0')?.focus()});
 // Keeps scores a friend already has this round when their name stays the same
 function plApply(){
-  const names=[...$('pl-names').querySelectorAll('input')].map((i,k)=>i.value.replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20)||`Friend ${k+1}`);
+  const names=[...$('pl-names').querySelectorAll('input')].map((i,k)=>i.value.replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20)||`Person ${k+1}`);
   setAct(0);const old=frList();
   change(()=>{round.fr=names.map(n=>{const o=old.find(f=>f.n.toLowerCase()===n.toLowerCase());return o?{...o,n,s:o.s.slice()}:{n,s:Array(round.holes).fill(null)}});round.asked=true});
-  const sv=frSaved();names.forEach((n,k)=>{if(!/^Friend \d$/.test(n))sv.names[k]=n});
+  const sv=frSaved();names.forEach((n,k)=>{if(!/^(Friend|Person) \d$/.test(n))sv.names[k]=n});
   try{localStorage.setItem('fa-friends',JSON.stringify({n:names.length,names:sv.names.slice(0,FR_MAX)}))}catch{}
   return names;
 }
@@ -3188,7 +3188,7 @@ function renderFr(){
   const el=$('fr');if(!el)return;const fr=frList(),a=document.activeElement,keep=a&&el.contains(a)?'#'+(a.id==='pl-sel'?'pl-sel':'fr-edit'):null;
   // Built with textContent (not HTML), so a friend's name can never run as code
   const mk=(tag,props,...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{}))k==='text'?e.textContent=v:k==='cls'?e.className=v:e.setAttribute(k,v);e.append(...kids);return e};
-  const bar=mk('div',{cls:'frbar'},mk('button',{type:'button',id:'fr-edit',cls:'fredit',text:`👥 ${fr.length?'Change friends':'Add friends playing with you'}`}));
+  const bar=mk('div',{cls:'frbar'},mk('button',{type:'button',id:'fr-edit',cls:'fredit',text:`👥 ${fr.length?'Change people':'Add people playing with you'}`}));
   if(fr.length){const sel=mk('select',{id:'pl-sel'});for(let j=0;j<=fr.length;j++)sel.append(mk('option',{value:String(j),text:pName(j)}));sel.value=String(round.act|0);
     bar.append(mk('label',{cls:'plsel',for:'pl-sel'},'Who’s hitting?',sel))}
   el.replaceChildren(bar);if(keep)el.querySelector(keep)?.focus();
@@ -3222,7 +3222,7 @@ function setAct(j){
   if(!Array.isArray(round.strokes))round.strokes=Array(round.holes).fill(null);if(round.mull==null)round.mull=0;round.act=j;
 }
 function canon(r){return stashObj(JSON.parse(JSON.stringify(r)))}
-function pName(j){return j?(frList()[j-1]?.n||'Friend'):'You'}
+function pName(j){return j?(frList()[j-1]?.n||'Player'):'You'}
 // Any player's name and scores, whoever is picked right now
 function pData(j){
   const a=round.act|0;
@@ -3247,7 +3247,7 @@ function renderFull(){
   const head=`<tr><th scope="col">Hole</th><th scope="col">Par</th>${pl.map(x=>`<th scope="col">${esc(x.n)}</th>`).join('')}</tr>`;
   const rows=round.par.map((p,k)=>`<tr${k===round.cur?' class="cur"':''}><th scope="row">${k+1}</th><td>${N(p)}</td>${pl.map(x=>{const v=x.s[k];return`<td class="${cls(v,p)}">${v==null?'–':N(v)}</td>`}).join('')}</tr>`).join('');
   const foot=`<tr><th scope="row">Total</th><td>${N(round.par.reduce((a,v)=>a+v,0))}</td>${pl.map(x=>`<td>${np(x.s)?N(tot(x.s)):'–'}</td>`).join('')}</tr><tr><th scope="row">To par</th><td></td>${pl.map(x=>`<td>${np(x.s)?esc(fmtPar(N(dp(x.s)))):'–'}</td>`).join('')}</tr>`;
-  el.innerHTML=`<h3 class="sth">Full scorecard</h3>${pl.length<2?'<p class="fullnote">Only you so far. Tap “Add friends playing with you” above to keep their scores too.</p>':''}<div class="fullwrap"><table><caption class="sr">Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`
+  el.innerHTML=`<h3 class="sth">Full scorecard</h3>${pl.length<2?'<p class="fullnote">Only you so far. Tap “Add people playing with you” above to keep their scores too.</p>':''}<div class="fullwrap"><table><caption class="sr">Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`
     +(proLocked()?'<button type="button" class="prolockb" data-pro="playerstats" id="pstats-btn">🔒 Stats for each player is Pro. Unlock for $5 one time</button>'
       :`<button type="button" id="pstats-btn" aria-expanded="${pstatsOpen}" aria-controls="pstats">📊 ${pstatsOpen?'Hide stats for each player':'Show stats for each player'}</button><div id="pstats"${pstatsOpen?'':' hidden'}>${pstatsOpen?pl.map(x=>playerStatsHTML(x)).join(''):''}</div>`);
 }
