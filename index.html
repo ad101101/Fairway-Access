@@ -3391,7 +3391,7 @@ function askPDF(m,kind='pdf'){
   if(!played().length){m.textContent=kind==='share'?'Score at least one hole first, then share your round.':'Score at least one hole first, then save your scorecard.';return say(m.textContent)}
   const sh=kind==='share',grp=frList().length>0,go=w=>(sh?shareRound:savePDF)(m,w||'');
   const label=()=>grp?[round.groupName,round.act?pName(round.act):myName()].filter(Boolean).join(' · '):myName();
-  if(grp?round.groupName!=null:!!myName()||noName())return go(label());
+  if(grp?round.groupName!=null:!!myName()||round.soloAsked)return go(label()); // alone and name not known: ask (once per round if left empty)
   const d=$('pdfname'),inp=$('pdfname-in');let nm='';try{nm=grp?localStorage.getItem('fa-group-name')||'':''}catch{}
   $('pdfname-h').textContent=grp?'What’s your group’s name?':'What’s your name?';
   $('pdfname-lab').textContent=grp?'Group name':'Your name';
@@ -3402,7 +3402,7 @@ function askPDF(m,kind='pdf'){
 }
 $('pdfname-f').onsubmit=e=>{e.preventDefault();const d=$('pdfname');let v=$('pdfname-in').value.replace(/\s+/g,' ').trim().slice(0,40);
   if(d._grp){if(v===v.toLowerCase())v=v.replace(/(^|[\s-])(\p{L})/gu,(_,a,b)=>a+b.toUpperCase());round.groupName=v;try{if(v)localStorage.setItem('fa-group-name',v)}catch{}save()}
-  else{setMyName(v);renderWho()}
+  else{setMyName(v);round.soloAsked=true;save();renderWho()}
   d.close();(d._kind==='share'?shareRound:savePDF)(d._m||$('share-msg'),d._label?d._label():v)};
 $('pdfname-x').onclick=()=>$('pdfname').close();
 $('pdf-btn').onclick=()=>askPDF($('share-msg'));
