@@ -3030,7 +3030,8 @@ function renderPen(){
 $('pen-water').onclick=()=>addPenalty(round.cur,'water');
 $('pen-lost').onclick=()=>addPenalty(round.cur,'lost');
 $('pen-undo').onclick=()=>{const k=round.cur,p=holePens(round,k);if(!p.length)return;const s=round.strokes[k],c=PEN_COST[p[p.length-1]];
-  change(()=>{round.pen[k].pop();if(s!=null)round.strokes[k]=Math.max(1,s-c)});say(`Removed ${c===2?'a lost ball (2 penalty strokes)':'a penalty stroke'} on hole ${k+1}.`)};
+  change(()=>{round.pen[k].pop();if(s!=null)round.strokes[k]=s-c>=1?s-c:null}); // takes off all of it (2 for a lost ball); nothing left = no score yet
+  const ns=round.strokes[k];say(`Removed ${c===2?'a lost ball (2 penalty strokes)':'a penalty stroke'} on hole ${k+1}. ${ns!=null?`That’s ${ns} so far.`:'No score on this hole yet.'}`)};
 
 /* ---------- time on a hole, typed or said by the player (free) ----------
    round.hm[k] = minutes the player entered for hole k. The pace timer keeps its own time (round.ht) too, and both are shown. */
