@@ -298,13 +298,14 @@ html.big .side{zoom:.85}
 .card button{min-height:70px;padding:4px;display:grid;line-height:1.15;font-weight:400;font-size:14px;border-color:var(--line)}
 .card button b{font-size:22px}
 .card button.cur{border-color:#e0b400;border-width:3px}
-#fulld{width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:hidden;border:3px solid var(--green);border-radius:20px;padding:0;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
+#fulld{width:min(1100px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:hidden;border:3px solid var(--green);border-radius:20px;padding:0;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
 #fulld[open]{display:flex;flex-direction:column}
 #fulld::backdrop{background:#0008}
 #fulld .dlgx{position:absolute;top:10px;right:10px;width:52px;height:52px;min-height:52px;padding:0;font-size:24px;line-height:1;border-radius:50%;z-index:2;background:var(--bg)}
-#full{margin:0;padding:16px;overflow:auto;min-height:0} /* only the scorecard scrolls; the X stays put */
-#fulld .sth{margin:6px 0 12px;padding-right:64px;min-height:40px;display:flex;align-items:center}#full .fullwrap{overflow-x:auto;border:2px solid var(--line);border-radius:14px}
-#full table{border-collapse:collapse;width:100%;font-size:17px;text-align:center}#full th,#full td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+#full{margin:0;padding:16px 20px 20px;overflow:auto;min-height:0}
+@media(max-width:600px){#fulld{width:calc(100vw - 10px);max-height:calc(100dvh - 10px);border-radius:16px}#full{padding:12px 10px 14px}} /* only the scorecard scrolls; the X stays put */
+#fulld .sth{font-size:26px;margin:6px 0 12px;padding-right:64px;min-height:40px;display:flex;align-items:center}#full .fullwrap{overflow-x:auto;border:2px solid var(--line);border-radius:14px}
+#full table{border-collapse:collapse;width:100%;font-size:21px;text-align:center}#full th,#full td{padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 #full thead th{position:sticky;top:0;background:var(--card)}#full tbody th{text-align:left;font-weight:700}#full tfoot td,#full tfoot th{font-weight:700;border-bottom:0}
 #full td.u{background:var(--grass)}#full td.o{background:light-dark(#e6edf5,#1f3040)}#full tr.cur th{color:#e0b400}
 #full .fullnote{font-size:15px;color:var(--mute);margin:6px 0}#pstats-btn{width:100%;min-height:56px;font-size:18px;margin-top:12px}
