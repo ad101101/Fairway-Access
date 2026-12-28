@@ -502,7 +502,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <div class="vs" id="vs"></div>
       <div id="fr" class="fr"></div>
       <div class="nav2"><button id="prev">Previous hole</button><button id="next" class="pri">Next hole</button></div>
-      <div class="pacerow"><button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form" aria-label="Change the time for this hole" title="Change the time for this hole"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 13V9M9.5 2.5h5M12 2.5V5M18.5 6.5l1.5-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><p id="pace" class="pace" hidden></p>
+      <div class="pacerow"><button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form" aria-label="Change the time for this hole" title="Change the time for this hole">⏱</button><p id="pace" class="pace" hidden></p>
       <form id="ht-form" class="htform" role="dialog" aria-labelledby="ht-lab" hidden>
         <label for="ht-min" id="ht-lab">Minutes on hole 1</label>
         <div class="row"><input id="ht-min" type="number" inputmode="numeric" step="1" placeholder="Like 12"><button type="submit" class="pri">Save</button><button type="button" id="ht-clear">Clear</button></div>
@@ -531,7 +531,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       </div>
       <div class="fwrow" id="fwrow" role="group" aria-labelledby="fw-h">
         <span id="fw-h" class="fwh">Tee shot</span>
-        <div class="fwbtns"><button type="button" data-fw="left" aria-pressed="false"><span aria-hidden="true">←</span> Missed left</button><button type="button" data-fw="hit" aria-pressed="false">Fairway</button><button type="button" data-fw="right" aria-pressed="false">Missed right <span aria-hidden="true">→</span></button></div>
+        <div class="fwbtns"><button type="button" data-fw="left" aria-pressed="false"><span aria-hidden="true">⬅</span> Missed left</button><button type="button" data-fw="hit" aria-pressed="false">Fairway</button><button type="button" data-fw="right" aria-pressed="false">Missed right <span aria-hidden="true">➡</span></button></div>
       </div>
       <p id="pen-info" class="peninfo" hidden><span id="pen-txt"></span> <button id="pen-undo" type="button" class="linkbtn">Remove one</button></p>
       <div id="heard" aria-hidden="true"></div>
@@ -1613,7 +1613,7 @@ async function roundImage(type='image/png',who=''){
   const head=who?`FAIRWAY ACCESS · ${who.toUpperCase()}’S SCORECARD`:'FAIRWAY ACCESS';txt(head,W/2,80,fit(head,W-80,40),'700','#bfe8cc');
   const course=round.course||'My round',cs=fit(course,W-120,64);txt(course,W/2,350,cs);
   const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
-  const n=played().length,took=roundTook();txt(`${day} · ${n} of ${round.holes} holes${took?` · ${tookText(took)}`:''}`,W/2,410,34,'400','#d6eedd');
+  const n=played().length,took=roundTook();txt(`${day} · ${n} of ${round.holes} holes${took?` · ⏱ ${tookText(took)}`:''}`,W/2,410,34,'400','#d6eedd');
   // total and to par
   const tp=toPar();
   txt(String(total()),W/2-170,600,170);txt('STROKES',W/2-170,650,30,'700','#bfe8cc');
@@ -1654,7 +1654,7 @@ function finishRound(){
   const mins=pacing?(tm>=1&&tm<12*60?tm:typed>=1?typed:0):0; // timer turned off: no time shown
   $('fin-course').textContent=round.course||'';$('fin-course').hidden=!round.course;
   const m=Math.round(mins),h=Math.floor(m/60),r=m%60,show=m<60?`${m} min`:`${h} hr${r?` ${r} min`:''}`;
-  $('fin-time').textContent=mins?`This round took ${show}`:'';$('fin-time').hidden=!mins;
+  $('fin-time').textContent=mins?`⏱ This round took ${show}`:'';$('fin-time').hidden=!mins;
   $('fin-sum').innerHTML=$('sum').innerHTML;$('fin-sum').querySelectorAll('.mrow').forEach(e=>e.remove()); // no duplicate mulligan buttons
   $('fin-card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;
     return`<div role="listitem" class="${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b></div>`}).join('');
