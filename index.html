@@ -652,7 +652,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <summary>Back up my rounds</summary>
     <p>Your rounds, clubs and favorites are saved only on this phone or computer. Save a backup file so you don’t lose them, or to move them to a new phone.</p>
     <div class="bkrow"><button id="bk-save" type="button" class="pri">Save a backup</button>
-    <label class="filebtn" for="bk-file"><span role="button" tabindex="0" id="bk-load">Load a backup</span></label><input id="bk-file" type="file" accept=".json,application/json" class="sr"></div>
+    <button id="bk-load" type="button">Load a backup</button><input id="bk-file" type="file" accept=".json,application/json" class="sr"></div>
     <p id="bk-msg" role="status"></p>
   </details>
 </section>
@@ -3424,7 +3424,6 @@ $('bk-save').addEventListener('click',()=>{
   $('bk-msg').textContent='Backup saved to your downloads. Keep it somewhere safe, like your email or cloud drive.';
 });
 $('bk-load').addEventListener('click',()=>$('bk-file').click());
-$('bk-load').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('bk-file').click()}});
 $('bk-file').addEventListener('change',async e=>{
   const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;
   try{
