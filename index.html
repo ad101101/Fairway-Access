@@ -502,7 +502,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <div class="vs" id="vs"></div>
       <div id="fr" class="fr"></div>
       <div class="nav2"><button id="prev">Previous hole</button><button id="next" class="pri">Next hole</button></div>
-      <div class="pacerow"><button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form" aria-label="Change the time for this hole" title="Change the time for this hole">⏱</button><p id="pace" class="pace" hidden></p>
+      <div class="pacerow"><button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form" aria-label="Change the time for this hole" title="Change the time for this hole"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 13V9M9.5 2.5h5M12 2.5V5M18.5 6.5l1.5-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><p id="pace" class="pace" hidden></p>
       <form id="ht-form" class="htform" role="dialog" aria-labelledby="ht-lab" hidden>
         <label for="ht-min" id="ht-lab">Minutes on hole 1</label>
         <div class="row"><input id="ht-min" type="number" inputmode="numeric" step="1" placeholder="Like 12"><button type="submit" class="pri">Save</button><button type="button" id="ht-clear">Clear</button></div>
@@ -531,7 +531,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       </div>
       <div class="fwrow" id="fwrow" role="group" aria-labelledby="fw-h">
         <span id="fw-h" class="fwh">Tee shot</span>
-        <div class="fwbtns"><button type="button" data-fw="left" aria-pressed="false"><span aria-hidden="true">⬅</span> Missed left</button><button type="button" data-fw="hit" aria-pressed="false">Fairway</button><button type="button" data-fw="right" aria-pressed="false">Missed right <span aria-hidden="true">➡</span></button></div>
+        <div class="fwbtns"><button type="button" data-fw="left" aria-pressed="false"><span aria-hidden="true">←</span> Missed left</button><button type="button" data-fw="hit" aria-pressed="false">Fairway</button><button type="button" data-fw="right" aria-pressed="false">Missed right <span aria-hidden="true">→</span></button></div>
       </div>
       <p id="pen-info" class="peninfo" hidden><span id="pen-txt"></span> <button id="pen-undo" type="button" class="linkbtn">Remove one</button></p>
       <div id="heard" aria-hidden="true"></div>
@@ -1279,7 +1279,7 @@ function paceText(){
   return`Round time ${paceMins(tot)} · This hole is ${paceMins(typed!=null?typed:Math.min(here,90))}${round.paused?' · paused':''}`;
 }
 function renderPace(){
-  // Next to the ⏱: round time and this hole's time (the time you typed in, or else the timer). Always shown while the pace timer setting is on.
+  // Next to the timer button: round time and this hole's time (the time you typed in, or else the timer). Always shown while the pace timer setting is on.
   const typed=round.hm?.[round.cur],now=round.paused||Date.now(),tot=round.t0?(now-round.t0)/60000:0;
   const here=round.t0?(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0):0;
   const t=`Round time ${tot>12*60?'over 12 hours':paceMins(tot)} · This hole is ${paceMins(typed!=null?typed:Math.min(here,90))}${round.paused?' · paused':''}`;
@@ -1613,7 +1613,7 @@ async function roundImage(type='image/png',who=''){
   const head=who?`FAIRWAY ACCESS · ${who.toUpperCase()}’S SCORECARD`:'FAIRWAY ACCESS';txt(head,W/2,80,fit(head,W-80,40),'700','#bfe8cc');
   const course=round.course||'My round',cs=fit(course,W-120,64);txt(course,W/2,350,cs);
   const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
-  const n=played().length,took=roundTook();txt(`${day} · ${n} of ${round.holes} holes${took?` · ⏱ ${tookText(took)}`:''}`,W/2,410,34,'400','#d6eedd');
+  const n=played().length,took=roundTook();txt(`${day} · ${n} of ${round.holes} holes${took?` · ${tookText(took)}`:''}`,W/2,410,34,'400','#d6eedd');
   // total and to par
   const tp=toPar();
   txt(String(total()),W/2-170,600,170);txt('STROKES',W/2-170,650,30,'700','#bfe8cc');
@@ -1654,7 +1654,7 @@ function finishRound(){
   const mins=pacing?(tm>=1&&tm<12*60?tm:typed>=1?typed:0):0; // timer turned off: no time shown
   $('fin-course').textContent=round.course||'';$('fin-course').hidden=!round.course;
   const m=Math.round(mins),h=Math.floor(m/60),r=m%60,show=m<60?`${m} min`:`${h} hr${r?` ${r} min`:''}`;
-  $('fin-time').textContent=mins?`⏱ This round took ${show}`:'';$('fin-time').hidden=!mins;
+  $('fin-time').textContent=mins?`This round took ${show}`:'';$('fin-time').hidden=!mins;
   $('fin-sum').innerHTML=$('sum').innerHTML;$('fin-sum').querySelectorAll('.mrow').forEach(e=>e.remove()); // no duplicate mulligan buttons
   $('fin-card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;
     return`<div role="listitem" class="${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b></div>`}).join('');
@@ -3188,7 +3188,7 @@ function renderFr(){
   const el=$('fr');if(!el)return;const fr=frList(),a=document.activeElement,keep=a&&el.contains(a)?'#'+(a.id==='pl-sel'?'pl-sel':'fr-edit'):null;
   // Built with textContent (not HTML), so a friend's name can never run as code
   const mk=(tag,props,...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{}))k==='text'?e.textContent=v:k==='cls'?e.className=v:e.setAttribute(k,v);e.append(...kids);return e};
-  const bar=mk('div',{cls:'frbar'},mk('button',{type:'button',id:'fr-edit',cls:'fredit',text:`👥 ${fr.length?'Change people':'Add people playing with you'}`}));
+  const bar=mk('div',{cls:'frbar'},mk('button',{type:'button',id:'fr-edit',cls:'fredit',text:fr.length?'Change people':'Add people playing with you'}));
   if(fr.length){const sel=mk('select',{id:'pl-sel'});for(let j=0;j<=fr.length;j++)sel.append(mk('option',{value:String(j),text:pName(j)}));sel.value=String(round.act|0);
     bar.append(mk('label',{cls:'plsel',for:'pl-sel'},'Who’s hitting?',sel))}
   el.replaceChildren(bar);if(keep)el.querySelector(keep)?.focus();
@@ -3249,7 +3249,7 @@ function renderFull(){
   const foot=`<tr><th scope="row">Total</th><td>${N(round.par.reduce((a,v)=>a+v,0))}</td>${pl.map(x=>`<td>${np(x.s)?N(tot(x.s)):'–'}</td>`).join('')}</tr><tr><th scope="row">To par</th><td></td>${pl.map(x=>`<td>${np(x.s)?esc(fmtPar(N(dp(x.s)))):'–'}</td>`).join('')}</tr>`;
   el.innerHTML=`<h3 class="sth">Full scorecard</h3>${pl.length<2?'<p class="fullnote">Only you so far. Tap “Add people playing with you” above to keep their scores too.</p>':''}<div class="fullwrap"><table><caption class="sr">Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`
     +(proLocked()?'<button type="button" class="prolockb" data-pro="playerstats" id="pstats-btn">🔒 Stats for each player is Pro. Unlock for $5 one time</button>'
-      :`<button type="button" id="pstats-btn" aria-expanded="${pstatsOpen}" aria-controls="pstats">📊 ${pstatsOpen?'Hide stats for each player':'Show stats for each player'}</button><div id="pstats"${pstatsOpen?'':' hidden'}>${pstatsOpen?pl.map(x=>playerStatsHTML(x)).join(''):''}</div>`);
+      :`<button type="button" id="pstats-btn" aria-expanded="${pstatsOpen}" aria-controls="pstats">${pstatsOpen?'Hide stats for each player':'Show stats for each player'}</button><div id="pstats"${pstatsOpen?'':' hidden'}>${pstatsOpen?pl.map(x=>playerStatsHTML(x)).join(''):''}</div>`);
 }
 // Stats from one player's strokes: works for friends too, since only the score on each hole is needed
 function playerStatsHTML(x){
