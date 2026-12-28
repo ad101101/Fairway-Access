@@ -971,7 +971,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <dialog id="startd" aria-labelledby="start-h">
     <h2 id="start-h">Ready to play?</h2>
     <p id="start-p">Tap Start when you’re at the first tee. The timer for hole 1 starts then, and each hole gets its own timer when you move on.</p>
-    <div id="start-pl"><p class="stq" id="pl-q">How many people are playing with you?</p><p class="stnote" style="text-align:center;margin:0 0 8px">Tap 0 if you’re playing by yourself.</p>
+    <div id="start-pl"><div id="pl-mebox"><label for="pl-me" class="stq" style="display:block">What’s your name?</label><input id="pl-me" type="text" maxlength="20" autocomplete="given-name" placeholder="Like: Alex" style="width:100%;min-height:52px;font-size:20px;box-sizing:border-box;margin-bottom:12px"></div><p class="stq" id="pl-q">How many people are playing with you?</p><p class="stnote" style="text-align:center;margin:0 0 8px">Tap 0 if you’re playing by yourself.</p>
       <div id="pl-num" role="group" aria-labelledby="pl-q"><button type="button" data-n="0" aria-label="0, just me">0</button><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div>
       <div id="pl-names"></div></div>
     <div class="row"><button id="start-go" class="pri" type="button">Start round</button><button id="start-no" type="button">Not yet</button></div>
@@ -1342,7 +1342,9 @@ function parse(raw){
 const FINISH_RE=/\b(finish|end|done with|close)( (the|my|this))? (round|game)\b|^(i m |i am |im |we re )?(done|finished)( playing)?[.!]?$|\b(terminar|acabar) (la )?ronda\b|\bterminer (la )?partie\b/;
 function run(text){
   const en=toEnglish(text);
-  if(frList().length&&/^(my turn|my go|me|i m (hitting|up|going|next|playing)|back to me|switch to me|it s my turn)[.!]?$/.test(en))return pickP(0);
+  {const m=en.match(/^(?:my name is|my name s|call me) ([a-z][a-z' -]{0,19})[.!]?$/);if(m){const n=setMyName(m[1]);render();return say(`Got it, ${n}.`)}}
+  {const m=en.match(/^(?:our group is|our group s|our group name is|group name is|the group is) ([a-z0-9][a-z0-9' -]{0,39})[.!]?$/);if(m){let n=m[1].trim().replace(/(^|[\s-])(\p{L})/gu,(_,a,b)=>a+b.toUpperCase());round.groupName=n;try{localStorage.setItem('fa-group-name',n)}catch{}save();return say(`Got it. Your group is ${n}.`)}}
+  if(frList().length&&/^(my turn|my go|me|i am (hitting|up|going|next|playing)|i m (hitting|up|going|next|playing)|back to me|switch to me|it s my turn)[.!]?$/.test(en))return pickP(0);
   {const f=frCmd(en);if(f)return f()}
   if(/^chip(ping)?( drills?)?\b/.test(en))return openDrills('chip');
   if(/^(putting )?drills?\b|^(ejercicios|exercices)\b/.test(en))return openDrills('putt');
@@ -3105,16 +3107,18 @@ function askStart(force){
   const c=round.course;$('start-h').textContent=force?'Who’s playing?':c?`Ready to play ${c}?`:'Ready to play?';
   $('start-p').hidden=!!force||!timer;$('start-pl').hidden=!pl;
   if(pl){const last=frSaved();plPick(force?frList().length:last.n)}
+  const me=myName();$('pl-mebox').hidden=!pl||(!force&&!!me);$('pl-me').value=me; // only asked when we don't know it yet
   $('start-go').textContent=force?'Save':'Start round';
   $('start-no').textContent=force?'Cancel':'Not yet';$('start-no').hidden=!force&&!timer;
   d.showModal();(pl?$('pl-num').querySelector('[aria-pressed=true]'):$('start-go')).focus();
   say(force?'How many people are playing with you? Tap 0 if you’re playing by yourself. Then type their names and tap Save.':
-    `${c?`Ready to start playing ${c}?`:'Ready to start your round?'}${pl?' How many people are playing with you? Tap 0 if you’re playing by yourself. Type their names, then':''} Tap Start round, or say start.`);
+    `${c?`Ready to start playing ${c}?`:'Ready to start your round?'}${pl&&!$('pl-mebox').hidden?' What’s your name?':''}${pl?' How many people are playing with you? Tap 0 if you’re playing by yourself. Type their names, then':''} Tap Start round, or say start.`);
 }
 function closeStart(){const d=$('startd');if(d?.open)d.close()}
 // The Start/Save button (or saying "start"): keep the players, then start the timer if it's on
 function startDone(timer){
-  const d=$('startd'),names=d.open&&!$('start-pl').hidden?plApply():null;
+  const d=$('startd');if(d.open&&!$('start-pl').hidden&&!$('pl-mebox').hidden)setMyName($('pl-me').value);
+  const names=d.open&&!$('start-pl').hidden?plApply():null;
   if(d._force){closeStart();d._force=false;return say(names&&names.length?`Playing with ${andList(names)}. Score them with the plus and minus buttons, or say a name and a score, like ${names[0]} 5.`:'OK, just you this round.')}
   round.asked=true;save();
   if(timer&&pacing&&!round.t0)return startPace();
@@ -3200,7 +3204,7 @@ function renderFr(){
   // Built with textContent (not HTML), so a friend's name can never run as code
   const mk=(tag,props,...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{}))k==='text'?e.textContent=v:k==='cls'?e.className=v:e.setAttribute(k,v);e.append(...kids);return e};
   const bar=mk('div',{cls:'frbar'},mk('button',{type:'button',id:'fr-edit',cls:'fredit',text:fr.length?'Change people':'Add people playing with you'}));
-  if(fr.length){const sel=mk('select',{id:'pl-sel'});for(let j=0;j<=fr.length;j++)sel.append(mk('option',{value:String(j),text:pName(j)}));sel.value=String(round.act|0);
+  if(fr.length){const sel=mk('select',{id:'pl-sel'});for(let j=0;j<=fr.length;j++)sel.append(mk('option',{value:String(j),text:shown(j)}));sel.value=String(round.act|0);
     bar.append(mk('label',{cls:'plsel',for:'pl-sel'},'Who’s hitting?',sel))}
   el.replaceChildren(bar);if(keep)el.querySelector(keep)?.focus();
 }
@@ -3209,8 +3213,9 @@ $('fr').addEventListener('change',e=>{if(e.target.id==='pl-sel')pickP(+e.target.
 // Names next to everything on the scoring screen, so it's always clear whose score you're changing
 function renderWho(){
   const on=frList().length>0,j=round.act|0,nm=pName(j);
-  $('who').hidden=!on;$('who').textContent=j?`${nm} is hitting`:'You’re hitting';
-  $('card-who').hidden=!on;$('card-who').textContent=j?`${nm}’s scorecard`:'Your scorecard';
+  const me=myName();
+  $('who').hidden=!on;$('who').textContent=j?`${nm} is hitting`:me?`${me} is hitting`:'You’re hitting';
+  $('card-who').hidden=!on;$('card-who').textContent=j?`${nm}’s scorecard`:me?`${me}’s scorecard`:'Your scorecard';
   $('card').setAttribute('aria-label',on?`${j?nm+'’s':'Your'} scorecard, all holes`:'Scorecard, all holes');
   if(!on&&fullOpen){fullOpen=false;if($('fulld').open)$('fulld').close()}
   if($('fw-h'))$('fw-h').textContent=on&&j?`${nm}’s tee shot`:'Tee shot';
@@ -3234,6 +3239,11 @@ function setAct(j){
 }
 function canon(r){return stashObj(JSON.parse(JSON.stringify(r)))}
 function pName(j){return j?(frList()[j-1]?.n||'Player'):'You'}
+// Your own name: asked once (hole 1 or "my name is Alex"), remembered on this device
+function myName(){try{return(localStorage.getItem('fa-pdf-name')||'').slice(0,40)}catch{return''}}
+function setMyName(n){n=String(n||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20);if(n&&n===n.toLowerCase())n=n.replace(/(^|[\s-])(\p{L})/gu,(_,a,b)=>a+b.toUpperCase());
+  try{if(n)localStorage.setItem('fa-pdf-name',n)}catch{}return n}
+function shown(j){return j?pName(j):myName()||'You'}
 // Any player's name and scores, whoever is picked right now
 function pData(j){
   const a=round.act|0;
@@ -3245,7 +3255,7 @@ function othersP(){const a=round.act|0,out=[];for(let j=0;j<=frList().length;j++
 function pickP(j){
   if(j<0||j>frList().length)return;setAct(j);render();save();
   const d=pData(j),n=frPlayed(d),i=round.cur,v=d.s[i];
-  say(`${j?d.n+' is':'You’re'} hitting. Hole ${i+1}, par ${round.par[i]}${v!=null?`, ${v} so far`:''}.${n?` ${j?d.n+' has':'You have'} ${frTot(d)}, ${sayPar(frPar(d))}.`:''}`);
+  say(`${j?d.n+' is':myName()?myName()+' is':'You’re'} hitting. Hole ${i+1}, par ${round.par[i]}${v!=null?`, ${v} so far`:''}.${n?` ${j?d.n+' has':'You have'} ${frTot(d)}, ${sayPar(frPar(d))}.`:''}`);
 }
 
 /* ---------- full scorecard: every hole for you and each friend (free); stats for each player (Pro) ---------- */
@@ -3355,21 +3365,25 @@ async function savePDF(m,who=''){
     const msg=m.textContent;clearTimeout(m._ck);m._ck=setTimeout(()=>{if(m.textContent===msg)m.textContent=''},5*60e3);
   }catch{m.textContent='Couldn’t make the PDF on this device. Try Share my round instead.';say(m.textContent)}
 }
-// Ask whose scorecard it is first. The name is remembered on this device for next time.
-// Share my round asks too, with its own wording.
+// Playing by yourself: your name is already known, so no question. With other people: ask the group's name once
+// per round; the picture says whose card it is too, like "SUNDAY CREW · SAM'S SCORECARD".
 function askPDF(m,kind='pdf'){
   if(!played().length){m.textContent=kind==='share'?'Score at least one hole first, then share your round.':'Score at least one hole first, then save your scorecard.';return say(m.textContent)}
-  const d=$('pdfname'),inp=$('pdfname-in');let nm='';try{nm=localStorage.getItem('fa-pdf-name')||''}catch{}if(round.act)nm=pName(round.act);
-  const sh=kind==='share';
-  $('pdfname-h').textContent=sh?'Whose round are you sharing?':'Whose scorecard is this?';
-  $('pdfname-lab').textContent=sh?'Name for the picture':'Name for the PDF';
-  $('pdfname-note').textContent=sh?'It goes at the top of the picture: “Fairway Access · [name]’s Scorecard”. Leave it empty for no name.':'It’s saved as “Fairway Access [name]’s Scorecard”. Leave it empty for no name.';
-  $('pdfname-ok').textContent=sh?'Share':'Save PDF';
-  inp.value=nm;d._m=m;d._kind=kind;if(!d.open)d.showModal();inp.focus();inp.select();
+  const sh=kind==='share',grp=frList().length>0,go=w=>(sh?shareRound:savePDF)(m,w||'');
+  const label=()=>grp?[round.groupName,round.act?pName(round.act):myName()].filter(Boolean).join(' · '):myName();
+  if(grp?round.groupName!=null:!!myName())return go(label());
+  const d=$('pdfname'),inp=$('pdfname-in');let nm='';try{nm=grp?localStorage.getItem('fa-group-name')||'':''}catch{}
+  $('pdfname-h').textContent=grp?'What’s your group’s name?':'What’s your name?';
+  $('pdfname-lab').textContent=grp?'Group name':'Your name';
+  $('pdfname-note').textContent=`It goes at the top of ${sh?'the picture':'your PDF'}. You won’t be asked again${grp?' this round':''}. Leave it empty for no name.`;
+  $('pdfname-ok').textContent=sh?'Share':'Save PDF';inp.placeholder=grp?'Like: Sunday Group':'Like: Alex';
+  inp.value=nm;d._m=m;d._kind=kind;d._grp=grp;d._label=label;if(!d.open)d.showModal();inp.focus();inp.select();
+  say(`${grp?'What’s your group’s name?':'What’s your name?'} Type it, then tap ${sh?'Share':'Save PDF'}.`);
 }
-$('pdfname-f').onsubmit=e=>{e.preventDefault();const d=$('pdfname'),who=$('pdfname-in').value.replace(/\s+/g,' ').trim().slice(0,40);
-  try{if(who)localStorage.setItem('fa-pdf-name',who);else localStorage.removeItem('fa-pdf-name')}catch{}
-  d.close();(d._kind==='share'?shareRound:savePDF)(d._m||$('share-msg'),who)};
+$('pdfname-f').onsubmit=e=>{e.preventDefault();const d=$('pdfname');let v=$('pdfname-in').value.replace(/\s+/g,' ').trim().slice(0,40);
+  if(d._grp){if(v===v.toLowerCase())v=v.replace(/(^|[\s-])(\p{L})/gu,(_,a,b)=>a+b.toUpperCase());round.groupName=v;try{if(v)localStorage.setItem('fa-group-name',v)}catch{}save()}
+  else{setMyName(v);renderWho()}
+  d.close();(d._kind==='share'?shareRound:savePDF)(d._m||$('share-msg'),d._label?d._label():v)};
 $('pdfname-x').onclick=()=>$('pdfname').close();
 $('pdf-btn').onclick=()=>askPDF($('share-msg'));
 $('fin-pdf').onclick=()=>askPDF($('fin-msg'));
