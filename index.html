@@ -3171,10 +3171,18 @@ function frCmd(en){
 }
 function renderFr(){
   const el=$('fr');if(!el)return;const fr=frList(),i=round.cur;
-  const a=document.activeElement,keep=a&&el.contains(a)?(a.dataset.frp!=null?`[data-frp="${a.dataset.frp}"]`:a.dataset.frm!=null?`[data-frm="${a.dataset.frm}"]`:'#fr-edit'):null;
-  el.innerHTML=(fr.length?'<h3 class="frh">Friends</h3>':'')+fr.map((f,k)=>{const v=f.s[i],n=frPlayed(f),nm=esc(f.n);
-    return`<div class="frrow"><span class="frn"><b>${nm}</b><small>${n?`${frTot(f)} stroke${frTot(f)===1?'':'s'} (${esc(fmtPar(frPar(f)))})`:'No scores yet'}</small></span><button type="button" data-frm="${k}" aria-label="One fewer stroke for ${nm}">−</button><output aria-label="${nm}, strokes on hole ${i+1}">${v??'–'}</output><button type="button" data-frp="${k}" aria-label="One more stroke for ${nm}">+</button></div>`}).join('')
-    +`<button type="button" id="fr-edit" class="fredit">👥 ${fr.length?'Change friends':'Add friends playing with you'}</button>`;
+  const a=document.activeElement,keep=a&&el.contains(a)?(a.dataset.frp!=null?`[data-frp="${+a.dataset.frp|0}"]`:a.dataset.frm!=null?`[data-frm="${+a.dataset.frm|0}"]`:'#fr-edit'):null;
+  // Built with textContent (not HTML), so a friend's name can never run as code
+  const mk=(tag,props,...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{}))k==='text'?e.textContent=v:k==='cls'?e.className=v:e.setAttribute(k,v);e.append(...kids);return e};
+  const out=[];if(fr.length)out.push(mk('h3',{cls:'frh',text:'Friends'}));
+  fr.forEach((f,k)=>{const v=f.s[i],n=frPlayed(f),t=frTot(f);
+    out.push(mk('div',{cls:'frrow'},
+      mk('span',{cls:'frn'},mk('b',{text:f.n}),mk('small',{text:n?`${t} stroke${t===1?'':'s'} (${fmtPar(frPar(f))})`:'No scores yet'})),
+      mk('button',{type:'button','data-frm':String(k),'aria-label':`One fewer stroke for ${f.n}`,text:'−'}),
+      mk('output',{'aria-label':`${f.n}, strokes on hole ${i+1}`,text:v==null?'–':String(v)}),
+      mk('button',{type:'button','data-frp':String(k),'aria-label':`One more stroke for ${f.n}`,text:'+'})))});
+  out.push(mk('button',{type:'button',id:'fr-edit',cls:'fredit',text:`👥 ${fr.length?'Change friends':'Add friends playing with you'}`}));
+  el.replaceChildren(...out);
   if(keep)el.querySelector(keep)?.focus();
 }
 $('fr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
