@@ -348,7 +348,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .fredit{min-height:52px;font-size:17px}
 .frbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.frbar .fredit{flex:1 1 200px}.plsel{display:flex;align-items:center;gap:8px;flex:1 1 200px;font-weight:700;font-size:17px}.plsel select{flex:1;min-height:52px;font-size:19px;font-weight:700}
 .who{display:block;width:fit-content;margin:0 0 8px;padding:4px 14px;border-radius:999px;background:var(--green);color:#fff;font-weight:700;font-size:20px}
-.cardtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}.cardtop h3{margin:0;font-size:20px}.cardtop .fullbtn{margin-left:auto;min-height:52px;font-size:18px;font-weight:700;padding:0 18px;border-color:var(--green)}.cardtop+.card{margin-top:8px}
+.cardtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}.cardtop h3{margin:0;font-size:20px}.card button.fullbtn{grid-column:1/-1;min-height:70px;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;border-color:var(--green);border-width:2px}.cardtop+.card{margin-top:8px}
 .frfin{text-align:left;font-size:18px;padding-left:28px;margin:6px 0}.frfin li{margin:4px 0}#startd .row{display:grid;gap:10px;margin-top:14px}#startd .row button{min-height:60px;font-size:20px}
 #aboutd{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:18px 20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005;font-size:18px;line-height:1.5}
 #aboutd h3{margin:16px 0 6px;font-size:20px}.about-list{padding-left:22px;display:grid;gap:6px}.about-end{font-weight:700}
@@ -575,7 +575,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <button class="pri" type="submit">Save</button>
     <button type="button" id="mullx">Cancel</button>
   </form>
-  <div class="cardtop"><h3 id="card-who" hidden></h3><button type="button" id="full-btn" class="fullbtn" aria-expanded="false" aria-controls="full" hidden>Show full scorecard</button></div>
+  <div class="cardtop"><h3 id="card-who" hidden></h3></div>
   <div class="card" id="card" aria-label="Scorecard, all holes"></div>
   <div id="full" hidden></div>
   <div class="sharerow">
@@ -1883,8 +1883,10 @@ function render(){try{renderOne()}catch{}
   $('next').textContent=i===round.holes-1?'Finish round ✓':'Next hole';
   const n=played().length,N=v=>Number.isFinite(+v)?Math.round(+v):0; // only plain numbers go into the page
   $('sum').innerHTML=`<div><b>${N(total())}</b><span>Strokes</span></div><div><b>${n?esc(fmtPar(N(toPar()))):'–'}</b><span>To par</span></div><div><b>${N(n)}/${N(round.holes)}</b><span>Holes played</span></div><div><b>${N(round.mull)}/${N(round.mullMax)}</b><span>Mulligans used</span><div class="mrow"><button id="mullb">Use one</button><button id="mulle" aria-label="Edit how many mulligans">Edit</button></div></div>`;
-  $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b><small>${esc(clubLetters(round,k))}</small></button>`}).join('');
-  try{renderWho();renderFull()}catch{}
+  $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b><small>${esc(clubLetters(round,k))}</small></button>`}).join('')
+    // right after the last hole, filling the rest of that row (only once people are playing with you)
+    +(frList().length?`<button type="button" id="full-btn" class="fullbtn" aria-expanded="${!!fullOpen}" aria-controls="full">${fullOpen?'Hide full scorecard':'Show full scorecard'}</button>`:'');
+  try{fitFull();renderWho();renderFull()}catch{}
   $('s-holes').value=round.holes;$('s-cap').value=round.cap;$('s-mull').value=round.mullMax;
   renderHist();
   renderShots();
@@ -1917,8 +1919,11 @@ $('mullup').onclick=()=>bump(1);$('mulldn').onclick=()=>bump(-1);
 $('mullf').onsubmit=e=>{e.preventDefault();const v=$('mulln').value.trim();if(v==='')return $('mulln').focus();setMull(v);$('mullf').hidden=true};
 $('mullx').onclick=()=>{$('mullf').hidden=true};
 $('mullf').onkeydown=e=>{if(e.key==='Escape')$('mullf').hidden=true};
-$('full-btn').onclick=()=>{fullOpen=!fullOpen;render();$('full-btn').focus();if(fullOpen)say('The full scorecard for everyone is open below the holes.')};
-$('card').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=+b.dataset.h;change(()=>round.cur=k);say(T.hole(k+1,round.par[k]))};
+// Show full scorecard starts in the space right after the last hole and fills the rest of that row
+function fitFull(){const b=$('full-btn');if(!b)return;const cols=getComputedStyle($('card')).gridTemplateColumns.split(' ').filter(Boolean).length||1,used=round.holes%cols;b.style.gridColumn=used?`${used+1} / -1`:'1 / -1'}
+addEventListener('resize',()=>{try{fitFull()}catch{}});
+$('card').onclick=e=>{if(e.target.closest('#full-btn')){fullOpen=!fullOpen;render();$('full-btn')?.focus();if(fullOpen)say('The full scorecard for everyone is open below the holes.');return}
+  const b=e.target.closest('[data-h]');if(!b)return;const k=+b.dataset.h;change(()=>round.cur=k);say(T.hole(k+1,round.par[k]))};
 $('typed').onsubmit=e=>{e.preventDefault();const v=$('cmd').value.trim();if(v){run(v);$('cmd').value=''}};
 $('s-cap').onchange=e=>change(()=>round.cap=e.target.value);
 $('s-mull').onchange=e=>{if(e.target.value.trim()!=='')setMull(e.target.value)};
@@ -3201,7 +3206,7 @@ function renderWho(){
   $('who').hidden=!on;$('who').textContent=j?`${nm} is hitting`:'You’re hitting';
   $('card-who').hidden=!on;$('card-who').textContent=j?`${nm}’s scorecard`:'Your scorecard';
   $('card').setAttribute('aria-label',on?`${j?nm+'’s':'Your'} scorecard, all holes`:'Scorecard, all holes');
-  $('full-btn').hidden=!on;if(!on)fullOpen=false;$('full-btn').setAttribute('aria-expanded',String(!!fullOpen));$('full-btn').textContent=fullOpen?'Hide full scorecard':'Show full scorecard';
+  if(!on)fullOpen=false;
   if($('fw-h'))$('fw-h').textContent=on&&j?`${nm}’s tee shot`:'Tee shot';
   $('sv').setAttribute('aria-label',on?`${j?nm+'’s':'Your'} strokes on this hole`:'Strokes on this hole');
 }
