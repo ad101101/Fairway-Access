@@ -298,7 +298,6 @@ html.big .side{zoom:.85}
 .card button{min-height:70px;padding:4px;display:grid;line-height:1.15;font-weight:400;font-size:14px;border-color:var(--line)}
 .card button b{font-size:22px}
 .card button.cur{border-color:#e0b400;border-width:3px}
-.card button.fullbtn{grid-column:1/-1;min-height:56px;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;border-color:var(--green)}
 #full{margin-top:12px}#full .fullwrap{overflow-x:auto;border:2px solid var(--line);border-radius:14px}
 #full table{border-collapse:collapse;width:100%;font-size:17px;text-align:center}#full th,#full td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 #full thead th{position:sticky;top:0;background:var(--card)}#full tbody th{text-align:left;font-weight:700}#full tfoot td,#full tfoot th{font-weight:700;border-bottom:0}
@@ -347,6 +346,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .frrow button{min-height:56px;font-size:28px;font-weight:700;padding:0}.frrow output{text-align:center;font-size:30px;font-weight:700}
 .frn{display:grid;min-width:0}.frn b{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frn small{font-size:15px}
 .fredit{min-height:52px;font-size:17px}
+.frbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.frbar .fredit{flex:1 1 200px}.plsel{display:flex;align-items:center;gap:8px;flex:1 1 200px;font-weight:700;font-size:17px}.plsel select{flex:1;min-height:52px;font-size:19px;font-weight:700}
+.who{display:block;width:fit-content;margin:0 0 8px;padding:4px 14px;border-radius:999px;background:var(--green);color:#fff;font-weight:700;font-size:20px}
+.cardtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}.cardtop h3{margin:0;font-size:20px}.cardtop .fullbtn{margin-left:auto;min-height:52px;font-size:18px;font-weight:700;padding:0 18px;border-color:var(--green)}.cardtop+.card{margin-top:8px}
 .frfin{text-align:left;font-size:18px;padding-left:28px;margin:6px 0}.frfin li{margin:4px 0}#startd .row{display:grid;gap:10px;margin-top:14px}#startd .row button{min-height:60px;font-size:20px}
 #aboutd{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:18px 20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005;font-size:18px;line-height:1.5}
 #aboutd h3{margin:16px 0 6px;font-size:20px}.about-list{padding-left:22px;display:grid;gap:6px}.about-end{font-weight:700}
@@ -487,6 +489,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </style>
   <div class="board">
     <div class="hole" aria-label="Current hole">
+      <p id="who" class="who" hidden></p>
       <div class="top">
         <div><div class="num" id="hnum">Hole 1</div></div>
         <div class="par"><button id="parm" aria-label="Lower par">−</button><span id="par">Par 4</span><button id="parp" aria-label="Raise par">+</button></div>
@@ -572,6 +575,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <button class="pri" type="submit">Save</button>
     <button type="button" id="mullx">Cancel</button>
   </form>
+  <div class="cardtop"><h3 id="card-who" hidden></h3><button type="button" id="full-btn" class="fullbtn" aria-expanded="false" aria-controls="full" hidden>Show full scorecard</button></div>
   <div class="card" id="card" aria-label="Scorecard, all holes"></div>
   <div id="full" hidden></div>
   <div class="sharerow">
@@ -1247,7 +1251,7 @@ async function flush(){
   if(!db||!uid)return;
   if(saving){again=true;return}
   saving=true;
-  try{await db.doc('data/users/'+uid+'/'+round.id).set(JSON.parse(JSON.stringify(round)))}
+  try{await db.doc('data/users/'+uid+'/'+round.id).set(canon(round))}
   catch(e){status('Couldn’t save the round. It’s still on screen.')}
   saving=false;if(again){again=false;flush()}
 }
@@ -1291,10 +1295,10 @@ function setScore(i,s,spoken){
   s=Math.max(1,Math.min(20,s));
   if(s>capFor(p)){s=capFor(p);capped=true}
   const was=round.cur;
-  change(()=>{round.strokes[i]=s;if(spoken&&i===round.cur&&i<round.holes-1)round.cur++});
+  change(()=>{round.strokes[i]=s;if(spoken&&i===round.cur&&i<round.holes-1&&!frList().length)round.cur++}); // with friends, stay on the hole so everyone can score it
   // Moved on to the next hole by itself: tell the player which hole and par is next.
   const turn=turnCall&&round.cur!==was?' '+T.turn(round.cur+1,round.par[round.cur])+noteSay(round.cur):'';
-  say(T.scored(i+1,s,p,capped,total(),toPar())+turn);
+  say((round.act?pName(round.act)+': ':'')+T.scored(i+1,s,p,capped,total(),toPar())+turn);
 }
 
 /* ---------- voice / text parser ---------- */
@@ -1332,6 +1336,7 @@ function parse(raw){
 const FINISH_RE=/\b(finish|end|done with|close)( (the|my|this))? (round|game)\b|^(i m |i am |im |we re )?(done|finished)( playing)?[.!]?$|\b(terminar|acabar) (la )?ronda\b|\bterminer (la )?partie\b/;
 function run(text){
   const en=toEnglish(text);
+  if(frList().length&&/^(my turn|my go|me|i m (hitting|up|going|next|playing)|back to me|switch to me|it s my turn)[.!]?$/.test(en))return pickP(0);
   {const f=frCmd(en);if(f)return f()}
   if(/^chip(ping)?( drills?)?\b/.test(en))return openDrills('chip');
   if(/^(putting )?drills?\b|^(ejercicios|exercices)\b/.test(en))return openDrills('putt');
@@ -1499,11 +1504,13 @@ function logShot(list){
   let gir='';
   if(P){const cl=holeClubs(round,i),fp=cl.indexOf('putter'),par=round.par[i];
     if(fp>=0&&fp+penStrokes(round,i)<=par-2)gir=' You hit the green in regulation!'}
-  if(P&&n<round.holes){
+  // With friends, stay on the hole so the next player can score it
+  const who=frList().length?pName(round.act|0)+': ':'';
+  if(P&&n<round.holes&&!frList().length){
     change(()=>{round.cur=n});
     return ccSay(`${rest.join(', ')} on hole ${i+1}. That’s ${round.strokes[i]}.${gir} ${n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n])}`,fg);
   }
-  ccSay(`${rest.join(', ')} on hole ${i+1}. That’s ${round.strokes[i]}.${gir}${P?' That was the last hole!':''}`,fg);
+  ccSay(`${who}${rest.join(', ')} on hole ${i+1}. That’s ${round.strokes[i]}.${gir}${P&&!who?' That was the last hole!':''}`,fg);
 }
 // Club check pop-up: covers the screen until the player taps OK, or hides itself after 10 seconds.
 let ccT=null;
@@ -1521,7 +1528,9 @@ function renderShots(){
 
   const L=clubLetters(round,round.cur);
   const b=document.createElement('b');b.textContent=L||'no clubs yet';
-  $('club-line').replaceChildren(`Hole ${round.cur+1}: `,b);
+  const who=frList().length?pName(round.act|0):'';
+  $('club-line').replaceChildren(`${who?who+' · ':''}Hole ${round.cur+1}: `,b);
+  $('club-btn').textContent=who&&round.act?`What club did ${who} hit?`:'What club did you hit?';
   $('club-undo').disabled=!L;
 }
 const openClubForm=o=>{$('club-form').hidden=!o;$('club-btn').setAttribute('aria-expanded',o);if(o){$('club-in').value='';$('club-in').focus()}};
@@ -1638,6 +1647,7 @@ function roundTook(){
 }
 const tookText=m=>m<60?`${m} min`:`${Math.floor(m/60)} hr${m%60?` ${m%60} min`:''}`;
 function finishRound(){
+  if(round.act){setAct(0);render()} // the finish screen is your card, with everyone's totals below
   const N=v=>Number.isFinite(+v)?Math.round(+v):0,n=played().length;
   // How long the round took: the pace timer (paused time doesn't count), or else the hole times the player typed in
   const tm=round.t0?((round.paused||Date.now())-round.t0)/60000:0,typed=(round.hm||[]).reduce((a,v)=>a+(+v>0?+v:0),0);
@@ -1664,7 +1674,7 @@ async function shareRound(m,who=''){
   const tp=toPar(),course=round.course?` at ${round.course}`:'';
   const took=roundTook(),ss=shareStats();
   const stats=ss?` ${ss.good} par${ss.good===1?'':'s'} or better${ss.birdies?`, ${ss.birdies} birdie${ss.birdies===1?'':'s'}`:''}${(f=>{const n=f.hit+f.left+f.right;return n?`, ${f.hit} of ${n} fairways`:''})(ss.st.fw)}${ss.gir?`, ${ss.st.gir} of ${ss.st.girHoles} greens in regulation`:''}${ss.putts?`, ${ss.putts} putts per hole`:''}${ss.st.best?`, best hole was ${ss.st.best.hole} (${vsPar(ss.st.best.d)})`:''}.`:'';
-  const text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} hole${played().length===1?'':'s'}${course}${took?` in ${tookText(took)}`:''}.${frList().length?` Played with ${andList(frList().map(f=>f.n))}.`:''}${stats} Made with Fairway Access, the golf app for every player.`;
+  const text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} hole${played().length===1?'':'s'}${course}${took?` in ${tookText(took)}`:''}.${othersP().length?` Played with ${andList(othersP().map(f=>f.n))}.`:''}${stats} Made with Fairway Access, the golf app for every player.`;
   let blob=null;try{blob=await roundImage('image/png',who)}catch{}
   const file=blob&&new File([blob],'fairway-access-round.png',{type:'image/png'});
   try{
@@ -1722,7 +1732,7 @@ function statsHTML(st,{many=false}={}){
 }
 function renderStats(){
   if(proLocked()&&$('stats')){$('stats').innerHTML='<button type="button" class="prolockb" data-pro="stats">🔒 My stats across all your rounds is Pro. Unlock for $5 one time</button>';return}
-  const all=[round,...rounds.filter(r=>r.id!==round.id)],st=statsOf(all),el=$('stats');if(!el)return;
+  const all=[canon(round),...rounds.filter(r=>r.id!==round.id)],st=statsOf(all),el=$('stats');if(!el)return;
   const done=all.filter(r=>(r.strokes||[]).some(v=>v!=null));
   let best=null;for(const r of done){const pl=r.strokes.map((s,k)=>[s,r.par[k]]).filter(([s])=>s!=null);if(pl.length<9)continue;
     const d=pl.reduce((a,[s,p])=>a+s-p,0),per=d/pl.length;if(!best||per<best.per)best={per,d,n:pl.length,t:pl.reduce((a,[s])=>a+s,0),course:r.course,day:r.started}}
@@ -1873,8 +1883,8 @@ function render(){try{renderOne()}catch{}
   $('next').textContent=i===round.holes-1?'Finish round ✓':'Next hole';
   const n=played().length,N=v=>Number.isFinite(+v)?Math.round(+v):0; // only plain numbers go into the page
   $('sum').innerHTML=`<div><b>${N(total())}</b><span>Strokes</span></div><div><b>${n?esc(fmtPar(N(toPar()))):'–'}</b><span>To par</span></div><div><b>${N(n)}/${N(round.holes)}</b><span>Holes played</span></div><div><b>${N(round.mull)}/${N(round.mullMax)}</b><span>Mulligans used</span><div class="mrow"><button id="mullb">Use one</button><button id="mulle" aria-label="Edit how many mulligans">Edit</button></div></div>`;
-  $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b><small>${esc(clubLetters(round,k))}</small></button>`}).join('')+`<button type="button" id="full-btn" class="fullbtn" aria-expanded="${!!fullOpen}" aria-controls="full">${fullOpen?'Hide full scorecard':'Show full scorecard'}</button>`;
-  try{renderFull()}catch{}
+  $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b><small>${esc(clubLetters(round,k))}</small></button>`}).join('');
+  try{renderWho();renderFull()}catch{}
   $('s-holes').value=round.holes;$('s-cap').value=round.cap;$('s-mull').value=round.mullMax;
   renderHist();
   renderShots();
@@ -1907,12 +1917,12 @@ $('mullup').onclick=()=>bump(1);$('mulldn').onclick=()=>bump(-1);
 $('mullf').onsubmit=e=>{e.preventDefault();const v=$('mulln').value.trim();if(v==='')return $('mulln').focus();setMull(v);$('mullf').hidden=true};
 $('mullx').onclick=()=>{$('mullf').hidden=true};
 $('mullf').onkeydown=e=>{if(e.key==='Escape')$('mullf').hidden=true};
-$('card').onclick=e=>{if(e.target.closest('#full-btn')){fullOpen=!fullOpen;render();$('full-btn').focus();if(fullOpen)say(frList().length?'Full scorecard for everyone is open below.':'Full scorecard is open below. Add friends to see their scores here too.');return}
-  const b=e.target.closest('[data-h]');if(!b)return;const k=+b.dataset.h;change(()=>round.cur=k);say(T.hole(k+1,round.par[k]))};
+$('full-btn').onclick=()=>{fullOpen=!fullOpen;render();$('full-btn').focus();if(fullOpen)say('The full scorecard for everyone is open below the holes.')};
+$('card').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=+b.dataset.h;change(()=>round.cur=k);say(T.hole(k+1,round.par[k]))};
 $('typed').onsubmit=e=>{e.preventDefault();const v=$('cmd').value.trim();if(v){run(v);$('cmd').value=''}};
 $('s-cap').onchange=e=>change(()=>round.cap=e.target.value);
 $('s-mull').onchange=e=>{if(e.target.value.trim()!=='')setMull(e.target.value)};
-$('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;for(const f of['ll','t0','hs','ht'])if(round[f]!=null)r[f]=round[f];r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);if(Array.isArray(round.fr))r.fr=round.fr.map(f=>({n:f.n,s:Array.from({length:n},(_,k)=>f.s?.[k]??null)}));if(round.asked)r.asked=true;round=r})};
+$('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{setAct(0);const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;for(const f of['ll','t0','hs','ht'])if(round[f]!=null)r[f]=round[f];r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);if(Array.isArray(round.fr))r.fr=round.fr.map(f=>({...f,s:Array.from({length:n},(_,k)=>f.s?.[k]??null)}));if(round.asked)r.asked=true;round=r})};
 $('newr').onclick=()=>startRound(round.course,round.courseId);
 $('pick').onclick=()=>{location.hash='courses'};
 // Restart holes: clears every score and club in this round and goes back to hole 1.
@@ -1923,7 +1933,7 @@ $('restart').onclick=()=>{
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to delete all scores';say('Tap again to delete all scores and start from hole 1.');
     clearTimeout(restartT);restartT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Restart holes'},6000);return}
   clearTimeout(restartT);b.classList.remove('armed');b.textContent='Restart holes';
-  change(()=>{round.strokes=round.strokes.map(()=>null);delete round.clubs;round.cur=0;round.mull=0;delete round.t0;delete round.hs;delete round.ht;delete round.hm;delete round.pen;delete round.fw;for(const f of frList())f.s=f.s.map(()=>null)});setTimeout(()=>{try{askStart()}catch{}},2500);
+  change(()=>{setAct(0);round.strokes=round.strokes.map(()=>null);delete round.clubs;round.cur=0;round.mull=0;delete round.t0;delete round.hs;delete round.ht;delete round.hm;delete round.pen;delete round.fw;for(const f of frList()){f.s=f.s.map(()=>null);delete f.clubs;delete f.pen;delete f.fw;f.mull=0}});setTimeout(()=>{try{askStart()}catch{}},2500);
   say('All scores deleted. Back to hole 1, par '+round.par[0]+'. Say undo to bring them back.');
 };
 $('hist').onclick=async e=>{
@@ -3060,7 +3070,7 @@ function hcpOf(sc){
 }
 function renderHcp(){
   const el=$('hcp');if(!el)return;
-  const all=[round,...rounds.filter(r=>r.id!==round.id)],sc=hcpScores(all),h=hcpOf(sc);
+  const all=[canon(round),...rounds.filter(r=>r.id!==round.id)],sc=hcpScores(all),h=hcpOf(sc);
   const n=v=>Math.round(+v)||0,f=v=>(v<0?'+'+(-v).toFixed(1):(+v).toFixed(1));
   if(!h){el.innerHTML=`<p>Play ${3-sc.length} more full round${3-sc.length===1?'':'s'} to see your handicap. It needs 3 full 18-hole rounds (two 9-hole rounds count as one).</p><p class="stnote">${sc.length} of 3 so far.</p>`;return}
   const before=sc.length>3?hcpOf(sc.slice(0,-1)):null,diff=before?Math.round((h.v-before.v)*10)/10:0;
@@ -3135,20 +3145,21 @@ $('pl-num').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if
 // Keeps scores a friend already has this round when their name stays the same
 function plApply(){
   const names=[...$('pl-names').querySelectorAll('input')].map((i,k)=>i.value.replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20)||`Friend ${k+1}`);
-  const old=frList();
-  change(()=>{round.fr=names.map(n=>{const o=old.find(f=>f.n.toLowerCase()===n.toLowerCase());return{n,s:o?o.s.slice():Array(round.holes).fill(null)}});round.asked=true});
+  setAct(0);const old=frList();
+  change(()=>{round.fr=names.map(n=>{const o=old.find(f=>f.n.toLowerCase()===n.toLowerCase());return o?{...o,n,s:o.s.slice()}:{n,s:Array(round.holes).fill(null)}});round.asked=true});
   const sv=frSaved();names.forEach((n,k)=>{if(!/^Friend \d$/.test(n))sv.names[k]=n});
   try{localStorage.setItem('fa-friends',JSON.stringify({n:names.length,names:sv.names.slice(0,FR_MAX)}))}catch{}
   return names;
 }
-function frSet(k,i,s){
-  const f=frList()[k];if(!f)return;
+function frSet(k,i,s){pSet(k+1,i,s)}
+function pSet(j,i,s){
+  const f=pData(j);if(!f)return;
   if(i<0||i>=round.holes)return say(T.badHole(round.holes,i+1));
   const p=round.par[i];s=Math.max(1,Math.min(20,s));let capped=false;if(s>capFor(p)){s=capFor(p);capped=true}
-  change(()=>{round.fr[k].s[i]=s});
-  const g=frList()[k];say(`${g.n}: ${s} on hole ${i+1}, ${nameOf(s,p)}${capped?', the most strokes allowed':''}. ${g.n} has ${frTot(g)}, ${sayPar(frPar(g))}.`);
+  change(()=>{pData(j).s[i]=s});
+  const g=pData(j);say(`${g.n}: ${s} on hole ${i+1}, ${nameOf(s,p)}${capped?', the most strokes allowed':''}. ${g.n==='You'?'You have':g.n+' has'} ${frTot(g)}, ${sayPar(frPar(g))}.`);
 }
-function frSay(k){const f=frList()[k];if(!f)return;const n=frPlayed(f);say(n?`${f.n} has ${frTot(f)} strokes after ${n} hole${n===1?'':'s'}, ${sayPar(frPar(f))}.`:`${f.n} has no scores yet.`)}
+function frSay(k){const f=pData(k+1);if(!f)return;const n=frPlayed(f);say(n?`${f.n} has ${frTot(f)} strokes after ${n} hole${n===1?'':'s'}, ${sayPar(frPar(f))}.`:`${f.n} has no scores yet.`)}
 // Voice or typing: "Sam 5", "Sam bogey", "Sam got a par on hole 3", "6 for Sam", "how is Sam doing"
 function frKey(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 function frCmd(en){
@@ -3156,6 +3167,8 @@ function frCmd(en){
   for(let k=0;k<fr.length;k++){
     const nm=frKey(fr[k].n);if(!nm)continue;const q=nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let rest=null,m;
     if(m=t.match(new RegExp(`^(?:how is|how s|hows|what is|what s|whats) ${q}(?: doing| score| s score)?$`)))return()=>frSay(k);
+    // "Sam is hitting", "Sam's turn", "Sam is up", "switch to Sam"
+    if(new RegExp(`^(?:(?:it s |its |now )?${q}(?: s| is)? (?:hitting|going|up|up next|next|turn|playing|teeing off)|switch to ${q})$`).test(t))return()=>pickP(k+1);
     if(t===nm||t.startsWith(nm+' '))rest=t.slice(nm.length);
     else if(m=t.match(new RegExp(`^(.*) (?:for|by) ${q}$`)))rest=m[1];
     if(rest==null)continue;
@@ -3169,33 +3182,64 @@ function frCmd(en){
   }
   return null;
 }
+// Under your score: Add friends, and (once friends are added) a "Who's hitting?" menu. Everything on the
+// scoring screen (big score, clubs, penalties, tee shot, hole tiles) is for whoever is picked there.
 function renderFr(){
-  const el=$('fr');if(!el)return;const fr=frList(),i=round.cur;
-  const a=document.activeElement,keep=a&&el.contains(a)?(a.dataset.frp!=null?`[data-frp="${+a.dataset.frp|0}"]`:a.dataset.frm!=null?`[data-frm="${+a.dataset.frm|0}"]`:'#fr-edit'):null;
+  const el=$('fr');if(!el)return;const fr=frList(),a=document.activeElement,keep=a&&el.contains(a)?'#'+(a.id==='pl-sel'?'pl-sel':'fr-edit'):null;
   // Built with textContent (not HTML), so a friend's name can never run as code
   const mk=(tag,props,...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{}))k==='text'?e.textContent=v:k==='cls'?e.className=v:e.setAttribute(k,v);e.append(...kids);return e};
-  const out=[];if(fr.length)out.push(mk('h3',{cls:'frh',text:'Friends'}));
-  fr.forEach((f,k)=>{const v=f.s[i],n=frPlayed(f),t=frTot(f);
-    out.push(mk('div',{cls:'frrow'},
-      mk('span',{cls:'frn'},mk('b',{text:f.n}),mk('small',{text:n?`${t} stroke${t===1?'':'s'} (${fmtPar(frPar(f))})`:'No scores yet'})),
-      mk('button',{type:'button','data-frm':String(k),'aria-label':`One fewer stroke for ${f.n}`,text:'−'}),
-      mk('output',{'aria-label':`${f.n}, strokes on hole ${i+1}`,text:v==null?'–':String(v)}),
-      mk('button',{type:'button','data-frp':String(k),'aria-label':`One more stroke for ${f.n}`,text:'+'})))});
-  out.push(mk('button',{type:'button',id:'fr-edit',cls:'fredit',text:`👥 ${fr.length?'Change friends':'Add friends playing with you'}`}));
-  el.replaceChildren(...out);
-  if(keep)el.querySelector(keep)?.focus();
+  const bar=mk('div',{cls:'frbar'},mk('button',{type:'button',id:'fr-edit',cls:'fredit',text:`👥 ${fr.length?'Change friends':'Add friends playing with you'}`}));
+  if(fr.length){const sel=mk('select',{id:'pl-sel'});for(let j=0;j<=fr.length;j++)sel.append(mk('option',{value:String(j),text:pName(j)}));sel.value=String(round.act|0);
+    bar.append(mk('label',{cls:'plsel',for:'pl-sel'},'Who’s hitting?',sel))}
+  el.replaceChildren(bar);if(keep)el.querySelector(keep)?.focus();
 }
-$('fr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='fr-edit')return askStart(true);
-  const i=round.cur,fr=frList();
-  if(b.dataset.frp!=null){const k=+b.dataset.frp;if(fr[k])frSet(k,i,(fr[k].s[i]??round.par[i]-1)+1)}
-  else if(b.dataset.frm!=null){const k=+b.dataset.frm,f=fr[k];if(!f)return;const v=f.s[i];
-    if(v==null)return say(`${f.n} has no score on this hole yet.`);
-    if(v<=1){change(()=>round.fr[k].s[i]=null);return say(`Cleared ${f.n}’s score on hole ${i+1}.`)}
-    frSet(k,i,v-1)}});
+$('fr').addEventListener('click',e=>{if(e.target.closest('#fr-edit'))askStart(true)});
+$('fr').addEventListener('change',e=>{if(e.target.id==='pl-sel')pickP(+e.target.value)});
+// Names next to everything on the scoring screen, so it's always clear whose score you're changing
+function renderWho(){
+  const on=frList().length>0,j=round.act|0,nm=pName(j);
+  $('who').hidden=!on;$('who').textContent=j?`${nm} is hitting`:'You’re hitting';
+  $('card-who').hidden=!on;$('card-who').textContent=j?`${nm}’s scorecard`:'Your scorecard';
+  $('card').setAttribute('aria-label',on?`${j?nm+'’s':'Your'} scorecard, all holes`:'Scorecard, all holes');
+  $('full-btn').hidden=!on;if(!on)fullOpen=false;$('full-btn').setAttribute('aria-expanded',String(!!fullOpen));$('full-btn').textContent=fullOpen?'Hide full scorecard':'Show full scorecard';
+  if($('fw-h'))$('fw-h').textContent=on&&j?`${nm}’s tee shot`:'Tee shot';
+  $('sv').setAttribute('aria-label',on?`${j?nm+'’s':'Your'} strokes on this hole`:'Strokes on this hole');
+}
+/* ---------- players: you are player 0, friends are 1 to 5. The picked player's data sits in round.strokes,
+   round.clubs, round.pen, round.fw and round.mull, so every scoring button and voice command works for them.
+   Your own data waits in round.me meanwhile. Saved rounds, stats and handicap always use your data (canon). ---------- */
+const PK=[['strokes','s'],['clubs','clubs'],['pen','pen'],['fw','fw'],['mull','mull']];
+function stashObj(o){
+  const a=o.act|0,f=Array.isArray(o.fr)?o.fr[a-1]:null;
+  if(a&&f&&o.me){for(const[t,k]of PK){if(o[t]!==undefined)f[k]=o[t];else delete f[k];if(o.me[k]!==undefined)o[t]=o.me[k];else delete o[t]}}
+  if(!Array.isArray(o.strokes))o.strokes=Array(o.holes).fill(null);if(o.mull==null)o.mull=0;
+  delete o.me;delete o.act;return o;
+}
+function setAct(j){
+  j=j|0;if((round.act|0)===j)return;stashObj(round);
+  const f=Array.isArray(round.fr)?round.fr[j-1]:null;if(!j||!f)return;
+  round.me={};for(const[t,k]of PK){if(round[t]!==undefined)round.me[k]=round[t];if(f[k]!==undefined)round[t]=f[k];else delete round[t]}
+  if(!Array.isArray(round.strokes))round.strokes=Array(round.holes).fill(null);if(round.mull==null)round.mull=0;round.act=j;
+}
+function canon(r){return stashObj(JSON.parse(JSON.stringify(r)))}
+function pName(j){return j?(frList()[j-1]?.n||'Friend'):'You'}
+// Any player's name and scores, whoever is picked right now
+function pData(j){
+  const a=round.act|0;
+  if(j===a)return{n:pName(j),s:round.strokes,clubs:round.clubs,pen:round.pen,fw:round.fw};
+  if(j===0)return{n:'You',...round.me,s:round.me?.s||Array(round.holes).fill(null)};
+  const f=Array.isArray(round.fr)?round.fr[j-1]:null;return f||null;
+}
+function othersP(){const a=round.act|0,out=[];for(let j=0;j<=frList().length;j++)if(j!==a){const d=pData(j);if(d)out.push(d)}return out}
+function pickP(j){
+  if(j<0||j>frList().length)return;setAct(j);render();save();
+  const d=pData(j),n=frPlayed(d),i=round.cur,v=d.s[i];
+  say(`${j?d.n+' is':'You’re'} hitting. Hole ${i+1}, par ${round.par[i]}${v!=null?`, ${v} so far`:''}.${n?` ${j?d.n+' has':'You have'} ${frTot(d)}, ${sayPar(frPar(d))}.`:''}`);
+}
+
 /* ---------- full scorecard: every hole for you and each friend (free); stats for each player (Pro) ---------- */
 var fullOpen=false,pstatsOpen=false;
-function playersAll(){return[{n:'You',s:round.strokes},...frList()]}
+function playersAll(){const out=[];for(let j=0;j<=frList().length;j++){const d=pData(j);if(d)out.push(d)}return out}
 function renderFull(){
   const el=$('full');if(!el)return;el.hidden=!fullOpen;if(!fullOpen){el.replaceChildren();return}
   const pl=playersAll(),N=v=>Number.isFinite(+v)?Math.round(+v):0,cls=(v,p)=>v==null?'':v<p?'u':v>p?'o':'';
@@ -3271,7 +3315,7 @@ async function savePDF(m,who=''){
     const jb=await roundImage('image/jpeg',who);const jpg=new Uint8Array(await jb.arrayBuffer());
     const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
     const tp=toPar(),lines=[who?`Fairway Access ${who}'s Scorecard`:'Fairway Access scorecard',`${round.course||'My round'} - ${day}`,`${total()} strokes, ${tp===0?'even par':tp>0?tp+' over par':(-tp)+' under par'}, ${played().length} of ${round.holes} holes`,...(roundTook()?[`Round time: ${tookText(roundTook())}`]:[]),''];
-    {const fp=frList().map(f=>frPlayed(f)?`${f.n} ${frTot(f)} (${fmtPar(frPar(f))})`:`${f.n} no scores`);for(let k=0;k<fp.length;k+=3)lines.push((k?'':'Played with: ')+fp.slice(k,k+3).join(', '))}
+    {const fp=othersP().map(f=>frPlayed(f)?`${f.n} ${frTot(f)} (${fmtPar(frPar(f))})`:`${f.n} no scores`);for(let k=0;k<fp.length;k+=3)lines.push((k?'':'Played with: ')+fp.slice(k,k+3).join(', '))}
     for(let k=0;k<round.holes;k++){const s=round.strokes[k],p=round.par[k],cl=clubLetters(round,k);
       lines.push(`Hole ${k+1}, par ${p}: ${s==null?'not played':s+' '+(s===1?'stroke':'strokes')+' ('+nameOf(s,p)+')'}${holeFw(round,k)?' - '+(holeFw(round,k)==='hit'?'fairway hit':'missed fairway '+holeFw(round,k)):''}${penText(round,k)?' - '+penText(round,k):''}${cl?' - clubs: '+cl:''}`)}
     const ss=shareStats();
@@ -3298,7 +3342,7 @@ async function savePDF(m,who=''){
 // Share my round asks too, with its own wording.
 function askPDF(m,kind='pdf'){
   if(!played().length){m.textContent=kind==='share'?'Score at least one hole first, then share your round.':'Score at least one hole first, then save your scorecard.';return say(m.textContent)}
-  const d=$('pdfname'),inp=$('pdfname-in');let nm='';try{nm=localStorage.getItem('fa-pdf-name')||''}catch{}
+  const d=$('pdfname'),inp=$('pdfname-in');let nm='';try{nm=localStorage.getItem('fa-pdf-name')||''}catch{}if(round.act)nm=pName(round.act);
   const sh=kind==='share';
   $('pdfname-h').textContent=sh?'Whose round are you sharing?':'Whose scorecard is this?';
   $('pdfname-lab').textContent=sh?'Name for the picture':'Name for the PDF';
