@@ -298,7 +298,12 @@ html.big .side{zoom:.85}
 .card button{min-height:70px;padding:4px;display:grid;line-height:1.15;font-weight:400;font-size:14px;border-color:var(--line)}
 .card button b{font-size:22px}
 .card button.cur{border-color:#e0b400;border-width:3px}
-#full{margin-top:12px}#full .fullwrap{overflow-x:auto;border:2px solid var(--line);border-radius:14px}
+#fulld{width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:hidden;border:3px solid var(--green);border-radius:20px;padding:0;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
+#fulld[open]{display:flex;flex-direction:column}
+#fulld::backdrop{background:#0008}
+#fulld .dlgx{position:absolute;top:10px;right:10px;width:52px;height:52px;min-height:52px;padding:0;font-size:24px;line-height:1;border-radius:50%;z-index:2;background:var(--bg)}
+#full{margin:0;padding:16px;overflow:auto;min-height:0} /* only the scorecard scrolls; the X stays put */
+#fulld .sth{margin:6px 0 12px;padding-right:64px;min-height:40px;display:flex;align-items:center}#full .fullwrap{overflow-x:auto;border:2px solid var(--line);border-radius:14px}
 #full table{border-collapse:collapse;width:100%;font-size:17px;text-align:center}#full th,#full td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 #full thead th{position:sticky;top:0;background:var(--card)}#full tbody th{text-align:left;font-weight:700}#full tfoot td,#full tfoot th{font-weight:700;border-bottom:0}
 #full td.u{background:var(--grass)}#full td.o{background:light-dark(#e6edf5,#1f3040)}#full tr.cur th{color:#e0b400}
@@ -577,7 +582,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </form>
   <div class="cardtop"><h3 id="card-who" hidden></h3></div>
   <div class="card" id="card" aria-label="Scorecard, all holes"></div>
-  <div id="full" hidden></div>
+  <dialog id="fulld" aria-labelledby="full-h"><button type="button" id="full-x" class="dlgx" aria-label="Close the full scorecard">✕</button><div id="full"></div></dialog>
   <div class="sharerow">
     <button id="share-btn" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
     <button id="pdf-btn" type="button">Save scorecard as PDF</button>
@@ -1885,7 +1890,7 @@ function render(){try{renderOne()}catch{}
   $('sum').innerHTML=`<div><b>${N(total())}</b><span>Strokes</span></div><div><b>${n?esc(fmtPar(N(toPar()))):'–'}</b><span>To par</span></div><div><b>${N(n)}/${N(round.holes)}</b><span>Holes played</span></div><div><b>${N(round.mull)}/${N(round.mullMax)}</b><span>Mulligans used</span><div class="mrow"><button id="mullb">Use one</button><button id="mulle" aria-label="Edit how many mulligans">Edit</button></div></div>`;
   $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b><small>${esc(clubLetters(round,k))}</small></button>`}).join('')
     // right after the last hole, filling the rest of that row (only once people are playing with you)
-    +(frList().length?`<button type="button" id="full-btn" class="fullbtn" aria-expanded="${!!fullOpen}" aria-controls="full">${fullOpen?'Hide full scorecard':'Show full scorecard'}</button>`:'');
+    +(frList().length?`<button type="button" id="full-btn" class="fullbtn" aria-haspopup="dialog">Show full scorecard</button>`:'');
   try{fitFull();renderWho();renderFull()}catch{}
   $('s-holes').value=round.holes;$('s-cap').value=round.cap;$('s-mull').value=round.mullMax;
   renderHist();
@@ -1922,7 +1927,7 @@ $('mullf').onkeydown=e=>{if(e.key==='Escape')$('mullf').hidden=true};
 // Show full scorecard starts in the space right after the last hole and fills the rest of that row
 function fitFull(){const b=$('full-btn');if(!b)return;const cols=getComputedStyle($('card')).gridTemplateColumns.split(' ').filter(Boolean).length||1,used=round.holes%cols;b.style.gridColumn=used?`${used+1} / -1`:'1 / -1'}
 addEventListener('resize',()=>{try{fitFull()}catch{}});
-$('card').onclick=e=>{if(e.target.closest('#full-btn')){fullOpen=!fullOpen;render();$('full-btn')?.focus();if(fullOpen)say('The full scorecard for everyone is open below the holes.');return}
+$('card').onclick=e=>{if(e.target.closest('#full-btn')){openFull();return}
   const b=e.target.closest('[data-h]');if(!b)return;const k=+b.dataset.h;change(()=>round.cur=k);say(T.hole(k+1,round.par[k]))};
 $('typed').onsubmit=e=>{e.preventDefault();const v=$('cmd').value.trim();if(v){run(v);$('cmd').value=''}};
 $('s-cap').onchange=e=>change(()=>round.cap=e.target.value);
@@ -3206,7 +3211,7 @@ function renderWho(){
   $('who').hidden=!on;$('who').textContent=j?`${nm} is hitting`:'You’re hitting';
   $('card-who').hidden=!on;$('card-who').textContent=j?`${nm}’s scorecard`:'Your scorecard';
   $('card').setAttribute('aria-label',on?`${j?nm+'’s':'Your'} scorecard, all holes`:'Scorecard, all holes');
-  if(!on)fullOpen=false;
+  if(!on&&fullOpen){fullOpen=false;if($('fulld').open)$('fulld').close()}
   if($('fw-h'))$('fw-h').textContent=on&&j?`${nm}’s tee shot`:'Tee shot';
   $('sv').setAttribute('aria-label',on?`${j?nm+'’s':'Your'} strokes on this hole`:'Strokes on this hole');
 }
@@ -3246,13 +3251,13 @@ function pickP(j){
 var fullOpen=false,pstatsOpen=false;
 function playersAll(){const out=[];for(let j=0;j<=frList().length;j++){const d=pData(j);if(d)out.push(d)}return out}
 function renderFull(){
-  const el=$('full');if(!el)return;el.hidden=!fullOpen;if(!fullOpen){el.replaceChildren();return}
+  const el=$('full');if(!el)return;if(!fullOpen){el.replaceChildren();return}
   const pl=playersAll(),N=v=>Number.isFinite(+v)?Math.round(+v):0,cls=(v,p)=>v==null?'':v<p?'u':v>p?'o':'';
   const tot=s=>s.reduce((a,v)=>a+(v??0),0),dp=s=>s.reduce((a,v,k)=>a+(v!=null?v-round.par[k]:0),0),np=s=>s.filter(v=>v!=null).length;
   const head=`<tr><th scope="col">Hole</th><th scope="col">Par</th>${pl.map(x=>`<th scope="col">${esc(x.n)}</th>`).join('')}</tr>`;
   const rows=round.par.map((p,k)=>`<tr${k===round.cur?' class="cur"':''}><th scope="row">${k+1}</th><td>${N(p)}</td>${pl.map(x=>{const v=x.s[k];return`<td class="${cls(v,p)}">${v==null?'–':N(v)}</td>`}).join('')}</tr>`).join('');
   const foot=`<tr><th scope="row">Total</th><td>${N(round.par.reduce((a,v)=>a+v,0))}</td>${pl.map(x=>`<td>${np(x.s)?N(tot(x.s)):'–'}</td>`).join('')}</tr><tr><th scope="row">To par</th><td></td>${pl.map(x=>`<td>${np(x.s)?esc(fmtPar(N(dp(x.s)))):'–'}</td>`).join('')}</tr>`;
-  el.innerHTML=`<h3 class="sth">Full scorecard</h3>${pl.length<2?'<p class="fullnote">Only you so far. Tap “Add people playing with you” above to keep their scores too.</p>':''}<div class="fullwrap"><table><caption class="sr">Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`
+  el.innerHTML=`<h3 class="sth" id="full-h">Full scorecard</h3>${pl.length<2?'<p class="fullnote">Only you so far. Tap “Add people playing with you” above to keep their scores too.</p>':''}<div class="fullwrap"><table><caption class="sr">Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`
     +(proLocked()?'<button type="button" class="prolockb" data-pro="playerstats" id="pstats-btn">🔒 Stats for each player is Pro. Unlock for $5 one time</button>'
       :`<button type="button" id="pstats-btn" aria-expanded="${pstatsOpen}" aria-controls="pstats">${pstatsOpen?'Hide stats for each player':'Show stats for each player'}</button><div id="pstats"${pstatsOpen?'':' hidden'}>${pstatsOpen?pl.map(x=>playerStatsHTML(x)).join(''):''}</div>`);
 }
@@ -3269,6 +3274,12 @@ function playerStatsHTML(x){
     ${h.length>1?`<li>Best hole: ${best.k+1} (${esc(nameOf(best.v,best.p))}). Toughest hole: ${worst.k+1} (${esc(nameOf(worst.v,worst.p))})</li>`:''}
     ${avgs?`<li>Average score on ${esc(avgs)}</li>`:''}</ul></section>`;
 }
+// Full scorecard popup: close with the X, Esc, or a tap outside the popup.
+function openFull(){fullOpen=true;renderFull();const d=$('fulld');if(!d.open)d.showModal();$('full-x').focus();say('Full scorecard for everyone. Tap the X or outside it to close.')}
+$('full-x').onclick=()=>$('fulld').close();
+$('fulld').addEventListener('click',e=>{const d=$('fulld');if(e.target!==d)return;const r=d.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}); // tap on the dark area around it
+$('fulld').addEventListener('close',()=>{fullOpen=false;pstatsOpen=false;$('full').replaceChildren();$('full-btn')?.focus()});
 $('full').addEventListener('click',e=>{const b=e.target.closest('#pstats-btn');if(!b||b.dataset.pro||proLocked())return;
   pstatsOpen=!pstatsOpen;renderFull();$('pstats-btn').focus();if(pstatsOpen)say('Stats for each player are open below.')});
 
