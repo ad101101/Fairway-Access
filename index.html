@@ -328,6 +328,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #share-msg:empty{display:none}
 /* Round finished popup */
 #pdfname{width:min(420px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0006}#pdfname::backdrop{background:#0008}#pdfname h2{margin:0 0 10px;font-size:24px}#pdfname label{font-weight:800;display:block;margin-bottom:6px}#pdfname input{width:100%;min-height:52px;font-size:20px;box-sizing:border-box}#pdfname .row{display:flex;gap:10px;flex-wrap:wrap}#pdfname .row button{flex:1;min-height:52px}
+#whod{width:min(420px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0006}#whod::backdrop{background:#0008}#whod h2{margin:0 0 10px;font-size:24px}#whod label{font-weight:800;display:block;margin-bottom:6px}#whod input{width:100%;min-height:52px;font-size:20px;box-sizing:border-box}#whod .row{display:flex;gap:10px;flex-wrap:wrap}#whod .row button{flex:1;min-height:52px}
+#who-line{font-weight:700;color:var(--green)}
 #fin{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
 #fin::backdrop,#cmapd::backdrop,#aboutd::backdrop,#startd::backdrop{background:#0008}
 #startd{width:min(480px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:22px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005;text-align:center;font-size:18px}
@@ -384,7 +386,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 <section id="play" class="wrap" aria-labelledby="play-h">
   <h2 id="play-h" class="sr">Play and score</h2>
   <div class="roundbar">
-    <div><span id="course-lbl">Course:</span> <b id="course-name">No course picked</b></div>
+    <div><span id="course-lbl">Course:</span> <b id="course-name">No course picked</b><div id="who-line" aria-live="polite" hidden></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button id="pick">Pick a course</button>
       <button id="restart" aria-describedby="restart-d">Restart holes</button>
@@ -569,6 +571,15 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <input id="pdfname-in" type="text" maxlength="40" autocomplete="given-name" placeholder="Like: Alex">
       <p class="stnote" id="pdfname-note">It’s saved as “Fairway Access [name]’s Scorecard”. Leave it empty for no name.</p>
       <div class="row"><button type="submit" class="pri" id="pdfname-ok">Save PDF</button><button type="button" id="pdfname-x">Cancel</button></div>
+    </form>
+  </dialog>
+  <dialog id="whod" aria-labelledby="whod-h">
+    <form method="dialog" id="whod-f">
+      <h2 id="whod-h">What’s your name?</h2>
+      <label for="whod-in">Your name</label>
+      <input id="whod-in" type="text" maxlength="40" autocomplete="given-name" placeholder="Like: Alex">
+      <p class="stnote">It goes on your scorecard PDF and when you share your round. You’re only asked once. Playing with others? Say “Sam is hitting” or “I’m hitting” to change who’s up.</p>
+      <div class="row"><button type="submit" class="pri">OK</button><button type="button" id="whod-x">Skip</button></div>
     </form>
   </dialog>
   <dialog id="fin" aria-labelledby="fin-h">
@@ -1308,6 +1319,7 @@ function parse(raw){
 // "finish round", "end my round", "I'm done", "terminar ronda", "terminer la partie"
 const FINISH_RE=/\b(finish|end|done with|close)( (the|my|this))? (round|game)\b|^(i m |i am |im |we re )?(done|finished)( playing)?[.!]?$|\b(terminar|acabar) (la )?ronda\b|\bterminer (la )?partie\b/;
 function run(text){
+  {const w=whoCmd(text);if(w)return w()}
   const en=toEnglish(text);
   if(/^chip(ping)?( drills?)?\b/.test(en))return openDrills('chip');
   if(/^(putting )?drills?\b|^(ejercicios|exercices)\b/.test(en))return openDrills('putt');
@@ -1837,7 +1849,7 @@ MG.init();
 /* ---------- rendering: play ---------- */
 function render(){try{renderOne()}catch{}
   const i=round.cur,p=round.par[i],s=round.strokes[i];
-  $('course-name').textContent=round.course||'No course picked';
+  $('course-name').textContent=round.course||'No course picked';renderWho();
   $('hnum').textContent='Hole '+(i+1);
   $('par').textContent='Par '+p;
   $('sv').textContent=s??'–';
@@ -1917,7 +1929,7 @@ function startRound(course,courseId,quiet){
   if(keep.ll)round.ll=keep.ll; // the course's spot on the map, for distance to the green
   undo=[];render();save();
   if(!quiet)say(T.newRound(course,round.par[0]));
-  setTimeout(()=>{try{askStart()}catch{}},quiet?2600:1800); // after the course is read out
+  setTimeout(()=>{try{askWho()}catch{}},quiet?2600:1800); // after the course is read out: ask who's playing, then "Ready to play?"
 }
 /* ---------- course scorecards (par for every hole) ---------- */
 // Pars a player fixed by hand are remembered on this device and win over the map.
@@ -2872,7 +2884,7 @@ use('dictation').then(d=>{
   const mic=$('mic');mic.hidden=false;let busy=false,done=false,wait=null,idle=null,last='';
   const idleStop=ms=>{clearTimeout(idle);idle=setTimeout(()=>{if(!done)d.stop().catch(()=>{})},ms)}; // give up after a quiet spell
   // Stop listening on its own once we hear something we understand and the player pauses.
-  const understood=t=>{const en=toEnglish(t);
+  const understood=t=>{if(whoCmd(t))return true;const en=toEnglish(t);
     if(FINISH_RE.test(en))return true; // "finish round": open the scorecard right away
     if(/^(chip|putting|drills?|rules?)\b/.test(en)||/\bclub (for|from|at) \d|\b\d{1,3} ?(yards?|yds?)\b/.test(en)||parCmd(en)||clubsOf(en))return true;
     const r=parse(en);if(r.cmd==='?')return false;
@@ -3121,20 +3133,67 @@ async function savePDF(m,who=''){
 }
 // Ask whose scorecard it is first. The name is remembered on this device for next time.
 // Share my round asks too, with its own wording.
+// One player: their name is already known, so the PDF and Share use it with no question.
+// More than one person hit this round ("Sam is hitting"): ask once for the group's name, then use it for the rest of the round.
+const isGroup=()=>(round.others||[]).length>0;
 function askPDF(m,kind='pdf'){
   if(!played().length){m.textContent=kind==='share'?'Score at least one hole first, then share your round.':'Score at least one hole first, then save your scorecard.';return say(m.textContent)}
-  const d=$('pdfname'),inp=$('pdfname-in');let nm='';try{nm=localStorage.getItem('fa-pdf-name')||''}catch{}
-  const sh=kind==='share';
-  $('pdfname-h').textContent=sh?'Whose round are you sharing?':'Whose scorecard is this?';
-  $('pdfname-lab').textContent=sh?'Name for the picture':'Name for the PDF';
-  $('pdfname-note').textContent=sh?'It goes at the top of the picture: “Fairway Access · [name]’s Scorecard”. Leave it empty for no name.':'It’s saved as “Fairway Access [name]’s Scorecard”. Leave it empty for no name.';
+  const go=w=>(kind==='share'?shareRound:savePDF)(m,w||'');
+  const grp=isGroup();
+  if(grp&&round.groupName)return go(round.groupName);
+  if(!grp&&round.who)return go(round.who);
+  const d=$('pdfname'),inp=$('pdfname-in');let nm='';try{nm=localStorage.getItem(grp?'fa-group-name':'fa-pdf-name')||''}catch{}
+  const sh=kind==='share',what=sh?'the top of the picture':'your PDF';
+  $('pdfname-h').textContent=grp?'What’s your group’s name?':'What’s your name?';
+  $('pdfname-lab').textContent=grp?'Group name':'Your name';
+  $('pdfname-note').textContent=`It goes on ${what}: “Fairway Access · [name]’s Scorecard”. You won’t be asked again this round. Leave it empty for no name.`;
   $('pdfname-ok').textContent=sh?'Share':'Save PDF';
-  inp.value=nm;d._m=m;d._kind=kind;if(!d.open)d.showModal();inp.focus();inp.select();
+  inp.placeholder=grp?'Like: Sunday Group':'Like: Alex';
+  inp.value=nm;d._m=m;d._kind=kind;d._grp=grp;if(!d.open)d.showModal();inp.focus();inp.select();
+  say(grp?'What’s your group’s name? Type it, then tap '+(sh?'Share.':'Save PDF.'):'What’s your name? Type it, then tap '+(sh?'Share.':'Save PDF.'));
 }
-$('pdfname-f').onsubmit=e=>{e.preventDefault();const d=$('pdfname'),who=$('pdfname-in').value.replace(/\s+/g,' ').trim().slice(0,40);
-  try{if(who)localStorage.setItem('fa-pdf-name',who);else localStorage.removeItem('fa-pdf-name')}catch{}
+$('pdfname-f').onsubmit=e=>{e.preventDefault();const d=$('pdfname');let who=$('pdfname-in').value.replace(/\s+/g,' ').trim().slice(0,40);
+  if(who===who.toLowerCase())who=capName(who);
+  if(d._grp){round.groupName=who;try{if(who)localStorage.setItem('fa-group-name',who)}catch{}save()}
+  else{setWho(who);round.whoAsked=true}
   d.close();(d._kind==='share'?shareRound:savePDF)(d._m||$('share-msg'),who)};
 $('pdfname-x').onclick=()=>$('pdfname').close();
+/* ---------- who's playing ---------- */
+// At the start of a round: the player's name is asked only if the app doesn't know it yet (then it's remembered).
+// "Sam is hitting" / "Sam's turn" changes who's up; "I'm hitting" / "my turn" goes back to the player.
+const capName=n=>n.replace(/(^|[\s-])(\p{L})/gu,(_,a,b)=>a+b.toUpperCase());
+function renderWho(){const el=$('who-line');if(!el)return;const w=round.who||'',h=round.hitter||w;
+  el.hidden=!h;el.textContent=!h?'':isGroup()?`${h} is hitting`:`Player: ${w}`}
+function setWho(n){n=String(n||'').replace(/\s+/g,' ').trim().slice(0,40);if(n===n.toLowerCase())n=capName(n);round.who=n;round.hitter=n;
+  try{if(n)localStorage.setItem('fa-pdf-name',n)}catch{}save();renderWho()}
+function setHitter(n){round.hitter=n;if(n!==round.who){round.others=round.others||[];if(!round.others.includes(n))round.others.push(n)}save();renderWho();say(`${n} is hitting.`)}
+function askWho(){
+  const d=$('whod');if(!d||d.open||$('fin')?.open)return askStart();
+  let nm='';try{nm=localStorage.getItem('fa-pdf-name')||''}catch{}
+  if(nm){setWho(nm);return askStart()} // already know their name: don't ask again
+  $('whod-in').value='';d.showModal();$('whod-in').focus();
+  say('What’s your name? Type it, then tap OK. Or tap Skip.');
+}
+$('whod-f').onsubmit=e=>{e.preventDefault();const n=$('whod-in').value.replace(/\s+/g,' ').trim();if(n)setWho(n);$('whod').close();if(n)say(`Hi ${round.who}! Have a great round.`)};
+$('whod-x').onclick=()=>$('whod').close();
+$('whod').addEventListener('close',()=>setTimeout(()=>{try{askStart()}catch{}},1500));
+const NOT_NAME=/^(who|what|which|it|this|that|he|she|they|everyone|nobody|someone|the ball|ball|my ball|next hole|hole)$/;
+function whoCmd(text){
+  const t=String(text||'').toLowerCase().replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();if(!t)return null;
+  const named=raw=>{const n=raw.trim();return n&&!/\d/.test(n)&&n.split(' ').length<=3&&!NOT_NAME.test(n)?capName(n):''};
+  // Answering "What's your name?" out loud
+  if($('whod')?.open){
+    if(/^(skip|no|no thanks|none|not now|nobody)$/.test(t))return()=>$('whod').close();
+    const n=named(t.replace(/^(my name is|my name s|i am|i m|im|it s|this is|call me|it s me)\s+/,''));
+    return n?()=>{setWho(n);$('whod').close();say(`Hi ${n}! Have a great round.`)}:null}
+  let m;
+  if(m=t.match(/^(?:my name is|my name s|call me) (.+)$/)){const n=named(m[1]);if(n)return()=>{setWho(n);say(`Got it, ${n}.`)}}
+  if(m=t.match(/^(?:our group is|our group s|group name is|our group name is|the group is) (.+)$/)){const n=named(m[1]);if(n)return()=>{round.groupName=n;try{localStorage.setItem('fa-group-name',n)}catch{}save();say(`Got it. Your group is ${n}.`)}}
+  if(/^(?:ok |okay |now )?(?:(?:i am|i m|im|me) (?:hitting|up|next)|my turn|it s my turn)$/.test(t))
+    return()=>{if(!round.who)return say('Say your name first, like: my name is Alex.');setHitter(round.who)};
+  if(m=t.match(/^(?:ok |okay |now )?(.+?) (?:is|s) (?:hitting|up|next)$|^(?:ok |okay |now )?(.+?) s turn$/)){const n=named(m[1]||m[2]);
+    if(n)return()=>setHitter(n)}
+  return null}
 $('pdf-btn').onclick=()=>askPDF($('share-msg'));
 $('fin-pdf').onclick=()=>askPDF($('fin-msg'));
 
