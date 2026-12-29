@@ -200,7 +200,7 @@ html.big .side{zoom:.85}
 #setp button{width:100%;justify-content:flex-start;gap:8px;border-style:solid;color:var(--ink);background:var(--bg)}
 #setp button[aria-pressed]::after{content:'Off';margin-inline-start:auto;font-size:14px;padding:2px 10px;border-radius:999px;border:2px solid var(--mute);color:var(--mute)}
 #setp #tm-pause,#setp #tm-off{text-align:left}
-#setp #cc[aria-pressed=false],#setp #onebtn[aria-pressed=false]{border-color:var(--mute);border-style:dashed;color:var(--mute)} /* off looks like Voice off */
+#setp #cc[aria-pressed=false],#setp #onebtn[aria-pressed=false],#setp #awake[aria-pressed=false]{border-color:var(--mute);border-style:dashed;color:var(--mute)} /* off looks like Voice off */
 #setp button[aria-pressed=true]::after{content:'On';background:var(--green);border-color:var(--green);color:#fff}
 #setp #onebtn[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 #views{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 4px;font-weight:700;color:var(--mute)}
@@ -224,6 +224,8 @@ html.big .side{zoom:.85}
     <button id="onebtn" type="button" aria-pressed="false">One big button</button>
     <button id="cc" type="button" aria-pressed="true" aria-describedby="cc-d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-l">Club check on</span></button>
     <span id="cc-d" class="sr">After your putts, reminds you to pick up your wedge and other clubs before you leave the green.</span>
+    <button id="awake" type="button" aria-pressed="false" aria-describedby="awake-d" hidden>Keep screen on</button>
+    <span id="awake-d" class="sr">Stops your screen from going dark during a round. Uses more battery.</span>
     <button id="tm-pause" type="button">Pause timer</button>
     <button id="tm-off" type="button">Turn off timer</button>
     <button id="install" type="button" hidden>Add to home screen</button>
@@ -359,7 +361,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #startd{width:min(480px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:22px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005;text-align:center;font-size:18px}
 #startd h2{margin:0 0 8px;font-size:26px}
 #start-pl{text-align:left;margin-top:10px}#start-pl .stq{font-size:20px;font-weight:700;margin:0 0 8px;text-align:center}
-#pl-num{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#pl-num button{min-height:56px;font-size:22px;font-weight:700}#pl-num button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+#pl-num{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#pl-num button{min-width:0;padding:0;min-height:56px;font-size:22px;font-weight:700}#start-aw{margin-top:16px}#start-aw .stq{font-size:20px;font-weight:700;margin:0 0 4px}#aw-yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#aw-yn button{min-height:56px;font-size:20px;font-weight:700}#aw-yn button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}#pl-num button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 #pl-names{display:grid;gap:4px;margin-top:10px}#pl-names label{font-weight:700;font-size:17px;margin-top:4px}#pl-names input{min-height:52px;font-size:19px}
 .fr{display:grid;gap:8px;margin-top:10px}.frh{margin:4px 0 0;font-size:20px}
 .frrow{display:grid;grid-template-columns:1fr 60px 56px 60px;gap:8px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:6px 8px}
@@ -424,17 +426,21 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div class="roundbar">
     <div><span id="course-lbl">Course:</span> <b id="course-name">No course picked</b>
       <a id="course-dir" class="coursedir" href="#" target="_blank" rel="noopener" hidden>Directions<span class="sr"></span></a></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button id="pick">Pick a course</button>
-      <button id="restart" aria-describedby="restart-d">Restart holes</button>
-      <span id="restart-d" class="sr">Deletes every score in this round and goes back to hole 1. Tap twice to confirm.</span>
-      <button id="newr">New round</button>
+    <div id="rmenu">
+      <button id="rm-btn" type="button" aria-expanded="false" aria-controls="rm-list">Round <svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></button>
+      <div id="rm-list" role="group" aria-label="Round" hidden>
+        <button id="newr" type="button">New round</button>
+        <button id="pick" type="button">Pick a course</button>
+        <button id="restart" type="button" aria-describedby="restart-d">Restart holes</button>
+        <span id="restart-d" class="sr">Deletes every score in this round and goes back to hole 1. Tap twice to confirm.</span>
+      </div>
     </div>
   </div>
   <style>
  .coursedir{display:flex;width:fit-content;align-items:center;min-height:48px;margin-top:8px;padding:0 18px;border:2px solid var(--green);border-radius:12px;background:var(--card);color:inherit;font-weight:700;text-decoration:none}
   .coursedir[hidden]{display:none}
   .whererow{display:grid;gap:6px;margin:4px 0 12px}.whererow label{font-weight:700}.wsel{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.3}.wsel span{flex:1;min-width:0}.wsel svg{flex:none}.wsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:18px}.wsel:focus-within{outline:3px solid var(--flag);outline-offset:2px}
+  .roundbar{flex-wrap:nowrap;align-items:flex-start}.roundbar>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}#rmenu{position:relative;flex:none}#rm-btn{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;font-size:17px}#rm-btn[aria-expanded=true]{background:var(--green);color:#fff}#rm-btn[aria-expanded=true] svg{transform:rotate(180deg)}#rm-list{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(280px,calc(100vw - 48px));display:grid;gap:8px;padding:10px;background:var(--card);border:2px solid var(--green);border-radius:16px;box-shadow:0 8px 28px #0006}html.big #rm-list{width:min(280px,calc((100vw - 48px)/1.3))}#rm-list[hidden]{display:none}#rm-list button{width:100%;min-height:56px;font-size:18px;text-align:left;padding:0 16px}
   .heatbox{margin:12px 0 4px;display:grid;gap:8px}
   .heatbox label{font-weight:700}
   .heatbox .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -491,7 +497,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     #play{padding-top:4px}
     .roundbar{gap:6px}
     .roundbar b{font-size:17px}
-    .roundbar button{min-height:40px;font-size:14px;padding:0 9px}
     .roundbar>div:last-child{gap:6px!important}
     .heatbox{margin:8px 0 0;gap:4px}
     /* label stays for screen readers; the box's own hint says what it's for */
@@ -1013,6 +1018,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div id="start-pl"><div id="pl-mebox"><label for="pl-me" class="stq" style="display:block">What’s your name?</label><div class="pl-merow"><input id="pl-me" type="text" maxlength="20" autocomplete="given-name" placeholder="Like: Alex" aria-describedby="pl-me-note"><button type="button" id="pl-noname">No name</button></div><p class="stnote" id="pl-me-note" style="text-align:center;margin:4px 0 12px">Type your name, or tap No name.</p></div><p class="stq" id="pl-q">How many people are playing with you?</p><p class="stnote" style="text-align:center;margin:0 0 8px">Tap 0 if you’re playing by yourself.</p>
       <div id="pl-num" role="group" aria-labelledby="pl-q"><button type="button" data-n="0" aria-label="0, just me">0</button><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div>
       <div id="pl-names"></div></div>
+    <div id="start-aw" hidden><p class="stq" id="aw-q">Keep your screen on during the round?</p><p class="stnote" id="aw-n" style="margin:0">So it doesn’t go dark between shots. Uses more battery.</p>
+      <div id="aw-yn" role="group" aria-labelledby="aw-q" aria-describedby="aw-n"><button type="button" data-aw="1" aria-pressed="false">Yes</button><button type="button" data-aw="0" aria-pressed="false">No</button></div></div>
     <div class="row"><button id="start-go" class="pri" type="button">Start round</button><button id="start-no" type="button">Not yet</button></div>
   </dialog>
   <dialog id="aboutd" aria-labelledby="about-h">
@@ -1996,7 +2003,7 @@ function renderCourseDir(){const d=$('course-dir');d.hidden=!round.course;if(rou
     const gid=/^g-(.+)/.exec(round.courseId||'')?.[1]||'',ll=Array.isArray(round.ll)?round.ll:null;
     d.href=gid||ll?dirUrl({name:round.course,gid,lat:ll?.[0],lon:ll?.[1]}):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(round.course+' golf course');
     d.lastElementChild.textContent=` to ${round.course}, opens in a new tab`}}
-function render(){try{renderOne()}catch{}
+function render(){try{renderOne()}catch{}try{awakeSync()}catch{}
   const i=round.cur,p=round.par[i],s=round.strokes[i];
   $('course-name').textContent=round.course||'No course picked';
   renderCourseDir();
@@ -2055,16 +2062,23 @@ $('typed').onsubmit=e=>{e.preventDefault();const v=$('cmd').value.trim();if(v){r
 $('s-cap').onchange=e=>change(()=>round.cap=e.target.value);
 $('s-mull').onchange=e=>{if(e.target.value.trim()!=='')setMull(e.target.value)};
 $('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{setAct(0);const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;for(const f of['ll','t0','hs','ht'])if(round[f]!=null)r[f]=round[f];r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);if(Array.isArray(round.fr))r.fr=round.fr.map(f=>({...f,s:Array.from({length:n},(_,k)=>f.s?.[k]??null)}));if(round.asked)r.asked=true;round=r})};
-$('newr').onclick=()=>startRound(round.course,round.courseId);
-$('pick').onclick=()=>{location.hash='courses'};
+// The Round button opens a small menu: New round, Pick a course, Restart holes
+function roundMenu(on,back){$('rm-list').hidden=!on;$('rm-btn').setAttribute('aria-expanded',String(on));if(!on)restartOff();if(back)$('rm-btn').focus()}
+$('rm-btn').onclick=()=>{const on=$('rm-list').hidden;roundMenu(on);if(on)$('newr').focus({preventScroll:true})};
+$('rmenu').addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rm-list').hidden){e.stopPropagation();roundMenu(false,true)}});
+$('rmenu').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('rmenu').contains(e.relatedTarget))roundMenu(false)});
+document.addEventListener('pointerdown',e=>{if(!$('rm-list').hidden&&!$('rmenu').contains(e.target))roundMenu(false)});
+$('newr').onclick=()=>{roundMenu(false,true);startRound(round.course,round.courseId)};
+$('pick').onclick=()=>{roundMenu(false);location.hash='courses'};
 // Restart holes: clears every score and club in this round and goes back to hole 1.
 // Tap twice so it isn't done by accident; saying "undo" brings the scores back.
 let restartT;
+function restartOff(){clearTimeout(restartT);const b=$('restart');b.classList.remove('armed');b.textContent='Restart holes'}
 $('restart').onclick=()=>{
   const b=$('restart');
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to delete all scores';say('Tap again to delete all scores and start from hole 1.');
-    clearTimeout(restartT);restartT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Restart holes'},6000);return}
-  clearTimeout(restartT);b.classList.remove('armed');b.textContent='Restart holes';
+    clearTimeout(restartT);restartT=setTimeout(restartOff,6000);return}
+  roundMenu(false,true);
   change(()=>{setAct(0);round.strokes=round.strokes.map(()=>null);delete round.clubs;round.cur=0;round.mull=0;delete round.t0;delete round.hs;delete round.ht;delete round.hm;delete round.pen;delete round.fw;for(const f of frList()){f.s=f.s.map(()=>null);delete f.clubs;delete f.pen;delete f.fw;f.mull=0}});setTimeout(()=>{try{askStart()}catch{}},2500);
   say('All scores deleted. Back to hole 1, par '+round.par[0]+'. Say undo to bring them back.');
 };
@@ -3365,6 +3379,37 @@ function renderHcp(){
 
 $('about-btn').onclick=()=>{$('aboutd').showModal();$('about-x').focus();say('Fairway Access started as a golf app for disabled golfers. Now it helps beginners, older golfers, players coming back from injury, kids, and anyone who wants golf to be easier.')};
 $('about-x').onclick=()=>$('aboutd').close();
+/* ---------- keep the screen on during a round (free) ---------- */
+// The browser lets go of the screen when the app is hidden, so it's asked for again when the app comes back.
+// It lets the screen sleep when every hole is scored, or 12 hours after the round started.
+var awakeOn=false,awakeLock=null,awakeBusy=false;
+try{awakeOn=localStorage.getItem('fa-awake')==='1'}catch{}
+function awakeCan(){return'wakeLock'in navigator}
+function awakeWant(){return awakeOn&&!round.done&&round.strokes.some(v=>v==null)&&!(round.t0&&Date.now()-round.t0>12*3600e3)}
+async function awakeSync(){
+  if(!awakeCan()||awakeBusy)return!!awakeLock;
+  if(!awakeWant()){const l=awakeLock;awakeLock=null;if(l)try{await l.release()}catch{}return false}
+  if(awakeLock||document.visibilityState!=='visible')return!!awakeLock;
+  awakeBusy=true;
+  try{const l=await navigator.wakeLock.request('screen');awakeLock=l;l.addEventListener('release',()=>{if(awakeLock===l)awakeLock=null})}catch{awakeLock=null}
+  awakeBusy=false;
+  if(awakeLock&&!awakeWant())return awakeSync(); // turned off while the phone was still answering
+  return!!awakeLock;
+}
+function awakeShow(){$('awake').hidden=!awakeCan();$('awake').setAttribute('aria-pressed',String(awakeOn))}
+function awakeSet(on){awakeOn=on;try{localStorage.setItem('fa-awake',on?'1':'0')}catch{}awakeShow();return awakeSync()}
+$('awake').onclick=async()=>{const on=!awakeOn,got=await awakeSet(on);
+  say(!on?'Keep screen on is off. Your screen can go dark again.':got?'Your screen will stay on during your round. It uses more battery.':awakeWant()?'Your phone didn’t allow it right now. Battery saver can block it. I’ll keep trying.':'Your screen will stay on in your next round.')};
+document.addEventListener('visibilitychange',()=>{awakeSync()});
+document.addEventListener('pointerup',()=>{if(awakeOn&&!awakeLock)awakeSync()}); // some phones only allow it after a tap
+setInterval(()=>{if(awakeOn)awakeSync()},60000);
+// The question when a round starts. The last answer is already picked; the first time it's Yes.
+function awakePick(on){for(const b of $('aw-yn').children)b.setAttribute('aria-pressed',String((b.dataset.aw==='1')===on))}
+function awakeAsk(show){$('start-aw').hidden=!show||!awakeCan();let v=null;try{v=localStorage.getItem('fa-awake')}catch{}awakePick(v!=='0')}
+function awakeAnswer(){if($('startd').open&&!$('start-aw').hidden)awakeSet($('aw-yn').querySelector('[data-aw="1"]').getAttribute('aria-pressed')==='true')}
+$('aw-yn').onclick=e=>{const b=e.target.closest('[data-aw]');if(!b)return;const on=b.dataset.aw==='1';awakePick(on);say(on?'OK, your screen will stay on.':'OK, your screen can go dark.')};
+awakeShow();awakeSync();
+
 /* ---------- start the round: popup + voice on hole 1, then the hole 1 timer starts ---------- */
 // On hole 1 of a new round: how many are playing (friends' names), and the hole 1 timer if it's on.
 // askStart(true) opens just the players part, from the "Add friends" button, at any time.
@@ -3376,12 +3421,13 @@ function askStart(force){
   const c=round.course;$('start-h').textContent=force?'Who’s playing?':c?`Ready to play ${c}?`:'Ready to play?';
   $('start-p').hidden=!!force||!timer;$('start-pl').hidden=!pl;
   if(pl){const last=frSaved();plPick(force?frList().length:last.n)}
+  awakeAsk(!force);
   const me=myName();$('pl-mebox').hidden=!pl||(!force&&(!!me||noName()));$('pl-me').value=me; // only asked when we don't know it yet
   $('start-go').textContent=force?'Save':'Start round';
   $('start-no').textContent=force?'Cancel':'Not yet';$('start-no').hidden=!force&&!timer;
   d.showModal();nameLock();(needName()?$('pl-me'):pl?$('pl-num').querySelector('[aria-pressed=true]'):$('start-go')).focus();
   say(force?'How many people are playing with you? Tap 0 if you’re playing by yourself. Then type their names and tap Save.':
-    `${c?`Ready to start playing ${c}?`:'Ready to start your round?'}${pl&&!$('pl-mebox').hidden?' What’s your name?':''}${pl?' How many people are playing with you? Tap 0 if you’re playing by yourself. Type their names, then':''} Tap Start round, or say start.`);
+    `${c?`Ready to start playing ${c}?`:'Ready to start your round?'}${pl&&!$('pl-mebox').hidden?' What’s your name?':''}${pl?' How many people are playing with you? Tap 0 if you’re playing by yourself. Type their names.':''}${$('start-aw').hidden?'':' Do you want to keep your screen on? Tap Yes or No.'} Then tap Start round, or say start.`);
 }
 function closeStart(){const d=$('startd');if(d?.open)d.close()}
 // The Start/Save button (or saying "start"): keep the players, then start the timer if it's on
@@ -3396,7 +3442,7 @@ function startDone(timer){
   const d=$('startd');if(d.open&&!$('start-pl').hidden&&!$('pl-mebox').hidden)setMyName($('pl-me').value);
   const names=d.open&&!$('start-pl').hidden?plApply():null;
   if(d._force){closeStart();d._force=false;return say(names&&names.length?`Playing with ${andList(names)}. Score them with the plus and minus buttons, or say a name and a score, like ${names[0]} 5.`:'OK, just you this round.')}
-  round.asked=true;save();
+  awakeAnswer();round.asked=true;save();
   if(timer&&pacing&&!round.t0)return startPace();
   closeStart();say(frList().length?`Have fun! Playing with ${andList(frList().map(f=>f.n))}. Hole 1, par ${round.par[0]}.`:`Have fun! Hole 1, par ${round.par[0]}.`);
 }
