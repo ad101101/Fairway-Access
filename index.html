@@ -702,10 +702,13 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .nearhead .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .nearhead select{width:auto}
 #townf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;position:relative}
-#town-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;margin:0;padding:6px;list-style:none;background:var(--card);border:2px solid var(--green);border-radius:14px;box-shadow:0 10px 30px #0006;max-height:min(60vh,420px);overflow:auto}
-#town-sug li{display:grid;gap:2px;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:48px;align-content:center}
-#town-sug li b{font-weight:800}#town-sug li .nm{font-size:18px;font-weight:400}#town-sug li .wh{font-size:15px;opacity:.8}
-#town-sug li[aria-selected=true],#town-sug li:hover{background:var(--grass);outline:2px solid #e0b400}
+#town-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;margin:0;padding:6px;list-style:none;background:var(--card);border:2px solid var(--green);border-radius:14px;box-shadow:0 10px 30px #0006;max-height:min(65vh,560px);overflow:auto}
+#town-sug .sg{display:grid;gap:8px;border-bottom:1px solid var(--line);padding:10px 12px;border-radius:10px;cursor:pointer;min-height:48px;align-content:center}
+#town-sug .sgn{display:grid;gap:2px;min-height:44px;align-content:center}#town-sug .row{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+#town-sug .sg:last-child{border-bottom:0}#town-sug .favb::after{white-space:pre}
+#town-sug .row button,#town-sug .row a{min-height:44px;padding:0 12px;font-size:16px;display:inline-flex;align-items:center}#town-sug .row a{font-weight:700;color:var(--green);padding:0 6px}
+#town-sug .sg b{font-weight:800}#town-sug .sg .nm{font-size:18px;font-weight:400}#town-sug .sg .wh{font-size:15px;opacity:.8}
+#town-sug .sg[aria-selected=true],#town-sug .sg:hover{background:var(--grass);outline:2px solid #e0b400}
 #town-sug .hint{cursor:default;font-size:14px;opacity:.8;min-height:0;padding:6px 12px}#town-sug .hint:hover{background:none;outline:0}
 #near-msg{margin:0;font-weight:700}
 #near-msg a{color:inherit}
@@ -745,8 +748,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     </div>
     <form id="townf">
       <label for="town" style="grid-column:1/-1;font-weight:700">Type the name of the golf course you want to play</label>
-      <input id="town" placeholder="Like: Pebble Beach" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="town-sug">
-      <ul id="town-sug" role="listbox" aria-label="Golf courses that match" hidden></ul>
+      <input id="town" placeholder="Like: Pebble Beach" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="grid" aria-expanded="false" aria-controls="town-sug">
+      <div id="town-sug" role="grid" aria-label="Golf courses that match" hidden></div>
       <button type="submit">Search</button>
     </form>
     <p id="near-msg" role="status">Type the name of a golf course or a town above to see courses near it.</p>
@@ -2179,6 +2182,8 @@ const card=(c,rated,extra)=>{const have=FEATS.filter(([k])=>c.feats?.[k]).length
     <ul class="feats">${FEATS.map(([k,l])=>`<li class="${c.feats?.[k]?'':'no'}">${c.feats?.[k]?'✓':'✗'} ${l}<span class="sr">${c.feats?.[k]?' yes':' no or unknown'}</span></li>`).join('')}</ul>
     ${c.notes?`<p style="margin:0">${esc(c.notes)}</p>`:''}`:`<p class="unrated">Not rated for access yet. Played here? Rate it for other players.</p>`}`};
 function ratedFor(n){return courses.find(x=>(n.osm&&x.osm===n.osm)||(n.gid&&x.gid===n.gid))||courses.find(x=>x.name.toLowerCase()===n.name.toLowerCase())}
+// Directions in Google Maps. With Google's own id for the course, the route goes to its entrance, not the middle of the grass.
+const dirUrl=c=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c.gid?c.name:c.lat+','+c.lon)+(c.gid?'&destination_place_id='+encodeURIComponent(c.gid):'');
 function renderNear(){
   const q=$('q').value.trim().toLowerCase();
   if(!near.length){$('nlist').innerHTML='';return}
@@ -2189,11 +2194,11 @@ function renderNear(){
   $('nlist').innerHTML=list.map(n=>{const r=ratedFor(n);
     if(isLocked(n))return`<article class="course locked"><div><h3>${esc(n.name)}</h3><div class="city">${n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles ${n.from?'from '+esc(n.from):'away'}</span>`:''}${n.mi!=null&&n.city?' · ':''}${esc(n.city)}</div></div><button type="button" class="prolockb" data-pro="${n.from?'nearby':'far'}">🔒 Pro: access details, Play here and directions</button></article>`;
     const where=`${n.pinned?'<span class="dist">The course you searched for</span>':n.mi!=null?`<span class="dist">${n.mi<10?n.mi.toFixed(1):Math.round(n.mi)} miles ${n.from?'from '+esc(n.from):'away'}</span>`:''}${(n.pinned||n.mi!=null)&&n.city?' · ':''}${esc(n.city)}${n.holes?' · '+esc(n.holes)+' holes':''}`;
-    const dir=n.maps||`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(n.lat+','+n.lon)}`;
+    const dir=dirUrl(n);
     const A=n.access||{},acc=[['wheelchairAccessibleParking','accessible parking'],['wheelchairAccessibleEntrance','accessible entrance'],['wheelchairAccessibleRestroom','accessible restroom'],['wheelchairAccessibleSeating','accessible seating']].filter(([k])=>A[k]===true).map(([,l])=>'✓ '+l);
     return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
     `${n.closed?`<p class="gacc"><b>Google Maps says it’s closed for now.</b></p>`:''}${acc.length?`<p class="gacc">Google Maps lists: ${acc.join(' · ')}</p>`:''}${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
-    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}${courseMap(n)}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">${n.maps?'Open in Google Maps':'Directions'}<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
+    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}${courseMap(n)}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">Directions<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
 }
 /* ---------- favorites (saved on this device) ---------- */
 let favs=[];try{favs=JSON.parse(localStorage.getItem('fa-favs')||'[]');if(!Array.isArray(favs))favs=[]}catch{}
@@ -2203,8 +2208,8 @@ const isFav=k=>favs.some(f=>f.key===k);
 // Course map: a 2D drawing of the course (holes, fairways, greens, bunkers, water, cart paths) from OpenStreetMap.
 const cmapSrc={};
 function courseMap(c){const la=+c.lat,lo=+c.lon;if(!Number.isFinite(la)||!Number.isFinite(lo))return'';
-  const k='m'+Object.keys(cmapSrc).length;cmapSrc[k]={name:c.name,lat:la,lon:lo};
-  return`<button type="button" class="cmap" data-cmap="${k}">Course map<span class="sr"> of ${esc(c.name)}</span></button>`}
+  const k='m'+c.name+'@'+la+','+lo;cmapSrc[k]={name:c.name,lat:la,lon:lo};
+  return`<button type="button" class="cmap" data-cmap="${esc(k)}">Course map<span class="sr"> of ${esc(c.name)}</span></button>`}
 const CM_COL={course:'#2f7d47',rough:'#3a8f55',fairway:'#4fb377',tee:'#b8e3c4',green:'#8ee6a8',bunker:'#f0dca0',water:'#4aa3df',water_hazard:'#4aa3df',lateral_water_hazard:'#4aa3df',driving_range:'#5cbf7f'};
 const CM_ORDER=['course','rough','driving_range','water','water_hazard','lateral_water_hazard','fairway','tee','green','bunker'];
 let cmapBox=null,cmapHoles=[];
@@ -2547,11 +2552,22 @@ async function nameNearCity(q,look,job){
   function show(q){
     list.replaceChildren();
     if(!items.length){close();return}
-    items.forEach((c,i)=>{const li=document.createElement('li');li.id='sug-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');
-      li.append(mark(c.name,q));if(c.city){const s=document.createElement('span');s.className='wh';s.textContent=c.city;li.append(s)}
-      li.addEventListener('pointerdown',e=>{e.preventDefault();pick(i)});list.append(li)});
+    // each course: its name (tap to see it and the courses near it), then the same buttons as on the course cards
+    items.forEach((c,i)=>{const row=document.createElement('div');row.className='sg';row.id='sug-'+i;row.dataset.i=i;row.setAttribute('role','row');row.setAttribute('aria-selected','false');
+      const n=document.createElement('div');n.className='sgn';n.setAttribute('role','gridcell');n.append(mark(c.name,q));
+      if(c.city){const s=document.createElement('span');s.className='wh';s.textContent=c.city;n.append(s)}
+      const r=ratedFor(c),b=document.createElement('div');b.className='row';b.setAttribute('role','gridcell');
+      const nm=`<span class="sr"> ${esc(c.name)}</span>`,dir=dirUrl(c);
+      b.innerHTML=`<button type="button" class="pri" data-splay>Play here${nm}</button><button type="button" data-srate>${r?'Edit access':'Rate access'}${nm}</button>${favBtn(c.key,{name:c.name,w:c.city,osm:c.osm,gid:c.gid,lat:c.lat,lon:c.lon})}${courseMap(c)}<a href="${esc(dir)}" target="_blank" rel="noopener">Directions<span class="sr"> to ${esc(c.name)}</span></a>`;
+      row.append(n,b);list.append(row)});
     list.hidden=false;box.setAttribute('aria-expanded','true');act=-1;
   }
+  list.addEventListener('pointerdown',e=>{if(!e.target.closest('a'))e.preventDefault()}); // keep the cursor in the box; dragging to scroll doesn't pick
+  list.addEventListener('click',e=>{const row=e.target.closest('.sg');if(!row)return;const i=+row.dataset.i,c=items[i];if(!c)return;
+    if(e.target.closest('[data-splay]')){close();box.value=c.name;remember(c);return playCourse({name:c.name,id:c.key,osm:c.osm,gid:c.gid,lat:c.lat,lon:c.lon,w:c.city})}
+    if(e.target.closest('[data-srate]')){close();const r=ratedFor(c);openForm(r?{...r,osm:r.osm||c.osm,gid:r.gid||c.gid,lat:r.lat??c.lat,lon:r.lon??c.lon}:{name:c.name,city:c.city||'',osm:c.osm,gid:c.gid,lat:c.lat,lon:c.lon});return $('cform').scrollIntoView({block:'start'})}
+    if(!e.target.closest('button,a'))pick(i)}); // Favorite and Course map have their own handlers
+  list.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();box.focus();close()}});
   function setAct(i){act=(i+items.length)%items.length;[...list.children].forEach((li,k)=>li.setAttribute('aria-selected',k===act?'true':'false'));
     const li=list.children[act];box.setAttribute('aria-activedescendant',li.id);li.scrollIntoView({block:'nearest'})}
   // 3 = the name starts with it (ignoring a leading "The"), 2 = a word in it does, 0 = no match
@@ -2559,7 +2575,7 @@ async function nameNearCity(q,look,job){
     if(n.startsWith(q)||n.replace(/^the\s+/,'').startsWith(q))return 3;return n.split(/[\s\-–&/]+/).some(w=>w.startsWith(q))?2:0};
   const RKEY='fa-recent-courses';
   const recent=()=>{try{return JSON.parse(localStorage.getItem(RKEY)||'[]')}catch{return[]}};
-  const remember=c=>{try{const l=[{key:c.key,osm:c.osm,name:c.name,city:c.city||'',lat:c.lat,lon:c.lon}].concat(recent().filter(x=>x.name.toLowerCase()!==c.name.toLowerCase())).slice(0,20);localStorage.setItem(RKEY,JSON.stringify(l))}catch{}};
+  const remember=c=>{try{const l=[{key:c.key,osm:c.osm,gid:c.gid,name:c.name,city:c.city||'',lat:c.lat,lon:c.lon}].concat(recent().filter(x=>x.name.toLowerCase()!==c.name.toLowerCase())).slice(0,20);localStorage.setItem(RKEY,JSON.stringify(l))}catch{}};
   // The big list loads once, when someone goes to the search box: name|city|state|lat|lon on each line.
   let usa=[],usaP=null;
   const loadUSA=()=>usaP||(usaP=fetch('./courses.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
@@ -2607,7 +2623,7 @@ async function nameNearCity(q,look,job){
     else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(act)}
     else if(e.key==='Escape'){e.preventDefault();close()}
   });
-  box.addEventListener('blur',()=>setTimeout(close,120));
+  $('townf').addEventListener('focusout',()=>setTimeout(()=>{if(document.hasFocus()&&!list.contains(document.activeElement)&&document.activeElement!==box)close()},120));
   box.addEventListener('focus',()=>{loadUSA();const q=box.value.trim();if(q){items=rank(q,localList());if(items.length)show(q)}});
   $('townf').addEventListener('submit',close);
 })();
