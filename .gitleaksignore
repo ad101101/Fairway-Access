@@ -1,4 +1,0 @@
-# Old Cloudflare Web Analytics beacon token (removed 2026-12-27). It was a public site tag that every
-# visitor's browser received, not a secret, so these two old findings in history are safe to ignore.
-992ce48237083d5837b534b0f248a6fb620efdf5:index.html:generic-api-key:1657
-7e622bdeaa4afb5dc3dbcd87383a964db003bf6d:index.html:generic-api-key:1331

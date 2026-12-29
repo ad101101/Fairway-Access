@@ -1,0 +1,10 @@
+# Use gitleaks' normal rules, plus one exception:
+# the old Cloudflare Web Analytics tag (removed 2026-12-27) was a public site tag that every visitor's
+# browser received, not a secret, so lines with data-cf-beacon are safe to ignore.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public Cloudflare Web Analytics beacon tag"
+regexTarget = "line"
+regexes = ['''data-cf-beacon''']
