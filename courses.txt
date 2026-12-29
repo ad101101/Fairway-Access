@@ -2991,7 +2991,7 @@ Degray Lake Golf Course|Bismarck|AR|34.2527|-93.1481
 Del Lago Golf Club|Vail|AZ|32.0541|-110.6922
 Del Mar Country Club|Del Mar|CA|32.9777|-117.1952
 Del Mar Golf Course|Wampum|PA|40.8991|-80.2899
-Del Montetm Golf Course|Monterey|CA|36.5923|-121.8717
+Del Monte Golf Course|Monterey|CA|36.5923|-121.8717
 Del Norte Golf Club|Crescent City|CA|41.8310|-124.1016
 Del Paso Country Club|Sacramento|CA|38.6192|-121.3871
 Del Rio Country Club|Modesto|CA|37.7440|-121.0046
@@ -8837,7 +8837,7 @@ Pearl Lakes Country Club|Skaneateles|NY|42.9806|-76.4022
 Pearl Municipal Golf Course|Pearl|MS|32.2716|-90.1059
 Pease Blue Golf Course|Portsmouth|NH|43.0545|-70.8155
 Pease Original 18 Golf Course|Portsmouth|NH|43.0655|-70.8182
-Pebble Beach Golf Linkstm|Pebble Beach|CA|36.5607|-121.9296
+Pebble Beach Golf Links|Pebble Beach|CA|36.5607|-121.9296
 Pebble Brook Golf Club|Noblesville|IN|40.0559|-86.0802
 Pebble Creek Golf Club|Colts Neck|NJ|40.2879|-74.1698
 Pebble Creek Golf Club|Lexington|OH|40.6409|-82.6143
@@ -11346,7 +11346,7 @@ Spruce Ridge Golf Course|Arcade|NY|42.5477|-78.4277
 Spruce Run Golf Course|Grant Township|MI|44.5160|-85.7513
 Spud Run Golf|Batavia|OH|39.3658|-82.9127
 Spy Ring Golf Club|Centereach|NY|40.9041|-73.0714
-Spyglass Hilltm Golf Course|Pebble Beach|CA|36.5824|-121.9583
+Spyglass Hill Golf Course|Pebble Beach|CA|36.5824|-121.9583
 Squaw Creek Golf Course|Vienna|OH|41.2237|-80.6549
 Squaw Mountain Village Golf Course|Greenville|ME|45.4795|-69.6325
 Squire Creek Country Club|Choudrant|LA|32.5719|-92.5131
@@ -12376,7 +12376,7 @@ The Havens Country Club|Vista|CA|33.2470|-117.1937
 The Hawk Country Club|St. Charles|IA|41.9958|-90.9353
 The Hawthorns Golf & Country Club|Fishers|IN|39.1790|-86.2699
 The Hayden Lake Country Club|Hayden Lake|ID|47.7630|-116.7545
-The Haytm|Pebble Beach|CA|36.5720|-121.9497
+The Hay|Pebble Beach|CA|36.5720|-121.9497
 The Heather|Harbor Springs|MI|45.4730|-84.9302
 The Heathlands|Onekama|MI|44.3405|-86.2104
 The Heights Golf Club|San Diego|CA|33.0043|-117.0719
@@ -12522,7 +12522,7 @@ The Links At Riverside|Memphis|TN|35.1073|-90.0776
 The Links At Rolling Hills|Corning|CA|39.8751|-122.2046
 The Links At Rolling Meadows|Holland|MI|42.7507|-86.1235
 The Links At Sleepy Ridge|Orem|UT|40.2837|-111.7433
-The Links At Spanish Baytm|Pebble Beach|CA|36.6133|-121.9403
+The Links At Spanish Bay|Pebble Beach|CA|36.6133|-121.9403
 The Links At Spring Church|Apollo|PA|40.5942|-79.4986
 The Links At Springdale Golf Country Club|Springdale|AR|36.1709|-94.1759
 The Links At Starkville Golf Country Club|Starkville|MS|33.4426|-88.8642
