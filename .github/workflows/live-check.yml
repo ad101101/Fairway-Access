@@ -50,10 +50,13 @@ jobs:
           await p.fill('#town', 'Pebble Beach'); await p.click('#townf button');
           for (let i = 0; i < 40; i++) { msg = await p.textContent('#near-msg'); if (!/Searching|Looking/.test(msg)) break; await p.waitForTimeout(1000); }
           console.log('Search "Pebble Beach":', msg);
+          // The app no longer uses your location by itself (since Dec 15), so count the courses after typing a search.
+          const found = await p.$$eval('#nlist .course h3', h => h.map(x => x.textContent));
+          console.log('Courses found for "Pebble Beach":', found.length, found.slice(0, 8).join(' | '));
           console.log('Page errors:', errs.length ? errs.join(' || ') : 'none');
           await p.screenshot({ path: 'courses.png', fullPage: true });
           await b.close();
-          if (!names.length) { console.log('::error::Find courses showed no courses.'); process.exit(1); }
+          if (!found.length) { console.log('::error::Find courses showed no courses.'); process.exit(1); }
           JS
           node check.mjs
       - uses: actions/upload-artifact@v4
