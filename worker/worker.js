@@ -65,13 +65,15 @@ export default {
     // GET /daily?d=YYYY-MM-DD -> that day's best scores. POST /daily {d, name, strokes} saves one.
     // "Today" is the date in California, so the challenge changes at midnight Pacific for everyone.
     // Each name keeps only its best score. Lists are kept 14 days.
+    // v=2 is the par 5 holes. They have their own lists, so scores from the old, easier holes don't mix in.
     if (new URL(request.url).pathname === '/daily') {
       if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
       if (!env.USAGE) return json(503, { error: 'The scoreboard is not set up yet.' });
       const laDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
       const today = laDay(Date.now()), yesterday = laDay(Date.now() - 86400e3);
       const url = new URL(request.url);
-      const load = async d => { try { return JSON.parse((await env.USAGE.get('daily:' + d)) || '[]'); } catch { return []; } };
+      let pre = url.searchParams.get('v') === '2' ? 'daily2:' : 'daily:';
+      const load = async d => { try { return JSON.parse((await env.USAGE.get(pre + d)) || '[]'); } catch { return []; } };
       const sorted = l => l.sort((a, b) => a.s - b.s || a.t - b.t);
       const view = (d, l) => ({ d, count: l.length, top: sorted(l).slice(0, 25).map(e => ({ n: e.n, s: e.s })) });
       if (request.method === 'GET') {
@@ -84,10 +86,11 @@ export default {
         return json(429, { error: 'Too many tries. Wait a minute, then save again.' });
       let body = {};
       try { body = await request.json(); } catch { return json(400, { error: 'Send JSON.' }); }
+      pre = +body.v === 2 ? 'daily2:' : 'daily:';
       const d = String(body.d || '');
       if (d !== today && d !== yesterday) return json(400, { error: 'That daily challenge is over. Try today’s hole!' });
       const s = Math.round(+body.strokes);
-      if (!(s >= 1 && s <= 30)) return json(400, { error: 'That score doesn’t look right.' });
+      if (!(s >= 1 && s <= 99)) return json(400, { error: 'That score doesn’t look right.' });
       // Names: letters, numbers, spaces and a few marks, 1 to 16 characters, nothing rude.
       const n = String(body.name || '').normalize('NFKC').replace(/[^\p{L}\p{N} .'_-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
       if (!n) return json(400, { error: 'Type a name with letters or numbers.' });
@@ -99,7 +102,7 @@ export default {
       if (old) { if (s < old.s) { old.s = s; old.t = Date.now(); old.n = n; } else better = false; }
       else list.push({ n, s, t: Date.now() });
       sorted(list); list.length = Math.min(list.length, 300);
-      if (better) { try { await env.USAGE.put('daily:' + d, JSON.stringify(list), { expirationTtl: 14 * 86400 }); } catch { return json(429, { error: 'The scoreboard is busy. Try saving again in a second.' }); } }
+      if (better) { try { await env.USAGE.put(pre + d, JSON.stringify(list), { expirationTtl: 14 * 86400 }); } catch { return json(429, { error: 'The scoreboard is busy. Try saving again in a second.' }); } }
       const rank = list.findIndex(e => e.n.toLowerCase() === key) + 1;
       return json(200, { ...view(d, list), rank, name: n, best: (old || {}).s ?? s, improved: better });
     }

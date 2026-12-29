@@ -751,7 +751,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     </form>
     <p id="near-msg" role="status">Type the name of a golf course or a town above to see courses near it.</p>
     <div id="nlist" class="clist"></div>
-    <p style="margin:0;font-size:14px;color:var(--mute)">Courses come from Google Maps and OpenStreetMap. Pars come from <a href="https://opengolfapi.org/">OpenGolfAPI</a> (ODbL). Access ratings come from other players, so call ahead to confirm before you go.</p>
+    <p style="margin:0;font-size:14px;color:var(--mute)">Courses come from Google Maps and OpenStreetMap. Pars and the course names that show as you type come from <a href="https://opengolfapi.org/">OpenGolfAPI</a> (ODbL). Access ratings come from other players, so call ahead to confirm before you go.</p>
   </div>
   <style>
   #acc-h{font-size:24px;margin-top:28px}
@@ -1783,25 +1783,26 @@ function renderStats(){
 // A small top-down putting game. Works with one tap (sweeping aim, then a power meter), dragging, or the keyboard.
 const MG=(()=>{
   const W=360,H=540,R=7,CUP=11;
-  // Each hole: start, cup, par, walls (solid), sand (slow), water (back to the last spot, 1 stroke), mover (sliding wall)
+  // Each hole: start, cup, par, walls (solid), sand (slow), water (back to the last spot, 1 stroke), movers (sliding walls)
   const HOLES=[
     {name:'Straight shot',start:[180,470],cup:[180,90],par:2,walls:[],sand:[],water:[]},
     {name:'The block',start:[180,470],cup:[180,90],par:2,walls:[[110,250,140,28]],sand:[],water:[]},
     {name:'Zig zag',start:[60,480],cup:[300,80],par:3,walls:[[0,340,240,24],[120,190,240,24]],sand:[],water:[]},
     {name:'Beach',start:[180,480],cup:[180,90],par:2,walls:[],sand:[[70,190,220,130]],water:[]},
     {name:'Lake',start:[60,480],cup:[300,90],par:3,walls:[],sand:[[200,380,160,60]],water:[[0,230,260,80]]},
-    {name:'Windmill',start:[180,480],cup:[180,80],par:3,walls:[[0,250,120,26],[240,250,120,26]],sand:[],water:[],mover:{y:300,w:70,h:22,min:20,max:270,speed:1.6}},
+    {name:'Windmill',start:[180,480],cup:[180,80],par:3,walls:[[0,250,120,26],[240,250,120,26]],sand:[],water:[],movers:[{y:300,w:70,h:22,min:20,max:270,speed:1.6}]},
   ];
   // Daily challenge: 7 hard holes. The date picks one and flips it left-to-right every other week, so
   // everyone gets the same hole on the same day (the day changes at midnight in California).
+  // Every one is a par 5 with several turns; a careful player needs about 5 to 7 putts.
   const DAILY=[
-    {name:'The moat',start:[180,480],cup:[180,95],par:3,walls:[[125,200,110,20]],sand:[[95,270,170,55]],water:[[0,55,125,100],[235,55,125,100]]},
-    {name:'Slalom',start:[310,490],cup:[60,70],par:4,walls:[[0,390,270,20],[90,280,270,20],[0,170,270,20]],sand:[[0,205,80,55]],water:[[150,430,100,45]]},
-    {name:'The gate',start:[180,485],cup:[180,85],par:3,walls:[[0,265,140,24],[220,265,140,24]],sand:[[115,125,130,40]],water:[[0,340,110,70],[250,340,110,70]],mover:{y:267,w:40,h:20,min:140,max:180,speed:1.1}},
-    {name:'The bridge',start:[60,485],cup:[300,85],par:3,walls:[],sand:[[230,130,110,45]],water:[[0,225,150,95],[210,225,150,95]]},
-    {name:'The corridor',start:[180,490],cup:[180,70],par:3,walls:[[0,120,125,300],[235,120,125,300]],sand:[[125,380,110,40]],water:[[15,445,90,55],[255,445,90,55]],mover:{y:250,w:44,h:18,min:125,max:191,speed:1.4}},
-    {name:'Dogleg pond',start:[60,490],cup:[300,80],par:4,walls:[[125,0,24,390]],sand:[[230,410,110,50]],water:[[200,150,160,90]]},
-    {name:'Bunker field',start:[180,490],cup:[180,80],par:3,walls:[[160,420,40,20]],sand:[[30,330,120,70],[210,330,120,70],[120,200,120,60],[20,110,100,60],[240,110,100,60]],water:[[0,230,60,80],[300,230,60,80]]},
+    {name:'Switchback',start:[40,500],cup:[295,92],par:5,walls:[[0,430,285,16],[75,330,285,16],[0,230,285,16],[75,130,285,16]],sand:[[130,350,90,75]],water:[[322,250,38,70],[0,150,38,70]],movers:[]},
+    {name:'The spiral',start:[40,500],cup:[140,180],par:5,walls:[[80,85,16,455],[96,85,184,16],[264,101,16,350],[96,435,95,16],[176,190,16,245]],sand:[[150,0,70,85]],water:[[318,0,42,45],[318,490,42,50],[96,495,45,45]],movers:[{y:270,w:44,h:16,min:0,max:36,speed:0.7},{y:300,w:44,h:16,min:280,max:316,speed:0.7}]},
+    {name:'Three gates',start:[180,500],cup:[180,85],par:5,walls:[[0,400,60,18],[120,400,240,18],[0,270,240,18],[300,270,60,18],[0,150,60,18],[120,150,240,18]],sand:[[150,300,80,60]],water:[[0,330,45,60],[315,190,45,60]],movers:[{y:372,w:50,h:14,min:20,max:120,speed:1.3},{y:242,w:50,h:14,min:200,max:300,speed:1.5},{y:122,w:50,h:14,min:20,max:120,speed:1.7}]},
+    {name:'Island hop',start:[50,500],cup:[290,95],par:5,walls:[],sand:[[250,330,60,50]],water:[[0,400,255,45],[325,400,35,45],[110,270,250,45],[0,270,40,45],[0,155,235,45],[310,155,50,45]],movers:[]},
+    {name:'The fortress',start:[180,505],cup:[180,265],par:5,walls:[[45,445,315,16],[45,95,16,250],[61,95,225,16],[110,345,176,16],[286,95,16,266],[110,175,16,170],[126,175,95,16]],sand:[[200,361,70,84]],water:[[0,60,45,45],[315,95,45,50],[45,345,40,60]],movers:[{y:395,w:50,h:16,min:100,max:290,speed:1.2},{y:215,w:60,h:14,min:126,max:226,speed:1}]},
+    {name:'Pinball',start:[180,505],cup:[180,90],par:5,walls:[[0,440,155,16],[205,440,155,16],[50,350,260,16],[0,260,45,16],[95,260,170,16],[315,260,45,16],[50,170,260,16],[120,60,16,85],[224,60,16,85],[120,44,120,16]],sand:[[130,280,100,60]],water:[[0,180,40,70],[320,180,40,70]],movers:[{y:395,w:70,h:16,min:0,max:290,speed:1.8},{y:215,w:70,h:16,min:40,max:250,speed:1.8}]},
+    {name:'Crooked river',start:[45,500],cup:[80,90],par:5,walls:[[190,190,16,40]],sand:[[270,215,90,55]],water:[[0,390,105,40],[170,310,190,230],[75,270,285,40],[0,150,275,40]],movers:[{y:350,w:50,h:14,min:60,max:120,speed:1}]},
   ];
   const laToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   function dailyHole(d){
@@ -1810,18 +1811,18 @@ const MG=(()=>{
     const label=new Date(Date.UTC(y,mo-1,da)).toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
     return{name:`Daily challenge, ${label}: ${t.name}`,start:[fx(t.start[0]),t.start[1]],cup:[fx(t.cup[0]),t.cup[1]],par:t.par,
       walls:t.walls.map(fr),sand:t.sand.map(fr),water:t.water.map(fr),
-      mover:t.mover&&(flip?{...t.mover,min:W-t.mover.max-t.mover.w,max:W-t.mover.min-t.mover.w}:{...t.mover})};
+      movers:t.movers.map(m=>flip?{...m,min:W-m.max-m.w,max:W-m.min-m.w}:{...m})};
   }
-  let c,g,hole=0,strokes=0,total=0,ball,vel,last,phase='aim',ang=-Math.PI/2,angDir=1,pow=0,powDir=1,raf=0,drag=null,mover=0,moverDir=1,sunk=false,open=false,scores=[];
+  let c,g,hole=0,strokes=0,total=0,ball,vel,last,phase='aim',ang=-Math.PI/2,angDir=1,pow=0,powDir=1,raf=0,drag=null,movX=[],movDir=[],sunk=false,open=false,scores=[];
   let mode='course',cur=HOLES,dday='';
   const $m=id=>document.getElementById(id);
   const H_=()=>cur[hole];
   const status=(t,speak)=>{$m('mg-status').textContent=t;if(speak&&typeof say==='function')say(t)};
   const inRect=(x,y,r,pad=0)=>x>r[0]-pad&&x<r[0]+r[2]+pad&&y>r[1]-pad&&y<r[1]+r[3]+pad;
-  const moverRect=()=>{const m=H_().mover;return m?[mover,m.y,m.w,m.h]:null};
+  const moverRects=()=>(H_().movers||[]).map((m,i)=>[movX[i],m.y,m.w,m.h]);
   function startHole(i){
     hole=i;strokes=0;sunk=false;const h=H_();ball={x:h.start[0],y:h.start[1]};vel={x:0,y:0};last={...ball};
-    phase='aim';pow=0;ang=Math.atan2(h.cup[1]-ball.y,h.cup[0]-ball.x);mover=h.mover?h.mover.min:0;
+    phase='aim';pow=0;ang=Math.atan2(h.cup[1]-ball.y,h.cup[0]-ball.x);movX=(h.movers||[]).map(m=>m.min);movDir=movX.map(()=>1);
     $m('mg-shoot').textContent='Aim';
     status(mode==='daily'?`${h.name}. Par ${h.par}. One hard hole, the same for everyone today. Lowest score wins.`:`Hole ${i+1} of ${HOLES.length}: ${h.name}. Par ${h.par}.`,true);
   }
@@ -1840,15 +1841,17 @@ const MG=(()=>{
   }
   function step(){
     const h=H_();
-    if(h.mover){const m=h.mover;mover+=m.speed*moverDir;if(mover>m.max||mover<m.min)moverDir*=-1}
-    if(phase==='aim'&&!drag){ang+=0.025*angDir;const base=Math.atan2(h.cup[1]-ball.y,h.cup[0]-ball.x);if(ang>base+1.2||ang<base-1.2)angDir*=-1}
+    (h.movers||[]).forEach((m,i)=>{movX[i]+=m.speed*movDir[i];if(movX[i]>m.max)movDir[i]=-1;else if(movX[i]<m.min)movDir[i]=1});
+    if(phase==='aim'&&!drag){ang+=0.025*angDir;
+      // daily holes have turns, so the arrow goes all the way around; the easy holes just sweep toward the cup
+      const base=Math.atan2(h.cup[1]-ball.y,h.cup[0]-ball.x);if(mode!=='daily'&&(ang>base+1.2||ang<base-1.2))angDir*=-1}
     if(phase==='power'){pow+=0.018*powDir;if(pow>=1||pow<=0){powDir*=-1;pow=Math.max(0,Math.min(1,pow))}}
     if(phase==='roll'){
       for(let k=0;k<4;k++){ // small steps so fast balls don't pass through walls
         ball.x+=vel.x/4;ball.y+=vel.y/4;
         if(ball.x<R){ball.x=R;vel.x=-vel.x*0.8}if(ball.x>W-R){ball.x=W-R;vel.x=-vel.x*0.8}
         if(ball.y<R){ball.y=R;vel.y=-vel.y*0.8}if(ball.y>H-R){ball.y=H-R;vel.y=-vel.y*0.8}
-        h.walls.forEach(bounce);const mr=moverRect();if(mr)bounce(mr);
+        h.walls.forEach(bounce);moverRects().forEach(bounce);
       }
       const inSand=h.sand.some(r=>inRect(ball.x,ball.y,r));
       const f=inSand?0.93:0.982;vel.x*=f;vel.y*=f;
@@ -1880,7 +1883,7 @@ const MG=(()=>{
     h.sand.forEach(r=>{g.fillStyle='#e9d39a';rr(r,14);g.fill()});
     h.water.forEach(r=>{g.fillStyle='#3a8fd6';rr(r,14);g.fill();g.strokeStyle='#bfe3ff';g.lineWidth=2;for(let k=1;k<4;k++){g.beginPath();const y=r[1]+k*r[3]/4;g.moveTo(r[0]+12,y);for(let x=r[0]+12;x<r[0]+r[2]-12;x+=16)g.quadraticCurveTo(x+4,y-4,x+8,y),g.quadraticCurveTo(x+12,y+4,x+16,y);g.stroke()}});
     g.fillStyle='#7a4a24';h.walls.forEach(r=>{rr(r,6);g.fill()});
-    const mr=moverRect();if(mr){g.fillStyle='#c0392b';rr(mr,6);g.fill();g.fillStyle='#fff';g.fillRect(mr[0]+8,mr[1]+mr[3]/2-2,mr[2]-16,4)}
+    moverRects().forEach(mr=>{g.fillStyle='#c0392b';rr(mr,6);g.fill();g.fillStyle='#fff';g.fillRect(mr[0]+8,mr[1]+mr[3]/2-2,mr[2]-16,4)});
     // cup and flag
     g.fillStyle='#0b1810';g.beginPath();g.arc(h.cup[0],h.cup[1],CUP,0,7);g.fill();
     if(!sunk){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(h.cup[0],h.cup[1]);g.lineTo(h.cup[0],h.cup[1]-48);g.stroke();
@@ -1927,14 +1930,14 @@ const MG=(()=>{
   }
   async function loadBoard(me){
     openPanel();$m('mg-bmsg').textContent='Loading today’s scoreboard…';$m('mg-px').focus();
-    try{const r=await fetch(API+'?d='+laToday());const j=await r.json();if(!r.ok)throw new Error(j.error);$m('mg-bmsg').textContent='';showBoard(j,me);return j}
+    try{const r=await fetch(API+'?v=2&d='+laToday());const j=await r.json();if(!r.ok)throw new Error(j.error);$m('mg-bmsg').textContent='';showBoard(j,me);return j}
     catch{$m('mg-bmsg').textContent='Couldn’t load the scoreboard. Check your internet and try again.'}
   }
   async function saveName(e){
     e.preventDefault();if(!pending)return;const name=$m('mg-name').value.trim();
     if(!name){$m('mg-bmsg').textContent='Type your name first.';$m('mg-name').focus();return}
     $m('mg-bmsg').textContent='Saving…';$m('mg-save').disabled=true;
-    try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({d:pending.d,name,strokes:pending.strokes})});
+    try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({v:2,d:pending.d,name,strokes:pending.strokes})});
       const j=await r.json();if(!r.ok){$m('mg-bmsg').textContent=j.error||'Couldn’t save. Try again.';return}
       try{localStorage.setItem('fa-daily-name',j.name)}catch{}
       pending=null;$m('mg-nameform').hidden=true;
@@ -2389,7 +2392,7 @@ $('clist').onclick=$('nlist').onclick=e=>{
   const p=e.target.closest('[data-play]'),ed=e.target.closest('[data-edit]'),np=e.target.closest('[data-nplay]'),ra=e.target.closest('[data-rate]');
   if(p){const c=courses.find(x=>x.id===p.dataset.play);playCourse({name:c.name,id:c.id,osm:c.osm,lat:c.lat,lon:c.lon,w:c.city})}
   if(ed)openForm(courses.find(x=>x.id===ed.dataset.edit));
-  if(np){const n=near.find(x=>x.key===np.dataset.nplay);playCourse({name:n.name,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}
+  if(np){const n=near.find(x=>x.key===np.dataset.nplay);playCourse({name:n.name,id:n.key,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}
   if(ra){const n=near.find(x=>x.key===ra.dataset.rate),r=ratedFor(n);openForm(r?{...r,osm:r.osm||n.osm,gid:r.gid||n.gid,lat:r.lat??n.lat,lon:r.lon??n.lon}:{...n,city:n.city||''});$('cform').scrollIntoView({block:'start'})}
 };
 $('cform').onsubmit=async e=>{
@@ -2531,8 +2534,9 @@ async function nameNearCity(q,look,job){
 
 /* ---------- suggestions while typing (like a browser's search box) ---------- */
 // From the first letter, golf courses whose name (or a word in it) starts with what you've typed drop down.
-// Courses you picked before and courses already on the list show at once; more come from Photon, a free
-// OpenStreetMap search made for search-as-you-type. Names that start with your letters come first, then the closest.
+// The app carries its own list of about 14,500 US courses (courses.txt, from OpenGolfAPI, ODbL), so they show
+// right away, even for one letter. Courses in other countries come from Photon, a free OpenStreetMap search.
+// Names that start with your letters come first, then courses you picked before, then the closest.
 (()=>{
   const box=$('town'),list=$('town-sug'),cache=new Map();let t=0,ac=null,items=[],act=-1,lastQ='';
   const close=()=>{list.hidden=true;box.setAttribute('aria-expanded','false');box.removeAttribute('aria-activedescendant');act=-1};
@@ -2556,11 +2560,21 @@ async function nameNearCity(q,look,job){
   const RKEY='fa-recent-courses';
   const recent=()=>{try{return JSON.parse(localStorage.getItem(RKEY)||'[]')}catch{return[]}};
   const remember=c=>{try{const l=[{key:c.key,osm:c.osm,name:c.name,city:c.city||'',lat:c.lat,lon:c.lon}].concat(recent().filter(x=>x.name.toLowerCase()!==c.name.toLowerCase())).slice(0,20);localStorage.setItem(RKEY,JSON.stringify(l))}catch{}};
-  const distTo=c=>{const b=here||center;return b&&Number.isFinite(+c.lat)?Math.hypot(+c.lat-b.lat,(+c.lon-b.lon)*Math.cos(b.lat*Math.PI/180)):9e9};
-  function rank(q,list){const seen=new Set();
+  // The big list loads once, when someone goes to the search box: name|city|state|lat|lon on each line.
+  let usa=[],usaP=null;
+  const loadUSA=()=>usaP||(usaP=fetch('./courses.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+    usa=t.split('\n').map(l=>{const[name,city,st,lat,lon]=l.split('|');return{key:'us-'+name+'-'+lat+','+lon,osm:'',name,city:[city,st].filter(Boolean).join(', '),lat:+lat,lon:+lon,holes:'',phone:''}}).filter(c=>c.name&&Number.isFinite(c.lat))})
+    .catch(()=>{usaP=null}));
+  // What "close" is measured from: this search, then the last course picked, then a rough guess from the time zone.
+  const TZ={'America/Los_Angeles':[36.8,-121],'America/Denver':[39.7,-105],'America/Phoenix':[33.5,-112],'America/Chicago':[39,-91],'America/New_York':[39.8,-77]};
+  const nearTo=()=>{if(here||center)return here||center;const r=recent()[0];if(r&&Number.isFinite(+r.lat))return{lat:+r.lat,lon:+r.lon};
+    let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone}catch{}return TZ[z]?{lat:TZ[z][0],lon:TZ[z][1]}:null};
+  let from=null;
+  const distTo=c=>{const b=from;return b&&Number.isFinite(+c.lat)?Math.hypot(+c.lat-b.lat,(+c.lon-b.lon)*Math.cos(b.lat*Math.PI/180)):9e9};
+  function rank(q,list){const seen=new Set();from=nearTo();
     return list.map(c=>({c,s:startScore(q,c.name)})).filter(x=>x.s>0&&Number.isFinite(+x.c.lat)&&!seen.has(x.c.name.toLowerCase()+'|'+(x.c.city||''))&&seen.add(x.c.name.toLowerCase()+'|'+(x.c.city||'')))
-      .sort((a,b)=>b.s-a.s||(b.c._mine?1:0)-(a.c._mine?1:0)||distTo(a.c)-distTo(b.c)||a.c.name.localeCompare(b.c.name)).map(x=>x.c).slice(0,8)} // yours first, then closest
-  const localList=()=>recent().concat((typeof near!=='undefined'?near:[]).filter(c=>c&&c.name)).map(c=>({...c,_mine:true}));
+      .sort((a,b)=>b.s-a.s||(b.c._mine?1:0)-(a.c._mine?1:0)||distTo(a.c)-distTo(b.c)||a.c.name.localeCompare(b.c.name)).map(x=>x.c).slice(0,10)} // yours first, then closest
+  const localList=()=>recent().concat((typeof near!=='undefined'?near:[]).filter(c=>c&&c.name)).map(c=>({...c,_mine:true})).concat(usa);
   function pick(i){const c=items[i];if(!c)return;close();box.value=c.name;remember(c);
     if(!canNet)return offline();
     searchAC.abort();searchAC=new AbortController();near=[];center=null;try{renderCourses()}catch{}
@@ -2580,11 +2594,12 @@ async function nameNearCity(q,look,job){
   }
   box.addEventListener('input',()=>{clearTimeout(t);const q=box.value.trim();lastQ=q;
     if(!q){close();return}
-    const loc=rank(q,localList());items=loc;show(q); // courses you know show at once
-    if(q.length<2||!canNet)return;
+    items=rank(q,localList());show(q); // shows at once
+    if(!usa.length)loadUSA().then(()=>{if(usa.length&&box.value.trim()===q&&document.activeElement===box&&act<0){items=rank(q,localList());show(q)}});
+    if(q.length<3||!canNet||items.length>=10)return; // plenty already: no need to ask the map server
     t=setTimeout(async()=>{try{const r=await fetchSug(q);if(box.value.trim()!==q||document.activeElement!==box)return;
       const keepAct=act>=0?items[act]?.name:null;items=rank(q,localList().concat(r));show(q);
-      if(keepAct){const k=items.findIndex(c=>c.name===keepAct);if(k>=0)setAct(k)}}catch{}},180)});
+      if(keepAct){const k=items.findIndex(c=>c.name===keepAct);if(k>=0)setAct(k)}}catch{}},250)});
   box.addEventListener('keydown',e=>{
     if(list.hidden){if(e.key==='ArrowDown'&&items.length&&box.value.trim()===lastQ){show(lastQ);setAct(0);e.preventDefault()}return}
     if(e.key==='ArrowDown'){e.preventDefault();setAct(act+1)}
@@ -2593,7 +2608,7 @@ async function nameNearCity(q,look,job){
     else if(e.key==='Escape'){e.preventDefault();close()}
   });
   box.addEventListener('blur',()=>setTimeout(close,120));
-  box.addEventListener('focus',()=>{const q=box.value.trim();if(q){items=rank(q,localList());if(items.length)show(q)}});
+  box.addEventListener('focus',()=>{loadUSA();const q=box.value.trim();if(q){items=rank(q,localList());if(items.length)show(q)}});
   $('townf').addEventListener('submit',close);
 })();
 
