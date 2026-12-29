@@ -435,12 +435,13 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <span id="restart-d" class="sr">Deletes every score in this round and goes back to hole 1. Tap twice to confirm.</span>
       </div>
     </div>
+    <button id="game-btn" type="button" aria-haspopup="dialog"><span id="game-l">Game</span> <svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></button>
   </div>
   <style>
  .coursedir{display:flex;width:fit-content;align-items:center;min-height:48px;margin-top:8px;padding:0 18px;border:2px solid var(--green);border-radius:12px;background:var(--card);color:inherit;font-weight:700;text-decoration:none}
   .coursedir[hidden]{display:none}
   .whererow{display:grid;gap:6px;margin:4px 0 12px}.whererow label{font-weight:700}.wsel{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.3}.wsel span{flex:1;min-width:0}.wsel svg{flex:none}.wsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:18px}.wsel:focus-within{outline:3px solid var(--flag);outline-offset:2px}
-  .roundbar{flex-wrap:nowrap;align-items:flex-start}.roundbar>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}#rmenu{position:relative;flex:none}#rm-btn{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;font-size:17px}#rm-btn[aria-expanded=true]{background:var(--green);color:#fff}#rm-btn[aria-expanded=true] svg{transform:rotate(180deg)}#rm-list{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(280px,calc(100vw - 48px));display:grid;gap:8px;padding:10px;background:var(--card);border:2px solid var(--green);border-radius:16px;box-shadow:0 8px 28px #0006}html.big #rm-list{width:min(280px,calc((100vw - 48px)/1.3))}#rm-list[hidden]{display:none}#rm-list button{width:100%;min-height:56px;font-size:18px;text-align:left;padding:0 16px}
+  .roundbar{flex-wrap:nowrap;align-items:flex-start}.roundbar>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}#rmenu{position:relative;flex:none}#rm-btn,#game-btn{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;font-size:17px}#rm-btn[aria-expanded=true]{background:var(--green);color:#fff}#rm-btn[aria-expanded=true] svg{transform:rotate(180deg)}#rm-list{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(280px,calc(100vw - 48px));display:grid;gap:8px;padding:10px;background:var(--card);border:2px solid var(--green);border-radius:16px;box-shadow:0 8px 28px #0006}#game-btn{flex:none}@media(max-width:640px){.roundbar{flex-wrap:wrap}.roundbar>div:first-child{flex:1 0 100%}#rmenu,#game-btn{flex:1 1 0;min-width:0}#rm-btn,#game-btn{width:100%;justify-content:center}#rm-list{right:auto;left:0}}.gamebox{background:var(--bg);border:2px solid var(--green);border-radius:14px;padding:12px 14px;text-align:center;font-size:18px}.gamebox[hidden]{display:none}.gamebox b{font-size:20px}.gamebox p{margin:4px 0 0;font-weight:700}.gamebox .gsm{font-weight:400}#gamed{width:min(520px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}#gamed::backdrop{background:#0008}#gamed h2{margin:0 0 12px;font-size:26px;text-align:center}#game-list{display:grid;gap:10px}#game-list button{display:grid;gap:4px;text-align:left;padding:12px 16px;min-height:64px;height:auto;white-space:normal}#game-list b{font-size:20px}#game-list small{font-size:16px;font-weight:400;line-height:1.35}#game-list button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}#game-x{width:100%;min-height:52px;margin-top:12px;font-size:18px}#start-game{min-height:56px;font-size:20px}#full td.gcol{white-space:normal;line-height:1.2;font-size:18px;padding:6px 8px}html.big #rm-list{width:min(280px,calc((100vw - 48px)/1.3))}#rm-list[hidden]{display:none}#rm-list button{width:100%;min-height:56px;font-size:18px;text-align:left;padding:0 16px}
   .heatbox{margin:12px 0 4px;display:grid;gap:8px}
   .heatbox label{font-weight:700}
   .heatbox .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -529,6 +530,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <button id="sp" aria-label="One more stroke">+</button>
       </div>
       <div class="vs" id="vs"></div>
+      <div id="game-box" class="gamebox" role="group" aria-label="Game" hidden></div>
       <div id="fr" class="fr"></div>
       <div class="nav2"><button id="prev">Previous hole</button><button id="next" class="pri">Next hole</button></div>
       <div class="pacerow"><button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form" aria-label="Change the time for this hole" title="Change the time for this hole">⏱</button><p id="pace" class="pace" hidden></p>
@@ -955,7 +957,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <li><b>My stats</b> across all your rounds, and <b>Stats for this round</b> when you finish: best round, average putts and chips per hole, fairways hit, greens in regulation (GIR), par 3/4/5 averages and favorite clubs</li>
         <li><b>Round stats on your PDF and when you share</b> your round with friends</li>
         <li><b>Stats for each player</b> when other people play with you: best hole, pars, birdies and averages for everyone</li>
-        <li><b>All your past rounds</b> (free keeps the last 5)</li>
+        <li><b>All your past rounds</b> (free keeps the last 3)</li>
         <li>The <b>Which club?</b> picker</li>
         <li><b>Distance to the green</b>: front, middle and back, using your phone’s location</li>
         <li><b>Notes for each hole</b>, read out when you get there</li>
@@ -1012,12 +1014,18 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <p class="mg-help">Tap <b>Aim</b> to stop the arrow, tap again to set the power and putt. Or drag back from the ball and let go. Keyboard: arrows aim, space putts.</p>
   </div>
 </div>
+  <dialog id="gamed" aria-labelledby="game-h">
+    <h2 id="game-h">What are you playing?</h2>
+    <div id="game-list"></div>
+    <button id="game-x" type="button">Close</button>
+  </dialog>
   <dialog id="startd" aria-labelledby="start-h">
     <h2 id="start-h">Ready to play?</h2>
     <p id="start-p">Tap Start when you’re at the first tee. The timer for hole 1 starts then, and each hole gets its own timer when you move on.</p>
     <div id="start-pl"><div id="pl-mebox"><label for="pl-me" class="stq" style="display:block">What’s your name?</label><div class="pl-merow"><input id="pl-me" type="text" maxlength="20" autocomplete="given-name" placeholder="Like: Alex" aria-describedby="pl-me-note"><button type="button" id="pl-noname">No name</button></div><p class="stnote" id="pl-me-note" style="text-align:center;margin:4px 0 12px">Type your name, or tap No name.</p></div><p class="stq" id="pl-q">How many people are playing with you?</p><p class="stnote" style="text-align:center;margin:0 0 8px">Tap 0 if you’re playing by yourself.</p>
       <div id="pl-num" role="group" aria-labelledby="pl-q"><button type="button" data-n="0" aria-label="0, just me">0</button><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div>
-      <div id="pl-names"></div></div>
+      <div id="pl-names"></div>
+      <div id="start-gamew" hidden><label for="start-game" class="stq" style="display:block;margin-top:14px">What are you playing?</label><select id="start-game" aria-describedby="start-gamed"></select><p id="start-gamed" class="stnote" style="margin:6px 0 0"></p></div></div>
     <div id="start-aw" hidden><p class="stq" id="aw-q">Keep your screen on during the round?</p><p class="stnote" id="aw-n" style="margin:0">So it doesn’t go dark between shots. Uses more battery.</p>
       <div id="aw-yn" role="group" aria-labelledby="aw-q" aria-describedby="aw-n"><button type="button" data-aw="1" aria-pressed="false">Yes</button><button type="button" data-aw="0" aria-pressed="false">No</button></div></div>
     <div class="row"><button id="start-go" class="pri" type="button">Start round</button><button id="start-no" type="button">Not yet</button></div>
@@ -1100,7 +1108,17 @@ const PRO_KEY='fa-pro-key',PRO_PASS='fa-pro-pass';
 // Public half of the server's Pro pass key. It can only check passes; only the server can make them.
 const PRO_PUB={kty:'EC',crv:'P-256',x:'RQVf7Y032VMHZxS88i7GyqDP8feVltzzA5e_G5ug3TQ',y:'oFYJfF4Avjpekpey0FkG72NrTBlYN36RZABYWlTOln4'};
 const PRO={ready:!!PRO_BUY_URL,key:'',on:false};
-const FREE_ROUNDS=5,FREE_MG_HOLES=6; // all 6 mini golf holes are free
+// Ways to play (the code is under "ways to play"). It's up here because the first drawing of the page needs it.
+var GAMES={
+  stroke:{n:'Regular golf',d:'Everyone plays their own ball and counts every stroke. Lowest total wins.'},
+  scramble:{n:'Scramble',d:'Everyone hits, you pick the best shot, and everyone plays the next one from there. One score for the team.',team:1,not:1},
+  bestball:{n:'Best ball',d:'Everyone plays their own ball. The lowest score on each hole is the team’s score.',ppl:1},
+  shamble:{n:'Shamble',d:'Everyone tees off and you pick the best drive. Then everyone plays their own ball from there. The lowest score on each hole is the team’s score.',ppl:1,not:1},
+  altshot:{n:'Alternate shot',d:'Partners share one ball and take turns hitting it. One score for the team.',team:1,not:1},
+  match:{n:'Match play',d:'The lowest score wins the hole, and whoever wins the most holes wins. For 2 people, or 4 people in teams of 2.',ppl:1},
+  skins:{n:'Skins',d:'Each hole is worth 1 skin. The lowest score wins it. If there’s a tie, the skin carries over to the next hole.',ppl:1},
+  stableford:{n:'Stableford',d:'You get points on every hole: bogey 1, par 2, birdie 3, eagle 4. Most points wins, so one bad hole doesn’t hurt much.'}};
+const FREE_ROUNDS=3,FREE_MG_HOLES=6; // all 6 mini golf holes are free
 // Pro starts off. It only turns on after a pass signed by the server checks out (see proPassOk), so editing saved data can't unlock it.
 try{PRO.key=localStorage.getItem(PRO_KEY)||'';localStorage.removeItem('fa-pro-ok-until')}catch{}
 const proLocked=()=>PRO.ready&&!PRO.on;
@@ -1347,10 +1365,10 @@ function setScore(i,s,spoken){
   s=Math.max(1,Math.min(20,s));
   if(s>capFor(p)){s=capFor(p);capped=true}
   const was=round.cur;
-  change(()=>{round.strokes[i]=s;if(spoken&&i===round.cur&&i<round.holes-1&&!frList().length)round.cur++}); // with friends, stay on the hole so everyone can score it
+  change(()=>{round.strokes[i]=s;if(spoken&&i===round.cur&&i<round.holes-1&&!perPlayer())round.cur++}); // with friends, stay on the hole so everyone can score it
   // Moved on to the next hole by itself: tell the player which hole and par is next.
   const turn=turnCall&&round.cur!==was?' '+T.turn(round.cur+1,round.par[round.cur])+noteSay(round.cur):'';
-  say((round.act?pName(round.act)+': ':'')+T.scored(i+1,s,p,capped,total(),toPar())+turn);
+  say((round.act?pName(round.act)+': ':teamBall()?'Team: ':'')+T.scored(i+1,s,p,capped,total(),toPar())+gameAfter(i)+turn);
 }
 
 /* ---------- voice / text parser ---------- */
@@ -1396,6 +1414,7 @@ function run(text){
   {const f=frCmd(en);if(f)return f()}
   if(/^chip(ping)?( drills?)?\b/.test(en))return openDrills('chip');
   if(/^(putting )?drills?\b|^(ejercicios|exercices)\b/.test(en))return openDrills('putt');
+  {const g=gameCmd(en);if(g)return g()}
   {const m=en.match(/^(?:golf )?rules?\b(?: (?:about|for|on))?\s*(.*)$/i);if(m)return openRules(m[1].replace(/[.?!]+$/,''))}
   {const m=en.match(/^(?:what|which)?\s*club (?:for|from|at) (\d{1,3})(?: yards?| yds?)?$|^(\d{1,3}) ?(?:yards?|yds?)(?: out| away| to (?:the )?(?:pin|hole|green))?$/);
    if(m){const y=+(m[1]||m[2]);if(y>0&&y<=400)return clubFor(y)}}
@@ -1561,12 +1580,12 @@ function logShot(list){
   if(P){const cl=holeClubs(round,i),fp=cl.indexOf('putter'),par=round.par[i];
     if(fp>=0&&fp+penStrokes(round,i)<=par-2)gir=' You hit the green in regulation!'}
   // With friends, stay on the hole so the next player can score it
-  const who=frList().length?pName(round.act|0)+': ':'';
-  if(P&&n<round.holes&&!frList().length){
+  const who=perPlayer()?pName(round.act|0)+': ':'';
+  if(P&&n<round.holes&&!perPlayer()){
     change(()=>{round.cur=n});
-    return ccSay(`${rest.join(', ')} on hole ${i+1}. That’s ${round.strokes[i]}.${gir} ${n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n])}`,fg);
+    return ccSay(`${rest.join(', ')} on hole ${i+1}. That’s ${round.strokes[i]}.${gir} ${gameAfter(i)?gameAfter(i).trim()+' ':''}${n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n])}`,fg);
   }
-  ccSay(`${who}${rest.join(', ')} on hole ${i+1}. That’s ${round.strokes[i]}.${gir}${P&&!who?' That was the last hole!':''}`,fg);
+  ccSay(`${who}${rest.join(', ')} on hole ${i+1}. That’s ${round.strokes[i]}.${gir}${P?gameAfter(i):''}${P&&!who?' That was the last hole!':''}`,fg);
 }
 // Club check pop-up: covers the screen until the player taps OK, or hides itself after 10 seconds.
 let ccT=null;
@@ -1584,7 +1603,7 @@ function renderShots(){
 
   const L=clubLetters(round,round.cur);
   const b=document.createElement('b');b.textContent=L||'no clubs yet';
-  const who=frList().length?pName(round.act|0):'';
+  const who=perPlayer()?pName(round.act|0):'';
   $('club-line').replaceChildren(`${who?who+' · ':''}Hole ${round.cur+1}: `,b);
   $('club-btn').textContent=who&&round.act?`What club did ${who} hit?`:'What club did you hit?';
   $('club-undo').disabled=!L;
@@ -1669,7 +1688,7 @@ async function roundImage(type='image/png',who=''){
   const head=who?`FAIRWAY ACCESS · ${who.toUpperCase()}’S SCORECARD`:'FAIRWAY ACCESS';txt(head,W/2,80,fit(head,W-80,40),'700','#bfe8cc');
   const course=round.course||'My round',cs=fit(course,W-120,64);txt(course,W/2,350,cs);
   const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
-  const n=played().length,took=roundTook();txt(`${day} · ${n} of ${round.holes} holes${took?` · ⏱ ${tookText(took)}`:''}`,W/2,410,34,'400','#d6eedd');
+  const n=played().length,took=roundTook();{const l=`${day}${gameKey()==='stroke'?'':' · '+gameName()} · ${n} of ${round.holes} holes${took?` · ⏱ ${tookText(took)}`:''}`;txt(l,W/2,410,fit(l,W-60,34),'400','#d6eedd')}
   // total and to par
   const tp=toPar();
   txt(String(total()),W/2-170,600,170);txt('STROKES',W/2-170,650,30,'700','#bfe8cc');
@@ -1730,7 +1749,7 @@ async function shareRound(m,who=''){
   const tp=toPar(),course=round.course?` at ${round.course}`:'';
   const took=roundTook(),ss=shareStats();
   const stats=ss?` ${ss.good} par${ss.good===1?'':'s'} or better${ss.birdies?`, ${ss.birdies} birdie${ss.birdies===1?'':'s'}`:''}${(f=>{const n=f.hit+f.left+f.right;return n?`, ${f.hit} of ${n} fairways`:''})(ss.st.fw)}${ss.gir?`, ${ss.st.gir} of ${ss.st.girHoles} greens in regulation`:''}${ss.putts?`, ${ss.putts} putts per hole`:''}${ss.st.best?`, best hole was ${ss.st.best.hole} (${vsPar(ss.st.best.d)})`:''}.`:'';
-  const text=`I shot ${total()} (${fmtPar(tp)}) over ${played().length} hole${played().length===1?'':'s'}${course}${took?` in ${tookText(took)}`:''}.${othersP().length?` Played with ${andList(othersP().map(f=>f.n))}.`:''}${stats} Made with Fairway Access, the golf app for every player.`;
+  const text=`${teamBall()?'Our team':'I'} shot ${total()} (${fmtPar(tp)}) over ${played().length} hole${played().length===1?'':'s'}${teamBall()?` in ${gameKey()==='scramble'?'a scramble':'alternate shot'}`:''}${course}${took?` in ${tookText(took)}`:''}.${othersP().length?` Played with ${andList(othersP().map(f=>f.n))}.`:''}${gameKey()!=='stroke'&&!teamBall()&&gameFits(gameKey(),frList().length+1)?` ${gameName()}: ${gameStatus(true).replace(/^You are\b/,'I am').replace(/^You\b(?! and)/,'I').replace(/^Your\b/,'Our')}`:''}${stats} Made with Fairway Access, the golf app for every player.`;
   let blob=null;try{blob=await roundImage('image/png',who)}catch{}
   const file=blob&&new File([blob],'fairway-access-round.png',{type:'image/png'});
   try{
@@ -1788,7 +1807,7 @@ function statsHTML(st,{many=false}={}){
 }
 function renderStats(){
   if(proLocked()&&$('stats')){$('stats').innerHTML='<button type="button" class="prolockb" data-pro="stats">🔒 My stats across all your rounds is Pro. Unlock for $5 one time</button>';return}
-  const all=[canon(round),...rounds.filter(r=>r.id!==round.id)],st=statsOf(all),el=$('stats');if(!el)return;
+  const all=[canon(round),...rounds.filter(r=>r.id!==round.id)].filter(ownGolf),st=statsOf(all),el=$('stats');if(!el)return;
   const done=all.filter(r=>(r.strokes||[]).some(v=>v!=null));
   let best=null;for(const r of done){const pl=r.strokes.map((s,k)=>[s,r.par[k]]).filter(([s])=>s!=null);if(pl.length<9)continue;
     const d=pl.reduce((a,[s,p])=>a+s-p,0),per=d/pl.length;if(!best||per<best.per)best={per,d,n:pl.length,t:pl.reduce((a,[s])=>a+s,0),course:r.course,day:r.started}}
@@ -2011,7 +2030,7 @@ function render(){try{renderOne()}catch{}try{awakeSync()}catch{}
   $('par').textContent='Par '+p;
   $('sv').textContent=s??'–';
   $('vs').textContent=s==null?'Not scored yet':nameOf(s,p).replace(/^./,c=>c.toUpperCase());
-  try{renderPen()}catch{}try{renderFw()}catch{}try{renderFr()}catch{}
+  try{renderPen()}catch{}try{renderFw()}catch{}try{renderFr();renderGame()}catch{}
   $('prev').disabled=i===0;
   // On the last hole, the Next button finishes the round instead.
   $('next').textContent=i===round.holes-1?'Finish round ✓':'Next hole';
@@ -2031,7 +2050,7 @@ function renderHist(){
   const allPast=rounds.filter(r=>r.id!==round.id).sort((a,b)=>b.started-a.started),list=proLocked()?allPast.slice(0,FREE_ROUNDS):allPast;
   if(!list.length){$('hist').innerHTML='<p>No past rounds yet.</p>';return}
   $('hist').innerHTML=list.map(r=>{const pl=r.strokes.map((s,k)=>[s,r.par[k]]).filter(([s])=>s!=null);const t=pl.reduce((a,[s])=>a+s,0),d=pl.reduce((a,[s,p])=>a+s-p,0);
-    return`<div><span><b>${esc(r.course||'No course')}</b> · ${esc(new Date(r.started).toLocaleDateString())} · ${pl.length}/${esc(r.holes)} holes · ${t} strokes (${pl.length?fmtPar(d):'–'})</span><span class="hb"><button data-r="${esc(r.id)}" aria-label="Open round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Open</button><button class="del" data-del="${esc(r.id)}" aria-label="Delete round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Delete</button></span></div>`}).join('')+(allPast.length>list.length?`<button type="button" class="prolockb" data-pro="rounds">🔒 ${allPast.length-list.length} older round${allPast.length-list.length>1?'s':''} saved. Pro shows them all</button>`:'');
+    return`<div><span><b>${esc(r.course||'No course')}</b>${gameKey(r)==='stroke'?'':' · '+gameName(r)} · ${esc(new Date(r.started).toLocaleDateString())} · ${pl.length}/${esc(r.holes)} holes · ${t} strokes (${pl.length?fmtPar(d):'–'})</span><span class="hb"><button data-r="${esc(r.id)}" aria-label="Open round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Open</button><button class="del" data-del="${esc(r.id)}" aria-label="Delete round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Delete</button></span></div>`}).join('')+(allPast.length>list.length?`<button type="button" class="prolockb" data-pro="rounds">🔒 ${allPast.length-list.length} older round${allPast.length-list.length>1?'s':''} saved. Pro shows them all</button>`:'');
 }
 
 /* ---------- play events ---------- */
@@ -2061,7 +2080,7 @@ $('card').onclick=e=>{if(e.target.closest('#full-btn')){openFull();return}
 $('typed').onsubmit=e=>{e.preventDefault();const v=$('cmd').value.trim();if(v){run(v);$('cmd').value=''}};
 $('s-cap').onchange=e=>change(()=>round.cap=e.target.value);
 $('s-mull').onchange=e=>{if(e.target.value.trim()!=='')setMull(e.target.value)};
-$('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{setAct(0);const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;for(const f of['ll','t0','hs','ht'])if(round[f]!=null)r[f]=round[f];r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);if(Array.isArray(round.fr))r.fr=round.fr.map(f=>({...f,s:Array.from({length:n},(_,k)=>f.s?.[k]??null)}));if(round.asked)r.asked=true;round=r})};
+$('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{setAct(0);const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;for(const f of['ll','t0','hs','ht','game'])if(round[f]!=null)r[f]=round[f];r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);if(Array.isArray(round.fr))r.fr=round.fr.map(f=>({...f,s:Array.from({length:n},(_,k)=>f.s?.[k]??null)}));if(round.asked)r.asked=true;round=r})};
 // The Round button opens a small menu: New round, Pick a course, Restart holes
 function roundMenu(on,back){$('rm-list').hidden=!on;$('rm-btn').setAttribute('aria-expanded',String(on));if(!on)restartOff();if(back)$('rm-btn').focus()}
 $('rm-btn').onclick=()=>{const on=$('rm-list').hidden;roundMenu(on);if(on)$('newr').focus({preventScroll:true})};
@@ -3366,7 +3385,7 @@ function hcpOf(sc){
 }
 function renderHcp(){
   const el=$('hcp');if(!el)return;
-  const all=[canon(round),...rounds.filter(r=>r.id!==round.id)],sc=hcpScores(all),h=hcpOf(sc);
+  const all=[canon(round),...rounds.filter(r=>r.id!==round.id)],sc=hcpScores(all.filter(ownGolf)),h=hcpOf(sc);
   const n=v=>Math.round(+v)||0,f=v=>(v<0?'+'+(-v).toFixed(1):(+v).toFixed(1));
   if(!h){el.innerHTML=`<p>Play ${3-sc.length} more full round${3-sc.length===1?'':'s'} to see your handicap. It needs 3 full 18-hole rounds (two 9-hole rounds count as one).</p><p class="stnote">${sc.length} of 3 so far.</p>`;return}
   const before=sc.length>3?hcpOf(sc.slice(0,-1)):null,diff=before?Math.round((h.v-before.v)*10)/10:0;
@@ -3379,6 +3398,120 @@ function renderHcp(){
 
 $('about-btn').onclick=()=>{$('aboutd').showModal();$('about-x').focus();say('Fairway Access started as a golf app for disabled golfers. Now it helps beginners, older golfers, players coming back from injury, kids, and anyone who wants golf to be easier.')};
 $('about-x').onclick=()=>$('aboutd').close();
+/* ---------- ways to play: scramble, best ball, match play, skins and more (free) ---------- */
+// round.game says which one; nothing saved means regular golf. The scores never change with the game: it only
+// changes who is scored (team games keep one score) and what is worked out from the scores.
+// not:1 = the score isn't one person's own golf, so the round stays out of their stats and handicap.
+function gameKey(r){const g=(r||round).game;return typeof g==='string'&&Object.hasOwn(GAMES,g)?g:'stroke'}
+function gameName(r){return GAMES[gameKey(r)].n}
+function teamBall(){return!!GAMES[gameKey()].team}
+function ownGolf(r){return!GAMES[gameKey(r)].not}
+function perPlayer(){return frList().length>0&&!teamBall()} // each person has their own score
+function gameFits(k,n){return k==='match'?n===2||n===4:!GAMES[k].ppl||n>1} // n = people playing, counting you
+function gamePl(){const out=[];for(let j=0;j<=frList().length;j++){const d=pData(j);if(d)out.push(d)}return out}
+const gBe=n=>n==='You'||/ and /.test(n)?'are':'is',gS=n=>n==='You'||/ and /.test(n)?'':'s',gPl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function matchCalc(){
+  const pl=gamePl(),n=pl.length,H=round.holes;if(!gameFits('match',n))return null;
+  const sides=n===2?[[0],[1]]:[[0,1],[2,3]],nm=sides.map(s=>andList(s.map(j=>pl[j].n))),at=[],won=[];let up=0,did=0,over='';
+  for(let k=0;k<H;k++){if(over||pl.some(p=>p.s[k]==null))continue;
+    const[a,b]=sides.map(s=>Math.min(...s.map(j=>pl[j].s[k])));did++;won[k]=a<b?0:b<a?1:-1;up+=a<b?1:b<a?-1:0;at[k]=up;
+    const left=H-did,u=Math.abs(up);if(u>left)over=left?`${u} and ${left}`:`${u} up`}
+  return{nm,at,won,up,did,left:H-did,over,lead:up>0?nm[0]:up<0?nm[1]:''};
+}
+function skinsCalc(){
+  const pl=gamePl(),got=pl.map(()=>0),at=[];let carry=0;
+  for(let k=0;k<round.holes;k++){if(pl.some(p=>p.s[k]==null))continue;
+    const lo=Math.min(...pl.map(p=>p.s[k])),w=pl.map((p,j)=>j).filter(j=>pl[j].s[k]===lo);
+    if(w.length===1){got[w[0]]+=1+carry;at[k]={j:w[0],n:1+carry};carry=0}else{carry++;at[k]={tie:1}}}
+  return{pl,got,at,carry,did:at.filter(Boolean).length};
+}
+function ballCalc(){const pl=gamePl(),at=round.par.map((p,k)=>{const v=pl.map(x=>x.s[k]).filter(x=>x!=null);return v.length?Math.min(...v):null});
+  return{at,t:at.reduce((a,v)=>a+(v??0),0),d:at.reduce((a,v,k)=>a+(v!=null?v-round.par[k]:0),0),h:at.filter(v=>v!=null).length}}
+const stPt=(s,p)=>s==null?null:Math.max(0,2+p-s),stTot=x=>x.s.reduce((a,v,k)=>a+(stPt(v,round.par[k])??0),0);
+// Who's ahead: "Sam has the most points, 12." / "You and Sam are tied with 3 skins."
+function gTop(names,vals,word){const m=Math.max(...vals);if(!m)return'';const w=names.filter((_,j)=>vals[j]===m);
+  return w.length>1?`${andList(w)} are tied with ${gPl(m,word)}.`:`${w[0]} ${w[0]==='You'?'have':'has'} the most ${word}s, ${m}.`}
+// One line about where the game stands. done = the round is finished.
+function gameStatus(done){
+  const k=gameKey(),n=frList().length+1;
+  if(k==='stroke')return'';
+  if(!gameFits(k,n))return k==='match'?`Match play needs 2 or 4 people. You have ${n}. Tap “${n>1?'Change people':'Add people playing with you'}”.`:`${GAMES[k].n} needs at least 2 people. Tap “Add people playing with you”.`;
+  if(k==='match'){const m=matchCalc();
+    if(m.over)return`${m.lead} won the match, ${m.over}.`;if(!m.did)return`${m.nm[0]} against ${m.nm[1]}. No holes played yet.`;
+    if(!m.left)return'The match is a tie.';return m.up?`${m.lead} ${gBe(m.lead)} ${Math.abs(m.up)} up with ${m.left} to play.`:`The match is tied with ${m.left} to play.`}
+  if(k==='skins'){const s=skinsCalc(),top=gTop(s.pl.map(p=>p.n),s.got,'skin');
+    if(done||s.did===round.holes)return(top||'Nobody won a skin.')+(s.carry?` ${gPl(s.carry,'skin')} ${s.carry===1?'was':'were'} never won.`:'');
+    return`The next hole is worth ${gPl(1+s.carry,'skin')}.${top?' '+top:''}`}
+  if(k==='stableford'){const pl=gamePl(),v=pl.map(stTot);if(!pl.some(p=>frPlayed(p)))return'No points yet.';
+    return pl.length>1?gTop(pl.map(p=>p.n),v,'point')||'No points yet.':`You have ${gPl(v[0],'point')}.`}
+  if(k==='bestball'||k==='shamble'){const b=ballCalc();return b.h?`Your team has ${b.t}, ${sayPar(b.d)}, after ${gPl(b.h,'hole')}.`:'No team score yet.'}
+  if(k==='altshot'&&n>1){const pl=gamePl();return`${pl[round.cur%n].n} tee${gS(pl[round.cur%n].n)} off on this hole. Then take turns.`}
+  return k==='altshot'?'Take turns hitting. Also take turns teeing off.':'Pick the best shot each time, and everyone plays from there.';
+}
+// What to say after a score, once it settles something on that hole
+function gameAfter(i,j=round.act|0){
+  const k=gameKey(),pl=gamePl();if(k==='stroke'||teamBall()||!gameFits(k,pl.length)||!$('one').hidden)return'';
+  if(k==='stableford'){const p=pl[j]||pl[0],q=stPt(p.s[i],round.par[i]);return q==null?'':` ${gPl(q,'point')}. ${p.n} ${p.n==='You'?'have':'has'} ${stTot(p)}.`}
+  if(pl.some(p=>p.s[i]==null))return'';
+  if(k==='match'){const m=matchCalc(),w=m.won[i];if(w==null)return'';return(w<0?` Hole ${i+1} is a tie. `:` ${m.nm[w]} win${gS(m.nm[w])} hole ${i+1}. `)+gameStatus()}
+  if(k==='skins'){const s=skinsCalc(),a=s.at[i],nx=s.did<round.holes?` The next hole is worth ${gPl(1+s.carry,'skin')}.`:'';return a.tie?` Hole ${i+1} is a tie, so the skin carries over.${nx}`:` ${s.pl[a.j].n} win${gS(s.pl[a.j].n)} ${gPl(a.n,'skin')}!${nx}`}
+  return` The team’s score on hole ${i+1} is ${ballCalc().at[i]}.`;
+}
+// Extra column and total row on the full scorecard
+function gameCol(){
+  const k=gameKey(),pl=gamePl();if(!gameFits(k,pl.length))return null;
+  if(k==='bestball'||k==='shamble'){const b=ballCalc();return{h:'Team',c:b.at.map(v=>v??'–'),tot:b.h?b.t:'–',par:b.h?fmtPar(b.d):'–'}}
+  if(k==='match'){const m=matchCalc(),nm=v=>v>0?m.nm[0]:m.nm[1];return{h:'Match',c:round.par.map((_,i)=>m.at[i]==null?'–':m.at[i]?`${nm(m.at[i])} ${Math.abs(m.at[i])} up`:'Tied'),tot:'',par:''}}
+  if(k==='skins'){const s=skinsCalc();return{h:'Skin',c:round.par.map((_,i)=>!s.at[i]?'–':s.at[i].tie?'Tie':`${s.pl[s.at[i].j].n}${s.at[i].n>1?' +'+s.at[i].n:''}`),tot:'',par:'',row:['Skins',s.got]}}
+  if(k==='stableford')return{row:['Points',pl.map(stTot)]};
+  return null;
+}
+function setGame(k,quiet){
+  if(!Object.hasOwn(GAMES,k))return;
+  if(k!==gameKey())change(()=>{if(GAMES[k].team)setAct(0);if(k==='stroke')delete round.game;else round.game=k});
+  if(quiet)return;
+  const n=frList().length+1;if($('gamed').open)$('gamed').close();
+  if(GAMES[k].ppl&&n<2)return askStart(true,`${GAMES[k].n}. ${GAMES[k].d} `);
+  say(`${k==='stroke'?'Back to regular golf':`OK, you’re playing ${GAMES[k].n}`}. ${GAMES[k].d}${gameFits(k,n)?'':' '+gameStatus()}`);
+}
+function renderGame(){
+  const k=gameKey(),b=$('game-box');$('game-l').textContent=k==='stroke'?'Game':GAMES[k].n;$('game-btn').setAttribute('aria-label',k==='stroke'?'Game: pick how you’re playing':`Game: ${GAMES[k].n}. Change it`);
+  b.hidden=k==='stroke';if(b.hidden)return b.replaceChildren();
+  const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;return e},out=[mk('b','',GAMES[k].n),mk('p','',gameStatus())],pl=gamePl();
+  if(gameFits(k,pl.length)&&pl.length>1){
+    if(teamBall())out.push(mk('p','gsm',`Team: ${andList(pl.map(p=>p.n))}`));
+    if(k==='skins'){const s=skinsCalc();if(s.did)out.push(mk('p','gsm',pl.map((p,j)=>`${p.n} ${s.got[j]}`).join(' · ')))}
+    if(k==='stableford'&&pl.some(p=>frPlayed(p)))out.push(mk('p','gsm',pl.map(p=>`${p.n} ${stTot(p)}`).join(' · ')))}
+  b.replaceChildren(...out);
+}
+$('game-list').innerHTML=Object.entries(GAMES).map(([k,g])=>`<button type="button" data-g="${k}"><b>${g.n}</b><small>${g.d}</small></button>`).join('');
+$('game-btn').onclick=()=>{for(const b of $('game-list').children)b.setAttribute('aria-pressed',String(b.dataset.g===gameKey()));$('gamed').showModal();$('game-list').querySelector('[aria-pressed=true]').focus();say('What are you playing? Pick a game, or say one, like scramble.')};
+$('game-list').onclick=e=>{const b=e.target.closest('[data-g]');if(b)setGame(b.dataset.g)};
+$('game-x').onclick=()=>$('gamed').close();
+$('gamed').addEventListener('click',e=>{const d=$('gamed');if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+// The same question when a round starts with friends. Games that don't fit how many are playing can't be picked.
+function gameOpts(n){
+  const s=$('start-game'),cur=s.dataset.want||gameKey();
+  s.replaceChildren(...Object.entries(GAMES).map(([k,g])=>{const o=document.createElement('option');o.value=k;o.disabled=!gameFits(k,n+1);o.textContent=g.n+(o.disabled?' (2 or 4 people)':'');return o}));
+  s.value=gameFits(cur,n+1)?cur:'stroke';$('start-gamew').hidden=n<1;$('start-gamed').textContent=GAMES[s.value].d;
+}
+$('start-game').onchange=e=>{e.target.dataset.want=e.target.value;$('start-gamed').textContent=GAMES[e.target.value].d;say(`${GAMES[e.target.value].n}. ${GAMES[e.target.value].d}`)};
+// By voice or typing: "we're playing scramble", "skins", "what is a scramble", "who is winning"
+const GAME_RE=[['shamble',/\bshambles?\b/],['scramble',/\bscrambles?\b|\bcaptain s choice\b/],['bestball',/\b(best|better) ?ball\b|\b(four|4) ?ball\b/],['altshot',/\balternat(e|ing) shots?\b|\bfoursomes\b/],['match',/\bmatch ?play\b/],['skins',/\bskins( game)?\b/],['stableford',/\bstable ?ford\b|\bpoints game\b/],['stroke',/\bstroke ?play\b|\b(regular|normal) (golf|game|round)\b/]];
+function gameCmd(en){
+  const t=frKey(en);
+  if(/^who (is|s) (winning|ahead)$/.test(t)||(gameKey()!=='stroke'&&/^(what|how) (is|s) the (match|game|score)( doing| going)?$/.test(t))){
+    if(gameKey()!=='stroke')return()=>say(gameStatus());
+    const r=gamePl().filter(p=>frPlayed(p)).sort((a,b)=>frPar(a)-frPar(b));if(r.length<2)return null;
+    return()=>say(frPar(r[0])===frPar(r[1])?'It’s a tie for first.':`${r[0].n} ${gBe(r[0].n)} winning, ${sayPar(frPar(r[0]))}.`)}
+  if(/^(game|games|change( the)? game|pick( a)? game|what games?.*)$/.test(t))return()=>$('game-btn').click();
+  if(/\b(nassau|wolf|bingo bango bongo|las vegas|chapman|greensomes?)\b/.test(t))return()=>say(`I don’t have that game yet. You can play ${andList(Object.values(GAMES).slice(1).map(g=>g.n.toLowerCase()))}.`);
+  const g=GAME_RE.find(([,re])=>re.test(t));if(!g||t.split(' ').length>12)return null;
+  if(/^(what|how|explain|tell me)\b/.test(t))return()=>say(`${GAMES[g[0]].n}: ${GAMES[g[0]].d}`);
+  return()=>{if($('startd').open&&!$('start-gamew').hidden){const s=$('start-game');if(s.querySelector(`[value=${g[0]}]`).disabled)return say(`${GAMES[g[0]].n} needs 2 or 4 people.`);s.value=g[0];return s.onchange({target:s})}
+    setGame(g[0])};
+}
+
 /* ---------- keep the screen on during a round (free) ---------- */
 // The browser lets go of the screen when the app is hidden, so it's asked for again when the app comes back.
 // It lets the screen sleep when every hole is scored, or 12 hours after the round started.
@@ -3408,25 +3541,26 @@ function awakePick(on){for(const b of $('aw-yn').children)b.setAttribute('aria-p
 function awakeAsk(show){$('start-aw').hidden=!show||!awakeCan();let v=null;try{v=localStorage.getItem('fa-awake')}catch{}awakePick(v!=='0')}
 function awakeAnswer(){if($('startd').open&&!$('start-aw').hidden)awakeSet($('aw-yn').querySelector('[data-aw="1"]').getAttribute('aria-pressed')==='true')}
 $('aw-yn').onclick=e=>{const b=e.target.closest('[data-aw]');if(!b)return;const on=b.dataset.aw==='1';awakePick(on);say(on?'OK, your screen will stay on.':'OK, your screen can go dark.')};
-awakeShow();awakeSync();
+awakeShow();awakeSync();renderGame();
 
 /* ---------- start the round: popup + voice on hole 1, then the hole 1 timer starts ---------- */
 // On hole 1 of a new round: how many are playing (friends' names), and the hole 1 timer if it's on.
 // askStart(true) opens just the players part, from the "Add friends" button, at any time.
-function askStart(force){
+function askStart(force,pre=''){
   const timer=pacing&&!round.t0;
   if(!force&&(round.cur!==0||played().length||(round.asked&&!timer)))return;
   const d=$('startd');if(!d||d.open||$('fin')?.open)return;
   const pl=force||!round.asked;d._force=!!force;
   const c=round.course;$('start-h').textContent=force?'Who’s playing?':c?`Ready to play ${c}?`:'Ready to play?';
   $('start-p').hidden=!!force||!timer;$('start-pl').hidden=!pl;
+  delete $('start-game').dataset.want;
   if(pl){const last=frSaved();plPick(force?frList().length:last.n)}
   awakeAsk(!force);
   const me=myName();$('pl-mebox').hidden=!pl||(!force&&(!!me||noName()));$('pl-me').value=me; // only asked when we don't know it yet
   $('start-go').textContent=force?'Save':'Start round';
   $('start-no').textContent=force?'Cancel':'Not yet';$('start-no').hidden=!force&&!timer;
   d.showModal();nameLock();(needName()?$('pl-me'):pl?$('pl-num').querySelector('[aria-pressed=true]'):$('start-go')).focus();
-  say(force?'How many people are playing with you? Tap 0 if you’re playing by yourself. Then type their names and tap Save.':
+  say(force?pre+'How many people are playing with you? Tap 0 if you’re playing by yourself. Then type their names and tap Save.':
     `${c?`Ready to start playing ${c}?`:'Ready to start your round?'}${pl&&!$('pl-mebox').hidden?' What’s your name?':''}${pl?' How many people are playing with you? Tap 0 if you’re playing by yourself. Type their names.':''}${$('start-aw').hidden?'':' Do you want to keep your screen on? Tap Yes or No.'} Then tap Start round, or say start.`);
 }
 function closeStart(){const d=$('startd');if(d?.open)d.close()}
@@ -3440,14 +3574,16 @@ $('pl-noname').onclick=()=>{try{localStorage.setItem('fa-noname','1')}catch{}$('
 function startDone(timer){
   if(needName()){$('pl-me').focus();return say('Type your name first, or tap No name.')}
   const d=$('startd');if(d.open&&!$('start-pl').hidden&&!$('pl-mebox').hidden)setMyName($('pl-me').value);
-  const names=d.open&&!$('start-pl').hidden?plApply():null;
-  if(d._force){closeStart();d._force=false;return say(names&&names.length?`Playing with ${andList(names)}. Score them with the plus and minus buttons, or say a name and a score, like ${names[0]} 5.`:'OK, just you this round.')}
+  const names=d.open&&!$('start-pl').hidden?plApply():null,gk=$('start-game').value;
+  if(names&&names.length&&gk!==gameKey())setGame(gk,true);
+  if(names&&!gameFits(gameKey(),names.length+1))setGame('stroke',true); // just you now: skins or a match needs more people
+  if(d._force){closeStart();d._force=false;return say(names&&names.length?`Playing with ${andList(names)}.${gameKey()==='stroke'?'':` You’re playing ${gameName()}.`} ${teamBall()?'Keep one score for the team.':`Score them with the plus and minus buttons, or say a name and a score, like ${names[0]} 5.`}`:'OK, just you this round.')}
   awakeAnswer();round.asked=true;save();
   if(timer&&pacing&&!round.t0)return startPace();
   closeStart();say(frList().length?`Have fun! Playing with ${andList(frList().map(f=>f.n))}. Hole 1, par ${round.par[0]}.`:`Have fun! Hole 1, par ${round.par[0]}.`);
 }
 function startPace(){if(!round.t0){const now=Date.now();round.t0=now;round.hs=now;round.ht=[];save()}closeStart();renderPace();
-  const fr=frList();say(`Round started${fr.length?` with ${andList(fr.map(f=>f.n))}`:''}. Timer is on for hole 1, par ${round.par[0]}. Have fun!`)}
+  const fr=frList();say(`Round started${fr.length?` with ${andList(fr.map(f=>f.n))}`:''}.${gameKey()==='stroke'?'':` You’re playing ${gameName()}.`} Timer is on for hole 1, par ${round.par[0]}. Have fun!`)}
 $('start-go').onclick=()=>startDone(true);
 $('start-no').onclick=()=>{const d=$('startd');if(d._force){d._force=false;return closeStart()}if(needName()){$('pl-me').focus();return say('Type your name first, or tap No name.')}startDone(false);say('OK. The timer will start when you score your first hole.')};
 // Escape on the first-hole question: don't ask again this round
@@ -3471,7 +3607,7 @@ function frSaved(){try{const v=JSON.parse(localStorage.getItem('fa-friends')||'{
 function plPick(n){ // n = how many friends (0 = just you)
   for(const b of $('pl-num').children)b.setAttribute('aria-pressed',String(+b.dataset.n===n));
   const box=$('pl-names'),typed=[...box.querySelectorAll('input')].map(i=>i.value),cur=frList().map(f=>f.n),last=frSaved().names;
-  box.replaceChildren();
+  box.replaceChildren();gameOpts(n);
   for(let k=0;k<n;k++){const l=document.createElement('label'),i=document.createElement('input');
     i.id='pl-in-'+k;l.htmlFor=i.id;l.textContent=`Person ${k+1}’s name`;i.maxLength=20;i.autocomplete='off';i.placeholder='Like: Sam';
     i.value=typed[k]??cur[k]??last[k]??'';i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();(box.querySelectorAll('input')[k+1]||$('start-go')).focus()}});
@@ -3490,13 +3626,14 @@ function plApply(){
 }
 function frSet(k,i,s){pSet(k+1,i,s)}
 function pSet(j,i,s){
+  if(teamBall())return say(`${gameName()} has one score for the whole team. Just say the number, like 5.`);
   const f=pData(j);if(!f)return;
   if(i<0||i>=round.holes)return say(T.badHole(round.holes,i+1));
   const p=round.par[i];s=Math.max(1,Math.min(20,s));let capped=false;if(s>capFor(p)){s=capFor(p);capped=true}
   change(()=>{pData(j).s[i]=s});
-  const g=pData(j);say(`${g.n}: ${s} on hole ${i+1}, ${nameOf(s,p)}${capped?', the most strokes allowed':''}. ${g.n==='You'?'You have':g.n+' has'} ${frTot(g)}, ${sayPar(frPar(g))}.`);
+  const g=pData(j);say(`${g.n}: ${s} on hole ${i+1}, ${nameOf(s,p)}${capped?', the most strokes allowed':''}. ${g.n==='You'?'You have':g.n+' has'} ${frTot(g)}, ${sayPar(frPar(g))}.${gameAfter(i,j)}`);
 }
-function frSay(k){const f=pData(k+1);if(!f)return;const n=frPlayed(f);say(n?`${f.n} has ${frTot(f)} strokes after ${n} hole${n===1?'':'s'}, ${sayPar(frPar(f))}.`:`${f.n} has no scores yet.`)}
+function frSay(k){if(teamBall())return say(gameName()+' has one score for the whole team.');const f=pData(k+1);if(!f)return;const n=frPlayed(f);say(n?`${f.n} has ${frTot(f)} strokes after ${n} hole${n===1?'':'s'}, ${sayPar(frPar(f))}.`:`${f.n} has no scores yet.`)}
 // Voice or typing: "Sam 5", "Sam bogey", "Sam got a par on hole 3", "6 for Sam", "how is Sam doing"
 function frKey(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 function frCmd(en){
@@ -3526,7 +3663,7 @@ function renderFr(){
   // Built with textContent (not HTML), so a friend's name can never run as code
   const mk=(tag,props,...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{}))k==='text'?e.textContent=v:k==='cls'?e.className=v:e.setAttribute(k,v);e.append(...kids);return e};
   const bar=mk('div',{cls:'frbar'},mk('button',{type:'button',id:'fr-edit',cls:'fredit',text:fr.length?'Change people':'Add people playing with you'}));
-  if(fr.length){const sel=mk('select',{id:'pl-sel'});for(let j=0;j<=fr.length;j++)sel.append(mk('option',{value:String(j),text:shown(j)}));sel.append(mk('option',{value:'r',text:'Randomize: pick who goes'}));sel.value=String(round.act|0);
+  if(fr.length&&!teamBall()){const sel=mk('select',{id:'pl-sel'});for(let j=0;j<=fr.length;j++)sel.append(mk('option',{value:String(j),text:shown(j)}));sel.append(mk('option',{value:'r',text:'Randomize: pick who goes'}));sel.value=String(round.act|0);
     bar.append(mk('label',{cls:'plsel',for:'pl-sel'},'Who’s hitting?',sel))}
   el.replaceChildren(bar);if(keep)el.querySelector(keep)?.focus();
 }
@@ -3543,14 +3680,14 @@ function pickRandom(){
 }
 // Names next to everything on the scoring screen, so it's always clear whose score you're changing
 function renderWho(){
-  const on=frList().length>0,j=round.act|0,nm=pName(j);
+  const tb=teamBall(),on=perPlayer()||tb,j=round.act|0,nm=pName(j);
   const me=myName();
-  $('who').hidden=!on;$('who').textContent=j?`${nm} is hitting`:me?`${me} is hitting`:'You’re hitting';
-  $('card-who').hidden=!on;$('card-who').textContent=j?`${nm}’s scorecard`:me?`${me}’s scorecard`:'Your scorecard';
-  $('card').setAttribute('aria-label',on?`${j?nm+'’s':'Your'} scorecard, all holes`:'Scorecard, all holes');
+  $('who').hidden=!on;$('who').textContent=tb?'Team score':j?`${nm} is hitting`:me?`${me} is hitting`:'You’re hitting';
+  $('card-who').hidden=!on;$('card-who').textContent=tb?'Team scorecard':j?`${nm}’s scorecard`:me?`${me}’s scorecard`:'Your scorecard';
+  $('card').setAttribute('aria-label',on?`${tb?'Team':j?nm+'’s':'Your'} scorecard, all holes`:'Scorecard, all holes');
   if(!on&&fullOpen){fullOpen=false;if($('fulld').open)$('fulld').close()}
   if($('fw-h'))$('fw-h').textContent=on&&j?`${nm}’s tee shot`:'Tee shot';
-  $('sv').setAttribute('aria-label',on?`${j?nm+'’s':'Your'} strokes on this hole`:'Strokes on this hole');
+  $('sv').setAttribute('aria-label',on?`${tb?'Team':j?nm+'’s':'Your'} strokes on this hole`:'Strokes on this hole');
 }
 /* ---------- players: you are player 0, friends are 1 to 5. The picked player's data sits in round.strokes,
    round.clubs, round.pen, round.fw and round.mull, so every scoring button and voice command works for them.
@@ -3585,22 +3722,23 @@ function pData(j){
 }
 function othersP(){const a=round.act|0,out=[];for(let j=0;j<=frList().length;j++)if(j!==a){const d=pData(j);if(d)out.push(d)}return out}
 function pickP(j){
-  if(j<0||j>frList().length)return;setAct(j);render();save();
+  if(j<0||j>frList().length)return;if(teamBall())return say(j?`${pName(j)} hits next.`:'You hit next.');
+  setAct(j);render();save();
   const d=pData(j),n=frPlayed(d),i=round.cur,v=d.s[i];
   say(`${j?d.n+' is':myName()?myName()+' is':'You’re'} hitting. Hole ${i+1}, par ${round.par[i]}${v!=null?`, ${v} so far`:''}.${n?` ${j?d.n+' has':'You have'} ${frTot(d)}, ${sayPar(frPar(d))}.`:''}`);
 }
 
 /* ---------- full scorecard: every hole for you and each friend (free); stats for each player (Pro) ---------- */
 var fullOpen=false,pstatsOpen=false;
-function playersAll(){const out=[];for(let j=0;j<=frList().length;j++){const d=pData(j);if(d)out.push(d)}return out}
+function playersAll(){if(teamBall())return[{...pData(0),n:'Team'}];const out=[];for(let j=0;j<=frList().length;j++){const d=pData(j);if(d)out.push(d)}return out}
 function renderFull(){
   const el=$('full');if(!el)return;if(!fullOpen){el.replaceChildren();return}
-  const pl=playersAll(),N=v=>Number.isFinite(+v)?Math.round(+v):0,cls=(v,p)=>v==null?'':v<p?'u':v>p?'o':'';
+  const pl=playersAll(),N=v=>Number.isFinite(+v)?Math.round(+v):0,cls=(v,p)=>v==null?'':v<p?'u':v>p?'o':'',gc=gameCol(),gt=x=>gc?.h?`<td class="gcol"><b>${esc(String(x))}</b></td>`:'';
   const tot=s=>s.reduce((a,v)=>a+(v??0),0),dp=s=>s.reduce((a,v,k)=>a+(v!=null?v-round.par[k]:0),0),np=s=>s.filter(v=>v!=null).length;
-  const head=`<tr><th scope="col">Hole</th><th scope="col">Par</th>${pl.map(x=>`<th scope="col">${esc(x.n)}</th>`).join('')}</tr>`;
-  const rows=round.par.map((p,k)=>`<tr${k===round.cur?' class="cur"':''}><th scope="row">${k+1}</th><td>${N(p)}</td>${pl.map(x=>{const v=x.s[k];return`<td class="${cls(v,p)}">${v==null?'–':N(v)}</td>`}).join('')}</tr>`).join('');
-  const foot=`<tr><th scope="row">Total</th><td>${N(round.par.reduce((a,v)=>a+v,0))}</td>${pl.map(x=>`<td>${np(x.s)?N(tot(x.s)):'–'}</td>`).join('')}</tr><tr><th scope="row">To par</th><td></td>${pl.map(x=>`<td>${np(x.s)?esc(fmtPar(N(dp(x.s)))):'–'}</td>`).join('')}</tr>`;
-  el.innerHTML=`<h3 class="sth" id="full-h">Full scorecard</h3>${pl.length<2?'<p class="fullnote">Only you so far. Tap “Add people playing with you” above to keep their scores too.</p>':''}<div class="fullwrap"><table><caption class="sr">Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`
+  const head=`<tr><th scope="col">Hole</th><th scope="col">Par</th>${pl.map(x=>`<th scope="col">${esc(x.n)}</th>`).join('')}${gc?.h?`<th scope="col">${esc(gc.h)}</th>`:''}</tr>`;
+  const rows=round.par.map((p,k)=>`<tr${k===round.cur?' class="cur"':''}><th scope="row">${k+1}</th><td>${N(p)}</td>${pl.map(x=>{const v=x.s[k];return`<td class="${cls(v,p)}">${v==null?'–':N(v)}</td>`}).join('')}${gt(gc?.c?.[k]??'–')}</tr>`).join('');
+  const foot=`<tr><th scope="row">Total</th><td>${N(round.par.reduce((a,v)=>a+v,0))}</td>${pl.map(x=>`<td>${np(x.s)?N(tot(x.s)):'–'}</td>`).join('')}${gt(gc?.tot??'')}</tr><tr><th scope="row">To par</th><td></td>${pl.map(x=>`<td>${np(x.s)?esc(fmtPar(N(dp(x.s)))):'–'}</td>`).join('')}${gt(gc?.par??'')}</tr>${gc?.row?`<tr><th scope="row">${gc.row[0]}</th><td></td>${gc.row[1].map(v=>`<td>${N(v)}</td>`).join('')}${gt('')}</tr>`:''}`;
+  el.innerHTML=`<h3 class="sth" id="full-h">Full scorecard${gameKey()==='stroke'?'':': '+esc(gameName())}</h3>${pl.length<2&&!teamBall()?'<p class="fullnote">Only you so far. Tap “Add people playing with you” above to keep their scores too.</p>':''}<div class="fullwrap"><table><caption class="sr">Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`
     +(proLocked()?'<button type="button" class="prolockb" data-pro="playerstats" id="pstats-btn">🔒 Stats for each player is Pro. Unlock for $5 one time</button>'
       :`<button type="button" id="pstats-btn" aria-expanded="${pstatsOpen}" aria-controls="pstats">${pstatsOpen?'Hide stats for each player':'Show stats for each player'}</button><div id="pstats"${pstatsOpen?'':' hidden'}>${pstatsOpen?pl.map(x=>playerStatsHTML(x)).join(''):''}</div>`);
 }
@@ -3628,11 +3766,13 @@ $('full').addEventListener('click',e=>{const b=e.target.closest('#pstats-btn');i
 
 // Finish screen: everyone's totals, best score to par first. Returns what to say about who won.
 function finFr(){
-  const fr=frList(),el=$('fin-fr');if(!fr.length){el.replaceChildren();el.hidden=true;return''}
+  const fr=frList(),el=$('fin-fr'),gk=gameKey(),res=gk==='stroke'?'':gameStatus(true);
+  if(teamBall()){const nm=fr.length?`<p>Team: ${esc(andList(gamePl().map(p=>p.n)))}</p>`:'';el.hidden=false;el.innerHTML=`<h3 class="sth">${gameName()}</h3>${nm}<p>This is your team’s score, so it doesn’t change your own stats or handicap.</p>`;return` That’s your team’s ${gameName().toLowerCase()} score.`}
+  if(!fr.length){el.hidden=!res;el.innerHTML=res?`<h3 class="sth">${gameName()}</h3><p><b>${esc(res)}</b></p>`:'';return res?' '+res:''}
   const all=[{n:'You',me:true,t:total(),d:toPar(),h:played().length},...fr.map(f=>({n:f.n,t:frTot(f),d:frPar(f),h:frPlayed(f)}))];
   const ranked=all.filter(x=>x.h).sort((a,b)=>a.d-b.d||a.t-b.t),rest=all.filter(x=>!x.h);
-  el.hidden=false;el.innerHTML='<h3 class="sth">Everyone’s scores</h3><ol class="frfin">'+ranked.concat(rest).map(x=>`<li><b>${esc(x.n)}</b>: ${x.h?`${x.t} stroke${x.t===1?'':'s'} (${esc(fmtPar(x.d))}), ${x.h} hole${x.h===1?'':'s'}`:'no scores'}</li>`).join('')+'</ol>';
-  if(ranked.length<2)return'';const w=ranked[0],tie=ranked[1].d===w.d&&ranked[1].t===w.t;
+  el.hidden=false;el.innerHTML=(res?`<h3 class="sth">${gameName()}</h3><p><b>${esc(res)}</b></p>`:'')+'<h3 class="sth">Everyone’s scores</h3><ol class="frfin">'+ranked.concat(rest).map(x=>`<li><b>${esc(x.n)}</b>: ${x.h?`${x.t} stroke${x.t===1?'':'s'} (${esc(fmtPar(x.d))}), ${x.h} hole${x.h===1?'':'s'}`:'no scores'}</li>`).join('')+'</ol>';
+  if(res)return' '+res;if(ranked.length<2)return'';const w=ranked[0],tie=ranked[1].d===w.d&&ranked[1].t===w.t;
   return tie?' It’s a tie for the best score!':w.me?' You had the best score. Nice round!':` ${w.n} had the best score this round.`;
 }
 
@@ -3674,7 +3814,8 @@ async function savePDF(m,who=''){
     const jb=await roundImage('image/jpeg',who);const jpg=new Uint8Array(await jb.arrayBuffer());
     const day=new Date(round.started||Date.now()).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
     const tp=toPar(),lines=[who?`Fairway Access ${who}'s Scorecard`:'Fairway Access scorecard',`${round.course||'My round'} - ${day}`,`${total()} strokes, ${tp===0?'even par':tp>0?tp+' over par':(-tp)+' under par'}, ${played().length} of ${round.holes} holes`,...(roundTook()?[`Round time: ${tookText(roundTook())}`]:[]),''];
-    {const fp=othersP().map(f=>frPlayed(f)?`${f.n} ${frTot(f)} (${fmtPar(frPar(f))})`:`${f.n} no scores`);for(let k=0;k<fp.length;k+=3)lines.push((k?'':'Played with: ')+fp.slice(k,k+3).join(', '))}
+    if(gameKey()!=='stroke')lines.push(`Game: ${gameName()}${teamBall()?(frList().length?' - Team: '+andList(gamePl().map(p=>p.n)):' - team score'):''}`,...(teamBall()?[]:[gameStatus(true)]));
+    if(!teamBall()){const fp=othersP().map(f=>frPlayed(f)?`${f.n} ${frTot(f)} (${fmtPar(frPar(f))})`:`${f.n} no scores`);for(let k=0;k<fp.length;k+=3)lines.push((k?'':'Played with: ')+fp.slice(k,k+3).join(', '))}
     for(let k=0;k<round.holes;k++){const s=round.strokes[k],p=round.par[k],cl=clubLetters(round,k);
       lines.push(`Hole ${k+1}, par ${p}: ${s==null?'not played':s+' '+(s===1?'stroke':'strokes')+' ('+nameOf(s,p)+')'}${holeFw(round,k)?' - '+(holeFw(round,k)==='hit'?'fairway hit':'missed fairway '+holeFw(round,k)):''}${penText(round,k)?' - '+penText(round,k):''}${cl?' - clubs: '+cl:''}`)}
     const ss=shareStats();
