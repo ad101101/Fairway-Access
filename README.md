@@ -87,7 +87,7 @@ It does two things:
 - **Likes**: at the top of the page, players can tap **♥ Like**. Every tap adds one to the count (up to 10 a minute per person, so it can't be spammed), stored on the same Cloudflare Worker as the Google search (needs only the two Cloudflare secrets)
 - **Water and snack reminders**: tap the **Reminders** button on the side of the screen and choose how often to be reminded to drink water (every 15 minutes to 1 hour) and eat a snack (every 45 minutes to 3 hours), or pick *Custom…* and type any number of minutes. Reminders pop up and are read out loud while the app is open
 - **Clubs**: tap **Club** and type shortcuts for any club: **D** driver, **2W–11W** woods (3W, 5W, 7W…), **H** or **2H–7H** hybrids, **1i–9i** irons, **PW GW SW LW** or **46°–64°** wedges (like 52°, 56°, 60°), **CH** chipper, **P** putter, **3putt** for 3 putts. A number in front means more than one: **2SW**, **2x7i**. Type a few at once ("D 7i 2putt"), or tap the mic and say them ("driver, two 7 irons, three putts"). After you enter your putts, the app moves to the next hole. Each hole shows the letters, like **D 7i P P**, on the hole and on the scorecard. **Remove last** takes one off.
-- **Heat warnings**: type the city you're playing in and tap **Check heat**. The app shows how hot it *feels* (from the free [Open-Meteo](https://open-meteo.com/) weather service) and a National Weather Service heat level: Caution (80°F), Extreme caution (90°F), Danger (103°F) or Extreme danger (125°F), with safety tips. When it's hot, water reminders automatically come more often (every 20, 15 or 10 minutes), and the app checks again every 30 minutes. Turn this off in Reminders if you want
+- **Heat warnings**: type the city you're playing in and tap **Check heat**. The app shows how hot it *feels* (from the free US [National Weather Service](https://www.weather.gov/), so it works in the USA) and a National Weather Service heat level: Caution (80°F), Extreme caution (90°F), Danger (103°F) or Extreme danger (125°F), with safety tips. When it's hot, water reminders automatically come more often (every 20, 15 or 10 minutes), and the app checks again every 30 minutes. Turn this off in Reminders if you want
 
 - **Atkinson Hyperlegible** font, designed by the Braille Institute to be easy to read for people with low vision
 - **High contrast** colors and extra-large buttons (most are 48–96 pixels tall)
@@ -121,6 +121,7 @@ Fairway Access is a single web page. There's no server and no account.
 
 - HTML, CSS and JavaScript in a single page, hosted on GitHub Pages
 - [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API) for voice input and reading scores aloud
+- Course list and pars: contains data from [OpenGolfAPI](https://opengolfapi.org/) and © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The list in `courses.txt` is free to reuse under that license
 - [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) font (SIL Open Font License, served from this site in `fonts/`)
 
 ## Author
@@ -132,10 +133,10 @@ Made by **Aditya Srivastava**. All rights reserved. See [LICENSE](LICENSE).
 
 Course search uses Google Maps through a small Cloudflare Worker in [`worker/`](worker), so the Google key stays secret. If Google isn't set up or says no, the app uses OpenStreetMap only.
 
-**It stays free.** Google gives 5,000 free *Text Search Pro* requests a month. The worker only asks for Pro fields (no phone, website or star rating, which cost more), and it stops at **140 searches a day and 4,500 a month**, then falls back to OpenStreetMap. Each visitor is also limited to 10 searches a minute.
+**It stays free.** Google gives 5,000 free *Text Search Pro* requests a month. The worker only asks for Pro fields (no phone, website or star rating, which cost more), and it stops at **300 searches a day and 4,500 a month**, then falls back to OpenStreetMap. Every search is counted before Google is asked. If the count can't be saved, Google isn't asked. Each visitor is also limited to 10 searches a minute.
 
 To turn it on:
 1. In [Google Cloud](https://console.cloud.google.com/), turn on **Places API (New)** and create an API key. Restrict the key to *Places API (New)* only.
-2. In Google Cloud, under *APIs & Services → Places API (New) → Quotas*, set **Text Search requests per day** to **150**, and add a **$1 budget alert** under *Billing → Budgets & alerts*.
+2. In Google Cloud, under *APIs & Services → Places API (New) → Quotas*, set **Text Search requests per day** to **160** (160 × 31 days is 4,960, so even a busy month stays under Google's 5,000 free), and add a **$1 budget alert** under *Billing → Budgets & alerts*.
 3. In this repo on GitHub, go to *Settings → Secrets and variables → Actions* and add `GOOGLE_MAPS_KEY`, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 4. Run the **Deploy course search proxy** workflow under the *Actions* tab.

@@ -341,17 +341,20 @@ export default {
     const miles = Math.min(50, Math.max(1, Number(b.miles) || 25));
 
     // ---- Free-use guard: stop before Google's free amount runs out ----
-    const day = new Date().toISOString().slice(0, 10), month = day.slice(0, 7);
-    const [d, m] = await Promise.all([env.USAGE.get('d:' + day), env.USAGE.get('m:' + month)]);
-    const usedDay = +d || 0, usedMonth = +m || 0;
-    if (usedDay >= (+env.DAILY_LIMIT || 140) || usedMonth >= (+env.MONTHLY_LIMIT || 4500))
-      return json(429, { error: 'Free Google searches are used up for now.', fallback: true });
-    // Save the new counts in the background, so the search doesn't wait for them.
-    const saving = Promise.all([
-      env.USAGE.put('d:' + day, String(usedDay + 1), { expirationTtl: 3 * 86400 }),
-      env.USAGE.put('m:' + month, String(usedMonth + 1), { expirationTtl: 40 * 86400 }),
-    ]).catch(() => {});
-    if (ctx?.waitUntil) ctx.waitUntil(saving); else await saving;
+    // Google's month and day start at midnight Pacific time, so the counts use that clock too.
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()), month = day.slice(0, 7);
+    const none = () => json(429, { error: 'Free Google searches are used up for now.', fallback: true });
+    // A search is counted BEFORE Google is asked. If the count can't be read or saved, Google isn't asked at all,
+    // so there can never be a search that nobody counted. The app uses OpenStreetMap instead.
+    try {
+      const [d, m] = await Promise.all([env.USAGE.get('d:' + day), env.USAGE.get('m:' + month)]);
+      const usedDay = +d || 0, usedMonth = +m || 0;
+      if (usedDay >= (+env.DAILY_LIMIT || 140) || usedMonth >= (+env.MONTHLY_LIMIT || 4500)) return none();
+      await Promise.all([
+        env.USAGE.put('d:' + day, String(usedDay + 1), { expirationTtl: 3 * 86400 }),
+        env.USAGE.put('m:' + month, String(usedMonth + 1), { expirationTtl: 40 * 86400 }),
+      ]);
+    } catch { return none(); }
 
     // ---- Ask Google for golf courses ----
     const body = { textQuery: q ? `${q} golf course` : 'golf course', includedType: 'golf_course', strictTypeFiltering: true, pageSize: 20, regionCode: 'us' };

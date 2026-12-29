@@ -1,3 +1,4 @@
+# Golf course list (name, city, state, latitude, longitude). Contains data from OpenGolfAPI (opengolfapi.org) and © OpenStreetMap contributors. Open data: free to use and share under the ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
 "The Old Course" at Sugar Loaf|Cedar|MI|44.9134|-85.8110
 1 10 At University Park Country Club|University Park|FL|27.4047|-82.4740
 1 At Ponkapoag Golf Club|Canton|MA|42.1922|-71.1164

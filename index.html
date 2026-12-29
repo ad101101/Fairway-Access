@@ -727,7 +727,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .nearbox .course{background:var(--bg)}
 .dist{font-weight:700;color:var(--green)}
 .gacc{margin:0;font-size:15px}
-.gattr{margin:4px 0 0;font-size:13px;color:var(--mute);grid-column:1/-1}
+.gattr{margin:4px 0 0;font:400 14px Roboto,Arial,sans-serif;letter-spacing:normal;white-space:nowrap;color:light-dark(#5e5e5e,#fff);grid-column:1/-1}
 .unrated{color:var(--mute);font-style:italic;margin:0}
 #rated-h{font-size:24px;margin-top:28px}
 </style>
@@ -768,7 +768,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     </form>
     <p id="near-msg" role="status">Type the name of a golf course or a town above to see courses near it.</p>
     <div id="nlist" class="clist"></div>
-    <p style="margin:0;font-size:14px;color:var(--mute)">Courses come from Google Maps and OpenStreetMap. Pars and the course names that show as you type come from <a href="https://opengolfapi.org/">OpenGolfAPI</a> (ODbL). Access ratings come from other players, so call ahead to confirm before you go.</p>
+    <p style="margin:0;font-size:14px;color:var(--mute)">Courses come from Google Maps and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Pars and the course names that show as you type contain data from <a href="https://opengolfapi.org/">OpenGolfAPI</a>; that <a href="courses.txt">course list</a> is free to reuse under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL license</a>. Access ratings come from other players, so call ahead to confirm before you go.</p>
   </div>
   <style>
   #acc-h{font-size:24px;margin-top:28px}
@@ -2214,6 +2214,7 @@ function applyPars(pars){
 }
 const parTotal=()=>round.par.reduce((a,b)=>a+b,0);
 async function playCourse(c){
+  c=own(c);
   const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';heatForCourse(c);startRound(c.name,key,true);if(Number.isFinite(+c.lat)&&Number.isFinite(+c.lon)){round.ll=[+c.lat,+c.lon];save();renderCourseDir()}scrollTo({top:0});
   const saved=parsGet(key);
   if(saved?.pars?.length){applyPars(saved.pars);return say(T.ready(c.name,round.holes,parTotal(),round.par[0]))}
@@ -2247,8 +2248,16 @@ const card=(c,rated,extra)=>{const have=FEATS.filter(([k])=>c.feats?.[k]).length
     <ul class="feats">${FEATS.map(([k,l])=>`<li class="${c.feats?.[k]?'':'no'}">${c.feats?.[k]?'✓':'✗'} ${l}<span class="sr">${c.feats?.[k]?' yes':' no or unknown'}</span></li>`).join('')}</ul>
     ${c.notes?`<p style="margin:0">${esc(c.notes)}</p>`:''}`:`<p class="unrated">Not rated for access yet. Played here? Rate it for other players.</p>`}`};
 function ratedFor(n){return courses.find(x=>(n.osm&&x.osm===n.osm)||(n.gid&&x.gid===n.gid))||courses.find(x=>x.name.toLowerCase()===n.name.toLowerCase())}
+// Google's rules: only its place id may be saved, not names or map spots. So before a course from Google is played, saved,
+// rated or mapped, its name and spot are swapped for the ones on the app's own open list (or OpenStreetMap's, when that's where it came from).
+function own(c){
+  if(!c||!c.gid||c.osm||!Number.isFinite(+c.lat))return c;
+  let best=null,bs=0;for(const u of usaNow()){if(Math.abs(u.lat-c.lat)>.03||Math.abs(u.lon-c.lon)>.04)continue;
+    const s=Math.max(nameScore(c.name,u.name),nameScore(u.name,c.name))-dist(+c.lat,+c.lon,u.lat,u.lon)*.1;if(s>bs){bs=s;best=u}}
+  return best&&bs>=.6?{...c,name:best.name,lat:best.lat,lon:best.lon,...('w'in c?{w:best.city}:{}),...('city'in c?{city:best.city}:{})}:c}
 // Directions in Google Maps. With Google's own id for the course, the route goes to its entrance, not the middle of the grass.
 function dirUrl(c){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c.gid?c.name:c.lat+','+c.lon)+(c.gid?'&destination_place_id='+encodeURIComponent(c.gid):'')}
+const GATTR='<p class="gattr" translate="no">Google Maps</p>'; // Google asks for its name on every result that came from it
 function renderNear(){
   const q=$('q').value.trim().toLowerCase();
   if(!near.length){$('nlist').innerHTML='';return}
@@ -2263,7 +2272,7 @@ function renderNear(){
     const A=n.access||{},acc=[['wheelchairAccessibleParking','accessible parking'],['wheelchairAccessibleEntrance','accessible entrance'],['wheelchairAccessibleRestroom','accessible restroom'],['wheelchairAccessibleSeating','accessible seating']].filter(([k])=>A[k]===true).map(([,l])=>'✓ '+l);
     return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
     `${n.closed?`<p class="gacc"><b>Google Maps says it’s closed for now.</b></p>`:''}${acc.length?`<p class="gacc">Google Maps lists: ${acc.join(' · ')}</p>`:''}${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
-    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}${courseMap(n)}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">Directions<span class="sr"> to ${esc(n.name)}</span></a></div></article>`}).join('')+(list.some(n=>n.src==='g')?'<p class="gattr">Course details from Google Maps</p>':'');
+    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}${courseMap(n)}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">Directions<span class="sr"> to ${esc(n.name)}</span></a></div>${n.src==='g'?GATTR:''}</article>`}).join('');
 }
 /* ---------- favorites (saved on this device) ---------- */
 let favs=[];try{favs=JSON.parse(localStorage.getItem('fa-favs')||'[]');if(!Array.isArray(favs))favs=[]}catch{}
@@ -2272,7 +2281,7 @@ const isFav=k=>favs.some(f=>f.key===k);
 // Course map: a satellite view of the course, so players can see the holes, paths and cart routes before they go.
 // Course map: a 2D drawing of the course (holes, fairways, greens, bunkers, water, cart paths) from OpenStreetMap.
 const cmapSrc={};
-function courseMap(c){const la=+c.lat,lo=+c.lon;if(!Number.isFinite(la)||!Number.isFinite(lo))return'';
+function courseMap(c){c=own(c);const la=+c.lat,lo=+c.lon;if(!Number.isFinite(la)||!Number.isFinite(lo))return'';
   const k='m'+c.name+'@'+la+','+lo;cmapSrc[k]={name:c.name,lat:la,lon:lo};
   return`<button type="button" class="cmap" data-cmap="${esc(k)}">Course map<span class="sr"> of ${esc(c.name)}</span></button>`}
 const CM_COL={course:'#2f7d47',rough:'#3a8f55',fairway:'#4fb377',tee:'#b8e3c4',green:'#8ee6a8',bunker:'#f0dca0',water:'#4aa3df',water_hazard:'#4aa3df',lateral_water_hazard:'#4aa3df',driving_range:'#5cbf7f'};
@@ -2382,7 +2391,7 @@ function toggleFav(key){
   if(proLocked())return openPro('favs');
   const i=favs.findIndex(f=>f.key===key);
   if(i>=0){const n=favs[i].name;favs.splice(i,1);say(`Removed ${n} from favorites.`)}
-  else{const o=favSrc[key];if(!o)return;favs.unshift({key,...o});say(`Added ${o.name} to favorites!`)}
+  else{const o=own(favSrc[key]);if(!o)return;favs.unshift({key,...o});say(`Added ${o.name} to favorites!`)}
   saveFavs();renderFavs();
   for(const b of document.querySelectorAll('[data-fav]'))if(b.dataset.fav===key){const on=isFav(key);b.setAttribute('aria-pressed',on);b.firstChild.textContent=on?'★ Favorite':'☆ Favorite'}
 }
@@ -2448,6 +2457,7 @@ function renderCourses(){
 $('q').oninput=renderCourses;
 $('chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;filters.has(f)?filters.delete(f):filters.add(f);b.setAttribute('aria-pressed',filters.has(f));renderCourses()};
 function openForm(c){
+  c=own(c);
   editing=c?.id||null;delArm=false;
   formExtra={osm:c?.osm||'',gid:c?.gid||'',lat:c?.lat??null,lon:c?.lon??null};
   $('cform-h').textContent=c?.id?'Edit course':c?'Rate access: '+c.name:'Add a course';
@@ -2528,7 +2538,10 @@ async function googleLive(body){
       .filter(c=>c.name&&Number.isFinite(c.lat)&&Number.isFinite(c.lon));
   }catch{return null}finally{clearTimeout(t)}
 }
-const googleCourses=remembered('g',googleLive,v=>Array.isArray(v)&&v.length>0);
+// Google's answers are kept only until the page closes (its rules don't allow saving them)
+const gSeen=new Map();
+const googleCourses=async b=>{const k=JSON.stringify(b);if(gSeen.has(k))return gSeen.get(k);const v=await googleLive(b);if(Array.isArray(v)&&v.length)gSeen.set(k,v);return v};
+try{const m=JSON.parse(localStorage.getItem(SC_KEY)||'{}'),k=Object.keys(m).filter(x=>x.startsWith('g:'));if(k.length){for(const x of k)delete m[x];localStorage.setItem(SC_KEY,JSON.stringify(m))}}catch{} // clear ones saved by older versions
 const openPars=remembered('p',openParsLive,v=>!!v);
 // Only the fields the app uses are kept, so the saved searches stay small.
 const overpass=remembered('o',overpassLive,v=>v&&Array.isArray(v.elements)&&v.elements.length>0,
@@ -2602,7 +2615,7 @@ async function nameNearCity(q,look,job){
   return firstPlace?{place:firstPlace}:null;
 }
 
-let bestCourse=async()=>({});
+let bestCourse=async()=>({}),usaCourses=async()=>[],usaNow=()=>[];
 /* ---------- suggestions while typing (like a browser's search box) ---------- */
 // From the first letter, golf courses whose name (or a word in it) starts with what you've typed drop down.
 // The app carries its own list of about 14,500 US courses (courses.txt, from OpenGolfAPI, ODbL), so they show
@@ -2644,12 +2657,13 @@ let bestCourse=async()=>({});
     if(n.startsWith(q)||n.replace(/^the\s+/,'').startsWith(q))return 3;return n.split(/[\s\-–&/]+/).some(w=>w.startsWith(q))?2:0};
   const RKEY='fa-recent-courses';
   const recent=()=>{try{return JSON.parse(localStorage.getItem(RKEY)||'[]')}catch{return[]}};
-  const remember=c=>{try{const l=[{key:c.key,osm:c.osm,gid:c.gid,name:c.name,city:c.city||'',lat:c.lat,lon:c.lon}].concat(recent().filter(x=>x.name.toLowerCase()!==c.name.toLowerCase())).slice(0,20);localStorage.setItem(RKEY,JSON.stringify(l))}catch{}};
+  const remember=c=>{c=own(c);try{const l=[{key:c.key,osm:c.osm,gid:c.gid,name:c.name,city:c.city||'',lat:c.lat,lon:c.lon}].concat(recent().filter(x=>x.name.toLowerCase()!==c.name.toLowerCase())).slice(0,20);localStorage.setItem(RKEY,JSON.stringify(l))}catch{}};
   // The big list loads once, when someone goes to the search box: name|city|state|lat|lon on each line.
   let usa=[],usaP=null;
   const loadUSA=()=>usaP||(usaP=fetch('./courses.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
     usa=t.split('\n').map(l=>{const[name,city,st,lat,lon]=l.split('|');return{key:'us-'+name+'-'+lat+','+lon,osm:'',name,city:[city,st].filter(Boolean).join(', '),lat:+lat,lon:+lon,holes:'',phone:''}}).filter(c=>c.name&&Number.isFinite(c.lat))})
     .catch(()=>{usaP=null}));
+  usaCourses=async()=>{await loadUSA();return usa};usaNow=()=>usa;
   // Where are you playing? A part of the country the player picks, so only courses there drop down and Search looks there.
   const REG={west:{n:'West USA',st:'CA OR WA NV ID MT WY UT CO AK HI',at:[38.5,-119.5]},southwest:{n:'Southwest USA',st:'AZ NM TX OK',at:[32.8,-102.5]},
     midwest:{n:'Midwest USA',st:'ND SD NE KS MN IA MO WI IL MI IN OH',at:[41.5,-90.5]},south:{n:'South USA',st:'AR LA MS AL GA FL TN KY SC NC VA WV',at:[33.5,-84]},
@@ -3139,7 +3153,7 @@ for(const k of ['water','snack']){
 $('rem-test').onclick=()=>remind(REM.snack.every&&!REM.water.every?'snack':'water');
 $('rem-ok').onclick=()=>{$('rem-toast').hidden=true};
 
-/* ---------- heat warnings (weather from Open-Meteo, free, no key) ---------- */
+/* ---------- heat warnings (weather from the US National Weather Service: open data, free for any use, no key) ---------- */
 // Levels follow the National Weather Service heat index: Caution 80, Extreme Caution 90, Danger 103, Extreme Danger 125 (°F).
 const HEAT=[
  {n:'No heat warning',t:'Enjoy your round. Still bring water.'},
@@ -3151,24 +3165,42 @@ const heatLevel=f=>f>=125?4:f>=103?3:f>=90?2:f>=80?1:0;
 let heatCity=null;try{heatCity=JSON.parse(localStorage.getItem('fa-heatcity')||'null')}catch{}
 async function findCity(q){
   const [name,...rest]=q.split(',').map(x=>x.trim());const hint=rest.join(' ').toLowerCase();
-  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name='+encodeURIComponent(name));
-  const j=await r.json();const list=j.results||[];if(!list.length)return null;
   const ST={al:'alabama',ak:'alaska',az:'arizona',ar:'arkansas',ca:'california',co:'colorado',ct:'connecticut',de:'delaware',fl:'florida',ga:'georgia',hi:'hawaii',id:'idaho',il:'illinois',in:'indiana',ia:'iowa',ks:'kansas',ky:'kentucky',la:'louisiana',me:'maine',md:'maryland',ma:'massachusetts',mi:'michigan',mn:'minnesota',ms:'mississippi',mo:'missouri',mt:'montana',ne:'nebraska',nv:'nevada',nh:'new hampshire',nj:'new jersey',nm:'new mexico',ny:'new york',nc:'north carolina',nd:'north dakota',oh:'ohio',ok:'oklahoma',or:'oregon',pa:'pennsylvania',ri:'rhode island',sc:'south carolina',sd:'south dakota',tn:'tennessee',tx:'texas',ut:'utah',vt:'vermont',va:'virginia',wa:'washington',wv:'west virginia',wi:'wisconsin',wy:'wyoming',dc:'district of columbia'};
-  const want=ST[hint]||hint;
-  const c=(want&&list.find(x=>[x.admin1,x.country,x.country_code].some(v=>String(v||'').toLowerCase()===want)))||list.find(x=>x.country_code==='US')||list[0];
-  return{name:[c.name,c.admin1||c.country].filter(Boolean).join(', '),lat:c.latitude,lon:c.longitude};
+  // The app's own course list knows the city of every US course, so most cities need no internet lookup.
+  const nm=name.toLowerCase(),bare=Object.keys(ST).find(k=>nm.endsWith(' '+ST[k])||nm.endsWith(' '+k)),st=ST[hint]?hint:Object.keys(ST).find(k=>ST[k]===hint)||(hint?'':bare)||'';
+  const town=!hint&&bare?nm.replace(new RegExp(' ('+ST[bare]+'|'+bare+')$'),''):nm;
+  if(!hint||st){const by={};for(const c of await usaCourses()){const[ct,s]=c.city.toLowerCase().split(', ');if(ct===town&&(!st||s===st))(by[s]=by[s]||[]).push(c)}
+    const best=Object.values(by).sort((a,b)=>b.length-a.length)[0];
+    if(best){const mid=k=>best.map(c=>c[k]).sort((a,b)=>a-b)[best.length>>1];return{name:best[0].city,lat:mid('lat'),lon:mid('lon')}}}
+  const p=(await placeLookup(q.toLowerCase(),'')).find(isPlace);if(!p)return null;
+  return{name:String(p.display_name||q).split(',').slice(0,2).join(',').trim(),lat:+p.lat,lon:+p.lon};
+}
+// Heat index: the National Weather Service formula (temperature in °F, humidity in %)
+function heatIndex(t,h){
+  const s=.5*(t+61+(t-68)*1.2+h*.094);if((s+t)/2<80)return t<70?t:(s+t)/2;
+  let x=-42.379+2.04901523*t+10.14333127*h-.22475541*t*h-.00683783*t*t-.05481717*h*h+.00122874*t*t*h+.00085282*t*h*h-.00000199*t*t*h*h;
+  if(h<13&&t<=112)x-=(13-h)/4*Math.sqrt((17-Math.abs(t-95))/17);else if(h>85&&t<=87)x+=(h-85)/10*((87-t)/5);
+  return x}
+const nwsUrl={};
+async function nwsNow(lat,lon){
+  const get=async u=>{let r;for(let k=0;k<2;k++){r=await fetch(u);if(r.ok||r.status===404)break;await new Promise(d=>setTimeout(d,1500))}
+    if(r.status===404)throw new Error('outside');if(!r.ok)throw new Error('busy');return r.json()};
+  const k=+(+lat).toFixed(4)+','+ +(+lon).toFixed(4);
+  if(!nwsUrl[k]){const u=(await get('https://api.weather.gov/points/'+k)).properties?.forecastHourly||'';if(!/^https:\/\/api\.weather\.gov\//.test(u))throw new Error('outside');nwsUrl[k]=u}
+  const now=Date.now(),p=((await get(nwsUrl[k])).properties?.periods||[]).find(x=>Date.parse(x.endTime)>now);
+  if(!p)throw new Error('busy');
+  const t=p.temperatureUnit==='C'?p.temperature*1.8+32:p.temperature;return{temp:t,feels:heatIndex(t,p.relativeHumidity?.value??40)};
 }
 async function checkHeat(city,speak){
-  const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${+city.lat}&longitude=${+city.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,uv_index&temperature_unit=fahrenheit`).then(r=>r.json());
-  const c=w.current||{};const feels=Math.round(c.apparent_temperature),temp=Math.round(c.temperature_2m),uv=Math.round(c.uv_index||0);
+  const w=await nwsNow(city.lat,city.lon),feels=Math.round(w.feels),temp=Math.round(w.temp);
   if(!Number.isFinite(feels))throw new Error('no weather');
   const before=heatLvl;heatLvl=heatLevel(feels);const H=HEAT[heatLvl];
   const box=$('heat');box.className='l'+heatLvl;
   box.innerHTML=`<b></b><p class="t1"></p>${heatLvl?'<p class="t2"></p>':''}<p class="t3" style="font-size:14px;opacity:.85"></p>`;
   box.querySelector('b').textContent=`${city.name}: feels like ${feels}°F. ${H.n}.`;
-  box.querySelector('.t1').textContent=H.t+(uv>=8?' The sun is very strong today: use sunscreen.':'');
+  box.querySelector('.t1').textContent=H.t;
   if(heatLvl)box.querySelector('.t2').textContent=(heatBoost?`Water reminders are now every ${every('water')} minutes. `:'')+'Some disabilities, like spinal cord injuries or MS, make it harder for the body to cool down, so take extra care.';
-  box.querySelector('.t3').textContent=`Air temperature ${temp}°F. Full sun can feel up to 15°F hotter. Updated ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`;
+  box.querySelector('.t3').textContent=`Air temperature ${temp}°F. Full sun can feel up to 15°F hotter. Weather data: National Weather Service. Updated ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`;
   if(speak||heatLvl>before)say(`${city.name} feels like ${feels} degrees. ${H.n}. ${H.t}`);
   if(!$('rem-panel').hidden)remNext();
 }
@@ -3180,7 +3212,7 @@ async function heatFor(q,speak){
     if(!city){$('heat').textContent=`Couldn’t find “${q}”. Try the city and state, like Phoenix, AZ.`;return}
     heatCity={...city,q};try{localStorage.setItem('fa-heatcity',JSON.stringify(heatCity))}catch{}
     await checkHeat(heatCity,speak);
-  }catch{$('heat').textContent='Couldn’t get the weather right now. Check your internet and try again.'}
+  }catch(e){$('heat').textContent=e?.message==='outside'?'Heat warnings only work in the USA right now.':'Couldn’t get the weather right now. Check your internet and try again.'}
 }
 // Playing a course? Check the heat right there instead of the typed city.
 function heatForCourse(c){

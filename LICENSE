@@ -12,6 +12,18 @@ Viewing and forking this repository on GitHub are allowed only to the extent tha
 GitHub's Terms of Service require for public repositories. A fork does not give
 you any permission to use, run, publish or distribute the code.
 
+Parts made by others keep their own licenses, and the terms above do not apply to them:
+
+- courses.txt (the golf course list): contains data from OpenGolfAPI (opengolfapi.org)
+  and (c) OpenStreetMap contributors. Open Database License (ODbL) 1.0:
+  https://opendatacommons.org/licenses/odbl/1-0/
+  You may use, change and share this file under that license.
+- fonts/ (Atkinson Hyperlegible): Copyright 2020 Braille Institute of America, Inc.
+  SIL Open Font License 1.1, see fonts/OFL.txt
+- Map and course data the app loads while you use it belongs to its sources:
+  OpenStreetMap contributors (ODbL), OpenGolfAPI (ODbL), Google Maps, and the
+  National Weather Service (public domain).
+
 For permission, contact the owner through GitHub: https://github.com/ad101101
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR

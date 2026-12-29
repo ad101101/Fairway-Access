@@ -90,7 +90,8 @@ button{min-height:48px;border-radius:12px;border:2px solid #b3261e;background:va
 <p>To work, the app connects to these services. Each one gets what it needs for that task, like your search words, and your IP address, the way any website does. Each has its own privacy policy.</p>
 <ul>
 <li><b>Course search:</b> Google Maps (through our Cloudflare server, so Google sees our server, not you), OpenStreetMap (Overpass and Nominatim), Photon for suggestions while you type (only when the app’s own course list has few matches) and OpenGolfAPI for pars</li>
-<li><b>Weather for heat reminders:</b> Open-Meteo, which gets the city you type</li>
+<li><b>Weather for heat reminders:</b> the US National Weather Service, which gets the map spot of the city or course (not your own location). If a city isn’t on the app’s own list, OpenStreetMap’s Nominatim looks it up.</li>
+<li><b>Google Maps terms:</b> when you search for a course or open directions, the <a href="https://maps.google.com/help/terms_maps/">Google Maps Additional Terms of Service</a> and <a href="https://policies.google.com/privacy">Google Privacy Policy</a> apply too</li>
 <li><b>Voice:</b> the microphone uses your browser’s built-in speech recognition. The app never records or saves audio. Some browsers, like Chrome, send what you say to their own speech service to turn it into text.</li>
 <li><b>Hosting:</b> Cloudflare Pages and GitHub Pages</li>
 </ul>
