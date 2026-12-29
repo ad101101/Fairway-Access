@@ -55,7 +55,7 @@ It does two things:
 - **Max strokes per hole**: cap each hole at par + 2, par + 3 or double par, so one tough hole doesn't ruin the round
 - **Mulligans**: tap **Edit** next to *Mulligans used* and type how many do-overs this round gets (0 to 18), or use the − and + buttons
 - **9 or 18 holes**, and change the par of any hole
-- **Game** button: play a scramble, best ball, shamble, alternate shot, match play, skins or Stableford with friends. The app keeps score for that game and shows its stats, like whose ball was used most
+- **Game** button: play a scramble, best ball, shamble, alternate shot, match play, skins or Stableford with friends. The app keeps score for that game and tells you who's winning. Tap or say what happened as you play, like "we used Sam's ball", "Sam teed off", "I won the hole" or "2 points". Pro shows its stats, like whose ball was used most
 - **Say it to open it**: tap the mic at the top of any page and say "putting drills", "past rounds" or "search for Pebble Beach"
 - **Ask a rules question**, like "can I move leaves in a bunker?" You get a yes or no, and the rule book opens on that rule
 - **Keep screen on** during a round, so your phone doesn't go dark between shots
