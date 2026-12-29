@@ -422,7 +422,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 <section id="play" class="wrap" aria-labelledby="play-h">
   <h2 id="play-h" class="sr">Play and score</h2>
   <div class="roundbar">
-    <div><span id="course-lbl">Course:</span> <b id="course-name">No course picked</b></div>
+    <div><span id="course-lbl">Course:</span> <b id="course-name">No course picked</b>
+      <a id="course-dir" class="coursedir" href="#" target="_blank" rel="noopener" hidden>Directions<span class="sr"></span></a></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button id="pick">Pick a course</button>
       <button id="restart" aria-describedby="restart-d">Restart holes</button>
@@ -431,6 +432,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     </div>
   </div>
   <style>
+ .coursedir{display:flex;width:fit-content;align-items:center;min-height:48px;margin-top:8px;padding:0 18px;border:2px solid var(--green);border-radius:12px;background:var(--card);color:inherit;font-weight:700;text-decoration:none}
+  .coursedir[hidden]{display:none}
+  .whererow{display:grid;gap:6px;margin:4px 0 12px}.whererow label{font-weight:700}.whererow select{width:100%;min-height:52px;font-size:18px}
   .heatbox{margin:12px 0 4px;display:grid;gap:8px}
   .heatbox label{font-weight:700}
   .heatbox .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -746,6 +750,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <select id="rad"><option value="10">10 miles</option><option value="25" selected>25 miles</option><option value="50">50 miles</option></select>
       </div>
     </div>
+    <div class="whererow"><label for="region">Where are you playing?</label>
+      <select id="region"><option value="">Anywhere</option><option value="west">West USA</option><option value="southwest">Southwest USA</option><option value="midwest">Midwest USA</option><option value="south">South USA</option><option value="east">East USA</option><option value="world">Outside the USA</option></select></div>
     <form id="townf">
       <label for="town" style="grid-column:1/-1;font-weight:700">Type the name of the golf course you want to play</label>
       <input id="town" placeholder="Like: Pebble Beach" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="grid" aria-expanded="false" aria-controls="town-sug">
@@ -1985,9 +1991,15 @@ const MG=(()=>{
 MG.init();
 
 /* ---------- rendering: play ---------- */
+// Directions to the course being played, right under its name.
+function renderCourseDir(){const d=$('course-dir');d.hidden=!round.course;if(round.course){ // directions to the course being played
+    const gid=/^g-(.+)/.exec(round.courseId||'')?.[1]||'',ll=Array.isArray(round.ll)?round.ll:null;
+    d.href=gid||ll?dirUrl({name:round.course,gid,lat:ll?.[0],lon:ll?.[1]}):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(round.course+' golf course');
+    d.lastElementChild.textContent=` to ${round.course}, opens in a new tab`}}
 function render(){try{renderOne()}catch{}
   const i=round.cur,p=round.par[i],s=round.strokes[i];
   $('course-name').textContent=round.course||'No course picked';
+  renderCourseDir();
   $('hnum').textContent='Hole '+(i+1);
   $('par').textContent='Par '+p;
   $('sv').textContent=s??'–';
@@ -2149,7 +2161,7 @@ function applyPars(pars){
 }
 const parTotal=()=>round.par.reduce((a,b)=>a+b,0);
 async function playCourse(c){
-  const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';heatForCourse(c);startRound(c.name,key,true);if(Number.isFinite(+c.lat)&&Number.isFinite(+c.lon)){round.ll=[+c.lat,+c.lon];save()}scrollTo({top:0});
+  const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';heatForCourse(c);startRound(c.name,key,true);if(Number.isFinite(+c.lat)&&Number.isFinite(+c.lon)){round.ll=[+c.lat,+c.lon];save();renderCourseDir()}scrollTo({top:0});
   const saved=parsGet(key);
   if(saved?.pars?.length){applyPars(saved.pars);return say(T.ready(c.name,round.holes,parTotal(),round.par[0]))}
   if(!canNet)return say(T.par4(c.name));
@@ -2183,7 +2195,7 @@ const card=(c,rated,extra)=>{const have=FEATS.filter(([k])=>c.feats?.[k]).length
     ${c.notes?`<p style="margin:0">${esc(c.notes)}</p>`:''}`:`<p class="unrated">Not rated for access yet. Played here? Rate it for other players.</p>`}`};
 function ratedFor(n){return courses.find(x=>(n.osm&&x.osm===n.osm)||(n.gid&&x.gid===n.gid))||courses.find(x=>x.name.toLowerCase()===n.name.toLowerCase())}
 // Directions in Google Maps. With Google's own id for the course, the route goes to its entrance, not the middle of the grass.
-const dirUrl=c=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c.gid?c.name:c.lat+','+c.lon)+(c.gid?'&destination_place_id='+encodeURIComponent(c.gid):'');
+function dirUrl(c){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c.gid?c.name:c.lat+','+c.lon)+(c.gid?'&destination_place_id='+encodeURIComponent(c.gid):'')}
 function renderNear(){
   const q=$('q').value.trim().toLowerCase();
   if(!near.length){$('nlist').innerHTML='';return}
@@ -2537,6 +2549,7 @@ async function nameNearCity(q,look,job){
   return firstPlace?{place:firstPlace}:null;
 }
 
+let bestCourse=async()=>({});
 /* ---------- suggestions while typing (like a browser's search box) ---------- */
 // From the first letter, golf courses whose name (or a word in it) starts with what you've typed drop down.
 // The app carries its own list of about 14,500 US courses (courses.txt, from OpenGolfAPI, ODbL), so they show
@@ -2552,7 +2565,7 @@ async function nameNearCity(q,look,job){
   function show(q){
     list.replaceChildren();
     if(!items.length){close();return}
-    // each course: its name (tap to see it and the courses near it), then the same buttons as on the course cards
+    // each course: its name (tap to play there), then the same buttons as on the course cards
     items.forEach((c,i)=>{const row=document.createElement('div');row.className='sg';row.id='sug-'+i;row.dataset.i=i;row.setAttribute('role','row');row.setAttribute('aria-selected','false');
       const n=document.createElement('div');n.className='sgn';n.setAttribute('role','gridcell');n.append(mark(c.name,q));
       if(c.city){const s=document.createElement('span');s.className='wh';s.textContent=c.city;n.append(s)}
@@ -2564,9 +2577,12 @@ async function nameNearCity(q,look,job){
   }
   list.addEventListener('pointerdown',e=>{if(!e.target.closest('a'))e.preventDefault()}); // keep the cursor in the box; dragging to scroll doesn't pick
   list.addEventListener('click',e=>{const row=e.target.closest('.sg');if(!row)return;const i=+row.dataset.i,c=items[i];if(!c)return;
-    if(e.target.closest('[data-splay]')){close();box.value=c.name;remember(c);return playCourse({name:c.name,id:c.key,osm:c.osm,gid:c.gid,lat:c.lat,lon:c.lon,w:c.city})}
+    if(e.target.closest('[data-splay]'))return pick(i);
     if(e.target.closest('[data-srate]')){close();const r=ratedFor(c);openForm(r?{...r,osm:r.osm||c.osm,gid:r.gid||c.gid,lat:r.lat??c.lat,lon:r.lon??c.lon}:{name:c.name,city:c.city||'',osm:c.osm,gid:c.gid,lat:c.lat,lon:c.lon});return $('cform').scrollIntoView({block:'start'})}
-    if(!e.target.closest('button,a'))pick(i)}); // Favorite and Course map have their own handlers
+    if(e.target.closest('button,a'))return; // Favorite, Course map and Directions do their own thing
+    // A tap that just missed a button (shaky hands) does nothing, so it doesn't start a round by accident.
+    if(e.detail&&[...row.querySelectorAll('button,a')].some(b=>{const r=b.getBoundingClientRect();return e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-6&&e.clientY<r.bottom+10}))return;
+    pick(i)});
   list.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();box.focus();close()}});
   function setAct(i){act=(i+items.length)%items.length;[...list.children].forEach((li,k)=>li.setAttribute('aria-selected',k===act?'true':'false'));
     const li=list.children[act];box.setAttribute('aria-activedescendant',li.id);li.scrollIntoView({block:'nearest'})}
@@ -2581,22 +2597,33 @@ async function nameNearCity(q,look,job){
   const loadUSA=()=>usaP||(usaP=fetch('./courses.txt').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
     usa=t.split('\n').map(l=>{const[name,city,st,lat,lon]=l.split('|');return{key:'us-'+name+'-'+lat+','+lon,osm:'',name,city:[city,st].filter(Boolean).join(', '),lat:+lat,lon:+lon,holes:'',phone:''}}).filter(c=>c.name&&Number.isFinite(c.lat))})
     .catch(()=>{usaP=null}));
+  // Where are you playing? A part of the country the player picks, so only courses there drop down and Search looks there.
+  const REG={west:{n:'West USA',st:'CA OR WA NV ID MT WY UT CO AK HI',at:[38.5,-119.5]},southwest:{n:'Southwest USA',st:'AZ NM TX OK',at:[32.8,-102.5]},
+    midwest:{n:'Midwest USA',st:'ND SD NE KS MN IA MO WI IL MI IN OH',at:[41.5,-90.5]},south:{n:'South USA',st:'AR LA MS AL GA FL TN KY SC NC VA WV',at:[33.5,-84]},
+    east:{n:'East USA',st:'PA NY NJ CT RI MA VT NH ME MD DE DC',at:[41.2,-75]},world:{n:'outside the USA'}};
+  let region='';try{region=localStorage.getItem('fa-region')||''}catch{}if(!REG[region])region='';$('region').value=region;
+  // A course's state: written after the city ("Cupertino, CA"), or the state of the nearest course on the big list.
+  const stCache=new Map();
+  function stateOf(c){const m=/, ([A-Z]{2})$/.exec(c.city||'');if(m)return m[1];const k=(+c.lat).toFixed(2)+','+(+c.lon).toFixed(2);if(stCache.has(k))return stCache.get(k);
+    if(!usa.length||!Number.isFinite(+c.lat))return null;let b='',bd=1.2;const cs=Math.cos(c.lat*Math.PI/180);
+    for(const u of usa){const d=Math.abs(u.lat-c.lat)+Math.abs(u.lon-c.lon)*cs;if(d<bd){bd=d;b=/, ([A-Z]{2})$/.exec(u.city)?.[1]||b}}stCache.set(k,b);return b} // '' = not in the USA
+  const inRegion=c=>{if(!region)return true;const s=stateOf(c);if(s===null)return true;return region==='world'?s==='':REG[region].st.split(' ').includes(s)};
   // What "close" is measured from: this search, then the last course picked, then a rough guess from the time zone.
   const TZ={'America/Los_Angeles':[36.8,-121],'America/Denver':[39.7,-105],'America/Phoenix':[33.5,-112],'America/Chicago':[39,-91],'America/New_York':[39.8,-77]};
-  const nearTo=()=>{if(here||center)return here||center;const r=recent()[0];if(r&&Number.isFinite(+r.lat))return{lat:+r.lat,lon:+r.lon};
+  const nearTo=()=>{const r=recent()[0];for(const p of[here,center,lastAt,r])if(p&&Number.isFinite(+p.lat)&&inRegion({lat:p.lat,lon:p.lon}))return{lat:+p.lat,lon:+p.lon};
+    if(region)return REG[region].at?{lat:REG[region].at[0],lon:REG[region].at[1]}:null;
     let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone}catch{}return TZ[z]?{lat:TZ[z][0],lon:TZ[z][1]}:null};
-  let from=null;
+  let from=null,lastAt=null; // lastAt: where the search before this one was
   const distTo=c=>{const b=from;return b&&Number.isFinite(+c.lat)?Math.hypot(+c.lat-b.lat,(+c.lon-b.lon)*Math.cos(b.lat*Math.PI/180)):9e9};
   function rank(q,list){const seen=new Set();from=nearTo();
-    return list.map(c=>({c,s:startScore(q,c.name)})).filter(x=>x.s>0&&Number.isFinite(+x.c.lat)&&!seen.has(x.c.name.toLowerCase()+'|'+(x.c.city||''))&&seen.add(x.c.name.toLowerCase()+'|'+(x.c.city||'')))
+    return list.map(c=>({c,s:startScore(q,c.name)})).filter(x=>x.s>0&&inRegion(x.c)&&Number.isFinite(+x.c.lat)&&!seen.has(x.c.name.toLowerCase()+'|'+(x.c.city||''))&&seen.add(x.c.name.toLowerCase()+'|'+(x.c.city||'')))
       .sort((a,b)=>b.s-a.s||(b.c._mine?1:0)-(a.c._mine?1:0)||distTo(a.c)-distTo(b.c)||a.c.name.localeCompare(b.c.name)).map(x=>x.c).slice(0,10)} // yours first, then closest
   const localList=()=>recent().concat((typeof near!=='undefined'?near:[]).filter(c=>c&&c.name)).map(c=>({...c,_mine:true})).concat(usa);
+  // Picking a course (a tap on it, or Enter) means "I'm playing here": start the round and go to Play & score.
   function pick(i){const c=items[i];if(!c)return;close();box.value=c.name;remember(c);
-    if(!canNet)return offline();
-    searchAC.abort();searchAC=new AbortController();near=[];center=null;try{renderCourses()}catch{}
-    nearMsg(`Searching for “${c.name}”…`);findNear(c.lat,c.lon,c.name,c)}
+    playCourse({name:c.name,id:c.key,osm:c.osm,gid:c.gid,lat:c.lat,lon:c.lon,w:c.city})}
   async function fetchSug(q){
-    const bias=here||center,k=q.toLowerCase()+(bias?`@${(+bias.lat).toFixed(1)},${(+bias.lon).toFixed(1)}`:'');
+    const bias=nearTo(),k=region+q.toLowerCase()+(bias?`@${(+bias.lat).toFixed(1)},${(+bias.lon).toFixed(1)}`:'');
     if(cache.has(k))return cache.get(k);
     ac?.abort();ac=new AbortController();
     const u='https://photon.komoot.io/api/?limit=25&lang=en&osm_tag=leisure:golf_course&q='+encodeURIComponent(q)+(bias?`&lat=${(+bias.lat).toFixed(3)}&lon=${(+bias.lon).toFixed(3)}`:'');
@@ -2612,10 +2639,18 @@ async function nameNearCity(q,look,job){
     if(!q){close();return}
     items=rank(q,localList());show(q); // shows at once
     if(!usa.length)loadUSA().then(()=>{if(usa.length&&box.value.trim()===q&&document.activeElement===box&&act<0){items=rank(q,localList());show(q)}});
-    if(q.length<3||!canNet||items.length>=10)return; // plenty already: no need to ask the map server
+    if(q.length<(region==='world'?2:3)||!canNet||items.length>=10)return; // plenty already: no need to ask the map server
     t=setTimeout(async()=>{try{const r=await fetchSug(q);if(box.value.trim()!==q||document.activeElement!==box)return;
       const keepAct=act>=0?items[act]?.name:null;items=rank(q,localList().concat(r));show(q);
       if(keepAct){const k=items.findIndex(c=>c.name===keepAct);if(k>=0)setAct(k)}}catch{}},250)});
+  $('region').onchange=e=>{region=e.target.value;try{localStorage.setItem('fa-region',region)}catch{}
+    nearMsg(region?`OK, showing courses in ${region==='world'?'other countries':'the '+REG[region].n}. Type a golf course name.`:'OK, showing courses anywhere. Type a golf course name.',true);
+    if(box.value.trim()){box.focus();box.dispatchEvent(new Event('input'))}};
+  // For the Search button: the course on the big list that starts with what was typed and is in the chosen part of the
+  // country (or, with none chosen, not too far from the player's last course or time zone). So "shoreline" finds the close one.
+  bestCourse=async(q,last)=>{lastAt=last||lastAt;await Promise.race([loadUSA(),new Promise(r=>setTimeout(r,2500))]);if(q.length<3)return{near:nearTo()};
+    const c=rank(q,localList()).find(x=>startScore(q,x.name)===3),n=nearTo();
+    const ok=c&&(region||(n&&Math.hypot(c.lat-n.lat,(c.lon-n.lon)*Math.cos(n.lat*Math.PI/180))<5.5));return{course:ok?c:null,near:n}};
   box.addEventListener('keydown',e=>{
     if(list.hidden){if(e.key==='ArrowDown'&&items.length&&box.value.trim()===lastQ){show(lastQ);setAct(0);e.preventDefault()}return}
     if(e.key==='ArrowDown'){e.preventDefault();setAct(act+1)}
@@ -2634,12 +2669,14 @@ $('townf').onsubmit=async e=>{
   searchAC.abort();searchAC=new AbortController(); // stop the last search's requests
   const lastPlace=center;near=[];center=null;try{renderCourses()}catch{} // don't leave the last search's courses on screen
   nearMsg(`Searching for “${q}”…`);const job=++nearBusy;
-  const bias=here||lastPlace;const vb=bias?[bias.lon-1.5,bias.lat+1.2,bias.lon+1.5,bias.lat-1.2].map(v=>(+v).toFixed(2)).join(','):'';
+  const best=await bestCourse(q,lastPlace).catch(()=>({}));if(job!==nearBusy)return;const mine=best.course; // the close course by that name, if there is one
+  const bias=here||best.near||lastPlace;const vb=bias?[bias.lon-1.5,bias.lat+1.2,bias.lon+1.5,bias.lat-1.2].map(v=>(+v).toFixed(2)).join(','):'';
   const look=x=>placeLookup(x.toLowerCase(),vb); // prefer matches near you; places farther away still show up
   try{
     // Start the map lookup at the same time as Google, so a backup answer is ready right away.
     const osm=Promise.all([look(q),/golf|links|country club/i.test(q)?[]:look(q+' golf course')]).catch(()=>[[],[]]);
-    const gP=googleCourses(here?{q,lat:here.lat,lon:here.lon,miles:50}:{q}).catch(()=>null);
+    const gP=googleCourses(mine?{q:mine.name+' '+mine.city,lat:mine.lat,lon:mine.lon,miles:20}:bias?{q,lat:bias.lat,lon:bias.lon,miles:50}:{q}).catch(()=>null)
+      .then(l=>!mine||!l?l:l.filter(x=>dist(mine.lat,mine.lon,x.lat,x.lon)<3&&nameScore(q,x.name)>=.7).slice(0,1)); // Google's details, only if it's the same place
     const golfOf=([a,b])=>{const seen=new Set();return[...a,...b].filter(r=>r.type==='golf_course'&&r.osm_type&&!seen.has(r.osm_type+r.osm_id)&&seen.add(r.osm_type+r.osm_id))};
     const pinOsm=r=>{const ad=r.address||{},la=+r.lat,lo=+r.lon;
       const pin={key:r.osm_type+'/'+r.osm_id,osm:r.osm_type+'/'+r.osm_id,name:r.name||String(r.display_name).split(',')[0],city:[ad.city||ad.town||ad.village||ad.county,ad.state].filter(Boolean).join(', '),lat:la,lon:lo,holes:'',phone:''};
@@ -2648,6 +2685,7 @@ $('townf').onsubmit=async e=>{
     // If it's slower than that, use whichever answers first with a golf course, so the course shows up fast.
     let g=await Promise.race([gP,new Promise(r=>setTimeout(r,2500))]);
     if(job!==nearBusy)return;
+    if(g===undefined&&mine)return findNear(mine.lat,mine.lon,mine.name,mine); // Google is slow, but we already know this one
     if(g===undefined){
       const r=await Promise.race([gP.then(x=>({g:x})),osm.then(golfOf).then(l=>l.length?{l}:gP.then(x=>({g:x})))]);
       if(job!==nearBusy)return;
@@ -2658,6 +2696,7 @@ $('townf').onsubmit=async e=>{
     if(g&&g.length)return findNear(g[0].lat,g[0].lon,g[0].name,{...g[0],also:g.slice(1).filter(x=>sameCourse(x.name)!==sameCourse(g[0].name))});
     const [a,b]=await osm;
     if(job!==nearBusy)return;
+    if(mine)return findNear(mine.lat,mine.lon,mine.name,mine);
     const golf=golfOf([a,b]);
     if(golf.length)return pinOsm(golf[0]);
     // "moffet field mountain view": the last words may be the city. Find it, then the course near it whose name is
