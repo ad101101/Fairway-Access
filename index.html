@@ -337,6 +337,17 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #mg-shoot{background:#ffd166;color:#3b2a00;border-color:#ffd166}
 #mg-reset{background:transparent;color:#fff;border-color:#fff8}
 .mg-help{margin:0;font-size:14px;color:#d6eedd}
+.mg-modes button{background:transparent;color:#fff;border-color:#ffd166;min-height:52px;font-size:18px}
+#mg-panel{background:#ffffff14;border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+#mg-nameform{display:grid;gap:6px}#mg-nameform label{font-weight:700}
+.mg-row{display:flex;gap:8px}.mg-row input{flex:1;min-width:0;min-height:52px;font-size:18px;padding:0 12px;border-radius:12px;border:2px solid #fff8;background:#0006;color:#fff}
+.mg-row button{min-height:52px;padding:0 18px;font-size:18px;background:#ffd166;color:#3b2a00;border-color:#ffd166}
+.mg-link{background:transparent;border:0;color:#d6eedd;text-decoration:underline;min-height:40px;font-size:15px;justify-self:start;padding:0}
+#mg-bmsg{margin:0;font-weight:700}#mg-bmsg:empty{display:none}
+#mg-bh{margin:4px 0 0;font-size:18px;color:#fff}
+#mg-board{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+#mg-board li{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:#0004;font-size:17px}
+#mg-board li:nth-child(1){background:#ffd16633}#mg-board li.me{outline:3px solid #ffd166}
 #share-msg:empty{display:none}
 /* Round finished popup */
 #pdfname{width:min(420px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0006}#pdfname::backdrop{background:#0008}#pdfname h2{margin:0 0 10px;font-size:24px}#pdfname label{font-weight:800;display:block;margin-bottom:6px}#pdfname input{width:100%;min-height:52px;font-size:20px;box-sizing:border-box}#pdfname .row{display:flex;gap:10px;flex-wrap:wrap}#pdfname .row button{flex:1;min-height:52px}
@@ -687,7 +698,12 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .nearhead h3{font-size:24px}
 .nearhead .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .nearhead select{width:auto}
-#townf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#townf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;position:relative}
+#town-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;margin:0;padding:6px;list-style:none;background:var(--card);border:2px solid var(--green);border-radius:14px;box-shadow:0 10px 30px #0006;max-height:min(60vh,420px);overflow:auto}
+#town-sug li{display:grid;gap:2px;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:48px;align-content:center}
+#town-sug li b{font-weight:800}#town-sug li .nm{font-size:18px;font-weight:400}#town-sug li .wh{font-size:15px;opacity:.8}
+#town-sug li[aria-selected=true],#town-sug li:hover{background:var(--grass);outline:2px solid #e0b400}
+#town-sug .hint{cursor:default;font-size:14px;opacity:.8;min-height:0;padding:6px 12px}#town-sug .hint:hover{background:none;outline:0}
 #near-msg{margin:0;font-weight:700}
 #near-msg a{color:inherit}
 .nearbox .course{background:var(--bg)}
@@ -726,7 +742,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     </div>
     <form id="townf">
       <label for="town" style="grid-column:1/-1;font-weight:700">Type the name of the golf course you want to play</label>
-      <input id="town" placeholder="Like: Pebble Beach" autocomplete="off">
+      <input id="town" placeholder="Like: Pebble Beach" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="town-sug">
+      <ul id="town-sug" role="listbox" aria-label="Golf courses that match" hidden></ul>
       <button type="submit">Search</button>
     </form>
     <p id="near-msg" role="status">Type the name of a golf course or a town above to see courses near it.</p>
@@ -964,6 +981,15 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div class="mg-ctl">
       <button id="mg-shoot" class="pri" type="button">Aim</button>
       <button id="mg-reset" type="button">Restart hole</button>
+    </div>
+    <div class="mg-ctl mg-modes"><button id="mg-daily" type="button">Daily challenge</button><button id="mg-boardbtn" type="button">Scoreboard</button></div>
+    <div id="mg-panel" hidden>
+      <form id="mg-nameform" hidden><label for="mg-name">Your name for the scoreboard</label>
+        <div class="mg-row"><input id="mg-name" maxlength="16" autocomplete="nickname" placeholder="Like Sam"><button id="mg-save" class="pri" type="submit">Save</button></div>
+        <button id="mg-skip" type="button" class="mg-link">Skip, just show the scoreboard</button></form>
+      <p id="mg-bmsg" role="status" aria-live="polite"></p>
+      <h3 id="mg-bh">Today’s scoreboard</h3>
+      <ol id="mg-board" aria-labelledby="mg-bh"></ol>
     </div>
     <p class="mg-help">Tap <b>Aim</b> to stop the arrow, tap again to set the power and putt. Or drag back from the ball and let go. Keyboard: arrows aim, space putts.</p>
   </div>
@@ -1762,9 +1788,30 @@ const MG=(()=>{
     {name:'Lake',start:[60,480],cup:[300,90],par:3,walls:[],sand:[[200,380,160,60]],water:[[0,230,260,80]]},
     {name:'Windmill',start:[180,480],cup:[180,80],par:3,walls:[[0,250,120,26],[240,250,120,26]],sand:[],water:[],mover:{y:300,w:70,h:22,min:20,max:270,speed:1.6}},
   ];
+  // Daily challenge: 7 hard holes. The date picks one and flips it left-to-right every other week, so
+  // everyone gets the same hole on the same day (the day changes at midnight in California).
+  const DAILY=[
+    {name:'The moat',start:[180,480],cup:[180,95],par:3,walls:[[125,200,110,20]],sand:[[95,270,170,55]],water:[[0,55,125,100],[235,55,125,100]]},
+    {name:'Slalom',start:[310,490],cup:[60,70],par:4,walls:[[0,390,270,20],[90,280,270,20],[0,170,270,20]],sand:[[0,205,80,55]],water:[[150,430,100,45]]},
+    {name:'The gate',start:[180,485],cup:[180,85],par:3,walls:[[0,265,140,24],[220,265,140,24]],sand:[[115,125,130,40]],water:[[0,340,110,70],[250,340,110,70]],mover:{y:267,w:40,h:20,min:140,max:180,speed:1.1}},
+    {name:'The bridge',start:[60,485],cup:[300,85],par:3,walls:[],sand:[[230,130,110,45]],water:[[0,225,150,95],[210,225,150,95]]},
+    {name:'The corridor',start:[180,490],cup:[180,70],par:3,walls:[[0,120,125,300],[235,120,125,300]],sand:[[125,380,110,40]],water:[[15,445,90,55],[255,445,90,55]],mover:{y:250,w:44,h:18,min:125,max:191,speed:1.4}},
+    {name:'Dogleg pond',start:[60,490],cup:[300,80],par:4,walls:[[125,0,24,390]],sand:[[230,410,110,50]],water:[[200,150,160,90]]},
+    {name:'Bunker field',start:[180,490],cup:[180,80],par:3,walls:[[160,420,40,20]],sand:[[30,330,120,70],[210,330,120,70],[120,200,120,60],[20,110,100,60],[240,110,100,60]],water:[[0,230,60,80],[300,230,60,80]]},
+  ];
+  const laToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  function dailyHole(d){
+    const[y,mo,da]=d.split('-').map(Number),days=Math.floor(Date.UTC(y,mo-1,da)/864e5),t=DAILY[days%DAILY.length],flip=Math.floor(days/7)%2===1;
+    const fx=x=>flip?W-x:x,fr=r=>flip?[W-r[0]-r[2],r[1],r[2],r[3]]:[...r];
+    const label=new Date(Date.UTC(y,mo-1,da)).toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
+    return{name:`Daily challenge, ${label}: ${t.name}`,start:[fx(t.start[0]),t.start[1]],cup:[fx(t.cup[0]),t.cup[1]],par:t.par,
+      walls:t.walls.map(fr),sand:t.sand.map(fr),water:t.water.map(fr),
+      mover:t.mover&&(flip?{...t.mover,min:W-t.mover.max-t.mover.w,max:W-t.mover.min-t.mover.w}:{...t.mover})};
+  }
   let c,g,hole=0,strokes=0,total=0,ball,vel,last,phase='aim',ang=-Math.PI/2,angDir=1,pow=0,powDir=1,raf=0,drag=null,mover=0,moverDir=1,sunk=false,open=false,scores=[];
+  let mode='course',cur=HOLES,dday='';
   const $m=id=>document.getElementById(id);
-  const H_=()=>HOLES[hole];
+  const H_=()=>cur[hole];
   const status=(t,speak)=>{$m('mg-status').textContent=t;if(speak&&typeof say==='function')say(t)};
   const inRect=(x,y,r,pad=0)=>x>r[0]-pad&&x<r[0]+r[2]+pad&&y>r[1]-pad&&y<r[1]+r[3]+pad;
   const moverRect=()=>{const m=H_().mover;return m?[mover,m.y,m.w,m.h]:null};
@@ -1772,7 +1819,7 @@ const MG=(()=>{
     hole=i;strokes=0;sunk=false;const h=H_();ball={x:h.start[0],y:h.start[1]};vel={x:0,y:0};last={...ball};
     phase='aim';pow=0;ang=Math.atan2(h.cup[1]-ball.y,h.cup[0]-ball.x);mover=h.mover?h.mover.min:0;
     $m('mg-shoot').textContent='Aim';
-    status(`Hole ${i+1} of ${HOLES.length}: ${h.name}. Par ${h.par}.`,true);
+    status(mode==='daily'?`${h.name}. Par ${h.par}. One hard hole, the same for everyone today. Lowest score wins.`:`Hole ${i+1} of ${HOLES.length}: ${h.name}. Par ${h.par}.`,true);
   }
   function putt(power){
     if(sunk||moving())return;
@@ -1812,6 +1859,8 @@ const MG=(()=>{
   function holeOut(){
     const h=H_();sunk=true;vel={x:0,y:0};ball={x:h.cup[0],y:h.cup[1]};phase='done';total+=strokes;scores[hole]=strokes;
     const d=strokes-h.par,word=strokes===1?'Hole in one!':d<=-2?'Eagle!':d===-1?'Birdie!':d===0?'Par!':d===1?'Bogey.':`${d} over par.`;
+    if(mode==='daily'){status(`${word} You finished today’s challenge in ${strokes} stroke${strokes>1?'s':''}. Type your name to save it on the scoreboard.`,true);
+      $m('mg-shoot').textContent='Play again';askName(strokes);return}
     if(hole+1>=FREE_MG_HOLES&&hole<HOLES.length-1&&proLocked()){phase='locked';status(`${word} ${strokes} stroke${strokes>1?'s':''} on hole ${hole+1}. That’s the ${FREE_MG_HOLES} free holes! Holes ${FREE_MG_HOLES+1} to 6 are Pro.`,true);$m('mg-shoot').textContent='Unlock holes 4–6';return}
     if(hole<HOLES.length-1){status(`${word} ${strokes} stroke${strokes>1?'s':''} on hole ${hole+1}. Next hole coming up.`,true);setTimeout(()=>{if(open)startHole(hole+1)},1800)}
     else{
@@ -1846,28 +1895,69 @@ const MG=(()=>{
     if(!sunk){g.fillStyle='#0004';g.beginPath();g.arc(ball.x+2,ball.y+3,R,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ball.x,ball.y,R,0,7);g.fill()}
     // scoreboard
     g.fillStyle='#0009';rr([W-128,10,118,52],10);g.fill();g.fillStyle='#fff';g.textAlign='right';g.font='700 15px system-ui';
-    g.fillText(`Hole ${hole+1}/${HOLES.length} · Par ${h.par}`,W-18,32);g.font='400 14px system-ui';g.fillText(`Strokes ${strokes} · Total ${total}`,W-18,52);
+    g.fillText(mode==='daily'?`Daily · Par ${h.par}`:`Hole ${hole+1}/${HOLES.length} · Par ${h.par}`,W-18,32);g.font='400 14px system-ui';g.fillText(mode==='daily'?`Strokes ${strokes}`:`Strokes ${strokes} · Total ${total}`,W-18,52);
   }
   function rr(r,rad){g.beginPath();g.roundRect(r[0],r[1],r[2],r[3],rad)}
   function loop(){step();draw();if(open)raf=requestAnimationFrame(loop)}
   function press(){
     if(phase==='locked'){if(proLocked())return openPro('minigolf');return startHole(hole+1)}
-    if(phase==='done'&&hole===HOLES.length-1){total=0;scores=[];return startHole(0)}
+    if(phase==='done'&&hole===cur.length-1){total=0;scores=[];hidePanel();return startHole(0)}
     if(phase==='aim'){phase='power';pow=0;powDir=1;$m('mg-shoot').textContent='Putt!';status('Now tap Putt when the power is right.')}
     else if(phase==='power'){putt(pow)}
   }
+  /* daily challenge: name box and scoreboard (kept on the Fairway Access server) */
+  const API='https://fairway-courses.codeswap.workers.dev/daily';
+  let pending=null;
+  function hidePanel(){$m('mg-panel').hidden=true;$m('mg-nameform').hidden=true}
+  function askName(s){pending={d:dday,strokes:s};const p=$m('mg-panel');p.hidden=false;$m('mg-nameform').hidden=false;$m('mg-board').innerHTML='';$m('mg-bmsg').textContent='';
+    try{$m('mg-name').value=localStorage.getItem('fa-daily-name')||''}catch{}
+    $m('mg-name').focus();p.scrollIntoView({block:'nearest'})}
+  function showBoard(data,me){
+    const p=$m('mg-panel');p.hidden=false;const ol=$m('mg-board');ol.innerHTML='';
+    $m('mg-bh').textContent=`Today’s scoreboard${data.count?` · ${data.count} ${data.count===1?'player':'players'}`:''}`;
+    if(!data.top.length){$m('mg-bmsg').textContent='No scores yet today. Be the first!';return}
+    data.top.forEach((e,i)=>{const li=document.createElement('li');if(me&&e.n.toLowerCase()===me.toLowerCase())li.className='me';
+      const nm=document.createElement('span');nm.textContent=e.n;const sc=document.createElement('b');sc.textContent=`${e.s} stroke${e.s>1?'s':''}`;
+      li.append(`${i+1}.`,nm,sc);ol.append(li)});
+  }
+  async function loadBoard(me){
+    $m('mg-panel').hidden=false;$m('mg-bmsg').textContent='Loading today’s scoreboard…';
+    try{const r=await fetch(API+'?d='+laToday());const j=await r.json();if(!r.ok)throw new Error(j.error);$m('mg-bmsg').textContent='';showBoard(j,me);return j}
+    catch{$m('mg-bmsg').textContent='Couldn’t load the scoreboard. Check your internet and try again.'}
+  }
+  async function saveName(e){
+    e.preventDefault();if(!pending)return;const name=$m('mg-name').value.trim();
+    if(!name){$m('mg-bmsg').textContent='Type your name first.';$m('mg-name').focus();return}
+    $m('mg-bmsg').textContent='Saving…';$m('mg-save').disabled=true;
+    try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({d:pending.d,name,strokes:pending.strokes})});
+      const j=await r.json();if(!r.ok){$m('mg-bmsg').textContent=j.error||'Couldn’t save. Try again.';return}
+      try{localStorage.setItem('fa-daily-name',j.name)}catch{}
+      pending=null;$m('mg-nameform').hidden=true;
+      $m('mg-bmsg').textContent=j.improved?`Saved! You’re number ${j.rank} today.`:`You already have a better score today (${j.best}). You’re number ${j.rank}.`;
+      showBoard(j,j.name);
+      const top=j.top.slice(0,3).map((x,i)=>`${i+1}, ${x.n}, ${x.s}`).join('. ');
+      say(`${$m('mg-bmsg').textContent} Top scores: ${top}.`);
+    }catch{$m('mg-bmsg').textContent='Couldn’t save. Check your internet and try again.'}
+    finally{$m('mg-save').disabled=false}
+  }
+  function setMode(m){mode=m;dday=laToday();cur=m==='daily'?[dailyHole(dday)]:HOLES;total=0;scores=[];hidePanel();
+    $m('mg-daily').textContent=m==='daily'?'Back to 6 holes':'Daily challenge';$m('mg-title').textContent=m==='daily'?'Daily challenge':'Mini golf';startHole(0);$m('mg-shoot').focus()}
   const pt=e=>{const b=c.getBoundingClientRect();return{x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}};
   function init(){
+    $m('mg-daily').onclick=()=>setMode(mode==='daily'?'course':'daily');
+    $m('mg-boardbtn').onclick=()=>{$m('mg-nameform').hidden=true;loadBoard((()=>{try{return localStorage.getItem('fa-daily-name')}catch{}})()).then(j=>{if(j)say(j.top.length?`Today’s scoreboard. Number 1 is ${j.top[0].n} with ${j.top[0].s}.`:'No scores yet today.')})};
+    $m('mg-nameform').onsubmit=saveName;
+    $m('mg-skip').onclick=()=>{pending=null;$m('mg-nameform').hidden=true;loadBoard()};
     c=$m('mg-c');g=c.getContext('2d');
-    $m('mg-open').onclick=()=>{$m('mg').hidden=false;open=true;total=0;scores=[];startHole(0);$m('mg-shoot').focus();cancelAnimationFrame(raf);loop()};
+    $m('mg-open').onclick=()=>{$m('mg').hidden=false;open=true;cancelAnimationFrame(raf);setMode('course');loop()};
     const close=()=>{$m('mg').hidden=true;open=false;cancelAnimationFrame(raf);$m('mg-open').focus()};
     $m('mg-close').onclick=close;
     $m('mg-shoot').onclick=press;
-    $m('mg-reset').onclick=()=>{total-=0;startHole(hole)};
+    $m('mg-reset').onclick=()=>{hidePanel();startHole(hole)};
     document.addEventListener('keydown',e=>{if(!open)return;
       if(e.key==='Escape'){e.preventDefault();return close()}
       if(phase==='aim'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();ang+=e.key==='ArrowLeft'?-0.06:0.06;angDir=0}
-      if((e.key===' '||e.key==='Enter')&&!e.target.closest?.('button')){e.preventDefault();press()}
+      if((e.key===' '||e.key==='Enter')&&!e.target.closest?.('button,input,form')){e.preventDefault();press()}
       if(e.key==='Tab'){const f=[...$m('mg').querySelectorAll('button')],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}
     });
     // drag back from the ball like a slingshot
@@ -2405,6 +2495,83 @@ async function findNear(lat,lon,label,pin){
   if(pin)cmPrefetch(pin,sig);
 }
 $('rad').onchange=()=>{searchAC.abort();searchAC=new AbortController();if(center)findNear(center.lat,center.lon,center.label,center.pin)};
+/* ---------- matching course names, allowing small misspellings ---------- */
+const isPlace=r=>r&&(r.category==='place'||(r.category==='boundary'&&r.type==='administrative')||r.addresstype==='postcode');
+const NAME_SKIP=new Set(['the','golf','course','club','gc','cc','links','country','at','of','and','&','municipal','muni']);
+const nameWords=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!NAME_SKIP.has(w));
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return m||n;let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+// 1 = same words; about 0.8 = a letter or two off in each word
+function nameScore(typed,name){const a=nameWords(typed),b=nameWords(name);if(!a.length||!b.length)return 0;
+  return a.reduce((s,w)=>s+Math.max(...b.map(x=>x.startsWith(w)&&w.length>=3?1:1-lev(w,x)/Math.max(w.length,x.length))),0)/a.length}
+async function nameNearCity(q,look,job){
+  const w=q.trim().split(/\s+/);let firstPlace=null;
+  for(const n of[2,1,3]){if(w.length<=n)continue;const city=w.slice(-n).join(' '),rest=w.slice(0,-n).join(' ');
+    let res;try{res=await look(city)}catch{continue}if(job!==nearBusy)return null;
+    const place=(res||[]).find(isPlace);if(!place)continue;firstPlace=firstPlace||place;
+    const la=+place.lat,lo=+place.lon;let j;
+    try{j=await overpass(`[out:json][timeout:25];nwr["leisure"="golf_course"](around:24000,${la.toFixed(4)},${lo.toFixed(4)});out center tags;`,12000,searchAC.signal)}catch{continue}
+    let best=null,bs=0;
+    for(const e of j?.elements||[]){const nm=e.tags?.name;if(!nm)continue;const s=nameScore(rest,nm);if(s>bs){bs=s;best=e}}
+    if(best&&bs>=0.72){const t=best.tags,c=best.center||best;
+      return{pin:{key:best.type+'/'+best.id,osm:best.type+'/'+best.id,name:t.name,city:[t['addr:city']||place.address?.city||place.address?.town||'',place.address?.state||''].filter(Boolean).join(', '),
+        lat:+c.lat,lon:+c.lon,holes:t.holes||'',phone:t.phone||t['contact:phone']||''}}}
+  }
+  return firstPlace?{place:firstPlace}:null;
+}
+
+/* ---------- suggestions while typing (like a browser's search box) ---------- */
+// After 3 letters, matching golf courses drop down below the box. They come from Photon, a free
+// OpenStreetMap search made for search-as-you-type. Courses near you (or your last search) come first.
+(()=>{
+  const box=$('town'),list=$('town-sug'),cache=new Map();let t=0,ac=null,items=[],act=-1,lastQ='';
+  const close=()=>{list.hidden=true;box.setAttribute('aria-expanded','false');box.removeAttribute('aria-activedescendant');act=-1};
+  const mark=(name,q)=>{const i=name.toLowerCase().indexOf(q.toLowerCase());const s=document.createElement('span');s.className='nm';
+    if(i<0){const b=document.createElement('b');b.textContent=name;s.append(b);return s}
+    // like Chrome: what you typed is normal, the rest is bold
+    const b1=document.createElement('b'),b2=document.createElement('b');b1.textContent=name.slice(0,i);b2.textContent=name.slice(i+q.length);s.append(b1,name.slice(i,i+q.length),b2);return s};
+  function show(q){
+    list.replaceChildren();
+    if(!items.length){close();return}
+    items.forEach((c,i)=>{const li=document.createElement('li');li.id='sug-'+i;li.setAttribute('role','option');li.setAttribute('aria-selected','false');
+      li.append(mark(c.name,q));if(c.city){const s=document.createElement('span');s.className='wh';s.textContent=c.city;li.append(s)}
+      li.addEventListener('pointerdown',e=>{e.preventDefault();pick(i)});list.append(li)});
+    list.hidden=false;box.setAttribute('aria-expanded','true');act=-1;
+  }
+  function setAct(i){act=(i+items.length)%items.length;[...list.children].forEach((li,k)=>li.setAttribute('aria-selected',k===act?'true':'false'));
+    const li=list.children[act];box.setAttribute('aria-activedescendant',li.id);li.scrollIntoView({block:'nearest'})}
+  function pick(i){const c=items[i];if(!c)return;close();box.value=c.name;
+    if(!canNet)return offline();
+    searchAC.abort();searchAC=new AbortController();near=[];center=null;try{renderCourses()}catch{}
+    nearMsg(`Searching for “${c.name}”…`);findNear(c.lat,c.lon,c.name,c)}
+  async function fetchSug(q){
+    const bias=here||center,k=q.toLowerCase()+(bias?`@${(+bias.lat).toFixed(1)},${(+bias.lon).toFixed(1)}`:'');
+    if(cache.has(k))return cache.get(k);
+    ac?.abort();ac=new AbortController();
+    const u='https://photon.komoot.io/api/?limit=8&lang=en&osm_tag=leisure:golf_course&q='+encodeURIComponent(q)+(bias?`&lat=${(+bias.lat).toFixed(3)}&lon=${(+bias.lon).toFixed(3)}`:'');
+    const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error('busy');const j=await r.json();
+    const T={N:'node',W:'way',R:'relation'},seen=new Set();
+    const out=(j.features||[]).map(f=>{const p=f.properties||{},[lon,lat]=f.geometry?.coordinates||[];return p.name&&Number.isFinite(lat)?{
+      key:(T[p.osm_type]||'way')+'/'+p.osm_id,osm:(T[p.osm_type]||'way')+'/'+p.osm_id,name:p.name,
+      city:[p.city||p.town||p.village||p.district||p.county,p.state,p.countrycode&&p.countrycode!=='US'?p.country:''].filter(Boolean).join(', '),lat,lon,holes:'',phone:''}:null})
+      .filter(c=>c&&!seen.has(c.name.toLowerCase()+c.city)&&seen.add(c.name.toLowerCase()+c.city))
+      .sort((a,b)=>nameScore(q,b.name)-nameScore(q,a.name)).slice(0,6);
+    cache.set(k,out);return out;
+  }
+  box.addEventListener('input',()=>{clearTimeout(t);const q=box.value.trim();lastQ=q;
+    if(q.length<3||!canNet){close();return}
+    t=setTimeout(async()=>{try{const r=await fetchSug(q);if(box.value.trim()!==q||document.activeElement!==box)return;items=r;show(q)}catch{}},250)});
+  box.addEventListener('keydown',e=>{
+    if(list.hidden){if(e.key==='ArrowDown'&&items.length&&box.value.trim()===lastQ){show(lastQ);setAct(0);e.preventDefault()}return}
+    if(e.key==='ArrowDown'){e.preventDefault();setAct(act+1)}
+    else if(e.key==='ArrowUp'){e.preventDefault();setAct(act-1)}
+    else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(act)}
+    else if(e.key==='Escape'){e.preventDefault();close()}
+  });
+  box.addEventListener('blur',()=>setTimeout(close,120));
+  $('townf').addEventListener('submit',close);
+})();
+
 $('townf').onsubmit=async e=>{
   e.preventDefault();const q=$('town').value.trim();if(!q)return;
   if(!canNet)return offline();
@@ -2437,8 +2604,12 @@ $('townf').onsubmit=async e=>{
     if(job!==nearBusy)return;
     const golf=golfOf([a,b]);
     if(golf.length)return pinOsm(golf[0]);
+    // "moffet field mountain view": the last words may be the city. Find it, then the course near it whose name is
+    // closest to the rest (small misspellings are fine). If none match, show the courses around that city.
+    const nc=await nameNearCity(q,look,job);if(job!==nearBusy)return;
+    if(nc&&nc.pin)return findNear(nc.pin.lat,nc.pin.lon,nc.pin.name,nc.pin);
     // A town, city, county or zip code is fine to search around; a shelter, shop or street with a similar name isn't.
-    const place=a.find(r=>r.category==='place'||(r.category==='boundary'&&r.type==='administrative')||r.addresstype==='postcode');
+    const place=a.find(isPlace)||nc?.place;
     if(!place)return nearMsg(T.notFound(q),true);
     findNear(+(+place.lat).toFixed(4),+(+place.lon).toFixed(4),String(place.display_name||q).split(',').slice(0,2).join(','));
   }catch{nearMsg('Couldn’t search right now. Check your internet and try again.',true)}

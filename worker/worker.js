@@ -47,6 +47,49 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: okOrigin ? 204 : 403, headers: cors });
 
+    // ---- Mini golf daily challenge scoreboard ----
+    // GET /daily?d=YYYY-MM-DD -> that day's best scores. POST /daily {d, name, strokes} saves one.
+    // "Today" is the date in California, so the challenge changes at midnight Pacific for everyone.
+    // Each name keeps only its best score. Lists are kept 14 days.
+    if (new URL(request.url).pathname === '/daily') {
+      if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
+      if (!env.USAGE) return json(503, { error: 'The scoreboard is not set up yet.' });
+      const laDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+      const today = laDay(Date.now()), yesterday = laDay(Date.now() - 86400e3);
+      const url = new URL(request.url);
+      const load = async d => { try { return JSON.parse((await env.USAGE.get('daily:' + d)) || '[]'); } catch { return []; } };
+      const sorted = l => l.sort((a, b) => a.s - b.s || a.t - b.t);
+      const view = (d, l) => ({ d, count: l.length, top: sorted(l).slice(0, 25).map(e => ({ n: e.n, s: e.s })) });
+      if (request.method === 'GET') {
+        const d = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('d') || '') ? url.searchParams.get('d') : today;
+        return json(200, view(d, await load(d)));
+      }
+      if (request.method !== 'POST') return json(405, { error: 'Use GET or POST.' });
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'daily:' + ip })).success)
+        return json(429, { error: 'Too many tries. Wait a minute, then save again.' });
+      let body = {};
+      try { body = await request.json(); } catch { return json(400, { error: 'Send JSON.' }); }
+      const d = String(body.d || '');
+      if (d !== today && d !== yesterday) return json(400, { error: 'That daily challenge is over. Try today’s hole!' });
+      const s = Math.round(+body.strokes);
+      if (!(s >= 1 && s <= 30)) return json(400, { error: 'That score doesn’t look right.' });
+      // Names: letters, numbers, spaces and a few marks, 1 to 16 characters, nothing rude.
+      const n = String(body.name || '').normalize('NFKC').replace(/[^\p{L}\p{N} .'_-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+      if (!n) return json(400, { error: 'Type a name with letters or numbers.' });
+      const squash = n.toLowerCase().replace(/[^a-z]/g, '').replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's');
+      const RUDE = ['fuck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'nigg', 'fag', 'slut', 'whore', 'bastard', 'asshole', 'retard', 'nazi', 'rape', 'penis', 'vagina', 'porn', 'sex'];
+      if (RUDE.some(w => squash.includes(w))) return json(400, { error: 'Please pick a different name.' });
+      const list = await load(d), key = n.toLowerCase(), old = list.find(e => e.n.toLowerCase() === key);
+      let better = true;
+      if (old) { if (s < old.s) { old.s = s; old.t = Date.now(); old.n = n; } else better = false; }
+      else list.push({ n, s, t: Date.now() });
+      sorted(list); list.length = Math.min(list.length, 300);
+      if (better) { try { await env.USAGE.put('daily:' + d, JSON.stringify(list), { expirationTtl: 14 * 86400 }); } catch { return json(429, { error: 'The scoreboard is busy. Try saving again in a second.' }); } }
+      const rank = list.findIndex(e => e.n.toLowerCase() === key) + 1;
+      return json(200, { ...view(d, list), rank, name: n, best: (old || {}).s ?? s, improved: better });
+    }
+
     // ---- Likes: GET /likes shows the count, POST /likes adds one (every click counts) ----
     if (new URL(request.url).pathname === '/likes') {
       if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
