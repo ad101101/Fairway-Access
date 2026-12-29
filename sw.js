@@ -1,6 +1,6 @@
 // Fairway Access offline helper. Keeps a copy of the app on the phone so it opens with no signal.
 // Course search, pars, weather and Pro checks still need internet; they are never cached here.
-const V = 'fa-app-v1';
+const V = 'fa-app-v2'; // v2: drops broken font copies saved before the fonts folder was published
 const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png', './fonts/atkinson-hyperlegible-latin-400-normal.woff2', './fonts/atkinson-hyperlegible-latin-700-normal.woff2'];
 
 // A redirected response can't be used for a page load, so copy it into a plain one.
