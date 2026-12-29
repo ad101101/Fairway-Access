@@ -2530,8 +2530,9 @@ async function nameNearCity(q,look,job){
 }
 
 /* ---------- suggestions while typing (like a browser's search box) ---------- */
-// After 3 letters, matching golf courses drop down below the box. They come from Photon, a free
-// OpenStreetMap search made for search-as-you-type. Courses near you (or your last search) come first.
+// From the first letter, golf courses whose name (or a word in it) starts with what you've typed drop down.
+// Courses you picked before and courses already on the list show at once; more come from Photon, a free
+// OpenStreetMap search made for search-as-you-type. Names that start with your letters come first, then the closest.
 (()=>{
   const box=$('town'),list=$('town-sug'),cache=new Map();let t=0,ac=null,items=[],act=-1,lastQ='';
   const close=()=>{list.hidden=true;box.setAttribute('aria-expanded','false');box.removeAttribute('aria-activedescendant');act=-1};
@@ -2549,7 +2550,18 @@ async function nameNearCity(q,look,job){
   }
   function setAct(i){act=(i+items.length)%items.length;[...list.children].forEach((li,k)=>li.setAttribute('aria-selected',k===act?'true':'false'));
     const li=list.children[act];box.setAttribute('aria-activedescendant',li.id);li.scrollIntoView({block:'nearest'})}
-  function pick(i){const c=items[i];if(!c)return;close();box.value=c.name;
+  // 3 = the name starts with it (ignoring a leading "The"), 2 = a word in it does, 0 = no match
+  const startScore=(q,name)=>{q=q.toLowerCase().trim();const n=String(name).toLowerCase();if(!q)return 0;
+    if(n.startsWith(q)||n.replace(/^the\s+/,'').startsWith(q))return 3;return n.split(/[\s\-–&/]+/).some(w=>w.startsWith(q))?2:0};
+  const RKEY='fa-recent-courses';
+  const recent=()=>{try{return JSON.parse(localStorage.getItem(RKEY)||'[]')}catch{return[]}};
+  const remember=c=>{try{const l=[{key:c.key,osm:c.osm,name:c.name,city:c.city||'',lat:c.lat,lon:c.lon}].concat(recent().filter(x=>x.name.toLowerCase()!==c.name.toLowerCase())).slice(0,20);localStorage.setItem(RKEY,JSON.stringify(l))}catch{}};
+  const distTo=c=>{const b=here||center;return b&&Number.isFinite(+c.lat)?Math.hypot(+c.lat-b.lat,(+c.lon-b.lon)*Math.cos(b.lat*Math.PI/180)):9e9};
+  function rank(q,list){const seen=new Set();
+    return list.map(c=>({c,s:startScore(q,c.name)})).filter(x=>x.s>0&&Number.isFinite(+x.c.lat)&&!seen.has(x.c.name.toLowerCase()+'|'+(x.c.city||''))&&seen.add(x.c.name.toLowerCase()+'|'+(x.c.city||'')))
+      .sort((a,b)=>b.s-a.s||(b.c._mine?1:0)-(a.c._mine?1:0)||distTo(a.c)-distTo(b.c)||a.c.name.localeCompare(b.c.name)).map(x=>x.c).slice(0,8)} // yours first, then closest
+  const localList=()=>recent().concat((typeof near!=='undefined'?near:[]).filter(c=>c&&c.name)).map(c=>({...c,_mine:true}));
+  function pick(i){const c=items[i];if(!c)return;close();box.value=c.name;remember(c);
     if(!canNet)return offline();
     searchAC.abort();searchAC=new AbortController();near=[];center=null;try{renderCourses()}catch{}
     nearMsg(`Searching for “${c.name}”…`);findNear(c.lat,c.lon,c.name,c)}
@@ -2557,19 +2569,22 @@ async function nameNearCity(q,look,job){
     const bias=here||center,k=q.toLowerCase()+(bias?`@${(+bias.lat).toFixed(1)},${(+bias.lon).toFixed(1)}`:'');
     if(cache.has(k))return cache.get(k);
     ac?.abort();ac=new AbortController();
-    const u='https://photon.komoot.io/api/?limit=8&lang=en&osm_tag=leisure:golf_course&q='+encodeURIComponent(q)+(bias?`&lat=${(+bias.lat).toFixed(3)}&lon=${(+bias.lon).toFixed(3)}`:'');
+    const u='https://photon.komoot.io/api/?limit=25&lang=en&osm_tag=leisure:golf_course&q='+encodeURIComponent(q)+(bias?`&lat=${(+bias.lat).toFixed(3)}&lon=${(+bias.lon).toFixed(3)}`:'');
     const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error('busy');const j=await r.json();
     const T={N:'node',W:'way',R:'relation'},seen=new Set();
     const out=(j.features||[]).map(f=>{const p=f.properties||{},[lon,lat]=f.geometry?.coordinates||[];return p.name&&Number.isFinite(lat)?{
       key:(T[p.osm_type]||'way')+'/'+p.osm_id,osm:(T[p.osm_type]||'way')+'/'+p.osm_id,name:p.name,
       city:[p.city||p.town||p.village||p.district||p.county,p.state,p.countrycode&&p.countrycode!=='US'?p.country:''].filter(Boolean).join(', '),lat,lon,holes:'',phone:''}:null})
-      .filter(c=>c&&!seen.has(c.name.toLowerCase()+c.city)&&seen.add(c.name.toLowerCase()+c.city))
-      .sort((a,b)=>nameScore(q,b.name)-nameScore(q,a.name)).slice(0,6);
+      .filter(c=>c&&!seen.has(c.name.toLowerCase()+c.city)&&seen.add(c.name.toLowerCase()+c.city));
     cache.set(k,out);return out;
   }
   box.addEventListener('input',()=>{clearTimeout(t);const q=box.value.trim();lastQ=q;
-    if(q.length<3||!canNet){close();return}
-    t=setTimeout(async()=>{try{const r=await fetchSug(q);if(box.value.trim()!==q||document.activeElement!==box)return;items=r;show(q)}catch{}},250)});
+    if(!q){close();return}
+    const loc=rank(q,localList());items=loc;show(q); // courses you know show at once
+    if(q.length<2||!canNet)return;
+    t=setTimeout(async()=>{try{const r=await fetchSug(q);if(box.value.trim()!==q||document.activeElement!==box)return;
+      const keepAct=act>=0?items[act]?.name:null;items=rank(q,localList().concat(r));show(q);
+      if(keepAct){const k=items.findIndex(c=>c.name===keepAct);if(k>=0)setAct(k)}}catch{}},180)});
   box.addEventListener('keydown',e=>{
     if(list.hidden){if(e.key==='ArrowDown'&&items.length&&box.value.trim()===lastQ){show(lastQ);setAct(0);e.preventDefault()}return}
     if(e.key==='ArrowDown'){e.preventDefault();setAct(act+1)}
@@ -2578,6 +2593,7 @@ async function nameNearCity(q,look,job){
     else if(e.key==='Escape'){e.preventDefault();close()}
   });
   box.addEventListener('blur',()=>setTimeout(close,120));
+  box.addEventListener('focus',()=>{const q=box.value.trim();if(q){items=rank(q,localList());if(items.length)show(q)}});
   $('townf').addEventListener('submit',close);
 })();
 
