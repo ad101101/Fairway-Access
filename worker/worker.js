@@ -35,7 +35,8 @@ async function proPass(env, hash) {
 const GOLFY = /\b(golf|links|country club|course|par 3|pitch (and|&|n) putt)\b/i;
 function isCourse(p) {
   const name = p.displayName?.text || '', type = p.primaryType || '';
-  if (/\bpro shop\b/i.test(name)) return false;
+  if (/\bpro shop\b|\bhole #?\d{1,2}$/i.test(name)) return false; // a shop, or one hole of a course
+  if (/^\d+\s.*\b(dr|drive|st|street|rd|road|ave|avenue|blvd|ln|lane|way|hwy|highway|ct|pl|pkwy|cir)\.?$/i.test(name)) return false; // just a street address
   if (type === 'golf_course') return true;
   if (GOLFY.test(name)) return true;
   if (type) return false; // a hotel, store, restaurant... with no golf in its name
