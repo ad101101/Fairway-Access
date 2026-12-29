@@ -4,7 +4,8 @@
 
 // Only "Pro" fields: these use Google's 5,000-free-per-month Text Search Pro.
 // Do NOT add phone, website or rating: those switch every search to the pricier Enterprise level.
-const FIELDS = 'places.id,places.displayName,places.shortFormattedAddress,places.location,places.googleMapsUri,places.businessStatus,places.accessibilityOptions';
+const FIELDS = 'places.id,places.displayName,places.shortFormattedAddress,places.location,places.googleMapsUri,places.businessStatus,places.accessibilityOptions,places.primaryType';
+// (primaryType is a Pro field too, so asking for it costs nothing extra.)
 
 
 
@@ -27,6 +28,18 @@ async function proPass(env, hash) {
   const body = b64u(new TextEncoder().encode(JSON.stringify({ h: hash.slice(0, 32), exp: Date.now() + 7 * 86400e3 })));
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(body));
   return body + '.' + b64u(sig);
+}
+
+// Google also tags pro shops, hotels and bare street addresses at a course as "golf course".
+// Keep real courses: Google's main type is golf course, or the name says golf/links/country club.
+const GOLFY = /\b(golf|links|country club|course|par 3|pitch (and|&|n) putt)\b/i;
+function isCourse(p) {
+  const name = p.displayName?.text || '', type = p.primaryType || '';
+  if (/\bpro shop\b/i.test(name)) return false;
+  if (type === 'golf_course') return true;
+  if (GOLFY.test(name)) return true;
+  if (type) return false; // a hotel, store, restaurant... with no golf in its name
+  return !/^\d+\s/.test(name); // no main type: drop names that are just a street address
 }
 
 export default {
@@ -355,7 +368,7 @@ export default {
     }
     const j = await r.json().catch(() => ({}));
     const courses = (j.places || [])
-      .filter(p => p.businessStatus !== 'CLOSED_PERMANENTLY' && p.location)
+      .filter(p => p.businessStatus !== 'CLOSED_PERMANENTLY' && p.location && isCourse(p))
       .map(p => ({
         id: p.id,
         name: p.displayName?.text || '',
