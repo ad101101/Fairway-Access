@@ -278,7 +278,7 @@ html.big .side{zoom:.85}
 .howbtn svg{width:24px;height:24px;flex:none}
 .howbtn[aria-expanded=true]{background:var(--green);color:#fff}
 #how-list{margin:10px 0 0;padding:12px 14px 12px 32px;background:var(--card);border-radius:14px;display:grid;gap:6px;font-size:16px}
-#how-list[hidden]{display:none}
+#how-list[hidden]{display:none}#how-list .howx{list-style:none;margin:6px 0 0 -18px}#how-x{width:100%;min-height:52px;font-size:18px}
 #how-list li b{white-space:nowrap}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
 @media(max-width:560px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -3274,7 +3274,7 @@ $('lang').innerHTML=LANGS.map(([k,l])=>`<option value="${k}">${l}</option>`).joi
 function applyLang(){
   document.documentElement.lang=lang;$('lang').value=lang;
   $('miclbl').textContent=$('mic').classList.contains('on')?T.ui.listen:T.ui.mic;
-  $('cmd').placeholder=T.ui.type;$('mic-hint').hidden=lang!=='en';$('how-l').textContent=T.ui.how;$('how-btn').onclick=()=>{const o=$('how-list').hidden;$('how-list').hidden=!o;$('how-btn').setAttribute('aria-expanded',o)};$('how-list').innerHTML=T.ui.tips.map(([say,what])=>`<li><b>“${say}”</b> ${what}</li>`).join('');
+  $('cmd').placeholder=T.ui.type;$('mic-hint').hidden=lang!=='en';$('how-l').textContent=T.ui.how;$('how-btn').onclick=()=>{const o=$('how-list').hidden;$('how-list').hidden=!o;$('how-btn').setAttribute('aria-expanded',o)};$('how-list').innerHTML=T.ui.tips.map(([say,what])=>`<li><b>“${say}”</b> ${what}</li>`).join('')+`<li class="howx"><button type="button" id="how-x">${{es:'Cerrar',fr:'Fermer'}[lang]||'Close'}</button></li>`;
   if(/^(Ready|Listo|Prêt)\./.test($('said').textContent))$('said').textContent=T.ui.ready;
   showMute();if(typeof showCC==='function')showCC();
 }
@@ -3889,7 +3889,11 @@ function pickCmd(t){
 }
 
 /* ---------- say it to open it: anything in the app by voice or typing (English) ---------- */
+// The Close button at the end of How to use the mic
+function closeHow(){$('how-list').hidden=true;$('how-btn').setAttribute('aria-expanded','false')}
+$('how-list').addEventListener('click',e=>{if(!e.target.closest('#how-x'))return;closeHow();$('how-btn').scrollIntoView({block:'center'});$('how-btn').focus({preventScroll:true})});
 function closeAll(){let n=0;
+  if(!$('how-list').hidden){closeHow();n++}
   for(const d of document.querySelectorAll('dialog[open]')){if(d.id==='startd'&&needName())continue;d.close();n++}
   for(const id of['rules-panel','drills-panel','rem-panel','fb-panel','setp','rm-list'])if(!$(id).hidden){$(id).hidden=true;n++}
   if(!$('mg').hidden){$('mg-close').click();n++}
