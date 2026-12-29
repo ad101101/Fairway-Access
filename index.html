@@ -338,7 +338,10 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #mg-reset{background:transparent;color:#fff;border-color:#fff8}
 .mg-help{margin:0;font-size:14px;color:#d6eedd}
 .mg-modes button{background:transparent;color:#fff;border-color:#ffd166;min-height:52px;font-size:18px}
-#mg-panel{background:#ffffff14;border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+#mg-panel{width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;border:3px solid #ffd166;border-radius:20px;padding:16px;background:var(--deep);color:#fff;box-shadow:0 12px 40px #000a}
+#mg-panel[open]{display:grid;gap:8px}#mg-panel::backdrop{background:#000a}
+.mg-px{position:absolute;top:10px;right:10px;width:48px;height:48px;min-height:48px;padding:0;font-size:22px;border-radius:50%;background:transparent;color:#fff;border-color:#fff8}
+#mg-panel #mg-bmsg{padding-right:56px}#mg-panel #mg-bh{padding-right:56px;font-size:22px;margin:4px 0 0}#mg-panel #mg-nameform{padding-right:0}#mg-panel #mg-nameform label{padding-right:56px}
 #mg-nameform{display:grid;gap:6px}#mg-nameform label{font-weight:700}
 .mg-row{display:flex;gap:8px}.mg-row input{flex:1;min-width:0;min-height:52px;font-size:18px;padding:0 12px;border-radius:12px;border:2px solid #fff8;background:#0006;color:#fff}
 .mg-row button{min-height:52px;padding:0 18px;font-size:18px;background:#ffd166;color:#3b2a00;border-color:#ffd166}
@@ -970,6 +973,15 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <p id="pro-msg" role="status" aria-live="polite"></p>
   </div>
 </div>
+<dialog id="mg-panel" aria-labelledby="mg-bh">
+  <button type="button" id="mg-px" class="mg-px" aria-label="Close the scoreboard">✕</button>
+      <form id="mg-nameform" hidden><label for="mg-name">Your name for the scoreboard</label>
+        <div class="mg-row"><input id="mg-name" maxlength="16" autocomplete="nickname" placeholder="Like Sam"><button id="mg-save" class="pri" type="submit">Save</button></div>
+        <button id="mg-skip" type="button" class="mg-link">Skip, just show the scoreboard</button></form>
+      <p id="mg-bmsg" role="status" aria-live="polite"></p>
+      <h3 id="mg-bh">Today’s scoreboard</h3>
+      <ol id="mg-board" aria-labelledby="mg-bh"></ol>
+</dialog>
 <div id="mg" role="dialog" aria-modal="true" aria-labelledby="mg-title" hidden>
   <div class="mg-box">
     <div class="mg-top">
@@ -983,14 +995,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <button id="mg-reset" type="button">Restart hole</button>
     </div>
     <div class="mg-ctl mg-modes"><button id="mg-daily" type="button">Daily challenge</button><button id="mg-boardbtn" type="button">Scoreboard</button></div>
-    <div id="mg-panel" hidden>
-      <form id="mg-nameform" hidden><label for="mg-name">Your name for the scoreboard</label>
-        <div class="mg-row"><input id="mg-name" maxlength="16" autocomplete="nickname" placeholder="Like Sam"><button id="mg-save" class="pri" type="submit">Save</button></div>
-        <button id="mg-skip" type="button" class="mg-link">Skip, just show the scoreboard</button></form>
-      <p id="mg-bmsg" role="status" aria-live="polite"></p>
-      <h3 id="mg-bh">Today’s scoreboard</h3>
-      <ol id="mg-board" aria-labelledby="mg-bh"></ol>
-    </div>
     <p class="mg-help">Tap <b>Aim</b> to stop the arrow, tap again to set the power and putt. Or drag back from the ball and let go. Keyboard: arrows aim, space putts.</p>
   </div>
 </div>
@@ -1908,12 +1912,13 @@ const MG=(()=>{
   /* daily challenge: name box and scoreboard (kept on the Fairway Access server) */
   const API='https://fairway-courses.codeswap.workers.dev/daily';
   let pending=null;
-  function hidePanel(){$m('mg-panel').hidden=true;$m('mg-nameform').hidden=true}
-  function askName(s){pending={d:dday,strokes:s};const p=$m('mg-panel');p.hidden=false;$m('mg-nameform').hidden=false;$m('mg-board').innerHTML='';$m('mg-bmsg').textContent='';
+  const openPanel=()=>{const d=$m('mg-panel');if(!d.open)d.showModal()};
+  function hidePanel(){const d=$m('mg-panel');if(d.open)d.close();$m('mg-nameform').hidden=true}
+  function askName(s){pending={d:dday,strokes:s};openPanel();$m('mg-nameform').hidden=false;$m('mg-board').innerHTML='';$m('mg-bmsg').textContent='';
     try{$m('mg-name').value=localStorage.getItem('fa-daily-name')||''}catch{}
-    $m('mg-name').focus();p.scrollIntoView({block:'nearest'})}
+    $m('mg-name').focus()}
   function showBoard(data,me){
-    const p=$m('mg-panel');p.hidden=false;const ol=$m('mg-board');ol.innerHTML='';
+    openPanel();const ol=$m('mg-board');ol.innerHTML='';
     $m('mg-bh').textContent=`Today’s scoreboard${data.count?` · ${data.count} ${data.count===1?'player':'players'}`:''}`;
     if(!data.top.length){$m('mg-bmsg').textContent='No scores yet today. Be the first!';return}
     data.top.forEach((e,i)=>{const li=document.createElement('li');if(me&&e.n.toLowerCase()===me.toLowerCase())li.className='me';
@@ -1921,7 +1926,7 @@ const MG=(()=>{
       li.append(`${i+1}.`,nm,sc);ol.append(li)});
   }
   async function loadBoard(me){
-    $m('mg-panel').hidden=false;$m('mg-bmsg').textContent='Loading today’s scoreboard…';
+    openPanel();$m('mg-bmsg').textContent='Loading today’s scoreboard…';$m('mg-px').focus();
     try{const r=await fetch(API+'?d='+laToday());const j=await r.json();if(!r.ok)throw new Error(j.error);$m('mg-bmsg').textContent='';showBoard(j,me);return j}
     catch{$m('mg-bmsg').textContent='Couldn’t load the scoreboard. Check your internet and try again.'}
   }
@@ -1934,7 +1939,7 @@ const MG=(()=>{
       try{localStorage.setItem('fa-daily-name',j.name)}catch{}
       pending=null;$m('mg-nameform').hidden=true;
       $m('mg-bmsg').textContent=j.improved?`Saved! You’re number ${j.rank} today.`:`You already have a better score today (${j.best}). You’re number ${j.rank}.`;
-      showBoard(j,j.name);
+      showBoard(j,j.name);status(`Saved! You’re number ${j.rank} today. Tap Play again to try for a better score.`);
       const top=j.top.slice(0,3).map((x,i)=>`${i+1}, ${x.n}, ${x.s}`).join('. ');
       say(`${$m('mg-bmsg').textContent} Top scores: ${top}.`);
     }catch{$m('mg-bmsg').textContent='Couldn’t save. Check your internet and try again.'}
@@ -1947,14 +1952,18 @@ const MG=(()=>{
     $m('mg-daily').onclick=()=>setMode(mode==='daily'?'course':'daily');
     $m('mg-boardbtn').onclick=()=>{$m('mg-nameform').hidden=true;loadBoard((()=>{try{return localStorage.getItem('fa-daily-name')}catch{}})()).then(j=>{if(j)say(j.top.length?`Today’s scoreboard. Number 1 is ${j.top[0].n} with ${j.top[0].s}.`:'No scores yet today.')})};
     $m('mg-nameform').onsubmit=saveName;
+    $m('mg-px').onclick=()=>$m('mg-panel').close();
+    $m('mg-panel').addEventListener('click',e=>{const d=$m('mg-panel');if(e.target!==d)return;const r=d.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+    $m('mg-panel').addEventListener('close',()=>{pending=null;$m('mg-nameform').hidden=true;if(open)$m('mg-shoot').focus()});
     $m('mg-skip').onclick=()=>{pending=null;$m('mg-nameform').hidden=true;loadBoard()};
     c=$m('mg-c');g=c.getContext('2d');
     $m('mg-open').onclick=()=>{$m('mg').hidden=false;open=true;cancelAnimationFrame(raf);setMode('course');loop()};
-    const close=()=>{$m('mg').hidden=true;open=false;cancelAnimationFrame(raf);$m('mg-open').focus()};
+    const close=()=>{hidePanel();$m('mg').hidden=true;open=false;cancelAnimationFrame(raf);$m('mg-open').focus()};
     $m('mg-close').onclick=close;
     $m('mg-shoot').onclick=press;
     $m('mg-reset').onclick=()=>{hidePanel();startHole(hole)};
-    document.addEventListener('keydown',e=>{if(!open)return;
+    document.addEventListener('keydown',e=>{if(!open||$m('mg-panel').open)return; // the scoreboard popup handles its own keys
       if(e.key==='Escape'){e.preventDefault();return close()}
       if(phase==='aim'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();ang+=e.key==='ArrowLeft'?-0.06:0.06;angDir=0}
       if((e.key===' '||e.key==='Enter')&&!e.target.closest?.('button,input,form')){e.preventDefault();press()}
