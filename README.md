@@ -55,8 +55,8 @@ It does two things:
 - **Max strokes per hole**: cap each hole at par + 2, par + 3 or double par, so one tough hole doesn't ruin the round
 - **Mulligans**: tap **Edit** next to *Mulligans used* and type how many do-overs this round gets (0 to 18), or use the − and + buttons
 - **9 or 18 holes**, and change the par of any hole
-- **Game** button: play a scramble, best ball, shamble, alternate shot, match play, skins or Stableford with friends. The app keeps score for that game and tells you who's winning. Tap or say what happened as you play, like "we used Sam's ball", "Sam teed off", "I won the hole" or "2 points". Pro shows its stats, like whose ball was used most
-- **Say it to open it**: tap the mic at the top of any page and say "putting drills", "past rounds" or "search for Pebble Beach"
+- **Game** button: play a scramble, best ball, shamble, alternate shot, match play, skins or Stableford with friends. The app keeps score for that game and tells you who's winning. Tap or say what happened as you play, like "we used Sam's ball, then mine", "Sam teed off", "I won the hole" or "2 points". Pro shows its stats, like whose ball was used most
+- **Say it to open it**: tap **Say your score or ask anything** and say "stats", "putting drills", "past rounds" or "search for Pebble Beach". Say "read my score" to hear it, or ask what a golf word or rule means
 - **Ask a rules question**, like "can I move leaves in a bunker?" You get a yes or no, and the rule book opens on that rule
 - **Keep screen on** during a round, so your phone doesn't go dark between shots
 - **Past rounds** are saved, so you can look back at old scores or pick up where you left off. Tap **Delete** (then tap again to confirm) to remove one
@@ -100,7 +100,7 @@ It does two things:
 
 1. Open **[Fairway Access](https://fairway-access.pages.dev/)**. (The old address, ad101101.github.io/Fairway-Access, still works too.)
 2. Go to **Find courses** and add the course you're playing (or pick one you saved before), then tap **Play here**.
-3. After each hole, tap **Tap and say your score** and say something like "par" or "bogey on 3".
+3. After each hole, tap **Say your score or ask anything** and say something like "par" or "bogey on 3".
 4. Listen for it to read the score back. If it's wrong, say **"undo"**.
 5. Say **"scorecard"** any time to hear how you're doing.
 6. When you're done, tap **New round**. Your finished round is saved under **Past rounds**.
