@@ -434,7 +434,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <style>
  .coursedir{display:flex;width:fit-content;align-items:center;min-height:48px;margin-top:8px;padding:0 18px;border:2px solid var(--green);border-radius:12px;background:var(--card);color:inherit;font-weight:700;text-decoration:none}
   .coursedir[hidden]{display:none}
-  .whererow{display:grid;gap:6px;margin:4px 0 12px}.whererow label{font-weight:700}.whererow select{width:100%;min-height:52px;font-size:18px}
+  .whererow{display:grid;gap:6px;margin:4px 0 12px}.whererow label{font-weight:700}.wsel{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.3}.wsel span{flex:1;min-width:0}.wsel svg{flex:none}.wsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:18px}.wsel:focus-within{outline:3px solid var(--flag);outline-offset:2px}
   .heatbox{margin:12px 0 4px;display:grid;gap:8px}
   .heatbox label{font-weight:700}
   .heatbox .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -751,7 +751,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       </div>
     </div>
     <div class="whererow"><label for="region">Where are you playing?</label>
-      <select id="region"><option value="">Anywhere</option><option value="west">West USA (California, Oregon)</option><option value="southwest">Southwest USA (Texas, Arizona)</option><option value="midwest">Midwest USA (Illinois, Ohio)</option><option value="south">South USA (Florida, Georgia)</option><option value="east">East USA (New York, Maine)</option><option value="world">Outside the USA (Canada, UK)</option></select></div>
+      <div class="wsel"><span id="region-now" aria-hidden="true">Anywhere</span><svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg><select id="region"><option value="">Anywhere</option><option value="west">West USA (California, Oregon) PST/MST</option><option value="southwest">Southwest USA (Texas, Arizona) CST/MST</option><option value="midwest">Midwest USA (Illinois, Ohio) CST/EST</option><option value="south">South USA (Florida, Georgia) EST/CST</option><option value="east">East USA (New York, Maine) EST</option><option value="world">Outside the USA (Canada, UK)</option></select></div></div>
     <form id="townf">
       <label for="town" style="grid-column:1/-1;font-weight:700">Type the name of the golf course you want to play</label>
       <input id="town" placeholder="Like: Pebble Beach" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="grid" aria-expanded="false" aria-controls="town-sug">
@@ -2601,7 +2601,7 @@ let bestCourse=async()=>({});
   const REG={west:{n:'West USA',st:'CA OR WA NV ID MT WY UT CO AK HI',at:[38.5,-119.5]},southwest:{n:'Southwest USA',st:'AZ NM TX OK',at:[32.8,-102.5]},
     midwest:{n:'Midwest USA',st:'ND SD NE KS MN IA MO WI IL MI IN OH',at:[41.5,-90.5]},south:{n:'South USA',st:'AR LA MS AL GA FL TN KY SC NC VA WV',at:[33.5,-84]},
     east:{n:'East USA',st:'PA NY NJ CT RI MA VT NH ME MD DE DC',at:[41.2,-75]},world:{n:'outside the USA'}};
-  let region='';try{region=localStorage.getItem('fa-region')||''}catch{}if(!REG[region])region='';$('region').value=region;
+  let region='';try{region=localStorage.getItem('fa-region')||''}catch{}if(!REG[region])region='';const showRegion=()=>{const s=$('region');$('region-now').textContent=s.options[s.selectedIndex].text};$('region').value=region;showRegion();
   // A course's state: written after the city ("Cupertino, CA"), or the state of the nearest course on the big list.
   const stCache=new Map();
   function stateOf(c){const m=/, ([A-Z]{2})$/.exec(c.city||'');if(m)return m[1];const k=(+c.lat).toFixed(2)+','+(+c.lon).toFixed(2);if(stCache.has(k))return stCache.get(k);
@@ -2643,7 +2643,7 @@ let bestCourse=async()=>({});
     t=setTimeout(async()=>{try{const r=await fetchSug(q);if(box.value.trim()!==q||document.activeElement!==box)return;
       const keepAct=act>=0?items[act]?.name:null;items=rank(q,localList().concat(r));show(q);
       if(keepAct){const k=items.findIndex(c=>c.name===keepAct);if(k>=0)setAct(k)}}catch{}},250)});
-  $('region').onchange=e=>{region=e.target.value;try{localStorage.setItem('fa-region',region)}catch{}
+  $('region').onchange=e=>{region=e.target.value;showRegion();try{localStorage.setItem('fa-region',region)}catch{}
     nearMsg(region?`OK, showing courses in ${region==='world'?'other countries':'the '+REG[region].n}. Type a golf course name.`:'OK, showing courses anywhere. Type a golf course name.',true);
     if(box.value.trim()){box.focus();box.dispatchEvent(new Event('input'))}};
   // For the Search button: the course on the big list that starts with what was typed and is in the chosen part of the
