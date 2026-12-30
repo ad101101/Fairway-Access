@@ -307,10 +307,21 @@ html.big .side{zoom:.85}
 #fulld .dlgx{position:absolute;top:10px;right:10px;width:52px;height:52px;min-height:52px;padding:0;font-size:24px;line-height:1;border-radius:50%;z-index:2;background:var(--bg)}
 #full{margin:0;padding:16px 20px 20px;overflow:auto;min-height:0}
 @media(max-width:600px){#fulld{width:calc(100vw - 10px);max-height:calc(100dvh - 10px);border-radius:16px}#full{padding:12px 10px 14px}} /* only the scorecard scrolls; the X stays put */
-#fulld .sth{font-size:26px;margin:6px 0 12px;padding-right:64px;min-height:40px;display:flex;align-items:center}#full .fullwrap{overflow-x:auto;border:2px solid var(--line);border-radius:14px}
-#full table{border-collapse:collapse;width:100%;font-size:21px;text-align:center}#full th,#full td{padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-#full thead th{position:sticky;top:0;background:var(--card)}#full tbody th{text-align:left;font-weight:700}#full tfoot td,#full tfoot th{font-weight:700;border-bottom:0}
-#full td.u{background:var(--grass)}#full td.o{background:light-dark(#e6edf5,#1f3040)}#full tr.cur th{color:#e0b400}
+html.big #fulld{width:min(1100px,calc(100vw/1.3 - 10px));max-height:calc(100dvh/1.3 - 10px)}
+@media(max-width:600px){html.big #full{padding:10px 5px}html.big #full table{font-size:15px}html.big #full tbody th{padding-left:4px}}
+#fulld .sth{font-size:26px;margin:6px 0 12px;padding-right:64px;min-height:40px;display:flex;align-items:center}
+/* Full scorecard: holes across like a paper card, so it fits the width and never scrolls sideways */
+#full .fullwrap{border:2px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+#full table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:21px;text-align:center}
+#full th,#full td{padding:10px 2px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#full tbody tr:last-child>*{border-bottom:0}#full col.nm{width:20%}#full col.w{width:9%}
+#full thead th{background:var(--card)}#full thead th.cur{background:#e0b400;color:#000}#full tbody th{text-align:left;padding-left:12px;font-weight:700}
+#full tr.parrow>*{color:var(--mute);font-weight:400}#full .fullone table{font-size:19px}#full .fullone col.nm{width:13%}#full .fullone col.w{width:6.8%}#full .fullone th,#full .fullone td{padding:9px 0}#full .fullone tbody th{padding-left:10px}#full .sub{font-weight:700;border-left:2px solid var(--line)}
+#full td.gc{font-size:14px;white-space:normal;overflow-wrap:anywhere;line-height:1.15;padding:6px 1px}
+#full .fulltot{max-width:520px}#full .fulltot col.nm{width:34%}#full .fulltot td{font-weight:700}#full .fulltot .sub{border-left:0}
+#full td.u{background:var(--grass)}#full td.o{background:light-dark(#e6edf5,#1f3040)}
+@media(max-width:1000px){#full .fullone table{font-size:16px}#full .fullone thead th{font-size:14px}#full .fullone th,#full .fullone td{padding:6px 0}#full .fullone td.gc{font-size:11px}}
+@media(max-width:600px){#full .fullwrap{margin-bottom:8px}#full table{font-size:17px}#full th,#full td{padding:3px 0}#full col.nm{width:21%}#full col.w{width:11%}#full tbody th{padding-left:6px}#full td.gc{font-size:11px}}
 #full .fullnote{font-size:15px;color:var(--mute);margin:6px 0}#pstats-btn{width:100%;min-height:56px;font-size:18px;margin-top:12px}
 #pstats{display:grid;gap:10px;margin-top:10px}#pstats section{border:2px solid var(--line);border-radius:14px;padding:10px 12px}#pstats h4{margin:0 0 6px;font-size:20px}#pstats ul{margin:0;padding-left:22px;font-size:17px}
 .card .u{background:var(--grass)}.card .o{background:light-dark(#e6edf5,#1f3040)} /* over par: calm blue-gray, not red */
@@ -3606,7 +3617,7 @@ function gameCol(){
   const k=gameKey(),pl=gamePl();if(!gameFits(k,pl.length))return null;
   if(k==='bestball'||k==='shamble'){const b=ballCalc();return{h:'Team',c:b.at.map(v=>v??'–'),tot:b.h?b.t:'–',par:b.h?fmtPar(b.d):'–'}}
   if(k==='match'){const m=matchCalc(),nm=v=>v>0?m.nm[0]:m.nm[1];return{h:'Match',c:round.par.map((_,i)=>m.at[i]==null?'–':m.at[i]?`${nm(m.at[i])} ${Math.abs(m.at[i])} up`:'Tied'),tot:'',par:''}}
-  if(k==='skins'){const s=skinsCalc();return{h:'Skin',c:round.par.map((_,i)=>!s.at[i]?'–':s.at[i].tie?'Tie':`${s.pl[s.at[i].j].n}${s.at[i].n>1?' +'+s.at[i].n:''}`),tot:'',par:'',row:['Skins',s.got]}}
+  if(k==='skins'){const s=skinsCalc();return{h:'Won by',c:round.par.map((_,i)=>!s.at[i]?'–':s.at[i].tie?'Tie':`${s.pl[s.at[i].j].n}${s.at[i].n>1?' +'+s.at[i].n:''}`),tot:'',par:'',row:['Skins',s.got]}}
   if(k==='stableford')return{row:['Points',pl.map(stTot)]};
   return null;
 }
@@ -4422,12 +4433,28 @@ var fullOpen=false,pstatsOpen=false;
 function playersAll(){if(teamBall())return[{...pData(0),n:'Team'}];const out=[];for(let j=0;j<=frList().length;j++){const d=pData(j);if(d)out.push(d)}return out}
 function renderFull(){
   const el=$('full');if(!el)return;if(!fullOpen){el.replaceChildren();return}
-  const pl=playersAll(),N=v=>Number.isFinite(+v)?Math.round(+v):0,cls=(v,p)=>v==null?'':v<p?'u':v>p?'o':'',gc=gameCol(),gt=x=>gc?.h?`<td class="gcol"><b>${esc(String(x))}</b></td>`:'';
-  const tot=s=>s.reduce((a,v)=>a+(v??0),0),dp=s=>s.reduce((a,v,k)=>a+(v!=null?v-round.par[k]:0),0),np=s=>s.filter(v=>v!=null).length;
-  const head=`<tr><th scope="col">Hole</th><th scope="col">Par</th>${pl.map(x=>`<th scope="col">${esc(x.n)}</th>`).join('')}${gc?.h?`<th scope="col">${esc(gc.h)}</th>`:''}</tr>`;
-  const rows=round.par.map((p,k)=>`<tr${k===round.cur?' class="cur"':''}><th scope="row">${k+1}</th><td>${N(p)}</td>${pl.map(x=>{const v=x.s[k];return`<td class="${cls(v,p)}">${v==null?'–':N(v)}</td>`}).join('')}${gt(gc?.c?.[k]??'–')}</tr>`).join('');
-  const foot=`<tr><th scope="row">Total</th><td>${N(round.par.reduce((a,v)=>a+v,0))}</td>${pl.map(x=>`<td>${np(x.s)?N(tot(x.s)):'–'}</td>`).join('')}${gt(gc?.tot??'')}</tr><tr><th scope="row">To par</th><td></td>${pl.map(x=>`<td>${np(x.s)?esc(fmtPar(N(dp(x.s)))):'–'}</td>`).join('')}${gt(gc?.par??'')}</tr>${gc?.row?`<tr><th scope="row">${gc.row[0]}</th><td></td>${gc.row[1].map(v=>`<td>${N(v)}</td>`).join('')}${gt('')}</tr>`:''}`;
-  el.innerHTML=`<h3 class="sth" id="full-h">Full scorecard${gameKey()==='stroke'?'':': '+esc(gameName())}</h3>${pl.length<2&&!teamBall()?'<p class="fullnote">Only you so far. Tap “Add people playing with you” above to keep their scores too.</p>':''}<div class="fullwrap"><table><caption class="sr">Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>`+gameStatsHTML()
+  // Laid out like a paper scorecard: holes go across and each player is one row, so nothing scrolls sideways.
+  // Wide screens show every hole in one row; narrower ones show 9 holes per block, then the totals.
+  const pl=playersAll(),N=v=>Number.isFinite(+v)?Math.round(+v):0,cls=(v,p)=>v==null?'':v<p?'u':v>p?'o':'',gc=gameCol();
+  const np=s=>s.filter(v=>v!=null).length,sum=(s,a,b)=>{let t=0,c=0;for(let k=a;k<b;k++)if(s[k]!=null){t+=N(s[k]);c++}return c?t:'–'};
+  const n=round.par.length,wide=el.clientWidth>=700,parAll=N(round.par.reduce((a,v)=>a+v,0)),H=k=>({t:'h',k});
+  const nines=[];for(let a=0;a<n;a+=9){const c=[];for(let k=a;k<Math.min(n,a+9);k++)c.push(H(k));nines.push(c)}
+  const subs=nines.length===2?['Out','In']:null,ends=[{t:'T'},{t:'P'},...(gc?.row?[{t:'R'}]:[])];
+  const head=c=>c.t==='h'?c.k+1:c.t==='s'?c.lab:c.t==='T'?'Total':c.t==='P'?'To par':c.t==='R'?esc(gc.row[0]):'';
+  const parC=c=>c.t==='h'?N(round.par[c.k]):c.t==='s'?sum(round.par,c.a,c.b):c.t==='T'?parAll:'';
+  const plC=(x,j,c)=>c.t==='h'?(x.s[c.k]==null?'–':N(x.s[c.k])):c.t==='s'?sum(x.s,c.a,c.b):c.t==='T'?(np(x.s)?sum(x.s,0,n):'–'):c.t==='P'?(np(x.s)?esc(fmtPar(x.s.reduce((a,v,k)=>a+(v!=null?N(v)-N(round.par[k]):0),0))):'–'):c.t==='R'?N(gc.row[1][j]):'';
+  const gmC=c=>c.t==='h'?esc(String(gc.c?.[c.k]??'–')):c.t==='T'?esc(String(gc.tot??'')):c.t==='P'?esc(String(gc.par??'')):'';
+  const td=(c,v,x)=>c.t==='x'?'<td class="nohole" aria-hidden="true"></td>':`<td class="${c.t==='h'?(x?cls(x.s[c.k],round.par[c.k]):''):'sub'}">${v}</td>`;
+  const table=(cols,cap,lab,extra='')=>{const game=gc?.h&&cols.some(c=>gmC(c)!=='');
+    return`<div class="fullwrap${extra}"><table><caption class="sr">${cap}</caption><colgroup><col class="nm">${cols.map(c=>`<col${c.t==='h'||c.t==='x'?'':' class="w"'}>`).join('')}</colgroup>`
+    +`<thead><tr><th scope="${lab?'row':'col'}">${lab}</th>${cols.map(c=>c.t==='x'?'<td class="nohole" aria-hidden="true"></td>':`<th scope="col" class="${c.t==='h'?(c.k===round.cur?'cur':''):'sub'}"${c.t==='h'&&c.k===round.cur?' aria-current="true"':''}>${head(c)}</th>`).join('')}</tr></thead><tbody>`
+    +(lab?`<tr class="parrow"><th scope="row">Par</th>${cols.map(c=>td(c,parC(c))).join('')}</tr>`:'')
+    +pl.map((x,j)=>`<tr><th scope="row">${esc(x.n)}</th>${cols.map(c=>td(c,plC(x,j,c),x)).join('')}</tr>`).join('')
+    +(game?`<tr class="grow"><th scope="row">${esc(gc.h)}</th>${cols.map(c=>c.t==='h'?`<td class="gc">${gmC(c)}</td>`:td(c,gmC(c))).join('')}</tr>`:'')+'</tbody></table></div>'};
+  const withSub=(c,bi)=>subs?[...c,{t:'s',lab:subs[bi],a:c[0].k,b:c[c.length-1].k+1}]:c;
+  const cards=wide?table([...nines.flatMap(withSub),...ends],`Scores on every hole`,'Hole',' fullone')
+    :nines.map((c,bi)=>table([...withSub(c,bi),...Array(9-c.length).fill({t:'x'})],`Holes ${c[0].k+1} to ${c[c.length-1].k+1}`,'Hole')).join('')+table(ends,'Totals','',' fulltot');
+  el.innerHTML=`<h3 class="sth" id="full-h">Full scorecard${gameKey()==='stroke'?'':': '+esc(gameName())}</h3>${pl.length<2&&!teamBall()?'<p class="fullnote">Only you so far. Tap “Add people playing with you” above to keep their scores too.</p>':''}<div class="fullcards" role="group" aria-label="Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}">${cards}</div>`+gameStatsHTML()
     +(proLocked()?'<button type="button" class="prolockb" data-pro="playerstats" id="pstats-btn">🔒 Stats for each player is Pro. Unlock for $5 one time</button>'
       :`<button type="button" id="pstats-btn" aria-expanded="${pstatsOpen}" aria-controls="pstats">${pstatsOpen?'Hide stats for each player':'Show stats for each player'}</button><div id="pstats"${pstatsOpen?'':' hidden'}>${pstatsOpen?pl.map(x=>playerStatsHTML(x)).join(''):''}</div>`);
 }
@@ -4445,7 +4472,8 @@ function playerStatsHTML(x){
     ${avgs?`<li>Average score on ${esc(avgs)}</li>`:''}</ul></section>`;
 }
 // Full scorecard popup: close with the X, Esc, or a tap outside the popup.
-function openFull(){fullOpen=true;renderFull();const d=$('fulld');if(!d.open)d.showModal();$('full-x').focus();say('Full scorecard for everyone. Tap the X or outside it to close.')}
+addEventListener('resize',()=>{if(fullOpen)try{renderFull()}catch{}});
+function openFull(){fullOpen=true;const d=$('fulld');if(!d.open)d.showModal();renderFull();$('full-x').focus();say('Full scorecard for everyone. Tap the X or outside it to close.')}
 $('full-x').onclick=()=>$('fulld').close();
 $('fulld').addEventListener('click',e=>{const d=$('fulld');if(e.target!==d)return;const r=d.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}); // tap on the dark area around it
