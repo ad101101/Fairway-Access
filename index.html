@@ -114,7 +114,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 <nav aria-label="Sections"><div class="tabs">
   <a href="#play" id="tab-play">Play &amp; score</a>
   <a href="#courses" id="tab-courses">Find courses</a>
-  <a href="#free-vs-pro" id="tab-fvp">Free vs Pro</a>
+  <a href="#free-vs-pro" id="tab-fvp">Pricing</a>
 </div></nav>
 <div id="vsay" aria-hidden="true" hidden></div>
 <style>
@@ -830,7 +830,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div id="clist" class="clist"></div>
 </section>
 <section id="free-vs-pro" class="wrap fvp" hidden aria-labelledby="fvp-h">
-  <h2 id="fvp-h" tabindex="-1">Free vs Pro</h2>
+  <h2 id="fvp-h" tabindex="-1">Pricing</h2>
   <p class="fvp-sub">Free is a full golf app you can use every round. Pro adds a little more to help you lower your score.</p>
   <div class="fvp-plans">
     <div class="fvp-card"><h3>Free</h3><p class="fvp-price"><b>$0</b> for everyone, no sign-up</p>
@@ -838,7 +838,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <button type="button" class="fvp-start" id="fvp-start">Start playing free</button><p class="fvp-note2">No account and no ads.</p></div>
     <div class="fvp-card fvp-pro"><h3>Pro</h3><p class="fvp-price"><b>$5</b> one time, keep it forever</p>
       <p class="fvp-plus">Everything in Free, plus:</p>
-      <ul><li><b>Know what costs you strokes:</b> putts, greens, fairways and your best and worst holes</li><li><b>Practice the right thing:</b> a daily plan built from your own rounds</li><li><b>Pick the right club:</b> distance to the green and the Which club? picker</li><li><b>Remember every hole:</b> a yardage book that’s read out loud when you get there</li><li><b>Never lose a round:</b> all your past rounds, plus backups</li></ul>
+      <ul><li><b>Know what costs you strokes:</b> putts, greens, fairways and your best and worst holes</li><li><b>Practice the right thing:</b> a daily plan built from your own rounds</li><li><b>Pick the right club:</b> distance to the green and the Which club? picker</li><li><b>Remember every hole:</b> a yardage book that’s read out loud when you get there</li><li><b>Never lose a round:</b> every round is saved, plus backups</li></ul>
       <button type="button" class="fvp-buy" data-pro="">Get Pro for $5</button><p class="fvp-on">Pro is on. Thank you!</p><p class="fvp-note">No monthly payments. Refund within 1 hour of buying.</p></div>
   </div>
   <h3 class="fvp-c">Compare everything</h3>
@@ -850,7 +850,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <tr><th scope="row">Rules book and Tournament mode</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
         <tr><th scope="row">Mini golf and the golfers quiz</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
         <tr><th scope="row">One big button, Bigger size and accessibility help</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
-        <tr><th scope="row">Past rounds</th><td>Last 3</td><td>All of them</td></tr>
+        <tr><th scope="row">Past rounds</th><td class="n"><span aria-hidden="true">—</span><span class="sr">No</span></td><td>Every round saved</td></tr>
         <tr><th scope="row">Today’s practice</th><td>New plan every day</td><td>Built from your stats</td></tr>
         <tr><th scope="row">Putting and chipping drills</th><td>26</td><td>All 48</td></tr>
         <tr><th scope="row">Backups</th><td>Load</td><td>Save and load</td></tr>
@@ -1063,7 +1063,7 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
 #needd .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px}#needd .cm-top button{flex:none}#needd h2{font-size:24px}#needd p{margin:10px 0}
 #need-list{display:grid;gap:8px}@media(min-width:601px){#need-list{grid-template-columns:1fr 1fr}}
 .needo{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;line-height:1.25;cursor:pointer}.needo:has(:checked){border-color:var(--green);background:var(--grass)}.needo input{flex:none;width:28px;height:28px;min-height:0;margin:0;accent-color:var(--green)}
-#need-f>.pri{width:100%;min-height:62px;font-size:20px}#need-ul{margin:0 0 14px;padding-left:22px;display:grid;gap:8px;font-size:18px}.needrow{display:grid;gap:8px}.needrow button{min-height:58px;font-size:18px}
+#need-other{width:100%;min-height:58px;margin-top:8px;font-size:18px}#need-other[aria-expanded=true]{background:var(--grass)}#need-ot{margin-top:8px}#need-ot label{display:block;font-weight:700;margin-bottom:4px}#need-txt{min-height:56px;font-size:19px}#need-err{font-weight:700;color:var(--flag)}#need-err:empty{display:none}#need-f>.pri{width:100%;min-height:62px;font-size:20px}#need-ul{margin:0 0 14px;padding-left:22px;display:grid;gap:8px;font-size:18px}.needrow{display:grid;gap:8px}.needrow button{min-height:58px;font-size:18px}
 .foryou{border:2px solid var(--green)}.foryou ul{margin:4px 0 0!important}
 /* three tabs */
 @media(max-width:600px){.tabs{gap:4px;padding-inline:8px}.tabs a{font-size:15.5px;padding:12px 2px}html.big .tabs a{font-size:13px}#rm-btn svg,#game-btn svg{flex:none}#need-btn{flex:1 1 0;min-width:0;padding:4px 6px;font-size:15.5px;text-wrap:balance}.roundbar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto}.roundbar>div:first-child{grid-column:1/-1}#need-btn{width:100%}#rmenu{position:static}#rm-btn,#game-btn{padding-inline:12px;gap:6px}html.big #rm-btn,html.big #game-btn{padding-inline:7px;gap:4px;font-size:16px}html.big #need-btn{font-size:14.5px;padding-inline:3px}}
@@ -1099,7 +1099,7 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
         <li><b>Round stats on your PDF and when you share</b> your round with friends</li>
         <li><b>Stats for each player</b> when other people play with you: best hole, pars, birdies and averages for everyone</li>
         <li><b>Stats for every game</b> (scramble, best ball, shamble, alternate shot, match play, skins, Stableford): whose ball was used most, strokes saved, holes and skins won, points and more, plus your totals across all your rounds</li>
-        <li><b>All your past rounds</b> (free keeps the last 3)</li>
+        <li><b>Past rounds:</b> every round is saved, so you can look back any time</li>
         <li>The <b>Which club?</b> picker</li>
         <li><b>Distance to the green</b>: front, middle and back, using your phone’s location</li>
         <li><b>Yardage book</b> for every hole: today’s pin, hole length, tee club, green slopes, best miss and your notes, read out when you get there</li>
@@ -1118,7 +1118,7 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
       <p class="pro-note">Your key is in the receipt email from Gumroad. It’s saved only in this browser.</p>
       <p class="pro-note"><b>Refunds:</b> changed your mind? Within 1 hour of buying, turn on Pro and tap <b>Refund my $5</b>. The money goes back automatically.</p>
     </div>
-    <a id="pro-cmp" class="pro-cmp" href="#free-vs-pro">See Free vs Pro: what Pro adds</a>
+    <a id="pro-cmp" class="pro-cmp" href="#free-vs-pro">See Pricing: what Pro adds</a>
     <div id="pro-active" hidden>
       <p class="pro-on">Pro is on in this browser. Thank you!</p>
       <p class="pro-note">Key: <span id="pro-keyshow"></span></p>
@@ -1168,6 +1168,8 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
     <div class="cm-top"><h2 id="need-h">Make the app fit you</h2><button id="need-x" type="button">Close</button></div>
     <form id="need-f"><p>Check everything that fits you. The app will change its buttons, drills, rules and courses to make golf easier.</p>
       <div id="need-list"></div>
+      <button type="button" id="need-other" aria-expanded="false" aria-controls="need-ot">Other</button>
+      <div id="need-ot" hidden><label for="need-txt">Type your disability</label><input id="need-txt" type="text" maxlength="80" autocomplete="off" spellcheck="true" placeholder="Like: Parkinson’s, arthritis, MS"><p id="need-err" role="alert"></p></div>
       <p class="stnote"><b>Private:</b> this is saved only on this device. It’s never sent to us or anyone else.</p>
       <button class="pri" type="submit">Submit</button></form>
     <div id="need-done" hidden><p id="need-what"></p><ul id="need-ul"></ul>
@@ -1282,7 +1284,7 @@ var GAMES={
   match:{n:'Match play',d:'The lowest score wins the hole, and whoever wins the most holes wins. For 2 people, or 4 people in teams of 2.',ppl:1},
   skins:{n:'Skins',d:'Each hole is worth 1 skin. The lowest score wins it. If there’s a tie, the skin carries over to the next hole.',ppl:1},
   stableford:{n:'Stableford',d:'You get points on every hole: bogey 1, par 2, birdie 3, eagle 4. Most points wins, so one bad hole doesn’t hurt much.'}};
-const FREE_ROUNDS=3,FREE_MG_HOLES=6; // all 6 mini golf holes are free
+const FREE_MG_HOLES=6; // all 6 mini golf holes are free
 // Pro starts off. It only turns on after a pass signed by the server checks out (see proPassOk), so editing saved data can't unlock it.
 try{PRO.key=localStorage.getItem(PRO_KEY)||'';localStorage.removeItem('fa-pro-ok-until')}catch{}
 const proLocked=()=>PRO.ready&&!PRO.on;
@@ -1302,8 +1304,18 @@ const NEEDS={
   shaky:{n:'Shaky hands, or small buttons are hard',help:/shaky|limited (?:strength|swing)/i,tip:'Start closer with a bigger target. Move back as you get better.'},
   tired:{n:'I get tired or hot easily',help:/low stamina|tiring/i,tip:'Use half the balls and rest when you need to. It still counts.',acc:['cart','flat']},
   hear:{n:'Deaf or hard of hearing'},
+  speech:{n:'Speaking is hard'},
   focus:{n:'Focusing or remembering is hard',tip:'Do one step at a time. Read a step, do it, then read the next one.'}};
 var needs={on:[],was:{}};try{const v=JSON.parse(localStorage.getItem('fa-needs')||'{}');needs={on:(Array.isArray(v.on)?v.on:[]).filter(k=>Object.hasOwn(NEEDS,k)),was:v.was&&typeof v.was==='object'?v.was:{}}}catch{}
+// "Other": turns what they typed into the things above. Worked out right here on the device from a list of words; it's never sent or saved.
+const NWORDS=[[/colou?r[- ]?blind|legally blind|partial(ly)? (blind|sight)|low vision|visual|vision|eye ?sight|\beyes?\b|macular|glaucoma|cataract|retin/,['low']],[/\bblind(ness)?\b/,['blind']],[/deaf|hearing|tinnitus/,['hear']],
+  [/parkinson|ataxia|cerebral palsy|\bcp\b/,['shaky','walk']],[/tremor|shak(e|y|ing)|dystonia|twitch|tourette/,['shaky']],[/arthritis|rheumat|carpal|weak (hand|grip|arm)|\bgrip\b|hand pain|fingers?/,['shaky','tired']],
+  [/multiple sclerosis|\bms\b|\blupus\b/,['tired','walk']],[/stroke|hemipleg|hemipar/,['walk','shaky']],[/paraly|parapleg|quadripleg|tetrapleg|spinal|spina bifida|wheel ?chair|muscular dystrophy|\bals\b/,['seat','tired']],
+  [/(lost|missing|no|without|amputat\w*|weak) (my |a |the )?left (arm|hand)|left (arm|hand) (amput|is weak|weak|missing|gone)/,['right']],[/(lost|missing|no|without|amputat\w*|weak) (my |a |the )?right (arm|hand)|right (arm|hand) (amput|is weak|weak|missing|gone)/,['left']],
+  [/\blegs?\b|\bfoot\b|\bfeet\b|knee|\bhips?\b|ankle|\bback\b|scoliosis|neuropath|balance|vertigo|dizz|\bwalk|limp|\bcane\b|crutch/,['walk']],
+  [/fatigue|tired|chronic|fibromyalgia|heart|asthma|copd|lungs?\b|breath|cancer|diabet|\bpots\b|long covid|kidney|anemi|epilep|seizure|heat/,['tired']],
+  [/autis|asperger|adhd|\badd\b|dyslex|down.?s? syndrome|intellectual|learning|dementia|alzheimer|memory|brain|\btbi\b|concussion|cognitive|focus|attention|anxiety|ptsd|depress/,['focus']],[/speech|speak|stutter|stammer|non ?verbal|mute|aphasia|talk/,['speech']]];
+function needGuess(t){let x=' '+String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'`]/g,'').replace(/[^a-z0-9 -]/g,' ')+' ';const out=[];for(const [re,k] of NWORDS)if(re.test(x)){for(const y of k)if(!out.includes(y))out.push(y);if(k[0]==='low')x=x.replace(/blind/g,' ')}return out}
 const need=(...k)=>k.some(x=>needs.on.includes(x));
 // The parts of a drill's tips that fit this player, or the general tip for each thing they checked
 function needTips(ad){
@@ -1997,7 +2009,7 @@ function finishRound(){
   $('fin-sum').innerHTML=$('sum').innerHTML;$('fin-sum').querySelectorAll('.mrow,.m0').forEach(e=>e.remove()); // no duplicate mulligan buttons
   $('fin-card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;
     return`<div role="listitem" class="${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span class="hn">${k+1}</span><span class="hp">Par ${pk}</span><b>${sv??'–'}</b></div>`}).join('');
-  $('fin-msg').textContent='';
+  $('fin-msg').textContent=roundsFree()&&n?'Free doesn’t keep past rounds. Share this one or save the PDF to keep it.':'';
   $('fin-stats').innerHTML=liveHid()?'<p>Tournament mode: your stats show when every hole is scored.</p>':proLocked()?'<button type="button" class="prolockb" data-pro="roundstats">🔒 Stats for this round are Pro. Unlock for $5 one time</button>':statsHTML(statsOf([round]));
   const d=$('fin');if(!d.open)d.showModal();$('fin-share').focus();
   const hm=m<60?`${m} min`:`${h} h${r?` ${r} min`:''}`,en=m<60?`${m} minute${m===1?'':'s'}`:`${h} hour${h>1?'s':''}${r?` ${r} minute${r===1?'':'s'}`:''}`;
@@ -2313,10 +2325,11 @@ function render(){try{renderOne()}catch{}try{funPlace()}catch{}try{awakeSync()}c
   renderPace();try{renderHt()}catch{}try{renderNote();distRefresh()}catch{} // these load further down the page
 }
 function renderHist(){
-  const allPast=rounds.filter(r=>r.id!==round.id).sort((a,b)=>b.started-a.started),list=proLocked()?allPast.slice(0,FREE_ROUNDS):allPast;
+  const list=rounds.filter(r=>r.id!==round.id).sort((a,b)=>b.started-a.started);
+  if(proLocked()){const n=list.length;$('hist').innerHTML=`<p>Free keeps the round you’re playing. To keep a finished round, share it or save the PDF.</p><button type="button" class="prolockb" data-pro="rounds">🔒 ${n?`Pro opens your ${n} saved round${n>1?'s':''}, and saves every new one`:'Pro saves every round, so you can look back any time'}</button>`;return}
   if(!list.length){$('hist').innerHTML='<p>No past rounds yet.</p>';return}
   $('hist').innerHTML=list.map(r=>{const pl=r.strokes.map((s,k)=>[s,r.par[k]]).filter(([s])=>s!=null);const t=pl.reduce((a,[s])=>a+s,0),d=pl.reduce((a,[s,p])=>a+s-p,0);
-    return`<div><span><b>${esc(r.course||'No course')}</b>${gameKey(r)==='stroke'?'':' · '+gameName(r)} · ${esc(new Date(r.started).toLocaleDateString())} · ${pl.length}/${esc(r.holes)} holes · ${t} strokes (${pl.length?fmtPar(d):'–'})</span><span class="hb"><button data-r="${esc(r.id)}" aria-label="Open round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Open</button><button class="del" data-del="${esc(r.id)}" aria-label="Delete round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Delete</button></span></div>`}).join('')+(allPast.length>list.length?`<button type="button" class="prolockb" data-pro="rounds">🔒 ${allPast.length-list.length} older round${allPast.length-list.length>1?'s':''} saved. Pro shows them all</button>`:'');
+    return`<div><span><b>${esc(r.course||'No course')}</b>${gameKey(r)==='stroke'?'':' · '+gameName(r)} · ${esc(new Date(r.started).toLocaleDateString())} · ${pl.length}/${esc(r.holes)} holes · ${t} strokes (${pl.length?fmtPar(d):'–'})</span><span class="hb"><button data-r="${esc(r.id)}" aria-label="Open round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Open</button><button class="del" data-del="${esc(r.id)}" aria-label="Delete round at ${esc(r.course||'no course')}, ${esc(new Date(r.started).toLocaleDateString())}">Delete</button></span></div>`}).join('');
 }
 
 /* ---------- play events ---------- */
@@ -2352,7 +2365,7 @@ $('rm-btn').onclick=()=>{const on=$('rm-list').hidden;roundMenu(on);if(on)$('new
 $('rmenu').addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rm-list').hidden){e.stopPropagation();roundMenu(false,true)}});
 $('rmenu').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('rmenu').contains(e.relatedTarget))roundMenu(false)});
 document.addEventListener('pointerdown',e=>{if(!$('rm-list').hidden&&!$('rmenu').contains(e.target))roundMenu(false)});
-$('newr').onclick=()=>{roundMenu(false,true);startRound(round.course,round.courseId)};
+$('newr').onclick=()=>{roundMenu(false,true);if(!okToDrop())return;startRound(round.course,round.courseId)};
 // Restart holes: clears every score and club in this round and goes back to hole 1.
 // Tap twice so it isn't done by accident; saying "undo" brings the scores back.
 let restartT;
@@ -2376,8 +2389,19 @@ $('hist').onclick=async e=>{
     return;
   }
   const b=e.target.closest('[data-r]');if(!b)return;const r=rounds.find(x=>x.id===b.dataset.r);if(r){flush();round=JSON.parse(JSON.stringify(r));undo=[];if(fillClubScores(round))save();render();say(T.opened(r.course));scrollTo({top:0})}};
+// Past rounds are Pro. On free, a finished round isn't kept when the next one starts: only the totals My handicap needs.
+// A saved Pro key counts as Pro here even while it's still being checked, so a paying player never loses a round.
+const roundsFree=()=>proLocked()&&!PRO.key;
+const hcpKept=()=>{try{const a=JSON.parse(localStorage.getItem('fa-hcp')||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&[x.adj,x.par,x.holes].every(Number.isFinite)):[]}catch{return[]}};
+function roundDrop(){
+  const old=canon(round),n=old.strokes.length;
+  if(n>=9&&ownGolf(old)&&old.strokes.every(v=>v!=null&&v!=='')){const adj=old.strokes.reduce((a,v,k)=>a+Math.min(+v,(+old.par[k]||4)+5),0),par=old.par.slice(0,n).reduce((a,p)=>a+(+p||4),0);
+    try{localStorage.setItem('fa-hcp',JSON.stringify([...hcpKept().filter(x=>x.id!==old.id),{id:old.id,adj,par,holes:n,started:+old.started||0}].slice(-40)))}catch{}}
+  clearTimeout(saveT);rounds=rounds.filter(q=>q.id!==old.id);if(db&&uid)Promise.resolve(db.doc('data/users/'+uid+'/'+old.id).delete()).catch(()=>{});
+}
+const okToDrop=()=>!roundsFree()||!played().length||confirm('Start a new round? Free doesn’t keep past rounds, so these scores will be gone.\n\nTo keep them, tap Cancel, then save the PDF or share your round. Pro saves every round.');
 function startRound(course,courseId,quiet){
-  if(played().length){round.done=true;flush()}
+  if(played().length){if(roundsFree())roundDrop();else{round.done=true;flush()}}
   const keep={cap:round.cap,mullMax:round.mullMax,holes:round.holes,ll:round.courseId===courseId?round.ll:null};
   round=Object.assign(mkRound(keep.holes,course,courseId),{cap:keep.cap,mullMax:keep.mullMax});
   if(keep.ll)round.ll=keep.ll; // the course's spot on the map, for distance to the green
@@ -2458,6 +2482,7 @@ function applyPars(pars){
 }
 const parTotal=()=>round.par.reduce((a,b)=>a+b,0);
 async function playCourse(c){
+  if(!okToDrop())return;
   c=own(c);
   const key=c.osm||(c.gid?'g-'+c.gid:'')||c.id;location.hash='play';heatForCourse(c);startRound(c.name,key,true);if(Number.isFinite(+c.lat)&&Number.isFinite(+c.lon)){round.ll=[+c.lat,+c.lon];save();renderCourseDir()}scrollTo({top:0});
   const saved=parsGet(key);
@@ -3679,7 +3704,7 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   if(!d)return;
   try{uid=u?await u.id():null}catch{uid=null}
   db=d;clearTimeout(timer);
-  status(window.claude.local?'Your rounds and courses are saved on this device.':uid?'Signed in. Your rounds save automatically; the course list is shared.':'The course list is shared. Sign in to save your rounds.');
+  status(window.claude.local?'Your scores and courses stay on this device.':uid?'Signed in. Your rounds save automatically; the course list is shared.':'The course list is shared. Sign in to save your rounds.');
   let gotCourses=false;
   db.collection('courses').onSnapshot(snap=>{
     courses=snap.docs.map(x=>x.data()).filter(c=>c&&c.name).map(c=>({...c,feats:{...(c.feats||{})}}));
@@ -3810,10 +3835,10 @@ function renderHt(){
 // Only full rounds count. Two 9-hole rounds in a row join into one 18. No hole counts worse than par + 5.
 function hcpScores(list){
   const N=v=>v!=null&&v!==''&&Number.isFinite(+v)?+v:null,out=[];let nine=null;
-  const full=list.filter(r=>r&&Array.isArray(r.strokes)&&r.strokes.length>=9&&r.strokes.every(v=>N(v)!=null)).sort((a,b)=>(a.started||0)-(b.started||0));
+  const have=new Set(list.map(r=>r&&r.id)),full=[...list.filter(r=>r&&Array.isArray(r.strokes)&&r.strokes.length>=9&&r.strokes.every(v=>N(v)!=null)),...hcpKept().filter(x=>!have.has(x.id))].sort((a,b)=>(a.started||0)-(b.started||0));
   for(const r of full){
-    const adj=r.strokes.reduce((a,v,k)=>{const p=N(r.par&&r.par[k])||4;return a+Math.min(+v,p+5)},0),par=(r.par||[]).slice(0,r.strokes.length).reduce((a,p)=>a+(N(p)||4),0);
-    if(r.strokes.length>=18)out.push({d:adj-par,t:adj,par,day:r.started,course:r.course||''});
+    const kept=!r.strokes,len=kept?r.holes:r.strokes.length,adj=kept?r.adj:r.strokes.reduce((a,v,k)=>{const p=N(r.par&&r.par[k])||4;return a+Math.min(+v,p+5)},0),par=kept?r.par:(r.par||[]).slice(0,len).reduce((a,p)=>a+(N(p)||4),0);
+    if(len>=18)out.push({d:adj-par,t:adj,par,day:r.started,course:r.course||''});
     else if(nine){out.push({d:nine.d+adj-par,t:nine.t+adj,par:nine.par+par,day:r.started,course:nine.course===r.course?r.course:'two 9-hole rounds'});nine=null}
     else nine={d:adj-par,t:adj,par,course:r.course||''};
   }
@@ -4294,7 +4319,7 @@ const NAV=[
   ['help|mic help|how to use the mic|what can i say|voice help|how do i use the mic|how does the mic work',()=>goTab('play',()=>{if($('how-list').hidden)$('how-btn').click();$('how-btn').scrollIntoView()}),'Here’s what you can say.'],
   ['about|about this app|why this app|about the app|why fairway access',()=>{location.href='about.html'},'Why this app.'],
   ['i have a disability|disability|disabilities|my setup|change my setup|disability settings|accessibility|accessibility settings|make it fit me',()=>openNeeds(),''],
-  ['free vs pro|free versus pro|compare|compare free and pro|pricing|price|why pro|why is pro better|how much is pro|how much does pro cost',()=>goCompare(),'Free vs Pro. Pro is $5, one time.'],
+  ['free vs pro|free versus pro|compare|compare free and pro|pricing|price|why pro|why is pro better|how much is pro|how much does pro cost',()=>goCompare(),'Pricing. Pro is $5, one time.'],
   ['pro|go pro|fairway access pro|upgrade',()=>openPro(''),'Fairway Access Pro.'],
   ['one big button|big button|one button mode',()=>$('onebtn').click(),''],
   ['bigger size|bigger text|big text|make text bigger|make it bigger|larger text',()=>{if(!document.documentElement.classList.contains('big'))$('big').click()},'Bigger size is on.'],
@@ -4344,7 +4369,7 @@ function readOut(q){
   if(/^(round stats|stats (?:for|from|on) this round|stats this round|this round s stats|round s stats)$/.test(q))return()=>liveHid()?tStats():proLocked()?openPro('roundstats'):tell(statsOf([canon(round)]),'This round');
   if(/^(game|match|skins|scramble|best ball|shamble|stableford) stats$/.test(q))return usedCmd('game stats');
   if(q==='handicap')return()=>{const sc=hcpScores(mine().filter(ownGolf)),h=hcpOf(sc);say(h?`Your handicap is ${h.v<0?`plus ${(-h.v).toFixed(1)}`:h.v.toFixed(1)}. It’s an estimate from your ${gPl(sc.length,'full round')}.`:`Play ${gPl(3-sc.length,'more full round')} to get a handicap.`)};
-  if(/^(past|last|old|recent) rounds?$|^round history$/.test(q))return()=>{const L=rounds.filter(r=>r.id!==round.id&&Array.isArray(r.par)).sort((a,b)=>b.started-a.started).slice(0,proLocked()?FREE_ROUNDS:5);if(!L.length)return say('No past rounds yet.');
+  if(/^(past|last|old|recent) rounds?$|^round history$/.test(q))return()=>{if(proLocked())return openPro('rounds');const L=rounds.filter(r=>r.id!==round.id&&Array.isArray(r.par)).sort((a,b)=>b.started-a.started).slice(0,5);if(!L.length)return say('No past rounds yet.');
     say(L.map(r=>{const c=canon(r),h=c.strokes.map((v,k)=>[v,c.par[k]]).filter(([v])=>v!=null),d=h.reduce((a,[v,p])=>a+v-p,0);return`${r.course||'A round'}, ${new Date(r.started).toLocaleDateString(undefined,{month:'long',day:'numeric'})}: ${h.length?`${h.reduce((a,[v])=>a+v,0)} strokes, ${sayPar(d)}, ${gPl(h.length,'hole')}`:'no scores'}.`}).join(' '))};
   if(/^(scorecard|score card|scores|hole scores|score on (?:every|each) hole|scores? (?:for|on) (?:every|each) hole)$/.test(q))return()=>{const h=round.strokes.map((v,k)=>v==null?'':`Hole ${k+1}, ${v}.`).filter(Boolean);say(h.length?`${h.join(' ')} ${T.card(h.length,total(),toPar(),Math.max(0,round.mullMax-round.mull))}`:T.cardEmpty())};
   if(/^(score|total|total score)$/.test(q))return()=>{const n=played().length;say(n?T.card(n,total(),toPar(),Math.max(0,round.mullMax-round.mull)):T.cardEmpty())};
@@ -5088,6 +5113,7 @@ function needApply(on){
   if(need('left')&&!need('right'))set('lefty',true,'Main buttons on the left side');else if(need('right')&&!need('left'))set('lefty',false,'Main buttons on the right side');
   if(need('tired')){const w=REM.water.every;set('water',w&&w<15?w:15,`Water reminders every ${w&&w<15?w:15} minutes`);set('heat',true,'More water reminders when it’s hot')}
   if(need('tired','focus'))say2.push('A shorter practice plan: 2 drills and 5 tries each');
+  if(need('speech'))say2.push('No talking needed: every button works by tapping, and you can type anything in the box under the mic');
   if(on.some(k=>NEEDS[k].tip))say2.push('Tips for you at the top of every drill');
   if(on.some(k=>NEEDS[k].acc))say2.push('Find courses shows the access features you need first');
   if(need('low','blind','seat','walk','left','right'))say2.push('The rule book opens on the rules for players with disabilities');
@@ -5098,10 +5124,14 @@ function needApply(on){
 function needRules(){rcat=need('low','blind','seat','walk','left','right')?'adapt':'all';for(const b of $('rules-cats').children)b.setAttribute('aria-pressed',b.dataset.c===rcat)}
 const needBtn=()=>{$('need-btn').textContent=needs.on.length?'Change my setup':'I have a disability'};
 function openNeeds(){closeAll();$('need-list').innerHTML=Object.entries(NEEDS).map(([k,v])=>`<label class="needo"><input type="checkbox" value="${k}"${needs.on.includes(k)?' checked':''}> ${v.n}</label>`).join('');
-  $('need-f').hidden=false;$('need-done').hidden=true;$('need-h').textContent='Make the app fit you';$('needd').showModal();$('needd').scrollTop=0;$('need-list').querySelector('input').focus({preventScroll:true});say('Check everything that fits you, then tap Submit. This stays on your device.')}
+  $('need-f').hidden=false;$('need-done').hidden=true;$('need-h').textContent='Make the app fit you';$('needd').showModal();$('needd').scrollTop=0;$('need-txt').value='';$('need-err').textContent='';$('need-ot').hidden=true;$('need-other').setAttribute('aria-expanded','false');$('need-list').querySelector('input').focus({preventScroll:true});say('Check everything that fits you, then tap Submit. This stays on your device.')}
 $('need-btn').onclick=openNeeds;$('need-x').onclick=$('need-ok').onclick=()=>$('needd').close();
-$('need-f').onsubmit=e=>{e.preventDefault();const had=needs.on.length,on=[...$('need-list').querySelectorAll('input:checked')].map(x=>x.value),L=needApply(on);
-  $('need-h').textContent=on.length?'The app is set up for you':'Regular setup';$('need-what').textContent=on.length?'Here’s what changed:':had?'Your setup was cleared, and the app is back to the way it was.':'Nothing was checked, so nothing changed.';
+$('need-other').onclick=()=>{const o=$('need-ot').hidden;$('need-ot').hidden=!o;$('need-other').setAttribute('aria-expanded',String(o));if(o)$('need-txt').focus()};
+$('need-txt').oninput=()=>{$('need-err').textContent=''};
+$('need-f').onsubmit=e=>{e.preventDefault();const had=needs.on.length,typed=$('need-ot').hidden?'':$('need-txt').value.trim(),guess=typed?needGuess(typed):[],picked=[...$('need-list').querySelectorAll('input:checked')].map(x=>x.value);
+  if(typed&&!guess.length&&!picked.length){$('need-err').textContent=/amput|prosthe|\blimb/i.test(typed)?'Is it an arm or a leg? For an arm, check the arm you play with. For a leg, check “Walking or balance is hard”.':'I don’t know that one yet. Check the things above that are hard for you, like walking or small buttons, and I’ll set up the app for those.';return}
+  const on=Object.keys(NEEDS).filter(k=>picked.includes(k)||guess.includes(k)),L=needApply(on);
+  $('need-h').textContent=on.length?'The app is set up for you':'Regular setup';$('need-what').textContent=on.length?(guess.length?`From what you typed, I picked: ${guess.map(k=>NEEDS[k].n.replace(/^I /,'').replace(/^./,c=>c.toUpperCase())).join('; ')}. If one doesn’t fit, tap Change my setup and uncheck it. Here’s what changed:`:typed?'I don’t know what you typed yet, so I used what you checked. Here’s what changed:':'Here’s what changed:'):had?'Your setup was cleared, and the app is back to the way it was.':'Nothing was checked, so nothing changed.';
   $('need-ul').innerHTML=L.map(x=>`<li>${x}</li>`).join('');$('need-one').hidden=!need('shaky','blind','low','focus');$('need-drills').hidden=!on.length;$('need-f').hidden=true;$('need-done').hidden=false;$('needd').scrollTop=0;$('need-ok').focus({preventScroll:true});
   say(on.length?`Done. ${L.join('. ')}.`:$('need-what').textContent)};
 $('need-drills').onclick=()=>{$('needd').close();openDrills('day')};$('need-one').onclick=()=>{$('needd').close();if($('one').hidden)$('onebtn').click()};
@@ -5155,7 +5185,7 @@ function proUI(){
 function openPro(why){
   const reason={stats:'🔒 My stats across all your rounds is a Pro feature.',
     roundstats:'🔒 Stats for this round (best hole, averages, clubs you used most) are a Pro feature.',
-    rounds:`🔒 Free keeps your last ${FREE_ROUNDS} rounds. Pro shows them all.`,
+    rounds:'🔒 Past rounds are a Pro feature. Pro saves every round, so you can look back any time.',
     clubs:'🔒 The Which club? picker is a Pro feature. My clubs & distances stays free.',
     far:`🔒 Courses more than ${FREE_MILES} miles away are Pro. Courses within ${FREE_MILES} miles stay free.`,
     picks:`🔒 You’ve used your ${FREE_PICKS} free course picks for today. They come back tomorrow, or Pro gives you unlimited picks.`,
@@ -5178,7 +5208,7 @@ function openPro(why){
   setTimeout(()=>{const b=$('pro-win').firstElementChild;$('pro-close').focus({preventScroll:true});b.scrollTop=0;$('pro-win').scrollTop=0},30);
   if(reason)say(`Sorry, you need Fairway Access Pro for this. ${reason.replace('🔒 ','')} Pro is $5, one time.`);
 }
-// "See Free vs Pro" at the bottom of the Pro window: close it and open that page
+// "See Pricing" at the bottom of the Pro window: close it and open that page
 function goCompare(){$('pro-win').hidden=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const i of['rules-panel','drills-panel','rem-panel','fb-panel'])$(i).hidden=true;location.hash='free-vs-pro';setTimeout(()=>{$('free-vs-pro').scrollIntoView();$('fvp-h').focus({preventScroll:true})},80)}
 // The title at the top left goes home: closes any window, shows Play & score, and scrolls to the top. Your round stays as it is.
 $('home').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();closeAll();$('pro-win').hidden=true;if(pageNow()!=='play')location.hash='play';setTimeout(()=>scrollTo({top:0}),60)};

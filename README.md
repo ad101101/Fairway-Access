@@ -59,7 +59,7 @@ The main things it does:
 - **Say it to open it**: tap **Say your score or ask anything** and say "stats", "putting drills", "past rounds" or "search for Pebble Beach". Say "read my score" to hear it, or ask what a golf word or rule means
 - **Ask a rules question**, like "can I move leaves in a bunker?" You get a yes or no, and the rule book opens on that rule
 - **Keep screen on** during a round, so your phone doesn't go dark between shots
-- **Past rounds** are saved, so you can look back at old scores or pick up where you left off. Tap **Delete** (then tap again to confirm) to remove one
+- **Past rounds (Pro)**: every round is saved, so you can look back at old scores. On free, save the PDF or share a round to keep it. My handicap still works on free
 
 ### I have a disability
 Tap **I have a disability** next to the Round button and check what fits you, like low vision, playing seated, one arm or shaky hands. The app changes its buttons, voice, drills, rules and course list to fit. It's saved only on your device, and unchecking everything puts the app back the way it was.
@@ -115,7 +115,7 @@ In **Settings**. It hides what the Rules of Golf (Rule 4.3) don't allow in a com
 3. After each hole, tap **Say your score or ask anything** and say something like "par" or "bogey on 3".
 4. Listen for it to read the score back. If it's wrong, say **"undo"**.
 5. Say **"scorecard"** any time to hear how you're doing.
-6. When you're done, tap **New round**. Your finished round is saved under **Past rounds**.
+6. When you're done, tap **New round**. With Pro, your finished round is saved under **Past rounds**. On free, save the PDF or share it first.
 
 > **Tip:** Voice input works best in **Google Chrome** (on Android, Windows, Mac or Chromebook) and Safari on iPhone. The first time you tap the microphone, your browser will ask for permission.
 
