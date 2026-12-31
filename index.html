@@ -95,7 +95,6 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
     <div class="hmeta">
       <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like the app?</span><span id="like-c"></span></button>
       <span id="like-n" class="sr" aria-live="polite"></span>
-      <span id="views" hidden tabindex="0" aria-describedby="views-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span id="views-n"></span><span id="views-tip" role="tooltip">Views in the past 7 days. Each view is one time someone opened Fairway Access, so one person can add more than one.</span></span>
       <a id="about-btn" href="about.html">Why this app?</a>
       <button id="pro-btn" type="button" hidden><span id="pro-l">Go Pro</span></button>
     </div>
@@ -192,7 +191,6 @@ html.big .side{zoom:.85}
 .hright{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .hmeta{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
 .hmeta #about-btn{display:inline-flex;align-items:center;border:2px solid;border-radius:12px;padding:0 16px;font-weight:700;text-decoration:none;min-height:44px;background:transparent;color:#fff;border-color:#8cc7a2}
-.hmeta #views{color:#d8eadf}
 /* settings you set once, behind one button */
 #set-btn{display:flex;align-items:center;gap:8px;min-height:44px}
 #set-btn svg{width:22px;height:22px}
@@ -206,12 +204,6 @@ html.big .side{zoom:.85}
 #setp #cc[aria-pressed=false],#setp #onebtn[aria-pressed=false],#setp #awake[aria-pressed=false]{border-color:var(--mute);border-style:dashed;color:var(--mute)} /* off looks like Voice off */
 #setp button[aria-pressed=true]::after{content:'On';background:var(--green);border-color:var(--green);color:#fff}
 #setp #onebtn[aria-pressed=true]{background:var(--bg);color:var(--ink)}
-#views{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 4px;font-weight:700;color:var(--mute)}
-#views svg{width:20px;height:20px}
-#views[hidden]{display:none}
-#views{position:relative;cursor:help}#views:focus-visible{outline:3px solid #ffc83d;outline-offset:2px;border-radius:8px}
-#views-tip{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:240px;background:#0d1f14;color:#fff;border:2px solid #2e8c55;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;line-height:1.35;white-space:normal;text-align:left;z-index:70;box-shadow:0 6px 20px #0005;opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none}
-#views:hover #views-tip,#views:focus #views-tip,#views.tip #views-tip{opacity:1;visibility:visible}
 </style>
 <div id="live" class="sr" aria-live="polite"></div>
 
@@ -486,7 +478,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     header .hright>svg{margin-inline-start:auto}
     .hmeta{order:3;width:100%;justify-content:flex-start;flex-wrap:nowrap;gap:6px}
     .hmeta>*{min-height:40px;font-size:14px;padding:0 9px;white-space:nowrap}
-    .hmeta #views{padding:0 2px}
     /* heart and count only; the words stay for screen readers */
     .hmeta #like-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
     nav a{padding:9px 6px;font-size:17px}
@@ -498,7 +489,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     .topctl{width:100%}
     .topctl #mute,.topctl #big,.topctl #set-btn,.topctl #lang{min-height:40px;font-size:14px;padding:0 9px;gap:5px}
     #mute svg,#set-btn svg{width:18px;height:18px}
-    #like svg,#views svg{width:16px;height:16px}
+    #like svg{width:16px;height:16px}
     .bigA{font-size:17px}.bigA small{font-size:11px}
     #play{padding-top:4px}
     .roundbar{gap:6px}
@@ -3825,26 +3816,6 @@ $('fb-send').onclick=async()=>{
     }catch{tip('Couldn’t save your like right now. Please try again later.')}
     finally{setTimeout(()=>busy=false,1000)}
   };
-}
-
-/* ---------- views (counted on our Cloudflare server, every time the page opens) ----------
-   Switching to another tab and back never counts. Chrome sometimes reloads a tab that sat in
-   the background for a while (document.wasDiscarded): that doesn't count either. A page opened
-   in a background tab never counts, even when it's looked at later. */
-if(window.claude?.local){
-  const VIEWS='https://fairway-courses.codeswap.workers.dev/views';
-  const show=j=>{const n=+j?.views;if(!Number.isFinite(n)||n<1||!j.days)return;
-    $('views-n').textContent=n===1?'1 view this week':`${n.toLocaleString()} views this week`;$('views').hidden=false};
-  const get=opt=>fetch(VIEWS,opt).then(r=>r.ok?r.json():null).then(show).catch(()=>{});
-  // Owner switch: open /?me once on a device so it never adds a view, /?me=off to count it again.
-  let me=false;try{const q=new URLSearchParams(location.search),m=q.get('me');
-    if(m!==null){if(m==='off')localStorage.removeItem('fa_dont_count_me');else localStorage.setItem('fa_dont_count_me','1');
-      q.delete('me');const rest=q.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash)}
-    me=localStorage.getItem('fa_dont_count_me')==='1'}catch{}
-  get(!me&&!document.wasDiscarded&&document.visibilityState==='visible'?{method:'POST'}:undefined);
-  // Phones have no hover: a tap shows the note for 4 seconds.
-  $('views').addEventListener('click',()=>{const v=$('views');v.classList.add('tip');clearTimeout(v._t);v._t=setTimeout(()=>v.classList.remove('tip'),4000)});
-  $('views').addEventListener('keydown',e=>{if(e.key==='Escape')$('views').blur()});
 }
 
 /* ---------- settings panel ---------- */

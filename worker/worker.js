@@ -152,25 +152,6 @@ export default {
       return json(200, { likes: n });
     }
 
-    // ---- Views: GET /views shows the count, POST /views adds one. The site sends one every
-    // time the page opens. The rate limit stops one person from running it up by refreshing. ----
-    // ---- Views in the past 7 days. GET /views shows the number, POST /views adds one. ----
-    // Each day (UTC) has its own count in KV, kept for 9 days; the number shown adds up today and the 6 days before.
-    if (new URL(request.url).pathname === '/views') {
-      if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
-      if (!env.USAGE) return json(503, { error: 'Views are not set up yet.' });
-      const day = d => 'views-d:' + new Date(Date.now() - d * 86400e3).toISOString().slice(0, 10);
-      const week = async () => (await Promise.all([0, 1, 2, 3, 4, 5, 6].map(d => env.USAGE.get(day(d))))).reduce((a, v) => a + (+v || 0), 0);
-      if (request.method === 'GET') return json(200, { views: await week(), days: 7 });
-      if (request.method !== 'POST') return json(405, { error: 'Use GET or POST.' });
-      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-      if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'view:' + ip })).success)
-        return json(200, { views: await week(), days: 7 });
-      const today = day(0);
-      try { await env.USAGE.put(today, String((+(await env.USAGE.get(today)) || 0) + 1), { expirationTtl: 9 * 86400 }); } catch {}
-      return json(200, { views: await week(), days: 7 });
-    }
-
     // ---- Fairway Access Pro: POST /pro { key, dev, activate, pass } checks a Gumroad license key -> { pro: true/false } ----
     // A key works in one browser at a time (see "One browser at a time" above): { pro: false, used: true } means another one has it.
     // The browser is never trusted: the key is checked with Gumroad here. One-time $5 purchase, so a key stays
