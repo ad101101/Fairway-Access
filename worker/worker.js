@@ -193,6 +193,8 @@ export default {
       const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
       const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fa-pro:' + key)))]
         .map(b => b.toString(16).padStart(2, '0')).join('');
+      // The app used to show a sample key in the key box. It must never turn on Pro.
+      if (hash === '00970670ec13e78c4f7a7556c6f6b041840e413bba6950f2d7207e54e394bef2') return json(200, { pro: false });
       const cached = env.USAGE ? await env.USAGE.get('pro:' + hash) : null;
       const dh = await devOf(body.dev);
       const good = async () => {
