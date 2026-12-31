@@ -67,6 +67,9 @@ Tap **I have a disability** next to the Round button and check what fits you, li
 ### Today's practice
 Tap **Drills** for a new 20-minute plan every day: 4 putting and chipping drills, with a count of your tries and how many days in a row you've practiced. With Pro, the plan comes from your own stats.
 
+### One key, one browser
+A Pro key works in one browser at a time. To move it, tap **Pro**, then **Remove Pro from this browser**, and activate the key in the new one. That isn't a refund: you still own Pro. If a browser with Pro isn't opened for 7 days, the key frees up by itself, so a lost phone doesn't lock you out.
+
 ### Yardage book (Pro)
 For every hole: today's pin, the hole's length, your tee club, how the green slopes, the best place to miss and your notes. It's read out loud when you get to the hole.
 

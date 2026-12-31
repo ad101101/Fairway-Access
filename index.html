@@ -1059,6 +1059,7 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
 @media(max-width:360px){#pl-num{gap:4px!important}#pl-num button{padding:0}}
 .pro-agree a{color:var(--gtext)}
 #pro-win.short .pro-list,#pro-win.short .pro-free,#pro-win.short .pro-cmp{display:none}
+#prorm{width:min(480px,calc(100vw - 16px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit}#prorm::backdrop{background:#000b}#prorm h2{font-size:24px;line-height:1.2}#prorm p{margin:12px 0}#prorm button{min-height:60px;font-size:18px;white-space:normal}#prorm-msg{color:var(--flag);font-weight:700}#prorm-msg:empty{display:none}
 #need-btn{flex:none;background:#fff;color:#0f4428;min-height:48px;padding:0 18px;font-size:17px;border-radius:12px;line-height:1.2}
 #needd{width:min(620px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:16px;background:var(--bg);color:inherit}#needd::backdrop{background:#000a}
 #needd .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px}#needd .cm-top button{flex:none}#needd h2{font-size:24px}#needd p{margin:10px 0}
@@ -1116,14 +1117,14 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
       <div id="pro-msgbuy"></div>
       <label for="pro-key">Already bought Pro? Paste your license key</label>
       <div class="row pro-keyrow"><input id="pro-key" type="text" autocomplete="off" spellcheck="false" placeholder="6F0E4C97-B72A4E69-A11BF6C4-AF6517E7"><button id="pro-activate" class="pri" type="button">Activate</button></div>
-      <p class="pro-note">Your key is in the receipt email from Gumroad. It’s saved only in this browser.</p>
+      <p class="pro-note">Your key is in the receipt email from Gumroad. It works in one browser at a time, and you can move it whenever you like.</p>
       <p class="pro-note"><b>Refunds:</b> changed your mind? Within 1 hour of buying, turn on Pro and tap <b>Refund my $5</b>. The money goes back automatically.</p>
     </div>
     <a id="pro-cmp" class="pro-cmp" href="#free-vs-pro">See Pricing: what Pro adds</a>
     <div id="pro-active" hidden>
       <p class="pro-on">Pro is on in this browser. Thank you!</p>
       <p class="pro-note">Key: <span id="pro-keyshow"></span></p>
-      <div class="row"><button id="pro-done" class="pri" type="button">Done</button><button id="pro-remove" type="button">Turn off Pro on this browser</button></div>
+      <div class="row"><button id="pro-done" class="pri" type="button">Done</button><button id="pro-remove" type="button">Remove Pro from this browser</button></div>
       <button id="pro-refund" type="button" class="pro-refund" aria-expanded="false" aria-controls="pro-rf">Refund my $5</button>
       <div id="pro-rf" class="pro-rf" hidden>
         <label for="pro-rf-text">Before you go: why are you getting a refund? (optional)</label>
@@ -1164,6 +1165,13 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
     <h2 id="game-h">What are you playing?</h2>
     <div id="game-list"></div>
     <button id="game-x" type="button">Close</button>
+  </dialog>
+  <dialog id="prorm" aria-labelledby="prorm-h">
+    <h2 id="prorm-h">Remove Pro from this browser?</h2>
+    <p><b>This isn’t a refund.</b> You still own Pro. It will be off here until you activate your key again, here or in another browser.</p>
+    <p>Keep your key. It’s in your receipt email from Gumroad.</p>
+    <p id="prorm-msg" role="alert"></p>
+    <div class="nav2"><button id="prorm-no" class="pri" type="button">No, keep Pro</button><button id="prorm-yes" type="button">Yes, remove it</button></div>
   </dialog>
   <dialog id="needd" aria-labelledby="need-h">
     <div class="cm-top"><h2 id="need-h">Make the app fit you</h2><button id="need-x" type="button">Close</button></div>
@@ -4308,6 +4316,7 @@ const NAV=[
   ['penalties|penalty buttons|penalty strokes',()=>goTab('play',()=>showEl($('pen-water'))),'Penalty strokes. Tap or say water, or lost ball.'],
   ['add a course|add course',()=>goTab('courses',()=>{showEl($('addc'));$('addc').click()}),''],
   ['license key|activate pro|enter my key|pro key|activate',()=>{openPro('');if(!PRO.on)setTimeout(()=>$('pro-key').focus(),60)},'Paste your license key, then tap Activate.'],
+  ['remove pro|remove pro from this browser|turn off pro|move pro|sign out|log out|log out of pro',()=>{openPro('');if(PRO.on)$('pro-remove').click();else say('Pro isn’t on in this browser.')},''],
   ['refund|get a refund|refund my money|refund pro',()=>{openPro('');if(PRO.on)rfOpen(true);say(PRO.on?'You can get a refund within 1 hour of buying.':'Refunds are for people who bought Pro, within 1 hour of buying.')},''],
   ['past rounds|old rounds|my rounds|round history|history|last rounds',()=>openBox('Past rounds'),'Past rounds.'],
   ['handicap|my handicap',()=>openBox('My handicap'),'My handicap.'],
@@ -5055,7 +5064,7 @@ $('dist-btn').onclick=()=>{if(tourn&&!tournDist)return tSay('distances are off. 
     e=>{const t=e.code===1?'Location is turned off for this site. Allow it in your browser settings to see distances.':'Couldn’t find your location. Try again outside with a clear view of the sky.';distStop();$('dist').hidden=false;$('dist').textContent=t;say(t)},
     {enableHighAccuracy:true,maximumAge:5000,timeout:20000})};
 /* ---------- backup: saving a backup is Pro; loading one stays free so nobody loses their rounds ---------- */
-var BK_SKIP=/^(fa_dont_count_me|fa-search-cache|fa-needs)$/;
+var BK_SKIP=/^(fa_dont_count_me|fa-search-cache|fa-needs|fa-pro-key|fa-pro-pass|fa-pro-dev|fa-pro-at)$/;
 $('bk-save').addEventListener('click',()=>{
   if(proLocked())return openPro('backup');
   const data={};try{for(const k of Object.keys(localStorage))if(/^(fa[-_]|fairway)/.test(k)&&!BK_SKIP.test(k))data[k]=localStorage.getItem(k)}catch{}
@@ -5145,10 +5154,17 @@ $('need-drills').onclick=()=>{$('needd').close();openDrills('day')};$('need-one'
 if(needs.on.length)needRules();needBtn();
 
 /* ---------- Pro window (see the Fairway Access Pro section near the top) ---------- */
-async function proCheck(key){
-  const r=await fetch(COURSE_API+'/pro',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key})});
+// A key works in one browser at a time. This random code says which browser this is; the server only keeps a scrambled copy.
+let devMem='';
+function proDev(){try{const v=localStorage.getItem('fa-pro-dev');if(/^[0-9a-f]{32}$/.test(v||''))return v}catch{}
+  if(!devMem)devMem=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('fa-pro-dev',devMem)}catch{}return devMem}
+let proAsked=0;
+async function proCheck(key,activate=false){
+  let old='';try{old=localStorage.getItem(PRO_PASS)||''}catch{}proAsked=Date.now();
+  const r=await fetch(COURSE_API+'/pro',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key,dev:proDev(),activate,pass:old})});
   let d={};try{d=await r.json()}catch{}
   if(!r.ok&&r.status!==200)throw new Error(d.error||'Couldn’t check your key. Try again in a minute.');
+  if(d.used)throw Object.assign(new Error('This key is already on in another browser. A key works in one browser at a time. To use it here, open that browser, tap Pro, then “Remove Pro from this browser”. Just did that? Wait 1 minute and try again.'),{used:true});
   if(d.pro&&!(await proPassOk(key,d.pass)))throw new Error('Couldn’t check your key. Try again in a minute.');
   if(d.pro)try{localStorage.setItem(PRO_PASS,d.pass)}catch{}
   return !!d.pro;
@@ -5168,7 +5184,9 @@ async function proPassOk(key,pass){
     const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fa-pro:'+key)))].map(b=>b.toString(16).padStart(2,'0')).join('');
     // A pass never lasts more than 7 days, so one that says it has longer left means the clock was set back
     const left=+j.exp-Date.now();
-    return j.h===h.slice(0,32)&&left>0&&left<=7*86400e3+3600e3;
+    // The pass only works in the browser it was made for, so copying it to another one does nothing
+    const v=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fa-dev:'+proDev())))].map(b=>b.toString(16).padStart(2,'0')).join('');
+    return j.h===h.slice(0,32)&&j.d===v.slice(0,32)&&left>0&&left<=7*86400e3+3600e3;
   }catch{return false}
 }
 const refundHour=()=>{try{const t=+localStorage.getItem('fa-pro-at')||0;return Date.now()-t<3600e3}catch{return false}};
@@ -5209,7 +5227,7 @@ function openPro(why){
     gamestats:'🔒 Game stats, like whose ball was used most, are a Pro feature. Playing every game and seeing who’s winning stay free.',
     holeclubs:'🔒 Your average putts and chips per hole are a Pro feature. Saving the clubs you hit stays free.'}[why]||'';
   $('pro-why').textContent=reason;$('pro-why').hidden=!reason;
-  $('pro-msg').textContent='';$('pro-msg').className='';$('pro-key').value='';
+  $('pro-msg').textContent=proMoved&&!PRO.on?'Pro is on in another browser now, so it’s off here. To use it here, remove it from that browser, then paste your key.':'';$('pro-msg').className='';$('pro-key').value='';
   $('pro-rf').hidden=true;$('pro-refund').hidden=false;$('pro-refund').setAttribute('aria-expanded','false');
   // On the Pricing page they've just read what Pro has, so the window shows only the price and how to buy
   $('pro-win').classList.toggle('short',pageNow()==='free-vs-pro');
@@ -5229,8 +5247,8 @@ async function proActivate(){
   if(!/^[0-9A-F]{8}(-[0-9A-F]{8}){3}$/.test(key)){msg('That doesn’t look like a Fairway Access Pro key. It looks like 6F0E4C97-B72A4E69-A11BF6C4-AF6517E7 and is in your Gumroad receipt email.',true);$('pro-key').focus();return}
   const b=$('pro-activate');b.disabled=true;b.textContent='Checking…';
   try{
-    if(!(await proCheck(key))){msg('That key isn’t active. Copy it again from your Gumroad receipt email.',true);return}
-    PRO.key=key;try{localStorage.setItem(PRO_KEY,key)}catch{}
+    if(!(await proCheck(key,true))){msg('That key isn’t active. Copy it again from your Gumroad receipt email.',true);return}
+    PRO.key=key;proMoved=false;try{localStorage.setItem(PRO_KEY,key)}catch{}
     try{localStorage.setItem('fa-pro-at',String(Date.now()))}catch{}
     proSet(true);msg('Pro is on! Thanks for supporting Fairway Access.');
     setTimeout(()=>{if(!$('pro-win').hidden)proClose()},1800);
@@ -5248,11 +5266,24 @@ $('pro-key').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault
 $('pro-close').onclick=$('pro-done').onclick=proClose;
 $('pro-win').addEventListener('click',e=>{if(e.target===$('pro-win'))proClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pro-win').hidden)proClose()});
-$('pro-remove').onclick=()=>{
-  const b=$('pro-remove');
-  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Really turn off Pro here?';setTimeout(()=>{b.dataset.sure='';b.textContent='Turn off Pro on this browser'},4000);return}
-  b.dataset.sure='';b.textContent='Turn off Pro on this browser';try{localStorage.removeItem(PRO_KEY)}catch{}PRO.key='';proSet(false);
+// "Remove Pro from this browser": asks Yes or No first. It lets go of the key so it can be activated somewhere else. It isn't a refund.
+$('pro-remove').onclick=()=>{$('prorm-msg').textContent='';$('prorm').showModal();$('prorm-no').focus();say('Remove Pro from this browser? This isn’t a refund. You still own Pro.')};
+$('prorm-no').onclick=()=>$('prorm').close();
+$('prorm-yes').onclick=async()=>{
+  const b=$('prorm-yes');b.disabled=true;b.textContent='Removing…';
+  try{
+    const r=await fetch(COURSE_API+'/pro-release',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:PRO.key,dev:proDev()})});
+    let d={};try{d=await r.json()}catch{}
+    if(!d.released&&!d.other)throw new Error(d.error||'');
+    proForget();$('prorm').close();const t='Pro is off in this browser. You still own it. Paste your key here or in another browser when you want it back.';$('pro-msg').className='';$('pro-msg').textContent=t;$('pro-msg').scrollIntoView({block:'center'});say(t);
+  }catch(e){$('prorm-msg').textContent=!(e instanceof TypeError)&&e.message||'Couldn’t remove it. Check your internet and try again. Pro is still on here.'}
+  finally{b.disabled=false;b.textContent='Yes, remove it'}
 };
+function proForget(){try{localStorage.removeItem(PRO_KEY)}catch{}PRO.key='';proSet(false)}
+// Asks the server again. If the key is now on in another browser, Pro goes off here and stays off until it's activated again.
+let proMoved=false;
+function proAgain(){return proCheck(PRO.key).then(proSet).catch(e=>{if(e.used){proForget();proMoved=true}})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PRO.on&&PRO.key&&navigator.onLine&&Date.now()-proAsked>3600e3)proAgain()});
 // Refund within 1 hour: tap Refund -> an optional "why?" box -> Refund my $5. The worker checks the time with
 // Gumroad and refunds automatically. The "why" is sent like normal feedback, marked [Refund].
 const rfOpen=on=>{$('pro-rf').hidden=!on;$('pro-refund').hidden=on;$('pro-refund').setAttribute('aria-expanded',on);
@@ -5279,7 +5310,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(
 // On every visit: turn Pro on from the saved pass (works offline), then ask the server for a fresh pass.
 // If the purchase was refunded, the server says no and Pro turns off.
 if(PRO.ready&&PRO.key){let pass='';try{pass=localStorage.getItem(PRO_PASS)||''}catch{}
-  proPassOk(PRO.key,pass).then(ok=>{if(ok)proSet(true)}).finally(()=>{if(navigator.onLine)proCheck(PRO.key).then(proSet).catch(()=>{})})}
+  proPassOk(PRO.key,pass).then(ok=>{if(ok)proSet(true)}).finally(()=>{if(navigator.onLine)proAgain()})}
 function tournShow(){const root=document.documentElement;root.classList.toggle('tourn',tourn);root.classList.toggle('tdist',tournDist);$('tourn').setAttribute('aria-pressed',String(tourn));$('tbar').hidden=!tourn;$('tdist').checked=tournDist;if(tourn&&!tournDist)distStop()}
 function tournSet(on){tourn=on;try{localStorage.setItem('fa-tourn',on?'1':'0')}catch{}if(on)$('mullf').hidden=true;tournShow();render();
   say(on?'Tournament mode is on. The club picker, live stats, green slopes and mulligans are hidden. Always check your competition’s own rules.':'Tournament mode is off.')}

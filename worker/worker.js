@@ -23,9 +23,37 @@ async function proSigner(env) {
   const priv = JSON.parse(jwk);
   return { priv, key: await crypto.subtle.importKey('jwk', priv, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']) };
 }
-async function proPass(env, hash) {
+// ---- One browser at a time ----
+// 'prodev:<key hash>' says which browser a key is on in, as a scrambled code. It's renewed when that browser opens the app
+// and runs out after 7 days without a visit, so a lost phone or cleared browser can't lock a buyer out for good.
+const DEV_DAYS = 7;
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const devOf = async dev => (/^[0-9a-f]{32}$/.test(String(dev || '')) ? (await sha('fa-dev:' + dev)).slice(0, 32) : '');
+const unb64u = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+// Did this browser have Pro on before? True only for a pass this server signed for this key and this browser (an old one is fine).
+async function hadPass(env, pass, hash, dh) {
+  try {
+    const [body, sig] = String(pass || '').split('.');
+    const { priv } = await proSigner(env);
+    const pub = await crypto.subtle.importKey('jwk', { kty: priv.kty, crv: priv.crv, x: priv.x, y: priv.y }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    if (!(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, unb64u(sig), new TextEncoder().encode(body)))) return false;
+    const j = JSON.parse(new TextDecoder().decode(unb64u(body)));
+    return j.h === hash.slice(0, 32) && (!j.d || j.d === dh);
+  } catch { return false; }
+}
+// 'ok': this browser has the key. 'used': another browser has it. 'off': nobody has it, and it wasn't activated here.
+async function proHold(env, hash, dh, activate, pass) {
+  let b = null;
+  try { b = JSON.parse((await env.USAGE.get('prodev:' + hash)) || 'null'); } catch (e) { if (!(e instanceof SyntaxError)) throw e; }
+  if (b && b.d && b.d !== dh) return 'used';
+  if (!(b && b.d) && !activate && !(await hadPass(env, pass, hash, dh))) return 'off';
+  if (!(b && b.d) || Date.now() - b.t > 86400e3)
+    await env.USAGE.put('prodev:' + hash, JSON.stringify({ d: dh, t: Date.now() }), { expirationTtl: DEV_DAYS * 86400 });
+  return 'ok';
+}
+async function proPass(env, hash, dh) {
   const { key } = await proSigner(env);
-  const body = b64u(new TextEncoder().encode(JSON.stringify({ h: hash.slice(0, 32), exp: Date.now() + 7 * 86400e3 })));
+  const body = b64u(new TextEncoder().encode(JSON.stringify({ h: hash.slice(0, 32), d: dh, exp: Date.now() + 7 * 86400e3 })));
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(body));
   return body + '.' + b64u(sig);
 }
@@ -143,7 +171,8 @@ export default {
       return json(200, { views: await week(), days: 7 });
     }
 
-    // ---- Fairway Access Pro: POST /pro { key } checks a Gumroad license key -> { pro: true/false } ----
+    // ---- Fairway Access Pro: POST /pro { key, dev, activate, pass } checks a Gumroad license key -> { pro: true/false } ----
+    // A key works in one browser at a time (see "One browser at a time" above): { pro: false, used: true } means another one has it.
     // The browser is never trusted: the key is checked with Gumroad here. One-time $5 purchase, so a key stays
     // good unless the sale was refunded or charged back. Answers are kept 6 hours (good) or 10 minutes (bad).
     // GET /pro-pub: the public half of the pass-signing key (safe to share; it can only check passes, not make them)
@@ -165,7 +194,16 @@ export default {
       const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fa-pro:' + key)))]
         .map(b => b.toString(16).padStart(2, '0')).join('');
       const cached = env.USAGE ? await env.USAGE.get('pro:' + hash) : null;
-      if (cached === '1' || cached === '0') return json(200, cached === '1' && env.USAGE ? { pro: true, pass: await proPass(env, hash) } : { pro: cached === '1' });
+      const dh = await devOf(body.dev);
+      const good = async () => {
+        if (!env.USAGE || !dh) return json(200, { pro: false, error: 'Refresh the page and try again.' });
+        try {
+          const h = await proHold(env, hash, dh, body.activate === true, body.pass);
+          return json(200, h === 'ok' ? { pro: true, pass: await proPass(env, hash, dh) } : { pro: false, used: h === 'used' });
+        } catch { return json(503, { pro: false, error: "Couldn't check your key right now. Try again in a minute." }); }
+      };
+      if (cached === '1') return good();
+      if (cached === '0') return json(200, { pro: false });
       // Asking Gumroad is limited per visitor, so nobody can use this to spam Gumroad with guessed keys.
       if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'pro:' + ip })).success)
         return json(429, { pro: false, error: 'Too many tries. Wait a minute and try again.' });
@@ -186,7 +224,29 @@ export default {
         const save = env.USAGE.put('pro:' + hash, ok ? '1' : '0', { expirationTtl: ok ? 6 * 3600 : 600 }).catch(() => {});
         if (ctx && ctx.waitUntil) ctx.waitUntil(save); else await save;
       }
-      return json(200, ok && env.USAGE ? { pro: true, pass: await proPass(env, hash) } : { pro: ok });
+      return ok ? good() : json(200, { pro: false });
+    }
+
+    // ---- POST /pro-release { key, dev }: takes Pro off this browser, so the key can be activated in another one. Not a refund. ----
+    // Only the browser that has the key can let it go.
+    if (new URL(request.url).pathname === '/pro-release') {
+      if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
+      if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
+      if (!env.USAGE) return json(503, { released: false, error: 'Not set up.' });
+      let body = {};
+      try { body = await request.json(); } catch { return json(400, { released: false, error: 'Send JSON.' }); }
+      const key = String(body.key || '').trim().toUpperCase(), dh = await devOf(body.dev);
+      if (!/^[0-9A-F]{8}(-[0-9A-F]{8}){3}$/.test(key) || !dh) return json(400, { released: false });
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (env.PER_USER_LIMIT && !(await env.PER_USER_LIMIT.limit({ key: 'release:' + ip })).success)
+        return json(429, { released: false, error: 'Too many tries. Wait a minute and try again.' });
+      const k = 'prodev:' + (await sha('fa-pro:' + key));
+      try {
+        const b = JSON.parse((await env.USAGE.get(k)) || 'null');
+        if (b && b.d && b.d !== dh) return json(200, { released: false, other: true });
+        await env.USAGE.delete(k);
+      } catch { return json(503, { released: false, error: "Couldn't remove it right now. Try again in a minute." }); }
+      return json(200, { released: true });
     }
 
     // ---- Pro refund: POST /refund { key } refunds the $5 automatically if it was bought less than 1 hour ago ----
