@@ -1051,6 +1051,12 @@ html.big .htform{width:min(360px,calc(100vw/1.3 - 60px))}
 .fvp tbody th{text-align:left;font-weight:400;padding:11px 8px 11px 12px;border-bottom:1px solid var(--line)}.fvp td{text-align:center;padding:11px 6px;border-bottom:1px solid var(--line);width:21%}.fvp td:last-child{background:light-dark(#fff8e1,#2b2612);font-weight:700}.fvp .y{color:var(--gtext);font-weight:700;font-size:20px}.fvp .n{color:var(--mute)}
 @media(max-width:600px){.fvp{padding-top:18px}.fvp h2{font-size:26px}.fvp-sub{font-size:17px;margin:4px 0 12px}.fvp-card{padding:14px 16px}.fvp-card ul{gap:6px;padding-left:18px;margin-bottom:12px}.fvp-price{margin:2px 0 8px}
   .fvp table{font-size:16px;table-layout:fixed}.fvp thead th{width:23%}.fvp thead th:first-child{width:auto}.fvp td{width:auto;padding:9px 4px;line-height:1.25}.fvp tbody th{padding:9px 6px 9px 10px;line-height:1.3}}
+/* Bigger size: every window fits the screen, so its Close button can always be reached */
+html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc(100dvh/1.3 - 12px)!important}html.big dialog[open]:not(#fulld){overflow:auto}
+.homel{padding:10px 8px 10px 0;margin:-10px 0}
+@media(max-width:480px){html.big .side button{font-size:13px}.side .dst{font-size:1em}#full td.gc{font-size:12px!important}}
+#full td.gc{font-size:12px!important}@media(max-width:370px){.side button{font-size:12.5px;letter-spacing:-.02em}}.topctl .bigA small{font-size:12px}
+@media(max-width:360px){#pl-num{gap:4px!important}#pl-num button{padding:0}}
 </style>
 <div id="rules-panel" role="dialog" aria-labelledby="rules-h" hidden>
   <div class="top"><h2 id="rules-h">Rules of golf</h2><button id="rules-x">Close</button></div>
@@ -1066,7 +1072,7 @@ html.big .htform{width:min(360px,calc(100vw/1.3 - 60px))}
   <div id="drills-cats" aria-label="Show drills for"></div>
   <p id="drills-count" role="status"></p>
   <div id="drills-list"></div>
-  <p class="src">Each drill has tips for seated players, one-arm players and players with low vision. Use the counter to track how you do; your best streak is saved on this device. Tip: say “today’s practice” into the mic.</p>
+  <p class="src">These drills are for every golfer, from beginners to pros. Playing seated, with one arm or with low vision? Every drill also has tips to make it work for you. Your counts and best streak are saved on this device.</p>
 </div>
 <div id="like-tip" role="status" hidden></div>
 <div id="pro-win" role="dialog" aria-modal="true" aria-labelledby="pro-title" hidden>
@@ -4548,6 +4554,9 @@ function vsay(msg){
   el.textContent=msg;el.hidden=false;clearTimeout(vsT);vsT=setTimeout(()=>{el.hidden=true},Math.min(14000,4000+msg.length*60));
 }
 $('vsay').onclick=()=>{$('vsay').hidden=true};
+// It also goes away when you tap anywhere else or close a window, so it never sits on top of a button you want
+addEventListener('pointerdown',e=>{if(!$('vsay').hidden&&!$('vsay').contains(e.target))$('vsay').hidden=true},true);
+document.addEventListener('close',()=>{$('vsay').hidden=true},true);
 
 /* ---------- keep the screen on during a round (free) ---------- */
 // The browser lets go of the screen when the app is hidden, so it's asked for again when the app comes back.
