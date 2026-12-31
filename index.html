@@ -88,7 +88,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 <header>
   <div class="wrap">
     <div>
-      <h1>Fairway Access<span id="pro-tag" hidden> Pro</span></h1>
+      <h1><a id="home" class="homel" href="./" title="Go to the home page">Fairway Access<span id="pro-tag" hidden> Pro</span></a></h1>
       <p>Say your score. Keep playing.<span class="tag2"> The golf app for every golfer.</span></p>
     </div>
     <div class="hright">
@@ -829,6 +829,40 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </form>
   <div id="clist" class="clist"></div>
 </section>
+<section id="free-vs-pro" class="wrap fvp" aria-labelledby="fvp-h">
+  <h2 id="fvp-h" tabindex="-1">Free vs Pro</h2>
+  <p class="fvp-sub">Free is a full golf app you can use every round. Pro adds a little more to help you lower your score.</p>
+  <div class="fvp-plans">
+    <div class="fvp-card"><h3>Free</h3><p class="fvp-price"><b>$0</b> for everyone, no sign-up</p>
+      <ul><li><b>Score with your voice</b>, and ask any rules question</li><li><b>Play every game</b> with friends: skins, match play, scramble and more</li><li><b>Find courses</b> anywhere in the USA, with real pars</li><li><b>Get better:</b> 26 drills and a new practice plan every day</li><li><b>My handicap</b>, full scorecard, sharing and PDF</li><li><b>Tournament mode</b>, mini golf and the golfers quiz</li></ul>
+      <button type="button" class="fvp-start" id="fvp-start">Start playing free</button><p class="fvp-note2">No account and no ads.</p></div>
+    <div class="fvp-card fvp-pro"><p class="fvp-tag">For golfers who want to get better</p><h3>Pro</h3><p class="fvp-price"><b>$5</b> one time, keep it forever</p>
+      <p class="fvp-plus">Everything in Free, plus:</p>
+      <ul><li><b>Know what costs you strokes:</b> putts, greens, fairways and your best and worst holes</li><li><b>Practice the right thing:</b> a daily plan built from your own rounds</li><li><b>Pick the right club:</b> distance to the green and the Which club? picker</li><li><b>Remember every hole:</b> a yardage book that’s read out loud when you get there</li><li><b>Never lose a round:</b> all your past rounds, plus backups</li></ul>
+      <button type="button" class="fvp-buy" data-pro="">Get Pro for $5</button><p class="fvp-on">Pro is on. Thank you!</p><p class="fvp-note">No monthly payments. Refund within 1 hour of buying.</p></div>
+  </div>
+  <h3 class="fvp-c">Compare everything</h3>
+  <table><thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead><tbody>
+        <tr><th scope="row">Voice scoring, and ask it anything</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">Every game, with everyone’s scores</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">My handicap, Share my round, PDF scorecard</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">Find courses, with real pars</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">Rules book and Tournament mode</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">Mini golf and the golfers quiz</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">One big button, Bigger size and accessibility help</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">Past rounds</th><td>Last 3</td><td>All of them</td></tr>
+        <tr><th scope="row">Today’s practice</th><td>New plan every day</td><td>Built from your stats</td></tr>
+        <tr><th scope="row">Putting and chipping drills</th><td>26</td><td>All 48</td></tr>
+        <tr><th scope="row">Backups</th><td>Load</td><td>Save and load</td></tr>
+        <tr><th scope="row">Stats for every round: putts, greens, fairways, best holes</th><td class="n"><span aria-hidden="true">—</span><span class="sr">No</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">Stats for each player and every game</th><td class="n"><span aria-hidden="true">—</span><span class="sr">No</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">Stats on your PDF and when you share</th><td class="n"><span aria-hidden="true">—</span><span class="sr">No</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">Distance to the green</th><td class="n"><span aria-hidden="true">—</span><span class="sr">No</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">Which club? picker</th><td class="n"><span aria-hidden="true">—</span><span class="sr">No</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">Yardage book: today’s pin, slopes, best miss, notes</th><td class="n"><span aria-hidden="true">—</span><span class="sr">No</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">Favorite courses</th><td class="n"><span aria-hidden="true">—</span><span class="sr">No</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+      </tbody></table>
+</section>
 <p class="site-foot"><a href="privacy.html">Privacy Data, Cookie Policy, and Refund Policy</a></p>
 </main>
 
@@ -1005,6 +1039,18 @@ html.big #bookd{width:min(640px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1
 #drill-mode button{padding-inline:4px}@media(max-width:600px){#drill-mode button{font-size:16px}html.big #drill-mode button{font-size:14.5px}}
 html.big .htform{width:min(360px,calc(100vw/1.3 - 60px))}
 @media(max-width:600px){#how-list li b{white-space:normal}}
+.homel{color:inherit;text-decoration:none;display:inline-block}.homel:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.pro-cmp{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 12px;border:2px solid var(--green);border-radius:12px;font-weight:700;color:var(--gtext);text-align:center}
+.fvp{padding-block:28px 12px;scroll-margin-top:64px}.fvp h2{font-size:30px;outline:0}.fvp h3{font-size:24px}.fvp-sub{margin:6px 0 16px;font-size:19px}
+.fvp-plans{display:grid;gap:14px}@media(min-width:761px){.fvp-plans{grid-template-columns:1fr 1fr}}
+.fvp-card{border:2px solid var(--line);border-radius:20px;padding:18px;background:var(--card)}.fvp-pro{border:3px solid #e0a800}
+.fvp-tag{display:inline-block;margin:0 0 8px;padding:3px 12px;border-radius:99px;background:#ffd166;color:#3b2a00;font-weight:700;font-size:15px}.fvp-price{margin:6px 0 12px}.fvp-price b{font-size:34px}
+.fvp-card ul{margin:0;padding-left:20px;display:grid;gap:8px}.fvp-buy{width:100%;min-height:60px;margin-top:16px;font-size:20px;background:#ffd166;color:#3b2a00;border-color:#e0a800}.fvp-note{margin:8px 0 0;text-align:center;font-size:15px;color:var(--mute)}
+.fvp-on{display:none;margin:16px 0 0;font-weight:700}.fvp-card{display:flex;flex-direction:column;align-items:stretch}.fvp-tag{align-self:flex-start}.fvp-card ul{margin-bottom:16px}.fvp-buy,.fvp-start{margin-top:auto!important}.fvp-start{width:100%;min-height:60px;font-size:20px}.fvp-note2{margin:8px 0 0;text-align:center;font-size:15px;color:var(--mute)}html.pro .fvp-buy,html.pro .fvp-note{display:none}html.pro .fvp-on{display:block}
+.fvp-plus{margin:0 0 8px;font-weight:700}.fvp-c{margin:24px 0 10px}.fvp table{width:100%;border-collapse:collapse;font-size:17px}.fvp thead th{background:var(--deep);color:#fff;text-align:center;padding:12px 6px}.fvp thead th:first-child{border-radius:12px 0 0 0;text-align:left;padding-left:12px}.fvp thead th:last-child{border-radius:0 12px 0 0;background:#ffd166;color:#3b2a00}
+.fvp tbody th{text-align:left;font-weight:400;padding:11px 8px 11px 12px;border-bottom:1px solid var(--line)}.fvp td{text-align:center;padding:11px 6px;border-bottom:1px solid var(--line);width:21%}.fvp td:last-child{background:light-dark(#fff8e1,#2b2612);font-weight:700}.fvp .y{color:var(--gtext);font-weight:700;font-size:20px}.fvp .n{color:var(--mute)}
+@media(max-width:600px){.fvp{padding-top:18px}.fvp h2{font-size:26px}.fvp-sub{font-size:17px;margin:4px 0 12px}.fvp-card{padding:14px 16px}.fvp-card ul{gap:6px;padding-left:18px;margin-bottom:12px}.fvp-price{margin:2px 0 8px}
+  .fvp table{font-size:16px;table-layout:fixed}.fvp thead th{width:23%}.fvp thead th:first-child{width:auto}.fvp td{width:auto;padding:9px 4px;line-height:1.25}.fvp tbody th{padding:9px 6px 9px 10px;line-height:1.3}}
 </style>
 <div id="rules-panel" role="dialog" aria-labelledby="rules-h" hidden>
   <div class="top"><h2 id="rules-h">Rules of golf</h2><button id="rules-x">Close</button></div>
@@ -1030,6 +1076,7 @@ html.big .htform{width:min(360px,calc(100vw/1.3 - 60px))}
       <button id="pro-close" type="button" aria-label="Close">✕</button>
     </div>
     <p id="pro-why" class="pro-why" hidden></p>
+    <a id="pro-cmp" class="pro-cmp" href="#free-vs-pro">See Free vs Pro: what Pro adds</a>
     <div id="pro-sell">
       <p class="pro-price"><b>$5 one time</b> · keep it forever</p>
       <ul class="pro-list">
@@ -4179,7 +4226,7 @@ const NAV=[
   ['find courses|find a course|courses|golf courses|course finder|find golf courses|pick a course|pick course|course search',()=>goTab('courses',()=>{$('courses').scrollIntoView()}),'Find courses. Say search for, and a course name.'],
   ['accessible courses',()=>goTab('courses',()=>[...document.querySelectorAll('#courses h2,#courses h3')].find(h=>/^Accessible courses/.test(h.textContent))?.scrollIntoView()),'Accessible courses.'],
   ['favorites|favourites|favorite courses|my favorites',()=>goTab('courses',()=>{if($('favs').hidden)$('favs-btn').click();$('favs-btn').scrollIntoView()}),''],
-  ['play and score|play page|score page|scoring|main page|home|home page',()=>goTab('play'),'Play and score.'],
+  ['go home|play and score|play page|score page|scoring|main page|home|home page',()=>goTab('play'),'Play and score.'],
   ['settings|setting|options',()=>{if($('setp').hidden)$('set-btn').click();showEl($('set-btn'))},'Settings.'],
   ['round menu|round|round options',()=>goTab('play',()=>{showEl($('rm-btn'));if($('rm-list').hidden)$('rm-btn').click()}),'New round, or restart holes.'],
   ['new round|a new round',()=>goTab('play',()=>$('newr').click()),''],
@@ -4223,6 +4270,7 @@ const NAV=[
   ['hole time|hole timer|change hole time|change the time',()=>goTab('play',()=>{showEl($('ht-btn'));$('ht-btn').click()}),''],
   ['help|mic help|how to use the mic|what can i say|voice help|how do i use the mic|how does the mic work',()=>goTab('play',()=>{if($('how-list').hidden)$('how-btn').click();$('how-btn').scrollIntoView()}),'Here’s what you can say.'],
   ['about|about this app|why this app|about the app|why fairway access',()=>$('about-btn').click(),''],
+  ['free vs pro|free versus pro|compare|compare free and pro|pricing|price|why pro|why is pro better|how much is pro|how much does pro cost',()=>goCompare(),'Free vs Pro. Pro is $5, one time.'],
   ['pro|go pro|fairway access pro|upgrade',()=>openPro(''),'Fairway Access Pro.'],
   ['one big button|big button|one button mode',()=>$('onebtn').click(),''],
   ['bigger size|bigger text|big text|make text bigger|make it bigger|larger text',()=>{if(!document.documentElement.classList.contains('big'))$('big').click()},'Bigger size is on.'],
@@ -5030,7 +5078,7 @@ function proUI(){
   $('pro-l').textContent=PRO.on?(refundHour()?'Refund':'Pro'):'Go Pro';
   $('pro-btn').classList.toggle('on',PRO.on);
   {const b=$(PRO.on?'pro-msgon':'pro-msgbuy'),x=$('pro-msg');if(x.parentNode!==b)b.append(x)} // right under the buy button; that part is hidden once Pro is on
-  $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
+  $('pro-cmp').hidden=PRO.on;$('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
   // a lock after the name of each locked button
   for(const id of ['favs-btn','stats-sum','bk-save','note-btn','dist-btn'])$(id)?.setAttribute('data-locked',proLocked());
@@ -5065,6 +5113,12 @@ function openPro(why){
   setTimeout(()=>{const b=$('pro-win').firstElementChild;$('pro-close').focus({preventScroll:true});b.scrollTop=0;$('pro-win').scrollTop=0},30);
   if(reason)say(`Sorry, you need Fairway Access Pro for this. ${reason.replace('🔒 ','')} Pro is $5, one time.`);
 }
+// "See Free vs Pro" at the top of the Pro window: close it and go to that section (it's under both tabs)
+function goCompare(){$('pro-win').hidden=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const i of['rules-panel','drills-panel','rem-panel','fb-panel'])$(i).hidden=true;$('free-vs-pro').scrollIntoView();$('fvp-h').focus({preventScroll:true})}
+// The title at the top left goes home: closes any window, shows Play & score, and scrolls to the top. Your round stays as it is.
+$('home').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();closeAll();$('pro-win').hidden=true;if(location.hash==='#courses')location.hash='play';setTimeout(()=>scrollTo({top:0}),60)};
+$('fvp-start').onclick=()=>$('home').click();
+$('pro-cmp').onclick=e=>{e.preventDefault();goCompare()};
 const proClose=()=>{$('pro-win').hidden=true;$('pro-btn').focus()};
 async function proActivate(){
   const key=$('pro-key').value.trim().toUpperCase(),msg=(t,err)=>{$('pro-msg').textContent=t;$('pro-msg').className=err?'err':'';if(err)$('pro-msg').scrollIntoView({block:'nearest'});say(t)};
