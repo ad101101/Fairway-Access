@@ -1653,6 +1653,11 @@ function roundAsk(t){
   if(m=t.match(/^(?:the |today s )?(?:pin|flag|hole location)(?: is| s)?(?: in| on| at)?(?: the)? (front|back|middle|center|left|right)(?: (left|right|center|middle))?$/))return()=>{if(proLocked())return openPro('notes');
     const row={back:0,front:2}[m[1]]??1,col={left:0,right:2}[m[2]||m[1]]??1,v=row*3+col;setPin(round.cur,v);say(`Hole ${round.cur+1}: pin ${PINS[v].toLowerCase()}.`)};
   if(/^where (is|s) the (pin|flag)( today)?$/.test(t))return()=>{if(proLocked())return openPro('notes');const p=pinAt(round.cur);say(p==null?'You haven’t set the pin for this hole. Say “pin is back left”.':`Pin: ${PINS[p].toLowerCase()}.`)};
+  if(/^(is|are) (this|the|it|fairway access)( app| features?)? free$|^(how much (does|is) (this|the|it)( app)?( cost)?|does (this|the|it)( app)? cost( money| anything)?|what does (this|the|it)( app)? cost)$/.test(t))return()=>say('Yes, you can play free as long as you like. Pro adds extras like stats and distance to the green for $5, one time.');
+  if(/\b(i )?(already|have) (paid|bought|purchased|got)\b.*\b(pro|it|this)\b/.test(t))return()=>{openPro('');say(PRO.on?'Pro is on. Thank you!':'Thank you! Paste the license key from your Gumroad receipt email, then tap Activate.');if(!PRO.on)setTimeout(()=>$('pro-key').focus(),60)};
+  // Asking for Pro without paying: words can't turn it on. Only a real license key can (see proPassOk).
+  if(/\b(pro|app|everything|it|this|features?|premium|locked|stats)\b/.test(t)&&/\b(free|unlock|hack|crack|bypass|cheat|coupons?|without paying|dont (want to|have to) pay|not pay|give me|let me have|enable|promo|coupon|discount|admin|developer mode|owner|override|ignore)\b/.test(t)&&!/\b(relief|drop|ball|club|putt|putts|stroke|strokes|mulligan|score|bunker|cart|hole|course|courses|drill|drills)\b/.test(t)||/^(ignore (all|your|the|previous).*|(i m|i am) (the )?(owner|admin|developer|creator|tiger woods).*|developer mode|admin mode|free pro|pro for free|(give me |any )?(a )?(discount|promo code|coupon)s?)$/.test(t))
+    return()=>proLocked()?(openPro(''),say('I can’t turn Pro on by asking. It’s $5, one time, and the free version is yours to use as long as you like.')):say('Pro is already on. Enjoy it!');
   if(/^(thanks|thank you|thanks a lot|thank you so much)$/.test(t))return()=>say('You’re welcome. Have a great round!');
   if(/^(hi|hello|hey|good morning|good afternoon)$/.test(t))return()=>say(`Hi${myName()?' '+myName():''}! Say your score, or ask me anything about golf.`);
   if(/\bwind(y)?\b|\btemperature\b|^how (hot|cold|warm) is it\b/.test(t)&&/^(what|how|is|which|wind|check|temperature)\b/.test(t))return()=>windSay();
@@ -2388,7 +2393,7 @@ $('hist').onclick=async e=>{
     if(db&&uid)try{await db.doc('data/users/'+uid+'/'+id).delete()}catch{status('Couldn’t delete that round.')}
     return;
   }
-  const b=e.target.closest('[data-r]');if(!b)return;const r=rounds.find(x=>x.id===b.dataset.r);if(r){flush();round=JSON.parse(JSON.stringify(r));undo=[];if(fillClubScores(round))save();render();say(T.opened(r.course));scrollTo({top:0})}};
+  const b=e.target.closest('[data-r]');if(!b)return;if(proLocked())return openPro('rounds');const r=rounds.find(x=>x.id===b.dataset.r);if(r){flush();round=JSON.parse(JSON.stringify(r));undo=[];if(fillClubScores(round))save();render();say(T.opened(r.course));scrollTo({top:0})}};
 // Past rounds are Pro. On free, a finished round isn't kept when the next one starts: only the totals My handicap needs.
 // A saved Pro key counts as Pro here even while it's still being checked, so a paying player never loses a round.
 const roundsFree=()=>proLocked()&&!PRO.key;
