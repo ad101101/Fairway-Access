@@ -876,7 +876,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 </style>
 <div class="side">
 <button id="rules-btn" aria-haspopup="dialog" aria-controls="rules-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M5 18a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>Rules</button>
-<button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Drills</button>
+<button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Drills <b id="drills-st" class="dst" aria-hidden="true"></b><span class="sr"></span></span></button>
 <button id="rem-btn" aria-haspopup="dialog" aria-controls="rem-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.4 16.2A2 2 0 0 1 13.6 21h-3.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8l-.7 8.5a1 1 0 0 1-1 .9H9.7a1 1 0 0 1-1-.9z" fill="currentColor"/></svg>Reminders</button>
 <button id="fb-btn" aria-haspopup="dialog" aria-controls="fb-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Feedback</button>
 </div>
@@ -979,6 +979,7 @@ html.big #bookd{width:min(640px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1
 #bookd .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#bookd h2{font-size:22px}#bookd .stq{display:block;font-weight:700;margin:14px 0 6px}
 .ping{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:14px;border-radius:45%/40%;background:#3aa163}.ping button{min-height:52px;padding:4px;font-size:15px;line-height:1.15;border-color:transparent;background:#ffffffe6;color:#0d1f14}.ping button[aria-pressed=true]{background:#ffd166;border-color:#3a2800}
 .bookrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.bookrow label{display:grid;gap:4px;font-weight:700;align-content:end}
+.dayst{display:block;margin:2px 0;font-size:19px}#drills-panel:has(#drills-cats[hidden]){grid-template-rows:auto auto auto minmax(0,1fr) auto}.dst{white-space:nowrap;font-size:.95em}#pro-msgbuy #pro-msg:not(:empty){margin:10px 0}
 .dayhead{margin:0!important;padding:12px 14px;border-radius:14px;background:var(--grass)}.dayck:not(:empty){color:light-dark(#17603a,#8fdcae);margin-right:6px}.daytry{font-weight:700}
 .sum .mtile{flex-wrap:wrap}.sum .mtile .mrow{flex-wrap:nowrap}
 @media(min-width:601px) and (max-width:1000px){header .hright>svg{display:none}header .wrap{align-items:center}}
@@ -1049,6 +1050,7 @@ html.big .htform{width:min(360px,calc(100vw/1.3 - 60px))}
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 90 days. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the Privacy Data, Cookie Policy, and Refund Policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
+      <div id="pro-msgbuy"></div>
       <label for="pro-key">Already bought Pro? Paste your license key</label>
       <div class="row pro-keyrow"><input id="pro-key" type="text" autocomplete="off" spellcheck="false" placeholder="6F0E4C97-B72A4E69-A11BF6C4-AF6517E7"><button id="pro-activate" class="pri" type="button">Activate</button></div>
       <p class="pro-note">Your key is in the receipt email from Gumroad. It’s saved only in this browser.</p>
@@ -1066,7 +1068,7 @@ html.big .htform{width:min(360px,calc(100vw/1.3 - 60px))}
       </div>
       <p class="pro-note">Refunds work within 1 hour of buying. Pro turns off and Gumroad sends the money back to how you paid.</p>
     </div>
-    <p id="pro-msg" role="status" aria-live="polite"></p>
+    <div id="pro-msgon"><p id="pro-msg" role="status" aria-live="polite"></p></div>
   </div>
 </div>
 <dialog id="mg-panel" aria-labelledby="mg-bh">
@@ -3272,8 +3274,11 @@ function dayPlan(){
   day0={d,pro,ids,why,n:{},done:[],last:old.last||'',streak:+old.streak||0};daySave();return day0;
 }
 const dayDone=id=>day0.done.includes(String(id)),dayTry=id=>dayDone(id)?'Done for today.':`${Math.min(DAY_TRIES,+day0.n[id]||0)} of ${DAY_TRIES} tries today`;
-const dayStreak=()=>day0.last===today()||day0.last===yesterday()?+day0.streak||0:0;
-function dayHead(){const n=day0.done.length,k=dayStreak();return`<b>${n>=4?'All done. Great work today!':`${n} of 4 done`}</b>${k?` · ${k} day${k===1?'':'s'} in a row`:''}<br>${esc(day0.why)}`}
+const dayStreak=(p=day0||dayRead())=>p.last===today()||p.last===yesterday()?Math.max(0,Math.round(+p.streak)||0):0;
+// The small fire and number on the Drills button
+function dayBadge(){const n=dayStreak(),b=$('drills-st');b.textContent=`🔥 ${n}`;b.nextElementSibling.textContent=`, ${n} day practice streak`}
+dayBadge();document.addEventListener('visibilitychange',dayBadge);
+function dayHead(){const n=day0.done.length,k=dayStreak();return`<b>${n>=4?'All done. Great work today!':`${n} of 4 done`}</b> <b class="dayst">🔥 ${k} day streak</b>${esc(day0.why)}`}
 function renderDay(){
   dayPlan();$('drills-h').textContent='Today’s practice';$('drills-cats').hidden=true;$('drills-cats').innerHTML='';
   for(const b of $('drill-mode').children)b.setAttribute('aria-pressed',b.dataset.m==='day');
@@ -3287,7 +3292,7 @@ function dayCount(id,done){ // a try, or "done", on a drill that's in today's pl
   if(done||day0.n[id]>=DAY_TRIES){day0.done.push(id);const n=day0.done.length;
     if(n>=4){if(day0.last!==today()){day0.streak=dayStreak()+1;day0.last=today()}msg=` That’s today’s practice done!${day0.streak>1?` ${day0.streak} days in a row!`:''}`}
     else msg=` Drill done. ${4-n} to go.`}
-  daySave();const a=$('dt-'+id),b=$('dk-'+id);if(a)a.textContent=dayTry(id);if(b)b.textContent=dayDone(id)?'✓':'';if($('dayhead'))$('dayhead').innerHTML=dayHead();
+  daySave();const a=$('dt-'+id),b=$('dk-'+id);if(a)a.textContent=dayTry(id);if(b)b.textContent=dayDone(id)?'✓':'';if($('dayhead'))$('dayhead').innerHTML=dayHead();dayBadge();
   return msg;
 }
 function renderDrills(){
@@ -5024,6 +5029,7 @@ function proUI(){
   $('pro-tag').hidden=!PRO.on; // title says Fairway Access Pro for paying users
   $('pro-l').textContent=PRO.on?(refundHour()?'Refund':'Pro'):'Go Pro';
   $('pro-btn').classList.toggle('on',PRO.on);
+  {const b=$(PRO.on?'pro-msgon':'pro-msgbuy'),x=$('pro-msg');if(x.parentNode!==b)b.append(x)} // right under the buy button; that part is hidden once Pro is on
   $('pro-sell').hidden=PRO.on;$('pro-active').hidden=!PRO.on;
   $('pro-keyshow').textContent=PRO.key?PRO.key.slice(0,8)+'-••••••••-••••••••-'+PRO.key.slice(-4):'';
   // a lock after the name of each locked button
@@ -5061,7 +5067,7 @@ function openPro(why){
 }
 const proClose=()=>{$('pro-win').hidden=true;$('pro-btn').focus()};
 async function proActivate(){
-  const key=$('pro-key').value.trim().toUpperCase(),msg=(t,err)=>{$('pro-msg').textContent=t;$('pro-msg').className=err?'err':'';say(t)};
+  const key=$('pro-key').value.trim().toUpperCase(),msg=(t,err)=>{$('pro-msg').textContent=t;$('pro-msg').className=err?'err':'';if(err)$('pro-msg').scrollIntoView({block:'nearest'});say(t)};
   if(!/^[0-9A-F]{8}(-[0-9A-F]{8}){3}$/.test(key)){msg('That doesn’t look like a Fairway Access Pro key. It looks like 6F0E4C97-B72A4E69-A11BF6C4-AF6517E7 and is in your Gumroad receipt email.',true);$('pro-key').focus();return}
   const b=$('pro-activate');b.disabled=true;b.textContent='Checking…';
   try{
