@@ -43,7 +43,8 @@ p{margin:0 0 14px}
 </style>
 </head>
 <body>
-<nav class="bar" aria-label="Return"><div><a class="btn" href="./"><span aria-hidden="true">←</span> Return</a></div></nav>
+<nav class="bar" aria-label="Back"><div><a class="btn" id="back" href="./"><span aria-hidden="true">←</span> Back</a></div></nav>
+<script>document.getElementById("back").onclick=function(e){if(history.length>1&&document.referrer.indexOf(location.origin)===0){e.preventDefault();history.back()}}</script>
 <header class="hero"><div>
 <h1>Why I made Fairway Access</h1>
 <p>It started with golfers with disabilities. Now it helps every golfer.</p>

@@ -17,14 +17,15 @@ table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0}
 th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 th{background:light-dark(#eef5f0,#13261a)}
 button{min-height:48px;border-radius:12px;border:2px solid #b3261e;background:var(--bg);color:#b3261e;padding:0 18px;font:inherit;font-weight:700;cursor:pointer}
-.back{display:inline-block;margin-bottom:12px}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:2px solid var(--green);border-radius:12px;color:var(--ink);text-decoration:none;margin-bottom:12px}
 .box{border:2px solid var(--green);border-radius:12px;padding:12px 16px;margin:14px 0}
 @media(max-width:600px){table,thead,tbody,tr,th,td{display:block}thead{display:none}td{border:0;padding:2px 0}tr{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}td:first-child{font-weight:700}}
 </style>
 </head>
 <body>
 <main>
-<a class="back" href="./">← Back to Fairway Access</a>
+<a class="back" id="back" href="./"><span aria-hidden="true">←</span> Back</a>
+<script>document.getElementById("back").onclick=function(e){if(history.length>1&&document.referrer.indexOf(location.origin)===0){e.preventDefault();history.back()}}</script>
 <h1>Privacy Data, Cookie Policy, and Refund Policy</h1>
 <p class="mute">Last updated December 30, 2026</p>
 
