@@ -619,6 +619,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <ul id="how-list" hidden></ul>
       <p id="mic-hint" class="stnote michint">Say the name of anything, like “stats” or “mini golf”, and it opens. Say “read my score” or “read my stats” to hear them, or ask a golf rule.</p>
       <div id="said" aria-hidden="true">Ready. Say or type a score.</div>
+      <button type="button" id="show-card" aria-haspopup="dialog">Show scorecard</button>
     </div>
   </div>
 
@@ -1137,6 +1138,7 @@ html:not(.pro) .hx{display:none}.hx button{font-size:18px}
  .board{margin-top:10px}
 }
 @media(min-width:761px){.xtrab{display:none}}
+#show-card{min-height:56px;font-size:18px}@media(max-width:760px){#show-card{display:none}} /* phones have the Card tab for this */
 /* the card */
 #play>.sum{margin-top:0}.sum b{font-size:22px}.sum span{font-size:16px}#play .sum .mtile button{font-size:16px}
 .card .hn,.card .hp,#card small{font-size:16px}.card button b{display:grid;place-items:center;justify-self:center;width:40px;height:40px;font-size:22px;border:3px solid transparent;border-radius:5px}
@@ -4978,7 +4980,6 @@ function renderWho(){
   $('who').hidden=!on;$('who').textContent=tb?'Team score':j?`${nm} is hitting`:me?`${me} is hitting`:'You’re hitting';
   $('card-who').hidden=!on;$('card-who').textContent=tb?'Team scorecard':j?`${nm}’s scorecard`:me?`${me}’s scorecard`:'Your scorecard';
   $('card').setAttribute('aria-label',on?`${tb?'Team':j?nm+'’s':'Your'} scorecard, all holes`:'Scorecard, all holes');
-  if(!on&&fullOpen){fullOpen=false;if($('fulld').open)$('fulld').close()}
   if($('fw-h'))$('fw-h').textContent=on&&j?`${nm}’s Green in Regulation (GIR)`:'Green in Regulation (GIR)';
   $('sv').setAttribute('aria-label',on?`${tb?'Team':j?nm+'’s':'Your'} strokes on this hole`:'Strokes on this hole');
 }
@@ -5047,7 +5048,7 @@ function renderFull(){
   const withSub=(c,bi)=>subs?[...c,{t:'s',lab:subs[bi],a:c[0].k,b:c[c.length-1].k+1}]:c;
   const cards=wide?table([...nines.flatMap(withSub),...ends],`Scores on every hole`,'Hole',' fullone')
     :nines.map((c,bi)=>table([...withSub(c,bi),...Array(9-c.length).fill({t:'x'})],`Holes ${c[0].k+1} to ${c[c.length-1].k+1}`,'Hole')).join('')+table(ends,'Totals','',' fulltot');
-  el.innerHTML=`<h3 class="sth" id="full-h">Full scorecard${gameKey()==='stroke'?'':': '+esc(gameName())}</h3>${pl.length<2&&!teamBall()?'<p class="fullnote">Only you so far. Tap “Add people playing with you” above to keep their scores too.</p>':''}<div class="fullcards" role="group" aria-label="Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}">${cards}</div>`+(liveHid()?'':gameStatsHTML())
+  el.innerHTML=`<h3 class="sth" id="full-h">Full scorecard${gameKey()==='stroke'?'':': '+esc(gameName())}</h3>${pl.length<2&&!teamBall()?'<p class="fullnote">Only you so far. To keep other people’s scores too, tap Round, then Add or change players.</p>':''}<div class="fullcards" role="group" aria-label="Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}">${cards}</div>`+(liveHid()?'':gameStatsHTML())
     +(liveHid()?'<p class="fullnote">Tournament mode: stats show when every hole is scored.</p>':proLocked()?'<button type="button" class="prolockb" data-pro="playerstats" id="pstats-btn">🔒 Stats for each player is Pro. Unlock for $5 one time</button>'
       :`<button type="button" id="pstats-btn" aria-expanded="${pstatsOpen}" aria-controls="pstats">${pstatsOpen?'Hide stats for each player':'Show stats for each player'}</button><div id="pstats"${pstatsOpen?'':' hidden'}>${pstatsOpen?pl.map(x=>playerStatsHTML(x)).join(''):''}</div>`);
 }
@@ -5066,11 +5067,12 @@ function playerStatsHTML(x){
 }
 // Full scorecard popup: close with the X, Esc, or a tap outside the popup.
 addEventListener('resize',()=>{if(fullOpen)try{renderFull()}catch{}});
-function openFull(){fullOpen=true;const d=$('fulld');if(!d.open)d.showModal();renderFull();$('full-x').focus();say('Full scorecard for everyone. Tap the X or outside it to close.')}
+function openFull(){fullOpen=true;const d=$('fulld');if(!d.open)d.showModal();renderFull();$('full-x').focus();say((playersAll().length>1?'Full scorecard for everyone.':'Your full scorecard.')+' Tap the X or outside it to close.')}
 $('full-x').onclick=()=>$('fulld').close();
 $('fulld').addEventListener('click',e=>{const d=$('fulld');if(e.target!==d)return;const r=d.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}); // tap on the dark area around it
-$('fulld').addEventListener('close',()=>{fullOpen=false;pstatsOpen=false;$('full').replaceChildren();$('full-btn')?.focus()});
+$('fulld').addEventListener('close',()=>{fullOpen=false;pstatsOpen=false;$('full').replaceChildren();const b=[$('show-card'),$('full-btn')].find(x=>x?.checkVisibility());b?.focus({preventScroll:true})});
+$('show-card').onclick=openFull;
 $('full').addEventListener('click',e=>{const b=e.target.closest('#pstats-btn');if(!b||b.dataset.pro||proLocked())return;
   pstatsOpen=!pstatsOpen;renderFull();$('pstats-btn').focus();if(pstatsOpen)say('Stats for each player are open below.')});
 
