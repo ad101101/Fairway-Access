@@ -839,7 +839,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       <button type="button" class="fvp-start" id="fvp-start">Start playing free</button><p class="fvp-note2">No account and no ads.</p></div>
     <div class="fvp-card fvp-pro"><h3>Pro</h3><p class="fvp-price"><b>$5</b> one time, keep it forever</p>
       <p class="fvp-plus">Everything in Free, plus a few extras:</p>
-      <ul><li><b>Your stats:</b> see what costs you strokes, with practice built from your own rounds</li><li><b>Distance to the green</b> and the Which club? picker</li><li><b>Yardage book</b> that’s read out loud at each hole</li><li><b>Past rounds</b> saved, plus backups and favorite courses</li><li><b>22 bonus drills</b></li></ul>
+      <ul><li><b>Your stats:</b> see what costs you strokes, with practice built from your own rounds</li><li><b>Distance to the green</b> and the Which club? picker</li><li><b>Yardage book</b> that’s read out loud at each hole</li><li><b>Past rounds</b> saved, plus backups and favorite courses</li><li><b>22 bonus drills</b>, and your own everyday drills list</li></ul>
       <button type="button" class="fvp-buy" data-pro="">Get Pro for $5</button><p class="fvp-on">Pro is on. Thank you!</p><p class="fvp-note">No monthly payments. Refund within 1 hour of buying.</p></div>
   </div>
   <h3 class="fvp-c">Compare everything</h3>
@@ -857,7 +857,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <tr><th scope="row">Mini golf and the golfers quiz</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
         <tr><th scope="row">Works with no signal</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
         <tr class="fvp-g"><th scope="rowgroup" colspan="3">Free, with a little more in Pro</th></tr>
-        <tr><th scope="row">Today’s practice</th><td>New plan every day</td><td>Built from your stats</td></tr>
+        <tr><th scope="row">Today’s practice</th><td>New plan every day</td><td>Built from your stats, plus drills you add</td></tr>
         <tr><th scope="row">Putting and chipping drills</th><td>26</td><td>All 48</td></tr>
         <tr><th scope="row">Backups</th><td>Load</td><td>Save and load</td></tr>
         <tr class="fvp-g"><th scope="rowgroup" colspan="3">Pro extras</th></tr>
@@ -1065,6 +1065,8 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
 @media(max-width:360px){#pl-num{gap:4px!important}#pl-num button{padding:0}}
 .pro-agree a{color:var(--gtext)}
 #pro-win.short .pro-list,#pro-win.short .pro-free,#pro-win.short .pro-cmp{display:none}
+#addd{width:min(480px,calc(100vw - 16px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit}#addd::backdrop{background:#000b}#addd h2{font-size:24px;line-height:1.25}#addd p{margin:12px 0}#addd button{min-height:60px;font-size:18px}
+.drw{position:relative;min-width:0}#drills-list .drw>button.drlock{width:100%;padding:6px 66px 6px 14px;justify-content:start;text-align:left}#drills-list .drw summary{padding-right:58px}.dradd{position:absolute;top:8px;right:8px;width:48px;min-width:48px;height:48px;min-height:48px;padding:0;font-size:26px;line-height:1;font-weight:700;display:grid;place-items:center;border-radius:12px}.myh{font-size:20px;margin:10px 0 0}
 #prorm{width:min(480px,calc(100vw - 16px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit}#prorm::backdrop{background:#000b}#prorm h2{font-size:24px;line-height:1.2}#prorm p{margin:12px 0}#prorm button{min-height:60px;font-size:18px;white-space:normal}#prorm-msg{color:var(--flag);font-weight:700}#prorm-msg:empty{display:none}
 #need-btn{flex:none;background:#fff;color:#0f4428;min-height:48px;padding:0 18px;font-size:17px;border-radius:12px;line-height:1.2}
 #needd{width:min(620px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:16px;background:var(--bg);color:inherit}#needd::backdrop{background:#000a}
@@ -1178,6 +1180,11 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
     <p>Keep your key. It’s in your receipt email from Gumroad.</p>
     <p id="prorm-msg" role="alert"></p>
     <div class="nav2"><button id="prorm-no" class="pri" type="button">No, keep Pro</button><button id="prorm-yes" type="button">Yes, remove it</button></div>
+  </dialog>
+  <dialog id="addd" class="yn" aria-labelledby="addd-h">
+    <h2 id="addd-h"></h2>
+    <p id="addd-p"></p>
+    <div class="nav2"><button id="addd-yes" class="pri" type="button">Yes, add it</button><button id="addd-no" type="button">No</button></div>
   </dialog>
   <dialog id="needd" aria-labelledby="need-h">
     <div class="cm-top"><h2 id="need-h">Make the app fit you</h2><button id="need-x" type="button">Close</button></div>
@@ -3353,13 +3360,29 @@ const tallies=(()=>{try{return JSON.parse(localStorage.getItem('fa-drills')||'{}
 const saveTal=()=>{try{localStorage.setItem('fa-drills',JSON.stringify(tallies))}catch{}};
 const tal=i=>tallies[i]=tallies[i]||{made:0,tried:0,best:0};
 function tallyText(i){const t=tal(i);return`${t.made} / ${t.tried}`}
-function drillCard(d,i,S,day){const m=S===SETS.chip?'chip':'putt';return`<details data-dm="${m}"><summary><span>${day?`<b class="dayck" id="dk-${i}">${dayDone(i)?'✓':''}</b>`:''}${d.n}</span><small>${d.t}</small></summary>
+// Everyday drills (Pro): drills the player added with the plus button. They show in Today every day, after the plan.
+const MY_KEY='fa-mydrills';
+const mySaved=()=>{try{const a=JSON.parse(localStorage.getItem(MY_KEY)||'[]');return Array.isArray(a)?[...new Set(a.map(String))].slice(0,60):[]}catch{return[]}};
+const myDrills=()=>proLocked()?[]:mySaved().filter(dayFind);
+const addBtn=(d,m,i)=>{if(proLocked())return`<button type="button" class="dradd" data-pro="mydrills" aria-label="Add ${d.n} to your everyday drills (Pro)">+</button>`;
+  const on=myDrills().includes(m+':'+i);return`<button type="button" class="dradd" data-add="${m}:${i}" aria-label="${on?`Take ${d.n} out of`:`Add ${d.n} to`} your everyday drills">${on?'✓':'+'}</button>`};
+let addId='';
+function askAdd(id){const f=dayFind(id);if(!f||proLocked())return;addId=id;const on=myDrills().includes(id),q=on?`Do you want to take “${f.d.n}” out of your everyday drills?`:`Do you want to add “${f.d.n}” to your everyday drills?`;
+  $('addd-h').textContent=q;$('addd-p').textContent=on?'You can add it back any time with the plus button.':'It will be in Today every day, after your practice plan.';$('addd-yes').textContent=on?'Yes, take it out':'Yes, add it';$('addd').showModal();$('addd-yes').focus();say(q)}
+function addYes(){const f=dayFind(addId);$('addd').close();if(!f||proLocked())return;const L=mySaved(),on=L.includes(addId);
+  try{localStorage.setItem(MY_KEY,JSON.stringify(on?L.filter(x=>x!==addId):[...L,addId]))}catch{return say('Couldn’t save that on this device.')}
+  if(dmode==='day'){const y=$('drills-list').scrollTop;renderDay();$('drills-list').scrollTop=y}
+  else{const b=$('drills-list').querySelector(`[data-add="${addId}"]`);if(b)b.outerHTML=addBtn(f.d,f.m,f.id)}
+  ($('drills-list').querySelector(`[data-add="${addId}"]`)||$('drills-x')).focus();
+  say(on?`${f.d.n} is out of your everyday drills.`:`${f.d.n} added. You’ll find it in Today.`)}
+$('addd-no').onclick=()=>$('addd').close();$('addd-yes').onclick=addYes;
+function drillCard(d,i,S,day){const m=S===SETS.chip?'chip':'putt';return`<div class="drw"><details data-dm="${m}"><summary><span>${day?`<b class="dayck" id="dk-${i}">${dayDone(i)?'✓':''}</b>`:''}${d.n}</span><small>${d.t}</small></summary>
     ${needs.on.length&&needTips(d.ad).length?`<div class="adapt foryou"><b>For you:</b><ul>${needTips(d.ad).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}${PIC(d.k)}<h4>Set up</h4><p>${d.set}</p><h4>How</h4><ul>${d.how.map(x=>`<li>${x}</li>`).join('')}</ul>
     <h4>Goal</h4><p>${d.goal}</p>${needs.on.length&&needTips(d.ad).length?'':`<div class="adapt"><b>Adaptive tips:</b> ${d.ad}</div>`}
     <div class="tally" aria-label="${d.n} counter"><span>Made / tried:</span><output id="tal-${i}" aria-live="polite">${tallyText(i)}</output>
       <button type="button" class="pri" data-make="${i}">${S.ok}</button><button type="button" data-miss="${i}">Missed</button><button type="button" data-reset="${i}">Reset</button>
       <small id="best-${i}">${tal(i).best?'Best streak: '+tal(i).best:''}</small></div>
-    ${day?`<p class="daytry" id="dt-${i}">${dayTry(i)}</p>`:''}<div class="row"><button type="button" data-dsay="${i}">Read out loud</button>${day?`<button type="button" data-done="${i}">Done with this drill</button>`:''}</div></details>`}
+    ${day?`<p class="daytry" id="dt-${i}">${dayTry(i)}</p>`:''}<div class="row"><button type="button" data-dsay="${i}">Read out loud</button>${day?`<button type="button" data-done="${i}">Done with this drill</button>`:''}</div></details>${addBtn(d,m,i)}</div>`}
 /* Today's practice: 4 drills, about 20 minutes, new every day. Free gets a mix of free drills. Pro leans toward putting or
    chipping, whichever costs more strokes in the player's own rounds, and picks the drills they make least. */
 const DAY_KEY='fa-practice',DAY_TRIES=10,dayN=()=>need('tired','focus')?2:4,dayTries=()=>need('tired','focus')?5:DAY_TRIES;
@@ -3375,7 +3398,7 @@ function dayWeak(){ // how often the player three-putts or needs a second chip, 
 }
 function dayPlan(){
   const d=today(),old=dayRead(),pro=!proLocked(),ok=Array.isArray(old.ids)&&old.ids.length===dayN()&&(old.k||'')===needs.on.join()&&old.d===d&&old.ids.every(dayFind)&&(old.pro===pro||Object.keys(old.n||{}).length||(old.done||[]).length);
-  if(ok)return day0={...old,n:old.n&&typeof old.n==='object'?old.n:{},done:Array.isArray(old.done)?old.done:[]};
+  if(ok)return day0={...old,n:old.n&&typeof old.n==='object'?old.n:{},done:Array.isArray(old.done)?old.done:[],x:Array.isArray(old.x)?old.x:[]};
   const h=x=>{let v=7;for(const c of d+x)v=(v*31+c.charCodeAt(0))>>>0;v^=v>>>13;return Math.imul(v,2654435761)>>>0},ids=[];
   const fit=q=>needs.on.some(k=>NEEDS[k].help?.test(q.ad))?1:0;
   const rate=id=>{const t=tallies[id];return pro&&t&&t.tried>=10?t.made/t.tried:.6};
@@ -3387,9 +3410,9 @@ function dayPlan(){
     if(pro)why=tp==null?'Save your putts and chips when you play, and this plan will lean toward what costs you strokes.':'Your putting and chipping are both solid, so today is a mix.'}
   if(dayN()===2){const p=ids.find(x=>x[0]==='p'),c=ids.find(x=>x[0]==='c');ids.splice(0,9,p,c)}
   if(needs.on.length)why+=' Every drill has tips for you.';
-  day0={d,k:needs.on.join(),pro,ids,why,n:{},done:[],last:old.last||'',streak:+old.streak||0};daySave();return day0;
+  day0={d,k:needs.on.join(),pro,ids,why,n:{},done:[],x:[],last:old.last||'',streak:+old.streak||0};daySave();return day0;
 }
-const dayDone=id=>day0.done.includes(String(id)),dayTry=id=>dayDone(id)?'Done for today.':`${Math.min(dayTries(),+day0.n[id]||0)} of ${dayTries()} tries today`;
+const dayDone=id=>day0.done.includes(String(id))||day0.x.includes(String(id)),dayTry=id=>dayDone(id)?'Done for today.':`${Math.min(dayTries(),+day0.n[id]||0)} of ${dayTries()} tries today`;
 const dayStreak=(p=day0||dayRead())=>p.last===today()||p.last===yesterday()?Math.max(0,Math.round(+p.streak)||0):0;
 // The small fire and number on the Drills button
 function dayBadge(){const n=dayStreak(),b=$('drills-st');b.textContent=`🔥 ${n}`;b.nextElementSibling.textContent=`, ${n} day practice streak`}
@@ -3398,14 +3421,17 @@ function dayHead(){const n=day0.done.length,k=dayStreak();return`<b>${n>=dayN()?
 function renderDay(){
   dayPlan();$('drills-h').textContent='Today’s practice';$('drills-cats').hidden=true;$('drills-cats').innerHTML='';
   for(const b of $('drill-mode').children)b.setAttribute('aria-pressed',b.dataset.m==='day');
-  $('drills-count').textContent=`${dayN()} drills · about ${dayN()*5} minutes`;
+  const mine=myDrills().filter(x=>!day0.ids.includes(x));
+  $('drills-count').textContent=`${dayN()} drills · about ${dayN()*5} minutes${mine.length?` · plus ${mine.length} you added`:''}`;
   $('drills-list').innerHTML=`<p class="dayhead" id="dayhead">${dayHead()}</p>`+day0.ids.map(dayFind).map(x=>drillCard(x.d,x.id,x.S,true)).join('')
-    +(proLocked()?'<button type="button" class="prolockb" data-pro="plan">🔒 Get a plan built from your own stats with Pro</button>':'');
+    +(proLocked()?'<button type="button" class="prolockb" data-pro="plan">🔒 Get a plan built from your own stats with Pro</button>'
+      :'<h3 class="myh">Your everyday drills</h3>'+(mine.length?mine.map(dayFind).map(x=>drillCard(x.d,x.id,x.S,true)).join(''):`<p class="dayhead">${myDrills().length?'The ones you added are already in today’s plan above.':'Pick your own: open Putting or Chipping and tap the plus next to a drill. It will be here every day.'}</p>`));
 }
 function dayCount(id,done){ // a try, or "done", on a drill that's in today's plan
-  dayPlan();id=String(id);if(!day0.ids.some(x=>x.split(':')[1]===id)||dayDone(id))return'';
+  dayPlan();id=String(id);const at=x=>x.split(':')[1]===id,plan=day0.ids.some(at);if(!plan&&!myDrills().some(at)||dayDone(id))return'';
   if(!done)day0.n[id]=(+day0.n[id]||0)+1;let msg='';
-  if(done||day0.n[id]>=dayTries()){day0.done.push(id);const n=day0.done.length;
+  if(!plan){if(done||day0.n[id]>=dayTries()){day0.x.push(id);msg=' Drill done.'}} // extra drills never hold up the plan or the streak
+  else if(done||day0.n[id]>=dayTries()){day0.done.push(id);const n=day0.done.length;
     if(n>=dayN()){if(day0.last!==today()){day0.streak=dayStreak()+1;day0.last=today()}msg=` That’s today’s practice done!${day0.streak>1?` ${day0.streak} days in a row!`:''}`}
     else msg=` Drill done. ${dayN()-n} to go.`}
   daySave();const a=$('dt-'+id),b=$('dk-'+id);if(a)a.textContent=dayTry(id);if(b)b.textContent=dayDone(id)?'✓':'';if($('dayhead'))$('dayhead').innerHTML=dayHead();dayBadge();
@@ -3421,7 +3447,7 @@ function renderDrills(){
   $('drills-count').textContent=`${list.length} drills`;
   // Most drills are free; the ones marked p:true are Pro
   const locked=d=>proLocked()&&d.p===true;
-  $('drills-list').innerHTML=list.map(([d,i])=>locked(d)?`<button type="button" class="prolockb drlock" data-pro="drills"><span>🔒 ${d.n}</span><small>${d.t}</small></button>`:drillCard(d,i,S)).join('');
+  $('drills-list').innerHTML=list.map(([d,i])=>locked(d)?`<div class="drw"><button type="button" class="prolockb drlock" data-pro="drills"><span>🔒 ${d.n}</span><small>${d.t}</small></button>${addBtn(d,dmode,i)}</div>`:drillCard(d,i,S)).join('');
 }
 // Slides the tall header away so the tabs and the mic stay in reach above an open panel
 function tabsUp(){const y=document.querySelector('header').getBoundingClientRect().bottom;if(y>0)scrollBy(0,y)}
@@ -3439,7 +3465,7 @@ $('drills-x').onclick=closeDrills;
 $('drills-panel').onkeydown=e=>{if(e.key==='Escape')closeDrills()};
 $('drills-cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;dcat=b.dataset.c;for(const x of $('drills-cats').children)x.setAttribute('aria-pressed',x===b);renderDrills()};
 $('drills-list').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.add)return askAdd(d.add);
   const S=SETS[b.closest('[data-dm]')?.dataset.dm||dmode];if(!S)return;const byId=id=>S.list().find((x,i)=>String(S.id(x,i))===String(id));
   if(d.dsay){const x=byId(d.dsay);say(`${x.n}. ${x.set} ${x.how.join(' ')} Goal: ${x.goal} ${needs.on.length&&needTips(x.ad).length?needTips(x.ad).join(' '):x.ad}`);return}
   if(d.done!=null){const x=dayCount(d.done,true);return say(x.trim()||'That drill is already done for today.')}
@@ -5225,6 +5251,7 @@ function openPro(why){
     drills:'🔒 This is a Pro drill. 26 putting and chipping drills stay free.',
     favs:'🔒 Favorite courses is a Pro feature.',
     notes:'🔒 The Yardage book (today’s pin, slopes, best miss and notes for every hole) is a Pro feature.',
+    mydrills:'🔒 Adding drills to your own everyday list is a Pro feature. 26 drills and a new plan every day stay free.',
     plan:'🔒 A practice plan built from your own stats is a Pro feature. A new free plan comes every day.',
     dist:'🔒 Distance to the green is a Pro feature.',
     backup:'🔒 Saving a backup of your rounds is a Pro feature. Loading a backup you already have stays free.',
