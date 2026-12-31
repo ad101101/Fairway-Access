@@ -4846,7 +4846,7 @@ function renderBook(){
   $('book-h').textContent=`Yardage book: hole ${k+1}, par ${Math.round(+round.par[k])||4}`;$('book-f').hidden=!ok;$('book-none').hidden=ok;
   $('book-prev').disabled=k===0;$('book-next').disabled=k===round.holes-1;
   $('pin-g').innerHTML=PINS.map((x,i)=>`<button type="button" data-pin="${i}" aria-pressed="${i===p}">${i===p?'<span aria-hidden="true">⛳ </span>':''}${x}</button>`).join('');
-  const opt=(id,list,v)=>{$(id).innerHTML='<option value="">Not set</option>'+list.map(([a,t])=>`<option value="${a}">${t}</option>`).join('');$(id).value=v||'';if($(id).selectedIndex<0)$(id).value=''},cap=x=>x[0].toUpperCase()+x.slice(1);
+  const opt=(id,list,v)=>{$(id).replaceChildren(new Option('Not set',''),...list.map(([a,t])=>new Option(t,a)));$(id).value=v||'';if($(id).selectedIndex<0)$(id).value=''},cap=x=>x[0].toUpperCase()+x.slice(1);
   opt('book-slope',[['flat','Flat'],...WAYS.map(w=>[w,cap(w)])],b.slope);opt('book-miss',[['short','Short'],['long','Long'],['left','Left'],['right','Right']],b.miss);
   opt('book-tee',bag.map(x=>[x.c,`${clubInfo(x.c)[2]} (${Math.round(+x.y)})`]),b.tee);$('book-slopew').hidden=tourn;
   if(document.activeElement!==$('book-yd'))$('book-yd').value=+b.yd||'';if(document.activeElement!==$('note-in'))$('note-in').value=noteGet(k);
