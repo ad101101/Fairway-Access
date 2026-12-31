@@ -37,7 +37,7 @@
 @font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-12F, U+136-137, U+13B-13E, U+141-148, U+150-151, U+154-155, U+158-15B, U+15E-165, U+16A-16B, U+16E-173, U+178-17E, U+192, U+218-21B, U+2C7, U+2DD, U+2020, U+2113}
 </style>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1810);--ink:light-dark(#0d1f14,#eef6f0);--mute:light-dark(#4b5c52,#a9bdb0);--green:light-dark(#17603a,#2e8c55);--deep:light-dark(#0f4428,#0f2e1c);--grass:light-dark(#e2f1e6,#143323);--flag:light-dark(#c8231b,#ff6157);--line:light-dark(#c5d6cb,#2a4a37);--card:light-dark(#f5faf6,#10241a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1810);--ink:light-dark(#0d1f14,#eef6f0);--mute:light-dark(#4b5c52,#a9bdb0);--green:light-dark(#17603a,#28804a);--gtext:light-dark(#17603a,#8fdcae);--deep:light-dark(#0f4428,#0f2e1c);--grass:light-dark(#e2f1e6,#143323);--flag:light-dark(#c8231b,#ff6157);--line:light-dark(#c5d6cb,#2a4a37);--card:light-dark(#f5faf6,#10241a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
@@ -253,10 +253,10 @@ html.big .side{zoom:.85}
 .vs{text-align:center;font-size:22px;font-weight:700;min-height:1.4em}
 .fwrow{display:grid;gap:6px;margin-top:4px}.fwrow[hidden]{display:none}.fwh{font-weight:800;font-size:16px}.fwbtns{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px}.fwbtns button{min-height:52px;font-size:15px;padding:4px 6px;line-height:1.2}.fwbtns button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}.fwbtns button[data-gr=hit][aria-pressed=true]{background:#17603a}
 .penrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.penrow button{min-height:52px;font-size:17px}
-.peninfo{margin:0;text-align:center;font-weight:700;color:#8a4b00}.linkbtn{background:none;border:0;padding:0 4px;min-height:44px;color:var(--green);text-decoration:underline;font:inherit;font-weight:700;cursor:pointer}
+.peninfo{margin:0;text-align:center;font-weight:700;color:#8a4b00}.linkbtn{background:none;border:0;padding:0 4px;min-height:44px;color:var(--gtext);text-decoration:underline;font:inherit;font-weight:700;cursor:pointer}
 .nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cmap{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border:2px solid var(--green);border-radius:12px;font-weight:700;color:inherit;text-decoration:none}
-.pacerow{display:flex;align-items:center;justify-content:flex-start;gap:10px}.pacerow .pace{text-align:left}.htbtn{flex:none;width:52px;height:52px;min-height:52px;padding:0;font-size:26px;line-height:1;border-radius:50%}.ckmsg{font-size:28px;font-weight:800;color:var(--green);text-align:center}
+.pacerow{display:flex;align-items:center;justify-content:flex-start;gap:10px}.pacerow .pace{text-align:left}.htbtn{flex:none;width:52px;height:52px;min-height:52px;padding:0;font-size:26px;line-height:1;border-radius:50%}.ckmsg{font-size:28px;font-weight:800;color:var(--gtext);text-align:center}
 .pacerow{position:relative}.htform{position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:min(360px,calc(100vw - 48px));background:var(--card);box-shadow:0 8px 28px #0006;border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}.htform label{font-weight:800}.htform .row{display:flex;gap:8px;flex-wrap:wrap}.htform input{flex:1;min-width:110px;min-height:52px;font-size:20px}.htform button{min-height:52px}
 .hx{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hx button{min-height:52px;font-size:16px}
 @media(max-width:420px){.hx{grid-template-columns:1fr}}
@@ -276,7 +276,7 @@ html.big .side{zoom:.85}
 #heard{min-height:1.6em;color:var(--mute);font-style:italic}
 #said{font-size:20px;font-weight:700;background:var(--card);border-radius:12px;padding:12px;min-height:3.2em}
 .typed{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.howbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;font-size:18px;font-weight:700;background:var(--card);border:3px solid var(--green);color:var(--green);border-radius:14px}
+.howbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;font-size:18px;font-weight:700;background:var(--card);border:3px solid var(--green);color:var(--gtext);border-radius:14px}
 .howbtn svg{width:24px;height:24px;flex:none}
 .howbtn[aria-expanded=true]{background:var(--green);color:#fff}
 #how-list{margin:10px 0 0;padding:12px 14px 12px 32px;background:var(--card);border-radius:14px;display:grid;gap:6px;font-size:16px}
@@ -723,7 +723,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .feats li{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--grass)}
 .feats li.no{background:transparent;border:1px dashed var(--line);color:var(--mute)}
 .course .row{display:flex;gap:8px;flex-wrap:wrap}
-.score{font-weight:700;color:var(--green)}
+.score{font-weight:700;color:var(--gtext)}
 #cform{border:3px solid var(--green);border-radius:20px;padding:20px;margin-top:16px;display:grid;gap:12px}
 #cform fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px}
 #cform legend{font-weight:700;margin-bottom:6px}
@@ -738,14 +738,14 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #town-sug .sg{display:grid;gap:8px;border-bottom:1px solid var(--line);padding:10px 12px;border-radius:10px;cursor:pointer;min-height:48px;align-content:center}
 #town-sug .sgn{display:grid;gap:2px;min-height:44px;align-content:center}#town-sug .row{display:flex;flex-wrap:wrap;gap:8px;margin:0}
 #town-sug .sg:last-child{border-bottom:0}#town-sug .favb::after{white-space:pre}
-#town-sug .row button,#town-sug .row a{min-height:44px;padding:0 12px;font-size:16px;display:inline-flex;align-items:center}#town-sug .row a{font-weight:700;color:var(--green);padding:0 6px}
+#town-sug .row button,#town-sug .row a{min-height:44px;padding:0 12px;font-size:16px;display:inline-flex;align-items:center}#town-sug .row a{font-weight:700;color:var(--gtext);padding:0 6px}
 #town-sug .sg b{font-weight:800}#town-sug .sg .nm{font-size:18px;font-weight:400}#town-sug .sg .wh{font-size:15px;opacity:.8}
 #town-sug .sg[aria-selected=true],#town-sug .sg:hover{background:var(--grass);outline:2px solid #e0b400}
 #town-sug .hint{cursor:default;font-size:14px;opacity:.8;min-height:0;padding:6px 12px}#town-sug .hint:hover{background:none;outline:0}
 #near-msg{margin:0;font-weight:700}
 #near-msg a{color:inherit}
 .nearbox .course{background:var(--bg)}
-.dist{font-weight:700;color:var(--green)}
+.dist{font-weight:700;color:var(--gtext)}
 .gacc{margin:0;font-size:15px}
 .gattr{margin:4px 0 0;font:400 14px Roboto,Arial,sans-serif;letter-spacing:normal;white-space:nowrap;color:light-dark(#5e5e5e,#fff);grid-column:1/-1}
 .unrated{color:var(--mute);font-style:italic;margin:0}
@@ -800,9 +800,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   #acc li{background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:4px}
   #acc li b{font-size:17px}
   #acc .where{color:var(--mute);font-size:15px}
-  #acc .tags{font-size:14px;color:var(--green);font-weight:700}
+  #acc .tags{font-size:14px;color:var(--gtext);font-weight:700}
   #acc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  #acc .row a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)}
+  #acc .row a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--gtext)}
   </style>
   <h3 id="acc-h">Accessible courses</h3>
   <p style="margin:4px 0 0">Real golf courses whose own website, city or a news story says they have each feature. Tap a feature to see them. Things change, so <b>call the course before you go</b>; adaptive carts usually need a reservation a day or two ahead.</p>
@@ -1000,6 +1000,10 @@ html.big #bookd{width:min(640px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1
   #club-btn{width:100%}
 }
 @media(max-width:600px){html.big #quiz-a button{font-size:16.5px;padding-inline:2px}html.big .funrow{grid-template-columns:1fr}}
+#like[aria-pressed=false] #like-l,#like[aria-pressed=false] #like-c{color:light-dark(#c2255c,#ff8fb3)}
+#drill-mode button{padding-inline:4px}@media(max-width:600px){#drill-mode button{font-size:16px}html.big #drill-mode button{font-size:14.5px}}
+html.big .htform{width:min(360px,calc(100vw/1.3 - 60px))}
+@media(max-width:600px){#how-list li b{white-space:normal}}
 </style>
 <div id="rules-panel" role="dialog" aria-labelledby="rules-h" hidden>
   <div class="top"><h2 id="rules-h">Rules of golf</h2><button id="rules-x">Close</button></div>
@@ -2442,7 +2446,7 @@ function renderNear(){
     const A=n.access||{},acc=[['wheelchairAccessibleParking','accessible parking'],['wheelchairAccessibleEntrance','accessible entrance'],['wheelchairAccessibleRestroom','accessible restroom'],['wheelchairAccessibleSeating','accessible seating']].filter(([k])=>A[k]===true).map(([,l])=>'✓ '+l);
     return card(r?{...r,name:n.name}:n,!!r,where).replace(/<\/article>$/,'')+
     `${n.closed?`<p class="gacc"><b>Google Maps says it’s closed for now.</b></p>`:''}${acc.length?`<p class="gacc">Google Maps lists: ${acc.join(' · ')}</p>`:''}${n.phone?`<p style="margin:0">Phone: ${esc(n.phone)}</p>`:''}
-    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}${courseMap(n)}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--green)">Directions<span class="sr"> to ${esc(n.name)}</span></a></div>${n.src==='g'?GATTR:''}</article>`}).join('');
+    <div class="row"><button class="pri" data-nplay="${esc(n.key)}">Play here</button><button data-rate="${esc(n.key)}">${r?'Edit access':'Rate access'}</button>${favBtn(n.key,{name:n.name,w:n.city,osm:n.osm,gid:n.gid,lat:n.lat,lon:n.lon})}${courseMap(n)}<a href="${esc(dir)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:700;color:var(--gtext)">Directions<span class="sr"> to ${esc(n.name)}</span></a></div>${n.src==='g'?GATTR:''}</article>`}).join('');
 }
 /* ---------- favorites (saved on this device) ---------- */
 let favs=[];try{favs=JSON.parse(localStorage.getItem('fa-favs')||'[]');if(!Array.isArray(favs))favs=[]}catch{}
