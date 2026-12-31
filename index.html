@@ -112,9 +112,10 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
   </div>
 </header>
 <nav aria-label="Sections"><div class="tabs">
-  <a href="#play" id="tab-play">Play &amp; score</a>
-  <a href="#courses" id="tab-courses">Find courses</a>
-  <a href="#free-vs-pro" id="tab-fvp">Pricing</a>
+  <a href="#play" id="tab-play">Play</a>
+  <a href="#card" id="tab-card">Card</a>
+  <a href="#courses" id="tab-courses">Courses</a>
+  <a href="#more" id="tab-more">More</a>
 </div></nav>
 <div id="vsay" aria-hidden="true" hidden></div>
 <style>
@@ -212,29 +213,6 @@ html.big .side{zoom:.85}
 #views-tip{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:240px;background:#0d1f14;color:#fff;border:2px solid #2e8c55;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:600;line-height:1.35;white-space:normal;text-align:left;z-index:70;box-shadow:0 6px 20px #0005;opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none}
 #views:hover #views-tip,#views:focus #views-tip,#views.tip #views-tip{opacity:1;visibility:visible}
 </style>
-<div class="wrap topbar">
-  <div id="status" role="status">Connecting…</div>
-  <div class="topctl">
-    <button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="mute-w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="mute-x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" hidden/></svg><span id="mute-l">Voice on</span></button>
-    <button id="big" type="button" aria-pressed="false"><span aria-hidden="true" class="bigA">A<small>A</small></span><span id="big-l">Bigger size</span></button>
-    <label class="sr" for="lang">Language</label>
-    <select id="lang"></select>
-    <button id="set-btn" type="button" aria-expanded="false" aria-controls="setp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span>Settings</span></button>
-  </div>
-  <div id="setp" role="group" aria-labelledby="set-h" hidden>
-    <h2 id="set-h">Settings</h2>
-    <button id="onebtn" type="button" aria-pressed="false">One big button</button>
-    <button id="cc" type="button" aria-pressed="true" aria-describedby="cc-d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-l">Club check on</span></button>
-    <span id="cc-d" class="sr">After your putts, reminds you to pick up your wedge and other clubs before you leave the green.</span>
-    <button id="awake" type="button" aria-pressed="false" aria-describedby="awake-d" hidden>Keep screen on</button>
-    <span id="awake-d" class="sr">Stops your screen from going dark during a round. Uses more battery.</span>
-    <button id="tourn" type="button" aria-pressed="false" aria-describedby="tourn-d">Tournament mode</button>
-    <span id="tourn-d" class="sr">Hides things that aren’t allowed in a competition round, like the club picker.</span>
-    <button id="tm-pause" type="button">Pause timer</button>
-    <button id="tm-off" type="button">Turn off timer</button>
-    <button id="install" type="button" hidden>Add to home screen</button>
-  </div>
-</div>
 <div id="live" class="sr" aria-live="polite"></div>
 
 <style>
@@ -445,15 +423,23 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 <main>
 <section id="play" class="wrap" aria-labelledby="play-h">
   <h2 id="play-h" class="sr">Play and score</h2>
-  <div id="tbar" class="tbar" role="status" hidden><b>Tournament mode</b><span>Hidden for this round: club picker, live stats, green slopes and mulligans.</span>
+  <div id="tbar" class="tbar" role="status" data-in="play pre" hidden><b>Tournament mode</b><span>Hidden for this round: club picker, live stats, green slopes and mulligans.</span>
     <label class="chk"><input type="checkbox" id="tdist"> My competition allows distance devices</label></div>
-  <div class="roundbar">
+  <h3 id="pre-h" data-in="pre">Ready to play?</h3>
+  <div class="heatnow" data-in="play">
+    <div id="heat" role="status" aria-live="polite"></div>
+  </div>
+  <div class="roundbar" data-in="play pre">
     <div><span id="course-lbl">Course:</span> <b id="course-name">No course picked</b>
       <a id="course-dir" class="coursedir" href="#" target="_blank" rel="noopener" hidden>Directions<span class="sr"></span></a></div>
+    <a id="pre-course" class="prebtn" href="#courses">Pick a course</a>
     <button type="button" id="need-btn" aria-haspopup="dialog">I have a disability</button>
     <div id="rmenu">
       <button id="rm-btn" type="button" aria-expanded="false" aria-controls="rm-list">Round <svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M1 1l6 6 6-6"/></svg></button>
       <div id="rm-list" role="group" aria-label="Round" hidden>
+        <button type="button" data-tap="fr-edit">Add or change players</button>
+        <button type="button" data-tap="game-btn">Pick a game</button>
+        <button type="button" data-tap="mullb" class="tapmull">Use a mulligan</button>
         <button id="newr" type="button">New round</button>
         <button id="restart" type="button" aria-describedby="restart-d">Restart holes</button>
         <span id="restart-d" class="sr">Deletes every score in this round and goes back to hole 1. Tap twice to confirm.</span>
@@ -478,12 +464,11 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   #heat.l2{background:#ffd9a8;color:#4a2600}
   #heat.l3,#heat.l4{background:#c62828;color:#fff}
   </style>
-  <div class="heatbox">
+  <div class="heatbox" data-in="pre more">
     <form id="heatf">
       <label for="heatcity">City you’re playing in (for heat warnings)</label>
       <div class="hrow"><input id="heatcity" placeholder="Like: Phoenix, AZ" autocomplete="address-level2"><button class="pri" type="submit">Check heat</button></div>
     </form>
-    <div id="heat" role="status" aria-live="polite"></div>
   </div>
   <script>
   (function(){var q=matchMedia('(max-width:600px)'),i=document.getElementById('heatcity');
@@ -540,8 +525,35 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     #mic{min-height:64px;font-size:19px}
   }
   </style>
-  <div id="funtop"><div id="fun" class="fun"><p id="fun-t">Not on the course? Play something.</p><div class="funrow"><button id="mg-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3l9 3.5L7 10" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="9" cy="21" rx="6" ry="1.6" fill="currentColor" opacity=".5"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Play mini golf</button><button id="quiz-open" type="button" aria-haspopup="dialog">Know your golfers?</button></div></div></div>
-  <div class="board">
+  <button type="button" id="pre-go" class="pri" data-in="pre">Start round</button>
+<div class="topbar" data-in="more pre">
+  <div id="status" role="status">Connecting…</div>
+  <div class="topctl">
+    <button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="mute-w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="mute-x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" hidden/></svg><span id="mute-l">Voice on</span></button>
+    <button id="big" type="button" aria-pressed="false"><span aria-hidden="true" class="bigA">A<small>A</small></span><span id="big-l">Bigger size</span></button>
+    <label class="sr" for="lang">Language</label>
+    <select id="lang"></select>
+    <button id="set-btn" type="button" aria-expanded="false" aria-controls="setp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span>Settings</span></button>
+  </div>
+  <div id="setp" role="group" aria-labelledby="set-h" hidden>
+    <h2 id="set-h">Settings</h2>
+    <button id="onebtn" type="button" aria-pressed="false">One big button</button>
+    <button id="cc" type="button" aria-pressed="true" aria-describedby="cc-d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21 15.5 3.5M15.5 3.5l3 1.4-1.6 3.4-3-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="20" r="2" fill="currentColor"/></svg><span id="cc-l">Club check on</span></button>
+    <span id="cc-d" class="sr">After your putts, reminds you to pick up your wedge and other clubs before you leave the green.</span>
+    <button id="awake" type="button" aria-pressed="false" aria-describedby="awake-d" hidden>Keep screen on</button>
+    <span id="awake-d" class="sr">Stops your screen from going dark during a round. Uses more battery.</span>
+    <button id="tourn" type="button" aria-pressed="false" aria-describedby="tourn-d">Tournament mode</button>
+    <span id="tourn-d" class="sr">Hides things that aren’t allowed in a competition round, like the club picker.</span>
+    <button id="tm-pause" type="button">Pause timer</button>
+    <button id="tm-off" type="button">Turn off timer</button>
+    <button id="install" type="button" hidden>Add to home screen</button>
+  </div>
+</div>
+  <div class="morelist" data-in="more">
+<button id="rules-btn" aria-haspopup="dialog" aria-controls="rules-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M5 18a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>Rules</button>
+<button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Drills <b id="drills-st" class="dst" aria-hidden="true"></b><span class="sr"></span></span></button>
+  </div>
+  <div class="board" data-in="play">
     <div class="hole" aria-label="Current hole">
       <p id="who" class="who" hidden></p>
       <div class="top">
@@ -555,9 +567,21 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
       </div>
       <div class="vs" id="vs"></div>
       <p class="nowline" id="nowline"></p>
-      <div id="game-box" class="gamebox" role="group" aria-label="Game" hidden></div>
+      <div class="hx"><button id="dist-btn" type="button">Distance to the green</button><button id="note-btn" type="button" aria-haspopup="dialog">Yardage book</button></div>
+      <p id="dist" class="gdist" role="status" hidden></p>
+      <p id="note-show" class="note-show" hidden></p>
       <div id="fr" class="fr"></div>
-      <div class="nav2"><button id="prev">Previous hole</button><button id="next" class="pri">Next hole</button></div>
+      <button id="mic" class="pri" hidden><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span id="miclbl">Say your score or ask anything</span></button>
+      <div id="heard" aria-hidden="true"></div>
+      <div class="nav2"><button id="prev">Previous hole</button><button id="next">Next hole</button></div>
+      <div id="puttrow" class="puttrow" role="group" aria-labelledby="putt-h" hidden><span id="putt-h">Putts</span><div id="putt-b"></div></div>
+      <div id="game-box" class="gamebox" role="group" aria-label="Game" hidden></div>
+      <form class="typed" id="typed">
+        <label class="sr" for="cmd">Type a score</label>
+        <input id="cmd" placeholder="Or type: bogey on 5" autocomplete="off">
+        <button class="pri">Enter</button>
+      </form>
+      <button type="button" id="xtra-btn" class="xtrab" aria-expanded="false" aria-controls="xtra">Clubs, penalties and greens</button>
       <div class="pacerow"><button id="ht-btn" type="button" class="htbtn" aria-expanded="false" aria-controls="ht-form" aria-label="Change the time for this hole" title="Change the time for this hole">⏱</button><p id="pace" class="pace" hidden></p>
       <form id="ht-form" class="htform" role="dialog" aria-labelledby="ht-lab" hidden>
         <label for="ht-min" id="ht-lab">Minutes on hole 1</label>
@@ -565,16 +589,19 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <p id="ht-msg" class="stnote" role="status"></p>
       </form>
       </div>
-      <div class="hx"><button id="dist-btn" type="button">Distance to the green</button><button id="note-btn" type="button" aria-haspopup="dialog">Yardage book</button></div>
-      <p id="dist" class="gdist" role="status" hidden></p>
-      <p id="note-show" class="note-show" hidden></p>
     </div>
 
-    <div class="voice">
-      <button id="mic" class="pri" hidden><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span id="miclbl">Say your score or ask anything</span></button>
-      <p id="mic-hint" class="stnote michint">Say the name of anything, like “stats” or “mini golf”, and it opens. Say “read my score” or “read my stats” to hear them, or ask a golf rule.</p>
+    <div class="voice" id="xtra">
+  <section id="shots" aria-label="Clubs you hit on this hole">
+    <div class="row"><button type="button" id="club-btn" aria-expanded="false" aria-controls="club-form">What club did you hit?</button><span id="club-line" aria-live="polite"></span><button type="button" id="club-undo">Remove last</button></div>
+    <form id="club-form" hidden>
+      <label for="club-in">What club did you hit?</label>
+      <div class="row"><input id="club-in" autocomplete="off" placeholder="Like D, 7i, P or 3putt"><button type="submit">Add</button></div>
+      <p id="club-note">Shortcuts: D driver · 3W 5W 7W woods · H or 4H hybrids · 4i–9i irons · PW GW SW LW wedges, or just the loft: 52, 56, 60 · CH chipper · P putter · 3putt = 3 putts. Put a number in front for more than one: 2SW, 2x7i. Type a few at once, like “D 7i 2putt”. Or tap the mic and say it, like “driver, two 7 irons, three putts”. After your putts, the app goes to the next hole.</p>
+    </form>
+  </section>
       <form id="pickf" class="bagpick">
-        <button type="button" class="prolockb" data-pro="clubs">🔒 Which club? is a Pro feature</button>
+        <button type="button" class="prolockb" data-pro="clubs">🔒 Get yards to the green and a club picker with Pro</button>
         <label for="pick-yd">How far to the pin?</label>
         <div class="row"><input id="pick-yd" type="number" inputmode="numeric" min="1" max="400" placeholder="Yards"><button class="pri" type="submit">Which club?</button></div>
         <p id="pick-out" role="status" aria-live="polite"></p>
@@ -588,14 +615,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <div class="fwbtns"><button type="button" data-gr="left" aria-pressed="false"><span aria-hidden="true">⬅</span> Missed left</button><button type="button" data-gr="hit" aria-pressed="false">Hit green</button><button type="button" data-gr="right" aria-pressed="false">Missed right <span aria-hidden="true">➡</span></button></div>
       </div>
       <p id="pen-info" class="peninfo" hidden><span id="pen-txt"></span> <button id="pen-undo" type="button" class="linkbtn">Remove one</button></p>
-      <div id="heard" aria-hidden="true"></div>
-      <form class="typed" id="typed">
-        <label class="sr" for="cmd">Type a score</label>
-        <input id="cmd" placeholder="Or type: bogey on 5" autocomplete="off">
-        <button class="pri">Enter</button>
-      </form>
       <button type="button" id="how-btn" class="howbtn" aria-expanded="false" aria-controls="how-list"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="currentColor"/></svg><span id="how-l">How to use the mic</span></button>
       <ul id="how-list" hidden></ul>
+      <p id="mic-hint" class="stnote michint">Say the name of anything, like “stats” or “mini golf”, and it opens. Say “read my score” or “read my stats” to hear them, or ask a golf rule.</p>
       <div id="said" aria-hidden="true">Ready. Say or type a score.</div>
     </div>
   </div>
@@ -612,30 +634,21 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   #club-note{margin:8px 0 0;font-size:14px;color:var(--mute)}
   #card small{display:block;font-size:13px;color:var(--mute);letter-spacing:.04em;min-height:1em}
   </style>
-  <section id="shots" aria-label="Clubs you hit on this hole">
-    <div class="row"><button type="button" id="club-btn" aria-expanded="false" aria-controls="club-form">What club did you hit?</button><span id="club-line" aria-live="polite"></span><button type="button" id="club-undo">Remove last</button></div>
-    <form id="club-form" hidden>
-      <label for="club-in">What club did you hit?</label>
-      <div class="row"><input id="club-in" autocomplete="off" placeholder="Like D, 7i, P or 3putt"><button type="submit">Add</button></div>
-      <p id="club-note">Shortcuts: D driver · 3W 5W 7W woods · H or 4H hybrids · 4i–9i irons · PW GW SW LW wedges, or just the loft: 52, 56, 60 · CH chipper · P putter · 3putt = 3 putts. Put a number in front for more than one: 2SW, 2x7i. Type a few at once, like “D 7i 2putt”. Or tap the mic and say it, like “driver, two 7 irons, three putts”. After your putts, the app goes to the next hole.</p>
-    </form>
-  </section>
 
-  <div class="sum" id="sum"></div>
-  <form id="mullf" novalidate hidden>
+  <div class="sum" id="sum" data-in="card"></div>
+  <form id="mullf" novalidate hidden data-in="card">
     <label for="mulln">How many mulligans this round?
       <span class="step"><button type="button" id="mulldn" aria-label="One fewer mulligan">−</button><input id="mulln" type="number" inputmode="numeric" min="0" max="18" step="1"><button type="button" id="mullup" aria-label="One more mulligan">+</button></span>
     </label>
     <button class="pri" type="submit">Save</button>
     <button type="button" id="mullx">Cancel</button>
   </form>
-  <div class="cardtop"><h3 id="card-who" hidden></h3></div>
-  <div class="card" id="card" aria-label="Scorecard, all holes"></div>
+  <div class="cardtop" data-in="card"><h3 id="card-who" hidden></h3></div>
+  <div class="card" id="card" data-in="card" aria-label="Scorecard, all holes"></div>
   <dialog id="fulld" aria-labelledby="full-h"><button type="button" id="full-x" class="dlgx" aria-label="Close the full scorecard">✕</button><div id="full"></div></dialog>
-  <div class="sharerow">
+  <div class="sharerow" data-in="card">
     <button id="share-btn" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
     <button id="pdf-btn" type="button">Save scorecard as PDF</button>
-    <div id="funbot"></div>
     <p id="share-msg" role="status"></p>
   </div>
   <dialog id="pdfname" aria-labelledby="pdfname-h">
@@ -662,7 +675,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <div class="row"><button id="fin-new" type="button">Restart this course</button><button id="fin-x" type="button">Close</button></div>
   </dialog>
 
-  <details>
+  <details data-in="more">
     <summary>Round rules &amp; settings</summary>
     <div class="set">
       <label>Holes<select id="s-holes"><option value="9">9 holes</option><option value="18">18 holes</option></select></label>
@@ -672,9 +685,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     </div>
   </details>
 
-  <details id="bag-box">
+  <details data-in="more" id="bag-box">
     <summary>My clubs &amp; distances</summary>
-    <p class="bagnote">How far you hit each club, longest first. Change any number to your own distance. To pick a club for a shot, use “How far to the pin?” under the mic, or say “what club for 150”.</p>
+    <p class="bagnote">How far you hit each club, longest first. Change any number to your own distance. To pick a club for a shot, use “How far to the pin?” on the Play tab, or say “what club for 150”.</p>
     <p id="bag-count" class="bagcount" role="status"></p>
     <ul id="bag" class="bag"></ul>
     <form id="bagadd" class="row" novalidate>
@@ -685,28 +698,35 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <p id="bag-msg" class="bagcount over" role="alert"></p>
   </details>
 
-  <details id="stats-box">
+  <details data-in="more" id="stats-box">
     <summary id="stats-sum">My stats</summary>
     <div id="stats"></div>
   </details>
 
-  <details>
+  <details data-in="more">
     <summary>Past rounds</summary>
     <div id="hist"><p>No past rounds yet.</p></div>
   </details>
 
-  <details id="hcp-box">
+  <details data-in="more" id="hcp-box">
     <summary>My handicap</summary>
     <div id="hcp"></div>
   </details>
 
-  <details id="bk-box">
+  <details data-in="more" id="bk-box">
     <summary>Back up my rounds</summary>
     <p>Your rounds, clubs and favorites are saved only on this phone or computer. Save a backup file so you don’t lose them, or to move them to a new phone.</p>
     <div class="bkrow"><button id="bk-save" type="button" class="pri">Save a backup</button>
     <button id="bk-load" type="button">Load a backup</button><input id="bk-file" type="file" accept=".json,application/json" class="sr"></div>
     <p id="bk-msg" role="status"></p>
   </details>
+  <div class="morelist" data-in="more">
+<button id="rem-btn" aria-haspopup="dialog" aria-controls="rem-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.4 16.2A2 2 0 0 1 13.6 21h-3.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8l-.7 8.5a1 1 0 0 1-1 .9H9.7a1 1 0 0 1-1-.9z" fill="currentColor"/></svg>Reminders</button>
+<button id="fb-btn" aria-haspopup="dialog" aria-controls="fb-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Feedback</button>
+    <button type="button" data-tap="need-btn" id="need-more">I have a disability</button>
+    <a href="#free-vs-pro" id="tab-fvp">Pricing: free and Pro</a>
+  </div>
+  <div id="funtop" data-in="more"><div id="fun" class="fun"><p id="fun-t">Not on the course? Play something.</p><div class="funrow"><button id="mg-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3l9 3.5L7 10" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="9" cy="21" rx="6" ry="1.6" fill="currentColor" opacity=".5"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Play mini golf</button><button id="quiz-open" type="button" aria-haspopup="dialog">Know your golfers?</button></div></div></div>
 </section>
 
 <style>
@@ -915,12 +935,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 #cc-pop.go #cc-bar{transition:transform 10s linear;transform:scaleX(0)}
 #rem-toast button{background:#fff;color:var(--flag);border-color:#fff}
 </style>
-<div class="side">
-<button id="rules-btn" aria-haspopup="dialog" aria-controls="rules-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M5 18a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>Rules</button>
-<button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Drills <b id="drills-st" class="dst" aria-hidden="true"></b><span class="sr"></span></span></button>
-<button id="rem-btn" aria-haspopup="dialog" aria-controls="rem-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.4 16.2A2 2 0 0 1 13.6 21h-3.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8l-.7 8.5a1 1 0 0 1-1 .9H9.7a1 1 0 0 1-1-.9z" fill="currentColor"/></svg>Reminders</button>
-<button id="fb-btn" aria-haspopup="dialog" aria-controls="fb-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Feedback</button>
-</div>
 <style>
 #fb-panel{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:22;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);border:3px solid var(--green);border-radius:20px;padding:18px;display:grid;gap:12px;box-shadow:0 10px 40px #0004}
 #fb-panel[hidden]{display:none}
@@ -1078,6 +1092,91 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
 .foryou{border:2px solid var(--green)}.foryou ul{margin:4px 0 0!important}
 /* three tabs */
 @media(max-width:600px){.tabs{gap:4px;padding-inline:8px}.tabs a{font-size:15.5px;padding:12px 2px}html.big .tabs a{font-size:13px}#rm-btn svg,#game-btn svg{flex:none}#need-btn{flex:1 1 0;min-width:0;padding:4px 6px;font-size:15.5px;text-wrap:balance}.roundbar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto}.roundbar>div:first-child{grid-column:1/-1}#need-btn{width:100%}#rmenu{position:static}#rm-btn,#game-btn{padding-inline:12px;gap:6px}html.big #rm-btn,html.big #game-btn{padding-inline:7px;gap:4px;font-size:16px}html.big #need-btn{font-size:14.5px;padding-inline:3px}}
+/* ---------- Play, Card, Courses, More ---------- */
+/* Text sizes here: 16, 18, 22, 40 and the big score. Solid green is only the mic (or Start round). Gold is only Pro. */
+#play:not([hidden]){display:flex;flex-direction:column;font-size:18px;padding-top:16px}
+html[data-sub=card] #play>[data-in]:not([data-in~=card]),html[data-sub=more] #play>[data-in]:not([data-in~=more]),html[data-sub=play]:not(.pre) #play>[data-in]:not([data-in~=play]),html.pre[data-sub=play] #play>[data-in]:not([data-in~=pre]){display:none!important}
+#pre-h{font-size:40px;margin:4px 0 12px}
+/* start screen */
+.roundbar b{font-size:18px}
+.prebtn,html.pre .roundbar>button,html.pre #need-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;padding:0 16px;border:2px solid var(--green);border-radius:12px;background:var(--bg);color:var(--ink);font-size:18px;font-weight:700;text-decoration:none}
+html.pre #play .roundbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}html.pre #play .roundbar>div:first-child{grid-column:auto}
+html.pre #rmenu,html:not(.pre) .prebtn,html:not(.pre) .roundbar>#need-btn,html:not(.pre) .roundbar>#game-btn{display:none}
+#game-btn{order:1}html.pre #need-btn{order:2}
+.heatbox{margin:16px 0 0}.heatbox input,.heatbox button{min-height:52px;font-size:18px}
+#pre-go{min-height:84px;margin-top:18px;border-radius:16px;font-size:22px}
+html[data-sub=more] #play>.heatbox,html[data-sub=more] #funtop{order:1}
+html.pre #play>.topbar{margin-top:24px}
+#play>.topbar .topctl>*{min-height:48px;font-size:16px}#play>.topbar #status{font-size:16px}
+#play .topbar .topctl{flex:1 1 auto}
+/* the hole */
+html:not(.pre) #play .roundbar{display:flex;flex-wrap:nowrap;align-items:center;position:relative}html:not(.pre) .roundbar>div:first-child{flex:1}
+html:not(.pre) .coursedir{border:0;background:none;padding:0;margin:0;min-height:44px;font-size:16px;text-decoration:underline}
+.heatnow{margin-bottom:10px}.heatnow:has(#heat:empty){display:none}
+.hole .num{font-size:40px}.par{font-size:22px}.hole .top{align-items:center}
+.strokes{grid-template-columns:80px minmax(0,1fr) 80px}.strokes button{width:80px;height:80px;border-radius:50%;font-size:40px}
+#sv{justify-self:center;display:grid;place-items:center;width:136px;height:136px;font-size:100px;border:4px solid transparent;border-radius:8px}
+#sv[data-d^="-"]{border-color:currentColor;border-radius:50%}#sv[data-d="1"],#sv[data-d="2"]{border-color:currentColor}#sv[data-d="-2"],#sv[data-d="2"]{border-style:double;border-width:10px}
+.vs{font-size:22px}.nowline,.nowline b{font-size:18px}
+.fr{margin-top:0}.fr:not(:has(.plsel,.frrow)) .fredit{display:none}
+.puttrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}.puttrow[hidden]{display:none}
+#putt-b{display:flex;gap:8px}#putt-b button{width:56px;min-height:52px;padding:0;font-size:18px}#putt-b button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}#putt-b button:disabled{opacity:.35}
+#mic{min-height:92px;font-size:22px;border-radius:16px}
+.nav2 button{min-height:56px;font-size:18px;border-color:var(--line)}
+.typed input,.typed button{min-height:52px;font-size:18px}.typed button.pri{background:var(--bg);border-color:var(--green);color:var(--ink)}
+.xtrab{min-height:56px;font-size:18px;display:flex;align-items:center;justify-content:space-between}.xtrab::after{content:'+';font-size:22px}.xtrab[aria-expanded=true]::after{content:'−'}
+html:not(.pro) .hx{display:none}.hx button{font-size:18px}
+#play .prolockb{background:#ffe08a;border:2px solid #d9a400;font-size:18px;line-height:1.25;padding:10px 14px;margin:0}
+#shots{margin:0;padding:0;border:0;background:none}#shots #club-btn{background:var(--bg);color:var(--ink);font-size:18px}
+#club-note,.pace,.peninfo,.fwh{font-size:16px}#club-note{color:var(--ink)}
+.penrow button,.fwbtns button{font-size:16px}.howbtn{border-width:2px}#said{font-size:18px}
+.voice:has(#how-btn[aria-expanded=false]) #mic-hint{display:none}
+@media(max-width:760px){
+ #xtra:not(.open),#play #xtra:not(.open){display:none}
+ .hole{background:none;padding:0;gap:12px}.voice{border:0;padding:0;border-radius:0}
+ .board{margin-top:10px}
+}
+@media(min-width:761px){.xtrab{display:none}}
+/* the card */
+#play>.sum{margin-top:0}.sum b{font-size:22px}.sum span{font-size:16px}#play .sum .mtile button{font-size:16px}
+.card .hn,.card .hp,#card small{font-size:16px}.card button b{display:grid;place-items:center;justify-self:center;width:40px;height:40px;font-size:22px;border:3px solid transparent;border-radius:5px}
+.card button[data-d^="-"] b{border-color:currentColor;border-radius:50%}.card button[data-d="1"] b,.card button[data-d="2"] b{border-color:currentColor}.card button[data-d="-2"] b,.card button[data-d="2"] b{border-style:double;border-width:7px}
+#card small:empty{display:none}#card small{overflow-wrap:anywhere;letter-spacing:0;line-height:1.1}
+.sharerow button{min-height:56px;font-size:18px}
+/* more */
+.morelist{display:grid}.morelist>*{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 0;border:0;border-top:2px solid var(--line);border-radius:0;background:none;color:var(--ink)!important;font-size:18px;font-weight:700;text-align:left;text-decoration:none}
+.morelist svg{width:26px;height:26px;flex:none}.topbar+.morelist{margin-top:18px}
+#play>details{margin-top:0;padding:8px 0}#play>details>summary{font-size:18px}#play>details p,#play>details .stnote,#play>details li{font-size:16px}
+#play .fun{margin:0;border-top:2px solid var(--line);padding-top:14px}#mg-open,#quiz-open{background:var(--bg);border-color:var(--green);color:var(--ink);min-height:56px}
+/* tabs: along the bottom on a phone, where a thumb reaches */
+html .tabs a{font-size:18px}
+@media(max-width:760px){
+ body>nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ html .tabs{padding:0 8px;gap:0}html .tabs a,html.big .tabs a{font-size:18px;color:var(--ink);padding:16px 0 18px;border-radius:0;border-top:5px solid transparent;font-weight:400}
+ html.big .tabs a{font-size:16px}
+ html .tabs a[aria-current=page]{border-top-color:var(--gtext);font-weight:700}
+ header .wrap{padding-bottom:12px}
+ html[data-sub=play]:not(.pre) .hright,html[data-sub=card] .hright,html[data-sub=play]:not(.pre) header p,html[data-sub=card] header p{display:none}
+ html[data-sub=play]:not(.pre) header h1,html[data-sub=card] header h1{font-size:22px}
+ html[data-sub=play]:not(.pre) header .wrap,html[data-sub=card] header .wrap{padding-top:8px;padding-bottom:8px!important}
+ html body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ html.big .strokes{grid-template-columns:64px minmax(0,1fr) 64px}html.big .strokes button{width:64px;height:64px}html.big #sv{width:104px;height:104px;font-size:72px}
+ html.big .card button b{width:34px;height:34px}html.big #mic{font-size:18px}html.big #putt-b button{width:48px}
+}
+.lefty .puttrow{flex-direction:row-reverse}
+html:not(.pre) #play #rmenu,html:not(.pre) #play #rm-btn{flex:none;width:auto}html:not(.pre) #course-lbl{display:none}
+html.pre #play #game-btn{min-height:60px;padding:0 16px;font-size:18px;justify-content:space-between}
+#miclbl{text-wrap:balance}#mic svg{flex:none}#heard:empty{display:none}
+html[data-sub=more] #play>.heatbox{margin:4px 0 16px;border-top:2px solid var(--line);padding-top:14px}
+html[data-sub=more] #play>.heatbox label{position:static;width:auto;height:auto;clip:auto}
+@media(max-width:760px) and (max-height:740px){#play{padding-top:8px}.board{margin-top:4px}.hole{gap:8px}#sv{width:104px;height:104px;font-size:76px}.strokes button{width:72px;height:72px}.strokes{grid-template-columns:72px minmax(0,1fr) 72px}#mic{min-height:76px}}
+/* the mic stays in the same spot before and after a score */
+#nowline[hidden]{display:block!important;visibility:hidden;min-height:1.55em}
+#play #fr .fredit{display:none}#play .fr:not(:has(.plsel,.frrow)){display:none}.hole:has(.plsel) #who{display:none}.plsel{font-size:18px}
+html.tourn .tapmull{display:none}
+.hole .vs{min-height:1.3em;line-height:1.3}
+html.big .hole .top{flex-wrap:nowrap}html.big .hole .num{font-size:32px}
+@media(max-width:760px){html.big #play .par button{min-width:40px;min-height:44px}html.big .par{font-size:18px;gap:4px}html.big #pre-h{font-size:32px}}
 </style>
 <div id="rules-panel" role="dialog" aria-labelledby="rules-h" hidden>
   <div class="top"><h2 id="rules-h">Rules of golf</h2><button id="rules-x">Close</button></div>
@@ -1910,7 +2009,7 @@ function renderShots(){
   $('club-btn').textContent=who&&round.act?`What club did ${who} hit?`:'What club did you hit?';
   $('club-undo').disabled=!L;$('club-undo').hidden=!L;
 }
-const openClubForm=o=>{$('club-form').hidden=!o;$('club-btn').setAttribute('aria-expanded',o);if(o){$('club-in').value='';$('club-in').focus()}};
+const openClubForm=o=>{if(o)reveal($('club-form'));$('club-form').hidden=!o;$('club-btn').setAttribute('aria-expanded',o);if(o){$('club-in').value='';$('club-in').focus()}};
 $('club-btn').onclick=()=>openClubForm($('club-form').hidden);
 $('club-form').onsubmit=e=>{
   e.preventDefault();
@@ -2326,13 +2425,13 @@ function renderCourseDir(){const d=$('course-dir');d.hidden=!round.course;if(rou
     const gid=/^g-(.+)/.exec(round.courseId||'')?.[1]||'',ll=Array.isArray(round.ll)?round.ll:null;
     d.href=gid||ll?dirUrl({name:round.course,gid,lat:ll?.[0],lon:ll?.[1]}):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(round.course+' golf course');
     d.lastElementChild.textContent=` to ${round.course}, opens in a new tab`}}
-function render(){try{renderOne()}catch{}try{funPlace()}catch{}try{awakeSync()}catch{}
+function render(){try{renderOne()}catch{}try{preShow()}catch{}try{renderPutts()}catch{}try{awakeSync()}catch{}
   const i=round.cur,p=round.par[i],s=round.strokes[i];
   $('course-name').textContent=round.course||'No course picked';
   renderCourseDir();
   $('hnum').textContent='Hole '+(i+1);
   $('par').textContent='Par '+p;
-  $('sv').textContent=s??'–';
+  $('sv').textContent=s??'–';$('sv').dataset.d=markOf(s,p);
   $('vs').textContent=s==null?'Not scored yet':nameOf(s,p).replace(/^./,c=>c.toUpperCase());
   {const n=played().length;$('nowline').hidden=!n;$('nowline').innerHTML=n?`<b>${esc(capPar(toPar()))}</b> · ${+total()} stroke${total()===1?'':'s'} · ${n} hole${n===1?'':'s'} played`:''}
   try{renderPen()}catch{}try{renderFw()}catch{}try{renderFr();renderGame()}catch{}
@@ -2341,7 +2440,7 @@ function render(){try{renderOne()}catch{}try{funPlace()}catch{}try{awakeSync()}c
   $('next').textContent=i===round.holes-1?'Finish round ✓':'Next hole';
   const n=played().length,N=v=>Number.isFinite(+v)?Math.round(+v):0; // only plain numbers go into the page
   $('sum').innerHTML=`<div><b>${N(total())}</b><span>Strokes</span></div><div><b>${n?esc(capPar(N(toPar()))):'–'}</b><span>To par</span></div><div><b>${N(n)}/${N(round.holes)}</b><span>Holes played</span></div><div class="mtile${round.mull?'':' m0'}"><b>${N(round.mull)}/${N(round.mullMax)}</b><span>Mulligans used</span><div class="mrow"><button id="mullb">Use one</button><button id="mulle" aria-label="Edit how many mulligans">Edit</button></div></div>`;
-  $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span class="hn">${k+1}</span><span class="hp">Par ${pk}</span><b>${sv??'–'}</b><small>${esc(clubLetters(round,k))}</small></button>`}).join('')
+  $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" data-d="${markOf(sv,pk)}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span class="hn">${k+1}</span><span class="hp">Par ${pk}</span><b>${sv??'–'}</b><small>${esc(clubLetters(round,k))}</small></button>`}).join('')
     // right after the last hole, filling the rest of that row (only once people are playing with you)
     +(frList().length?`<button type="button" id="full-btn" class="fullbtn" aria-haspopup="dialog">Show full scorecard</button>`:'');
   try{fitFull();renderWho();renderFull()}catch{}
@@ -2367,7 +2466,7 @@ const keepPars=()=>{if(round.courseId)parsPut(round.courseId,{pars:round.par.sli
 $('parp').onclick=()=>{if(round.par[round.cur]<6){change(()=>round.par[round.cur]++);keepPars();say(T.par(round.par[round.cur]))}};
 $('parm').onclick=()=>{if(round.par[round.cur]>3){change(()=>round.par[round.cur]--);keepPars();say(T.par(round.par[round.cur]))}};
 $('sum').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='mullb')useMull();if(b.id==='mulle')openMull()};
-function openMull(){$('mulln').value=round.mullMax;$('mullf').hidden=false;$('mulln').focus();$('mulln').select()}
+function openMull(){reveal($('mullf'));$('mulln').value=round.mullMax;$('mullf').hidden=false;$('mulln').focus();$('mulln').select()}
 function setMull(v){
   const n=Math.max(0,Math.min(18,Math.round(+v)));if(!Number.isFinite(n))return;
   change(()=>{round.mullMax=n;if(round.mull>n)round.mull=n});
@@ -2382,7 +2481,7 @@ $('mullf').onkeydown=e=>{if(e.key==='Escape')$('mullf').hidden=true};
 function fitFull(){const b=$('full-btn');if(!b)return;const cols=getComputedStyle($('card')).gridTemplateColumns.split(' ').filter(Boolean).length||1,used=round.holes%cols;b.style.gridColumn=used?`${used+1} / -1`:'1 / -1'}
 addEventListener('resize',()=>{try{fitFull()}catch{}});
 $('card').onclick=e=>{if(e.target.closest('#full-btn')){openFull();return}
-  const b=e.target.closest('[data-h]');if(!b)return;const k=+b.dataset.h;change(()=>round.cur=k);say(T.hole(k+1,round.par[k]))};
+  const b=e.target.closest('[data-h]');if(!b)return;const k=+b.dataset.h;change(()=>round.cur=k);location.hash='play';say(T.hole(k+1,round.par[k]))};
 $('typed').onsubmit=e=>{e.preventDefault();const v=$('cmd').value.trim();if(v){run(v);$('cmd').value=''}};
 $('s-cap').onchange=e=>change(()=>round.cap=e.target.value);
 $('s-holes').onchange=e=>{const n=+e.target.value;change(()=>{setAct(0);const r=mkRound(n,round.course,round.courseId);r.id=round.id;r.started=round.started;r.cap=round.cap;for(const f of['ll','t0','hs','ht','game','used',...GP])if(round[f]!=null)r[f]=round[f];r.mullMax=round.mullMax;r.mull=round.mull;for(let k=0;k<Math.min(n,round.holes);k++){r.par[k]=round.par[k];r.strokes[k]=round.strokes[k]}r.cur=Math.min(round.cur,n-1);if(Array.isArray(round.fr))r.fr=round.fr.map(f=>({...f,s:Array.from({length:n},(_,k)=>f.s?.[k]??null)}));if(round.asked)r.asked=true;round=r})};
@@ -3723,9 +3822,47 @@ applyLang();
 
 /* ---------- routing ---------- */
 const pageNow=()=>location.hash==='#courses'?'courses':location.hash==='#free-vs-pro'?'free-vs-pro':'play';
+// The playing page has four faces: the start screen, the hole you're on, the scorecard (#card) and everything else (#more).
+// Each block inside #play says where it shows with data-in. The buttons and voice commands are the same ones as before.
+function subNow(){return location.hash==='#card'?'card':location.hash==='#more'?'more':pageNow()}
+function markOf(s,p){const d=s==null?0:s-p;return String(Math.max(-2,Math.min(2,d)))} // circles under par, squares over par
+var preOff=false; // true once something on the hole was asked for before tapping Start
+function preShow(){
+  const on=!preOff&&!round.asked&&!round.t0&&round.cur===0&&!round.strokes.some(v=>v!=null)&&!(round.clubs||[]).some(c=>c&&c.length)&&!(round.pen||[]).some(c=>c&&c.length);
+  document.documentElement.classList.toggle('pre',on);$('pre-course').textContent=round.course?'Change course':'Pick a course';
+}
+function xtraOpen(on){$('xtra').classList.toggle('open',on);$('xtra-btn').setAttribute('aria-expanded',String(on))}
+// Makes sure the screen that holds this part is the one showing
+function reveal(el){
+  const box=$('play');if(!box.contains(el))return;
+  const part=el===box?null:el.closest('[data-in]'),at=part?part.dataset.in.split(' '):['play'];
+  const sub=subNow(),pre=document.documentElement.classList.contains('pre');
+  if(!at.includes(sub)&&!(sub==='play'&&pre&&at.includes('pre'))){const to=at.find(x=>x!=='pre')||'play';location.hash=to;route()}
+  if(el!==box&&subNow()==='play'&&pre&&!at.includes('pre')){preOff=true;preShow()}
+  if($('xtra').contains(el))xtraOpen(true);
+}
+{const go=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(o){try{reveal(this)}catch{}return go.call(this,o)}}
+$('xtra-btn').onclick=()=>xtraOpen(!$('xtra').classList.contains('open'));
+$('pre-go').onclick=()=>{askStart();if(!$('startd').open){preOff=true;preShow()}};
+$('startd').addEventListener('close',()=>{preShow();if(!document.documentElement.classList.contains('pre'))scrollTo({top:0})});
+$('set-btn').addEventListener('click',()=>{if(!$('set-btn').checkVisibility())reveal($('set-btn'))},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tap]');if(!b)return;if($('rmenu').contains(b))roundMenu(false,true);$(b.dataset.tap)?.click()});
+// Putts: shows once the hole has a score. Same saved data as saying "par with 2 putts".
+function renderPutts(){
+  const i=round.cur,s=round.strokes[i],n=holeClubs(round,i).filter(c=>c==='putter').length;$('puttrow').hidden=s==null||s<2;if(s==null)return;
+  const f=document.activeElement?.dataset?.putts;
+  $('putt-b').innerHTML=[1,2,3,4].map(k=>`<button type="button" data-putts="${k}" aria-pressed="${n===k}" aria-label="${k} putt${k>1?'s':''}"${k>=s?' disabled':''}>${k}</button>`).join('');
+  if(f)$('putt-b').querySelector(`[data-putts="${f}"]`)?.focus({preventScroll:true});
+}
+$('putt-b').onclick=e=>{const b=e.target.closest('[data-putts]');if(!b)return;const i=round.cur,k=+b.dataset.putts,off=b.getAttribute('aria-pressed')==='true';
+  change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).filter(c=>c!=='putter').concat(off?[]:Array(k).fill('putter'))});
+  say(off?`Putts cleared on hole ${i+1}.`:`${k} putt${k>1?'s':''} on hole ${i+1}.`)};
 function route(){
   const v=pageNow();
-  for(const [id,tab] of [['play','tab-play'],['courses','tab-courses'],['free-vs-pro','tab-fvp']]){$(id).hidden=v!==id;if(v===id)$(tab).setAttribute('aria-current','page');else $(tab).removeAttribute('aria-current')}
+  for(const id of ['play','courses','free-vs-pro'])$(id).hidden=v!==id;
+  const sub=subNow(),root=document.documentElement,was=root.dataset.sub;root.dataset.sub=sub;
+  for(const [id,tab] of [['play','tab-play'],['card','tab-card'],['courses','tab-courses'],['more','tab-more']])if(sub===id||(id==='more'&&sub==='free-vs-pro'))$(tab).setAttribute('aria-current','page');else $(tab).removeAttribute('aria-current');
+  if(was&&was!==sub)scrollTo({top:0});
   if(v==='courses'&&!canNet)offline();
 }
 addEventListener('hashchange',route);route();render();renderCourses();
@@ -4606,8 +4743,6 @@ $('quiz-share').onclick=async()=>{const text=`I got ${qz.ok} of 10 on “Do you 
   try{if(navigator.share)return await navigator.share({text,url})}catch(e){if(e?.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);$('quiz-n').textContent='Copied. Paste it anywhere to share.'}catch{$('quiz-n').textContent=text+' '+url}};
 // The games sit above the hole until the first score, then move down out of the way
-function funPlace(){const t=round.strokes.some(v=>v!=null)?'funbot':'funtop',f=$('fun');if(f.parentNode.id!==t)$(t).append(f);$('fun-t').hidden=t==='funbot'}
-funPlace();
 const RSTOP=new Set('the my in on a an of is are what if do does did i to can could may am you we it its s t there any rule rules about for golf that says with when how be allowed legal get take from at or and me your this have has was should must happens happen'.split(' '));
 function ruleBest(q){
   const ws=frKey(q).split(' ').filter(w=>w.length>1&&!RSTOP.has(w)).map(w=>w.replace(/(ing|ed|es|s)$/,m=>w.length-m.length>2?'':m));if(!ws.length)return null;
@@ -5189,7 +5324,7 @@ function needApply(on){
   return say2;
 }
 function needRules(){rcat=need('low','blind','seat','walk','left','right')?'adapt':'all';for(const b of $('rules-cats').children)b.setAttribute('aria-pressed',b.dataset.c===rcat)}
-const needBtn=()=>{$('need-btn').textContent=needs.on.length?'Change my setup':'I have a disability'};
+const needBtn=()=>{$('need-btn').textContent=$('need-more').textContent=needs.on.length?'Change my setup':'I have a disability'};
 function openNeeds(){closeAll();$('need-list').innerHTML=Object.entries(NEEDS).map(([k,v])=>`<label class="needo"><input type="checkbox" value="${k}"${needs.on.includes(k)?' checked':''}> ${v.n}</label>`).join('')+'<label class="needo"><input type="checkbox" id="need-other" value="other" aria-controls="need-ot"> Other</label>';
   $('need-f').hidden=false;$('need-done').hidden=true;$('need-h').textContent='Make the app fit you';$('needd').showModal();$('needd').scrollTop=0;$('need-txt').value='';$('need-err').textContent='';$('need-ot').hidden=true;$('need-list').querySelector('input').focus({preventScroll:true});say('Check everything that fits you, then tap Submit. This stays on your device.')}
 $('need-btn').onclick=openNeeds;$('need-x').onclick=$('need-ok').onclick=()=>$('needd').close();
@@ -5292,7 +5427,7 @@ function openPro(why){
 // "See Pricing" at the bottom of the Pro window: close it and open that page
 function goCompare(){$('pro-win').hidden=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const i of['rules-panel','drills-panel','rem-panel','fb-panel'])$(i).hidden=true;location.hash='free-vs-pro';setTimeout(()=>{$('free-vs-pro').scrollIntoView();$('fvp-h').focus({preventScroll:true})},80)}
 // The title at the top left goes home: closes any window, shows Play & score, and scrolls to the top. Your round stays as it is.
-$('home').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();closeAll();$('pro-win').hidden=true;if(pageNow()!=='play')location.hash='play';setTimeout(()=>scrollTo({top:0}),60)};
+$('home').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();closeAll();$('pro-win').hidden=true;if(subNow()!=='play')location.hash='play';setTimeout(()=>scrollTo({top:0}),60)};
 $('fvp-start').onclick=()=>$('home').click();
 $('pro-cmp').onclick=e=>{e.preventDefault();goCompare()};
 const proClose=()=>{$('pro-win').hidden=true;$('pro-btn').focus()};
@@ -5372,9 +5507,6 @@ $('tourn').onclick=()=>tournSet(!tourn);
 $('tdist').onchange=e=>{tournDist=e.target.checked;try{localStorage.setItem('fa-tourn-dist',tournDist?'1':'0')}catch{}tournShow();say(tournDist?'Distances are on.':'Distances are hidden.')};
 tournShow();render();
 proUI();
-// In the middle of a round on a phone, open right at the hole being played
-setTimeout(()=>{if(innerWidth<=760&&scrollY<20&&!location.hash&&$('pro-win').hidden&&!document.querySelector('dialog[open]')&&round.strokes.some(v=>v!=null)&&round.strokes.some(v=>v==null))
-  scrollTo({top:$('hnum').getBoundingClientRect().top+scrollY-document.querySelector('nav').offsetHeight-24})},500);
 // Gumroad's "Activate Fairway Access Pro" button links to fairway-access.pages.dev/?pro=1, which opens this window.
 try{const u=new URL(location.href);if(u.searchParams.get('pro')==='1'){u.searchParams.delete('pro');history.replaceState(null,'',u.pathname+u.search+u.hash);openPro('')}}catch{}
 

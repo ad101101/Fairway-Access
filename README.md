@@ -27,6 +27,12 @@ The main things it does:
 
 ## Features
 
+### Four tabs
+- **Play**: a start screen to set up your round, then just the hole, your score and the mic. Putts, clubs, penalties and greens are right under it
+- **Card**: your whole scorecard, with a circle for under par and a square for over par, like on paper. Tap a hole to go to it
+- **Courses**: find a course and tap **Play here**
+- **More**: rules, drills, your clubs, stats, past rounds, handicap, reminders, settings, mini golf and feedback
+
 ### Voice scorecard
 - **Say your score**: tap the big microphone button once and talk. The mic stops by itself when it hears your score. Tap **How to use the mic** in the app to see this list:
 
@@ -44,8 +50,8 @@ The main things it does:
   | "putting drills" | Or "chipping drills", or "rules bunker" |
 
 - **Reads it back out loud**: every score is spoken back so you know it's right, without looking at the screen
-- **Mute button**: tap **Voice on / Voice off** at the top to stop or start the voice any time
-- **English, Spanish and French**: pick a language at the top and the app cheers, reads scores and gives reminders in that language. You can say or type scores in any of the three, like “birdie en el hoyo 2” or “double bogey au trou 5”, and it understands
+- **Mute button**: tap **Voice on / Voice off** under **More** to stop or start the voice any time
+- **English, Spanish and French**: pick a language under **More** and the app cheers, reads scores and gives reminders in that language. You can say or type scores in any of the three, like “birdie en el hoyo 2” or “double bogey au trou 5”, and it understands
 - **Type instead**: prefer not to talk? Type the same words in the box, or use the extra-large **+** and **−** buttons
 - **Moves on for you**: after you score a hole, it jumps to the next one
 - **Live totals**: strokes, score to par, holes played and mulligans used, always on screen
@@ -62,10 +68,10 @@ The main things it does:
 - **Past rounds (Pro)**: every round is saved, so you can look back at old scores. On free, save the PDF or share a round to keep it. My handicap still works on free
 
 ### I have a disability
-Tap **I have a disability** next to the Round button and check what fits you, like low vision, playing seated, one arm or shaky hands. The app changes its buttons, voice, drills, rules and course list to fit. It's saved only on your device, and unchecking everything puts the app back the way it was.
+Tap **I have a disability** on the start screen or under **More** and check what fits you, like low vision, playing seated, one arm or shaky hands. The app changes its buttons, voice, drills, rules and course list to fit. It's saved only on your device, and unchecking everything puts the app back the way it was.
 
 ### Today's practice
-Tap **Drills** for a new 20-minute plan every day: 4 putting and chipping drills, with a count of your tries and how many days in a row you've practiced. With Pro, the plan comes from your own stats. Add any drill to **Your everyday drills**: tap the plus next to it, then Yes. Free holds 10, and Pro has no limit. The X takes a drill out. You can save today's drills for tomorrow, or get new ones every day that never repeat the day before.
+Tap **More**, then **Drills** for a new 20-minute plan every day: 4 putting and chipping drills, with a count of your tries and how many days in a row you've practiced. With Pro, the plan comes from your own stats. Add any drill to **Your everyday drills**: tap the plus next to it, then Yes. Free holds 10, and Pro has no limit. The X takes a drill out. You can save today's drills for tomorrow, or get new ones every day that never repeat the day before.
 
 ### One key, one browser
 A Pro key works in one browser at a time. To move it, tap **Pro**, then **Remove Pro from this browser**, and activate the key in the new one. That isn't a refund: you still own Pro. If a browser with Pro isn't opened for 7 days, the key frees up by itself, so a lost phone doesn't lock you out.
@@ -95,12 +101,12 @@ In **Settings**. It hides what the Rules of Golf (Rule 4.3) don't allow in a com
 - **Play here**: one tap starts a new scorecard at that course
 
 ### Built to be accessible
-- **Rules of golf**: tap the **Rules** button on the side to read and search plain-language summaries of the rules, including Rule 25, the official rules for players who are blind, are amputees, use wheelchairs, canes or crutches, or have intellectual disabilities. Each rule can be read out loud, or just say “rules bunker” into the mic It also has a **Vocabulary** tab that explains golf words, and the PGA of America Playing Ability Test rules card in plain words
+- **Rules of golf**: tap **More**, then **Rules** to read and search plain-language summaries of the rules, including Rule 25, the official rules for players who are blind, are amputees, use wheelchairs, canes or crutches, or have intellectual disabilities. Each rule can be read out loud, or just say “rules bunker” into the mic It also has a **Vocabulary** tab that explains golf words, and the PGA of America Playing Ability Test rules card in plain words
 - **Putting drills**: tap **Drills** (or say “drills”) for 24 drills, like the gate, clock, ladder and lag circle drills, each with a picture of the setup, set-up steps, a goal, and tips for seated, one-arm, blind and low-vision players. Tap **Made it** or **Missed** to count your putts; your best streak is saved
 - **Chipping drills**: tap **Drills**, then **Chipping** (or say “chipping drills”) for 24 more drills in the same style, like the landing towel, three-club, towel-behind-the-ball and up-and-down drills, each with a picture showing the fairway and green, adaptive tips and a counter. Switch between putting and chipping at the top of the drills panel
-- **Feedback**: tap **Feedback** in the bar at the bottom to write what works, what's hard, or ideas, then tap **Send feedback**. Messages are saved privately on the app's Cloudflare server (no email address is shown). Only the owner can read them, in Cloudflare.
+- **Feedback**: tap **More**, then **Feedback** to write what works, what's hard, or ideas, then tap **Send feedback**. Messages are saved privately on the app's Cloudflare server (no email address is shown). Only the owner can read them, in Cloudflare.
 - **Likes**: at the top of the page, players can tap **♥ Like**. Every tap adds one to the count (up to 10 a minute per person, so it can't be spammed), stored on the same Cloudflare Worker as the Google search (needs only the two Cloudflare secrets)
-- **Water and snack reminders**: tap the **Reminders** button on the side of the screen and choose how often to be reminded to drink water (every 15 minutes to 1 hour) and eat a snack (every 45 minutes to 3 hours), or pick *Custom…* and type any number of minutes. Reminders pop up and are read out loud while the app is open
+- **Water and snack reminders**: tap **More**, then **Reminders** and choose how often to be reminded to drink water (every 15 minutes to 1 hour) and eat a snack (every 45 minutes to 3 hours), or pick *Custom…* and type any number of minutes. Reminders pop up and are read out loud while the app is open
 - **Clubs**: tap **Club** and type shortcuts for any club: **D** driver, **2W–11W** woods (3W, 5W, 7W…), **H** or **2H–7H** hybrids, **1i–9i** irons, **PW GW SW LW** or **46°–64°** wedges (like 52°, 56°, 60°), **CH** chipper, **P** putter, **3putt** for 3 putts. A number in front means more than one: **2SW**, **2x7i**. Type a few at once ("D 7i 2putt"), or tap the mic and say them ("driver, two 7 irons, three putts"). After you enter your putts, the app moves to the next hole. Each hole shows the letters, like **D 7i P P**, on the hole and on the scorecard. **Remove last** takes one off.
 - **Heat warnings**: type the city you're playing in and tap **Check heat**. The app shows how hot it *feels* (from the free US [National Weather Service](https://www.weather.gov/), so it works in the USA) and a National Weather Service heat level: Caution (80°F), Extreme caution (90°F), Danger (103°F) or Extreme danger (125°F), with safety tips. When it's hot, water reminders automatically come more often (every 20, 15 or 10 minutes), and the app checks again every 30 minutes. Turn this off in Reminders if you want
 
