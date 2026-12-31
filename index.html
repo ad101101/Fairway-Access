@@ -970,7 +970,7 @@ html.big #rules-panel,html.big #drills-panel{width:min(600px,calc(100vw/1.3 - 24
 #quizd{width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:18px;background:var(--bg);color:inherit}#quizd::backdrop{background:#000a}html.big #quizd{width:min(560px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1.3 - 12px)}
 #quizd .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.qbar{height:8px;border-radius:9px;background:var(--grass);margin:14px 0 4px;overflow:hidden}.qbar i{display:block;height:100%;width:0;background:#e0b400;transition:width .3s}
 .quizq{font-size:26px;font-weight:700;line-height:1.25;min-height:2.6em;display:grid;align-items:center;margin:8px 0;outline:0;text-wrap:balance}#quizd .nav2[hidden]{display:none}#quiz-a button{min-height:72px;font-size:19px;line-height:1.2;padding:6px 8px;white-space:normal}#quizd .cm-top button,#bookd .cm-top button{flex:none}#quiz-a button.right{background:var(--green);color:#fff}#quiz-a button.wrong{border-color:var(--flag);border-style:dashed}#quiz-a{margin-bottom:12px}#quizd h2{font-size:22px}#quiz-r{border-radius:14px;padding:12px 16px;font-size:18px;margin-bottom:12px}#quiz-r p{margin:4px 0 0}#quiz-r.ok{background:var(--grass)}#quiz-r.no{background:light-dark(#fdebd3,#3d2c12)}
-#quiz-next,#quiz-end button{width:100%;min-height:60px;font-size:19px}#quiz-end:not([hidden]){display:grid;gap:8px}
+#quiz-nav button,#quiz-end button{width:100%;min-height:60px;font-size:19px}#quiz-nav button:disabled{background:light-dark(#e4e7e5,#26302a);border-color:light-dark(#c9cfcb,#39453e);color:light-dark(#5f6a64,#98a59d);opacity:1;cursor:not-allowed}#quiz-nav[hidden]{display:none}#quiz-a button:disabled{opacity:1}.qtop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.qtop p{margin:0}.qst{font-weight:700}#quiz-end:not([hidden]){display:grid;gap:8px}
 .tbar{display:grid;gap:4px;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:var(--deep);color:#fff;font-size:16px}.tbar .chk{font-weight:400}
 html.tourn #pickf,html.tourn #sum .mtile,html.tourn #mullf,html.tourn:not(.tdist) #dist-btn{display:none}html.tourn:not(.tdist) .hx{grid-template-columns:1fr}
 #setp #tourn[aria-pressed=false]{border-color:var(--mute);border-style:dashed;color:var(--mute)}
@@ -1098,11 +1098,11 @@ html.big #bookd{width:min(640px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1
   <dialog id="quizd" aria-labelledby="quiz-h">
     <div class="cm-top"><h2 id="quiz-h">Do you know your golfers?</h2><button id="quiz-x" type="button">Close</button></div>
     <div class="qbar" aria-hidden="true"><i id="quiz-bar"></i></div>
-    <p id="quiz-n" class="stnote"></p>
+    <div class="qtop"><p id="quiz-n" class="stnote"></p><p id="quiz-st" class="qst"></p></div>
     <p id="quiz-q" class="quizq" tabindex="-1"></p>
     <div id="quiz-a" class="nav2"></div>
     <div id="quiz-r" role="status" hidden></div>
-    <button id="quiz-next" class="pri" type="button" hidden>Next question</button>
+    <div id="quiz-nav" class="nav2"><button id="quiz-prev" type="button">Previous</button><button id="quiz-next" class="pri" type="button" disabled>Next</button></div>
     <div id="quiz-end" hidden><button id="quiz-again" class="pri" type="button">Play again</button><button id="quiz-share" type="button">Share my score</button><button id="quiz-mg" type="button">Play mini golf</button></div>
   </dialog>
   <dialog id="bookd" aria-labelledby="book-h">
@@ -4403,22 +4403,30 @@ const QUIZ=[...WONX.map(([q,a,w,t])=>({q,a,w,t})),...WON.flatMap(([ev,y0,l])=>{c
   const near=[...new Set(W.map((x,k)=>[x,Math.abs(k-i)]).filter(([x,d])=>x&&x!==a&&d<=7).map(([x])=>x))];
   return{q:`Who won ${ev.replace('YEAR',y)}?`,a,near,y,t:`${a} won ${ev.replace('YEAR',y)}.${also.length?` Also won ${name} in ${also.length>1?also.slice(0,-1).join(', ')+' and '+also[also.length-1]:also[0]}.`:''}`}}).filter(Boolean)})];
 const mixUp=l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
-let qz=null;
+let qz=null,qrun=0; // qrun: right answers in a row, carried from game to game until a miss or the app is closed
+const qBest=()=>{try{return Math.max(0,Math.round(+localStorage.getItem('fa-golfers-streak'))||0)}catch{return 0}};
+function qStreak(){$('quiz-st').textContent=`🔥 Streak ${qrun} · Best ${qBest()}`}
 function quizStart(){const seen=new Set(qz?.seen||[]);if(QUIZ.length-seen.size<10)seen.clear(); // every question once before any repeat
   // Starts easy: 4 from the last 8 years, then 2 of the special ones, then 4 from any year
   const left=mixUp(QUIZ.filter(x=>!seen.has(x.q))),top=Math.max(...QUIZ.map(x=>x.y||0)),take=(n,f)=>{const o=[];for(let i=0;i<left.length&&o.length<n;)f(left[i])?o.push(left.splice(i,1)[0]):i++;return o};
   let l=[...take(4,x=>x.y>top-8),...take(2,x=>!x.y),...take(4,x=>x.y)];l.push(...take(10-l.length,()=>true));
   l=l.map(x=>({...x,c:mixUp([x.a,...(x.w||mixUp([...x.near]).slice(0,3))])}));
-  qz={l,i:0,ok:0,run:0,seen:[...seen,...l.map(x=>x.q)]};if(!$('quizd').open)$('quizd').showModal();quizShow()}
-function quizShow(){const q=qz.l[qz.i];$('quiz-n').textContent=`Question ${qz.i+1} of ${qz.l.length} · ${qz.ok} right`;$('quiz-bar').style.width=qz.i/qz.l.length*100+'%';$('quiz-q').textContent=q.q;
-  $('quiz-a').replaceChildren(...q.c.map((n,k)=>{const b=document.createElement('button');b.type='button';b.dataset.a=k;b.textContent=n;return b}));$('quiz-a').hidden=false;$('quiz-r').hidden=$('quiz-next').hidden=$('quiz-end').hidden=true;$('quiz-q').focus({preventScroll:true});say(q.q+' '+q.c.slice(0,-1).join(', ')+' or '+q.c[q.c.length-1]+'?')}
-$('quiz-a').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!qz||b.disabled)return;const x=qz.l[qz.i],ok=x.c[b.dataset.a]===x.a;if(ok){qz.ok++;qz.run++}else qz.run=0;
-  for(const y of $('quiz-a').children){y.disabled=true;if(y.textContent===x.a)y.className='right';else if(y===b)y.className='wrong'}
-  const lead=ok?qz.run>2?`Right! ${qz.run} in a row!`:'Right!':'Not quite.';$('quiz-r').className=ok?'ok':'no';$('quiz-r').innerHTML=`<b>${lead}</b><p>${esc(x.t)}</p>`;$('quiz-r').hidden=false;
-  $('quiz-next').textContent=qz.i===qz.l.length-1?'See my score':'Next question';$('quiz-next').hidden=false;$('quiz-next').focus();say(`${lead} ${x.t}`)};
-$('quiz-next').onclick=()=>{if(++qz.i<qz.l.length)return quizShow();let best=0;try{best=+localStorage.getItem('fa-golfers-best')||0;if(qz.ok>best)localStorage.setItem('fa-golfers-best',String(qz.ok))}catch{}
+  qz={l,i:0,ok:0,ans:[],seen:[...seen,...l.map(x=>x.q)]};if(!$('quizd').open)$('quizd').showModal();quizAsk()}
+// Shows question qz.i. One that's already answered shows your answer again, and it can't be changed.
+function quizShow(){const q=qz.l[qz.i],mine=qz.ans[qz.i],done=mine!=null,last=qz.i===qz.l.length-1;
+  $('quiz-n').textContent=`Question ${qz.i+1} of ${qz.l.length} · ${qz.ok} right`;qStreak();$('quiz-bar').style.width=qz.ans.length/qz.l.length*100+'%';$('quiz-q').textContent=q.q;
+  $('quiz-a').replaceChildren(...q.c.map((n,k)=>{const b=document.createElement('button');b.type='button';b.dataset.a=k;b.textContent=n;b.disabled=done;if(done)b.className=n===q.a?'right':k===mine?'wrong':'';return b}));
+  $('quiz-a').hidden=$('quiz-nav').hidden=false;$('quiz-end').hidden=true;$('quiz-r').hidden=!done;
+  if(done){const ok=q.c[mine]===q.a;$('quiz-r').className=ok?'ok':'no';$('quiz-r').innerHTML=`<b>${ok?'Right!':'Not quite.'}</b><p>${esc(q.t)}</p>`}
+  $('quiz-prev').disabled=qz.i===0;$('quiz-next').disabled=!done;$('quiz-next').textContent=last?'See my score':'Next'}
+function quizAsk(){quizShow();$('quiz-q').focus({preventScroll:true});const q=qz.l[qz.i];say(qz.ans[qz.i]!=null?`${q.q} ${q.t}`:q.q+' '+q.c.slice(0,-1).join(', ')+' or '+q.c[q.c.length-1]+'?')}
+$('quiz-a').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!qz||qz.ans[qz.i]!=null)return;const x=qz.l[qz.i],k=+b.dataset.a,ok=x.c[k]===x.a;qz.ans[qz.i]=k;let nb='';
+  if(ok){qz.ok++;qrun++;const old=qBest();if(qrun>old){try{localStorage.setItem('fa-golfers-streak',String(qrun))}catch{}if(old>0&&qrun>1)nb=' New best streak!'}}else qrun=0;
+  quizShow();const lead=(ok?qrun>2?`Right! ${qrun} in a row!`:'Right!':'Not quite.')+nb;$('quiz-r').querySelector('b').textContent=lead;$('quiz-next').focus();say(`${lead} ${x.t}`)};
+$('quiz-prev').onclick=()=>{if(qz.i>0){qz.i--;quizAsk()}};
+$('quiz-next').onclick=()=>{if(qz.ans[qz.i]==null)return;if(qz.i<qz.l.length-1){qz.i++;return quizAsk()}let best=0;try{best=+localStorage.getItem('fa-golfers-best')||0;if(qz.ok>best)localStorage.setItem('fa-golfers-best',String(qz.ok))}catch{}
   const n=qz.ok,t=n===10?'Perfect! You know your golfers!':n>=8?'Great score!':n>=5?'Nice work. Try to beat it.':'Some tough ones in there. Try again!';
-  $('quiz-bar').style.width='100%';$('quiz-n').textContent=best&&n>best?'New best!':best?`Your best: ${Math.max(best,n)} of 10`:'';$('quiz-q').textContent=`${n} of 10. ${t}`;$('quiz-a').hidden=$('quiz-r').hidden=$('quiz-next').hidden=true;$('quiz-end').hidden=false;$('quiz-again').focus();say(`You got ${n} of 10. ${t}`)};
+  $('quiz-bar').style.width='100%';$('quiz-n').textContent=best&&n>best?'New best!':best?`Your best: ${Math.max(best,n)} of 10`:'';$('quiz-q').textContent=`${n} of 10. ${t}`;qStreak();$('quiz-a').hidden=$('quiz-r').hidden=$('quiz-nav').hidden=true;$('quiz-end').hidden=false;$('quiz-again').focus();say(`You got ${n} of 10. ${t}`)};
 $('quiz-open').onclick=quizStart;$('quiz-again').onclick=quizStart;$('quiz-x').onclick=()=>$('quizd').close();$('quizd').addEventListener('close',()=>$('quiz-open').focus({preventScroll:true}));
 $('quiz-mg').onclick=()=>{$('quizd').close();$('mg-open').click()};
 $('quiz-share').onclick=async()=>{const text=`I got ${qz.ok} of 10 on “Do you know your golfers?” Can you beat me?`,url=SITE;
