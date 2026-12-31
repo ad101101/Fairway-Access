@@ -90,6 +90,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
     <div>
       <h1><a id="home" class="homel" href="./" title="Go to the home page">Fairway Access<span id="pro-tag" hidden> Pro</span></a></h1>
       <p>Say your score. Keep playing.<span class="tag2"> The golf app for every golfer.</span></p>
+      <button type="button" id="need-btn" aria-haspopup="dialog">I have a disability</button>
     </div>
     <div class="hright">
     <div class="hmeta">
@@ -114,6 +115,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 <nav aria-label="Sections"><div class="tabs">
   <a href="#play" id="tab-play">Play &amp; score</a>
   <a href="#courses" id="tab-courses">Find courses</a>
+  <a href="#free-vs-pro" id="tab-fvp">Free vs Pro</a>
 </div></nav>
 <div id="vsay" aria-hidden="true" hidden></div>
 <style>
@@ -827,14 +829,14 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </form>
   <div id="clist" class="clist"></div>
 </section>
-<section id="free-vs-pro" class="wrap fvp" aria-labelledby="fvp-h">
+<section id="free-vs-pro" class="wrap fvp" hidden aria-labelledby="fvp-h">
   <h2 id="fvp-h" tabindex="-1">Free vs Pro</h2>
   <p class="fvp-sub">Free is a full golf app you can use every round. Pro adds a little more to help you lower your score.</p>
   <div class="fvp-plans">
     <div class="fvp-card"><h3>Free</h3><p class="fvp-price"><b>$0</b> for everyone, no sign-up</p>
       <ul><li><b>Score with your voice</b>, and ask any rules question</li><li><b>Play every game</b> with friends: skins, match play, scramble and more</li><li><b>Find courses</b> anywhere in the USA, with real pars</li><li><b>Get better:</b> 26 drills and a new practice plan every day</li><li><b>My handicap</b>, full scorecard, sharing and PDF</li><li><b>Tournament mode</b>, mini golf and the golfers quiz</li></ul>
       <button type="button" class="fvp-start" id="fvp-start">Start playing free</button><p class="fvp-note2">No account and no ads.</p></div>
-    <div class="fvp-card fvp-pro"><p class="fvp-tag">For golfers who want to get better</p><h3>Pro</h3><p class="fvp-price"><b>$5</b> one time, keep it forever</p>
+    <div class="fvp-card fvp-pro"><h3>Pro</h3><p class="fvp-price"><b>$5</b> one time, keep it forever</p>
       <p class="fvp-plus">Everything in Free, plus:</p>
       <ul><li><b>Know what costs you strokes:</b> putts, greens, fairways and your best and worst holes</li><li><b>Practice the right thing:</b> a daily plan built from your own rounds</li><li><b>Pick the right club:</b> distance to the green and the Which club? picker</li><li><b>Remember every hole:</b> a yardage book that’s read out loud when you get there</li><li><b>Never lose a round:</b> all your past rounds, plus backups</li></ul>
       <button type="button" class="fvp-buy" data-pro="">Get Pro for $5</button><p class="fvp-on">Pro is on. Thank you!</p><p class="fvp-note">No monthly payments. Refund within 1 hour of buying.</p></div>
@@ -1038,7 +1040,7 @@ html.big #bookd{width:min(640px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1
 html.big .htform{width:min(360px,calc(100vw/1.3 - 60px))}
 @media(max-width:600px){#how-list li b{white-space:normal}}
 .homel{color:inherit;text-decoration:none;display:inline-block}.homel:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
-.pro-cmp{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 12px;border:2px solid var(--green);border-radius:12px;font-weight:700;color:var(--gtext);text-align:center}
+.pro-cmp{display:flex;align-items:center;justify-content:center;min-height:56px;padding:6px 12px;border:2px solid var(--mute);border-radius:14px;font-weight:700;font-size:18px;color:var(--ink)!important;text-decoration:none;text-align:center;background:var(--bg)}
 .fvp{padding-block:28px 12px;scroll-margin-top:64px}.fvp h2{font-size:30px;outline:0}.fvp h3{font-size:24px}.fvp-sub{margin:6px 0 16px;font-size:19px}
 .fvp-plans{display:grid;gap:14px}@media(min-width:761px){.fvp-plans{grid-template-columns:1fr 1fr}}
 .fvp-card{border:2px solid var(--line);border-radius:20px;padding:18px;background:var(--card)}.fvp-pro{border:3px solid #e0a800}
@@ -1055,6 +1057,16 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
 @media(max-width:480px){html.big .side button{font-size:13px}.side .dst{font-size:1em}#full td.gc{font-size:12px!important}}
 #full td.gc{font-size:12px!important}@media(max-width:370px){.side button{font-size:12.5px;letter-spacing:-.02em}}.topctl .bigA small{font-size:12px}
 @media(max-width:360px){#pl-num{gap:4px!important}#pl-num button{padding:0}}
+.pro-agree a{color:var(--gtext)}
+#need-btn{margin-top:10px;min-height:46px;background:#fff;color:#0f4428;border-color:#8cc7a2;border-radius:14px;font-size:17px}
+#needd{width:min(620px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:16px;background:var(--bg);color:inherit}#needd::backdrop{background:#000a}
+#needd .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px}#needd .cm-top button{flex:none}#needd h2{font-size:24px}#needd p{margin:10px 0}
+#need-list{display:grid;gap:8px}@media(min-width:601px){#need-list{grid-template-columns:1fr 1fr}}
+.needo{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;line-height:1.25;cursor:pointer}.needo:has(:checked){border-color:var(--green);background:var(--grass)}.needo input{flex:none;width:28px;height:28px;min-height:0;margin:0;accent-color:var(--green)}
+#need-f>.pri{width:100%;min-height:62px;font-size:20px}#need-ul{margin:0 0 14px;padding-left:22px;display:grid;gap:8px;font-size:18px}.needrow{display:grid;gap:8px}.needrow button{min-height:58px;font-size:18px}
+.foryou{border:2px solid var(--green)}.foryou ul{margin:4px 0 0!important}
+/* three tabs */
+@media(max-width:600px){.tabs{gap:4px;padding-inline:8px}.tabs a{font-size:15.5px;padding:12px 2px}html.big .tabs a{font-size:13px}#need-btn{min-height:44px;font-size:16px;margin-top:8px}}
 </style>
 <div id="rules-panel" role="dialog" aria-labelledby="rules-h" hidden>
   <div class="top"><h2 id="rules-h">Rules of golf</h2><button id="rules-x">Close</button></div>
@@ -1080,7 +1092,6 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
       <button id="pro-close" type="button" aria-label="Close">✕</button>
     </div>
     <p id="pro-why" class="pro-why" hidden></p>
-    <a id="pro-cmp" class="pro-cmp" href="#free-vs-pro">See Free vs Pro: what Pro adds</a>
     <div id="pro-sell">
       <p class="pro-price"><b>$5 one time</b> · keep it forever</p>
       <ul class="pro-list">
@@ -1107,6 +1118,7 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
       <p class="pro-note">Your key is in the receipt email from Gumroad. It’s saved only in this browser.</p>
       <p class="pro-note"><b>Refunds:</b> changed your mind? Within 1 hour of buying, turn on Pro and tap <b>Refund my $5</b>. The money goes back automatically.</p>
     </div>
+    <a id="pro-cmp" class="pro-cmp" href="#free-vs-pro">See Free vs Pro: what Pro adds</a>
     <div id="pro-active" hidden>
       <p class="pro-on">Pro is on in this browser. Thank you!</p>
       <p class="pro-note">Key: <span id="pro-keyshow"></span></p>
@@ -1151,6 +1163,16 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
     <h2 id="game-h">What are you playing?</h2>
     <div id="game-list"></div>
     <button id="game-x" type="button">Close</button>
+  </dialog>
+  <dialog id="needd" aria-labelledby="need-h">
+    <div class="cm-top"><h2 id="need-h">Make the app fit you</h2><button id="need-x" type="button">Close</button></div>
+    <form id="need-f"><p>Check everything that fits you. The app will change its buttons, drills, rules and courses to make golf easier.</p>
+      <div id="need-list"></div>
+      <p class="stnote"><b>Private:</b> this is saved only on this device. It’s never sent to us or anyone else.</p>
+      <button class="pri" type="submit">Submit</button></form>
+    <div id="need-done" hidden><p id="need-what"></p><ul id="need-ul"></ul>
+      <div class="needrow"><button id="need-ok" class="pri" type="button">Start playing</button><button id="need-drills" type="button">See my drills</button><button id="need-one" type="button" hidden>Try One big button</button></div>
+      <p class="stnote">You can change this any time with the button at the top.</p></div>
   </dialog>
   <dialog id="quizd" aria-labelledby="quiz-h">
     <div class="cm-top"><h2 id="quiz-h">Do you know your golfers?</h2><button id="quiz-x" type="button">Close</button></div>
@@ -1268,6 +1290,26 @@ const proLocked=()=>PRO.ready&&!PRO.on;
 // club advice from your distance, stats worked out from the round being played, and green slopes on a phone. Forecast wind and
 // plain distances are allowed, but some competitions ban distance devices, so distances stay hidden until the player says they're OK.
 var tourn=false,tournDist=false;try{tourn=localStorage.getItem('fa-tourn')==='1';tournDist=localStorage.getItem('fa-tourn-dist')==='1'}catch{}
+/* "I have a disability": what the player checked, saved only on this device (never sent, and left out of backup files).
+   help = words to look for in a drill's adaptive tips. tip = what to show when a drill has no tip for it. acc = course features to show first. */
+const NEEDS={
+  low:{n:'Low vision',help:/low vision/i,tip:'Use a bright ball, tee or towel. A helper can call out where the ball stops.'},
+  blind:{n:'Blind',help:/blind/i,tip:'A helper can stand at the target and talk or clap, so you can hear where to aim.'},
+  seat:{n:'I use a wheelchair or play seated',help:/wheelchair|seated/i,tip:'Pick a firm, flat spot, and lock your brakes before you swing.',acc:['cart','ramp','paths','restroom']},
+  walk:{n:'Walking or balance is hard',help:/walker|walking|balance/i,tip:'Do this drill seated, or hold a cane or cart for balance. A helper can bring the balls back.',acc:['cart','flat','paths']},
+  left:{n:'I play with my left arm only',help:/one[- ]arm|one hand/i,tip:'Keep your swing short and smooth, and hold the club a little lower for control.'},
+  right:{n:'I play with my right arm only',help:/one[- ]arm|one hand/i,tip:'Keep your swing short and smooth, and hold the club a little lower for control.'},
+  shaky:{n:'Shaky hands, or small buttons are hard',help:/shaky|limited (?:strength|swing)/i,tip:'Start closer with a bigger target. Move back as you get better.'},
+  tired:{n:'I get tired or hot easily',help:/low stamina|tiring/i,tip:'Use half the balls and rest when you need to. It still counts.',acc:['cart','flat']},
+  hear:{n:'Deaf or hard of hearing'},
+  focus:{n:'Focusing or remembering is hard',tip:'Do one step at a time. Read a step, do it, then read the next one.'}};
+var needs={on:[],was:{}};try{const v=JSON.parse(localStorage.getItem('fa-needs')||'{}');needs={on:(Array.isArray(v.on)?v.on:[]).filter(k=>Object.hasOwn(NEEDS,k)),was:v.was&&typeof v.was==='object'?v.was:{}}}catch{}
+const need=(...k)=>k.some(x=>needs.on.includes(x));
+// The parts of a drill's tips that fit this player, or the general tip for each thing they checked
+function needTips(ad){
+  const groups=[];for(const x of ad.split(/(?<=[.!]) (?=[A-Z])/)){if(!groups.length||/^[A-Z][^.:]{2,45}:|^Perfect for|^The best chip|^Great for/.test(x))groups.push(x);else groups[groups.length-1]+=' '+x}
+  const out=[];for(const k of needs.on){const q=NEEDS[k],g=q.help?groups.filter(x=>q.help.test(x)):[];for(const t of g.length?g:q.tip?[q.tip]:[])if(!out.includes(t))out.push(t)}return out;
+}
 const liveHid=()=>tourn&&round.strokes.some(v=>v!=null)&&round.strokes.some(v=>v==null); // in the middle of a tournament round
 const tSay=x=>say(`Tournament mode is on, so ${x}.`),tStats=()=>tSay('stats are hidden until every hole is scored');
 // Play here is free and unlimited for everyone. Favorites stay Pro (they show a lock for free users).
@@ -2639,8 +2681,9 @@ const ACC=[
  {n:'Riverside Golf Club',w:'Chehalis, WA',f:['cart'],note:'SoloRider single-rider cart.',src:'https://thegolfwire.com/125234-2'},
 ];
 function renderAcc(){
-  $('acc').innerHTML=FEATS.map(([k,l])=>{const list=ACC.filter(c=>c.f.includes(k));
-    return`<details><summary>${l}<small>${list.length?list.length+' '+(list.length===1?'course':'courses'):'none found yet'}</small></summary>${list.length?`<ul>${list.map(c=>{const i=ACC.indexOf(c);
+  const first=[...new Set(needs.on.flatMap(k=>NEEDS[k].acc||[]))],FT=[...FEATS].sort((a,b)=>(first.includes(b[0])-first.includes(a[0]))||(first.includes(a[0])?first.indexOf(a[0])-first.indexOf(b[0]):0));
+  $('acc').innerHTML=FT.map(([k,l],ix)=>{const list=ACC.filter(c=>c.f.includes(k));
+    return`<details${first.length&&ix===0?' open':''}><summary>${l}<small>${list.length?list.length+' '+(list.length===1?'course':'courses'):'none found yet'}</small></summary>${list.length?`<ul>${list.map(c=>{const i=ACC.indexOf(c);
       return`<li><b>${esc(c.n)}</b><span class="where">${esc(c.w)}</span><span>${esc(c.note)}</span><span class="tags">Has: ${c.f.map(x=>FEATS.find(f=>f[0]===x)[1].toLowerCase()).join(' · ')}</span>
       <div class="row"><button class="pri" data-aplay="${i}">Play here</button>${favBtn('acc-'+i,{name:c.n,w:c.w,id:'acc-'+i})}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.n+' '+c.w)}" target="_blank" rel="noopener">Directions<span class="sr"> to ${esc(c.n)}</span></a><a href="${esc(c.src)}" target="_blank" rel="noopener">Source<span class="sr"> for ${esc(c.n)}</span></a></div></li>`}).join('')}</ul>`:`<p style="margin:4px 0 12px">We haven’t found a course with a public source for this yet. Played one that has it? Add it under “My accessibility ratings”.</p>`}</details>`}).join('');
 }
@@ -3267,15 +3310,15 @@ const saveTal=()=>{try{localStorage.setItem('fa-drills',JSON.stringify(tallies))
 const tal=i=>tallies[i]=tallies[i]||{made:0,tried:0,best:0};
 function tallyText(i){const t=tal(i);return`${t.made} / ${t.tried}`}
 function drillCard(d,i,S,day){const m=S===SETS.chip?'chip':'putt';return`<details data-dm="${m}"><summary><span>${day?`<b class="dayck" id="dk-${i}">${dayDone(i)?'✓':''}</b>`:''}${d.n}</span><small>${d.t}</small></summary>
-    ${PIC(d.k)}<h4>Set up</h4><p>${d.set}</p><h4>How</h4><ul>${d.how.map(x=>`<li>${x}</li>`).join('')}</ul>
-    <h4>Goal</h4><p>${d.goal}</p><div class="adapt"><b>Adaptive tips:</b> ${d.ad}</div>
+    ${needs.on.length&&needTips(d.ad).length?`<div class="adapt foryou"><b>For you:</b><ul>${needTips(d.ad).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}${PIC(d.k)}<h4>Set up</h4><p>${d.set}</p><h4>How</h4><ul>${d.how.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h4>Goal</h4><p>${d.goal}</p>${needs.on.length&&needTips(d.ad).length?'':`<div class="adapt"><b>Adaptive tips:</b> ${d.ad}</div>`}
     <div class="tally" aria-label="${d.n} counter"><span>Made / tried:</span><output id="tal-${i}" aria-live="polite">${tallyText(i)}</output>
       <button type="button" class="pri" data-make="${i}">${S.ok}</button><button type="button" data-miss="${i}">Missed</button><button type="button" data-reset="${i}">Reset</button>
       <small id="best-${i}">${tal(i).best?'Best streak: '+tal(i).best:''}</small></div>
     ${day?`<p class="daytry" id="dt-${i}">${dayTry(i)}</p>`:''}<div class="row"><button type="button" data-dsay="${i}">Read out loud</button>${day?`<button type="button" data-done="${i}">Done with this drill</button>`:''}</div></details>`}
 /* Today's practice: 4 drills, about 20 minutes, new every day. Free gets a mix of free drills. Pro leans toward putting or
    chipping, whichever costs more strokes in the player's own rounds, and picks the drills they make least. */
-const DAY_KEY='fa-practice',DAY_TRIES=10;
+const DAY_KEY='fa-practice',DAY_TRIES=10,dayN=()=>need('tired','focus')?2:4,dayTries=()=>need('tired','focus')?5:DAY_TRIES;
 let day0=null;
 const dayRead=()=>{try{const p=JSON.parse(localStorage.getItem(DAY_KEY)||'{}');return p&&typeof p==='object'?p:{}}catch{return{}}};
 const daySave=()=>{try{localStorage.setItem(DAY_KEY,JSON.stringify(day0))}catch{}};
@@ -3287,37 +3330,40 @@ function dayWeak(){ // how often the player three-putts or needs a second chip, 
   return{n,three,chip,two};
 }
 function dayPlan(){
-  const d=today(),old=dayRead(),pro=!proLocked(),ok=Array.isArray(old.ids)&&old.ids.length===4&&old.d===d&&old.ids.every(dayFind)&&(old.pro===pro||Object.keys(old.n||{}).length||(old.done||[]).length);
+  const d=today(),old=dayRead(),pro=!proLocked(),ok=Array.isArray(old.ids)&&old.ids.length===dayN()&&(old.k||'')===needs.on.join()&&old.d===d&&old.ids.every(dayFind)&&(old.pro===pro||Object.keys(old.n||{}).length||(old.done||[]).length);
   if(ok)return day0={...old,n:old.n&&typeof old.n==='object'?old.n:{},done:Array.isArray(old.done)?old.done:[]};
   const h=x=>{let v=7;for(const c of d+x)v=(v*31+c.charCodeAt(0))>>>0;v^=v>>>13;return Math.imul(v,2654435761)>>>0},ids=[];
+  const fit=q=>needs.on.some(k=>NEEDS[k].help?.test(q.ad))?1:0;
   const rate=id=>{const t=tallies[id];return pro&&t&&t.tried>=10?t.made/t.tried:.6};
-  const pick=(m,cats)=>{const S=SETS[m],x=S.list().map((q,i)=>({q,id:S.id(q,i)})).filter(({q,id})=>(pro||!q.p)&&cats.includes(q.c)&&!ids.includes(m+':'+id)).sort((a,b)=>rate(a.id)-rate(b.id)||h(a.q.k)-h(b.q.k))[0];if(x)ids.push(m+':'+x.id)};
+  const pick=(m,cats)=>{const S=SETS[m],x=S.list().map((q,i)=>({q,id:S.id(q,i)})).filter(({q,id})=>(pro||!q.p)&&cats.includes(q.c)&&!ids.includes(m+':'+id)).sort((a,b)=>fit(b.q)-fit(a.q)||rate(a.id)-rate(b.id)||h(a.q.k)-h(b.q.k))[0];if(x)ids.push(m+':'+x.id)};
   let why='A mix of putting and chipping for today.';const w=pro?dayWeak():null,tp=w&&w.n>=9?w.three/w.n:null,tc=w&&w.chip>=5?w.two/w.chip:null;
   if(tp!=null&&tp>=.12&&(tc==null||tp>=tc)){pick('putt',['long']);pick('putt',['long']);pick('putt',['short']);pick('chip',['land']);why=`You three-putted ${w.three} of your last ${w.n} holes, so today is mostly long putts.`}
   else if(tc!=null&&tc>=.15){pick('chip',['land']);pick('chip',['contact']);pick('chip',['game']);pick('putt',['short']);why=`You needed a second chip on ${w.two} of your last ${w.chip} chipping holes, so today is mostly chipping.`}
   else{pick('putt',['short']);pick('putt',h('a')%2?['long']:['aim']);pick('chip',h('b')%2?['land']:['contact']);pick('chip',['game']);
     if(pro)why=tp==null?'Save your putts and chips when you play, and this plan will lean toward what costs you strokes.':'Your putting and chipping are both solid, so today is a mix.'}
-  day0={d,pro,ids,why,n:{},done:[],last:old.last||'',streak:+old.streak||0};daySave();return day0;
+  if(dayN()===2){const p=ids.find(x=>x[0]==='p'),c=ids.find(x=>x[0]==='c');ids.splice(0,9,p,c)}
+  if(needs.on.length)why+=' Every drill has tips for you.';
+  day0={d,k:needs.on.join(),pro,ids,why,n:{},done:[],last:old.last||'',streak:+old.streak||0};daySave();return day0;
 }
-const dayDone=id=>day0.done.includes(String(id)),dayTry=id=>dayDone(id)?'Done for today.':`${Math.min(DAY_TRIES,+day0.n[id]||0)} of ${DAY_TRIES} tries today`;
+const dayDone=id=>day0.done.includes(String(id)),dayTry=id=>dayDone(id)?'Done for today.':`${Math.min(dayTries(),+day0.n[id]||0)} of ${dayTries()} tries today`;
 const dayStreak=(p=day0||dayRead())=>p.last===today()||p.last===yesterday()?Math.max(0,Math.round(+p.streak)||0):0;
 // The small fire and number on the Drills button
 function dayBadge(){const n=dayStreak(),b=$('drills-st');b.textContent=`🔥 ${n}`;b.nextElementSibling.textContent=`, ${n} day practice streak`}
 dayBadge();document.addEventListener('visibilitychange',dayBadge);
-function dayHead(){const n=day0.done.length,k=dayStreak();return`<b>${n>=4?'All done. Great work today!':`${n} of 4 done`}</b> <b class="dayst">🔥 ${k} day streak</b>${esc(day0.why)}`}
+function dayHead(){const n=day0.done.length,k=dayStreak();return`<b>${n>=dayN()?'All done. Great work today!':`${n} of ${dayN()} done`}</b> <b class="dayst">🔥 ${k} day streak</b>${esc(day0.why)}`}
 function renderDay(){
   dayPlan();$('drills-h').textContent='Today’s practice';$('drills-cats').hidden=true;$('drills-cats').innerHTML='';
   for(const b of $('drill-mode').children)b.setAttribute('aria-pressed',b.dataset.m==='day');
-  $('drills-count').textContent='4 drills · about 20 minutes';
+  $('drills-count').textContent=`${dayN()} drills · about ${dayN()*5} minutes`;
   $('drills-list').innerHTML=`<p class="dayhead" id="dayhead">${dayHead()}</p>`+day0.ids.map(dayFind).map(x=>drillCard(x.d,x.id,x.S,true)).join('')
     +(proLocked()?'<button type="button" class="prolockb" data-pro="plan">🔒 Get a plan built from your own stats with Pro</button>':'');
 }
 function dayCount(id,done){ // a try, or "done", on a drill that's in today's plan
   dayPlan();id=String(id);if(!day0.ids.some(x=>x.split(':')[1]===id)||dayDone(id))return'';
   if(!done)day0.n[id]=(+day0.n[id]||0)+1;let msg='';
-  if(done||day0.n[id]>=DAY_TRIES){day0.done.push(id);const n=day0.done.length;
-    if(n>=4){if(day0.last!==today()){day0.streak=dayStreak()+1;day0.last=today()}msg=` That’s today’s practice done!${day0.streak>1?` ${day0.streak} days in a row!`:''}`}
-    else msg=` Drill done. ${4-n} to go.`}
+  if(done||day0.n[id]>=dayTries()){day0.done.push(id);const n=day0.done.length;
+    if(n>=dayN()){if(day0.last!==today()){day0.streak=dayStreak()+1;day0.last=today()}msg=` That’s today’s practice done!${day0.streak>1?` ${day0.streak} days in a row!`:''}`}
+    else msg=` Drill done. ${dayN()-n} to go.`}
   daySave();const a=$('dt-'+id),b=$('dk-'+id);if(a)a.textContent=dayTry(id);if(b)b.textContent=dayDone(id)?'✓':'';if($('dayhead'))$('dayhead').innerHTML=dayHead();dayBadge();
   return msg;
 }
@@ -3351,7 +3397,7 @@ $('drills-cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;d
 $('drills-list').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   const S=SETS[b.closest('[data-dm]')?.dataset.dm||dmode];if(!S)return;const byId=id=>S.list().find((x,i)=>String(S.id(x,i))===String(id));
-  if(d.dsay){const x=byId(d.dsay);say(`${x.n}. ${x.set} ${x.how.join(' ')} Goal: ${x.goal} ${x.ad}`);return}
+  if(d.dsay){const x=byId(d.dsay);say(`${x.n}. ${x.set} ${x.how.join(' ')} Goal: ${x.goal} ${needs.on.length&&needTips(x.ad).length?needTips(x.ad).join(' '):x.ad}`);return}
   if(d.done!=null){const x=dayCount(d.done,true);return say(x.trim()||'That drill is already done for today.')}
   const i=d.make??d.miss??d.reset;if(i==null)return;const more=d.reset==null?dayCount(i):'';const t=tal(i);
   if(d.make!=null){t.made++;t.tried++;t.run=(t.run||0)+1;if(t.run>t.best){t.best=t.run}say((t.run>=3?`${t.run} in a row! You’re on fire!`:S.yes)+more)}
@@ -3585,11 +3631,11 @@ $('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('fa-lang',la
 applyLang();
 
 /* ---------- routing ---------- */
+const pageNow=()=>location.hash==='#courses'?'courses':location.hash==='#free-vs-pro'?'free-vs-pro':'play';
 function route(){
-  const v=location.hash==='#courses'?'courses':'play';
-  $('play').hidden=v!=='play';$('courses').hidden=v!=='courses';
-  $('tab-play').toggleAttribute('aria-current',v==='play');$('tab-courses').toggleAttribute('aria-current',v==='courses');
-  if(v==='play')$('tab-play').setAttribute('aria-current','page');else{$('tab-courses').setAttribute('aria-current','page');if(!canNet)offline()}
+  const v=pageNow();
+  for(const [id,tab] of [['play','tab-play'],['courses','tab-courses'],['free-vs-pro','tab-fvp']]){$(id).hidden=v!==id;if(v===id)$(tab).setAttribute('aria-current','page');else $(tab).removeAttribute('aria-current')}
+  if(v==='courses'&&!canNet)offline();
 }
 addEventListener('hashchange',route);route();render();renderCourses();
 addEventListener('pagehide',()=>{clearTimeout(saveT);flush()});
@@ -4188,7 +4234,7 @@ function closeAll(){let n=0;
   if(!$('mg').hidden){$('mg-close').click();n++}
   for(const id of['rules-btn','drills-btn','rem-btn','fb-btn','set-btn','rm-btn'])$(id).setAttribute('aria-expanded','false');return n}
 // Goes to Play & score or Find courses, then runs fn once that page is showing
-function goTab(tab,fn){const now=location.hash==='#courses'?'courses':'play';if(now!==tab)location.hash=tab;setTimeout(()=>{if(fn)fn();else $(tab).scrollIntoView()},now===tab?0:80)}
+function goTab(tab,fn){const now=pageNow();if(now!==tab)location.hash=tab;setTimeout(()=>{if(fn)fn();else $(tab).scrollIntoView()},now===tab?0:80)}
 function showEl(el){el.scrollIntoView({block:'center'});(el.matches('button,input,select,summary,a')?el:el.querySelector('button:not([hidden]),input,select,summary'))?.focus({preventScroll:true})}
 function openBox(text){goTab('play',()=>{const s=[...document.querySelectorAll('#play details>summary')].find(x=>x.textContent.trim().startsWith(text));if(s){s.parentNode.open=true;s.scrollIntoView();s.focus({preventScroll:true})}})}
 const tapIt=id=>()=>{const b=$(id);if(!b.closest('[hidden]'))b.click()};
@@ -4247,6 +4293,7 @@ const NAV=[
   ['hole time|hole timer|change hole time|change the time',()=>goTab('play',()=>{showEl($('ht-btn'));$('ht-btn').click()}),''],
   ['help|mic help|how to use the mic|what can i say|voice help|how do i use the mic|how does the mic work',()=>goTab('play',()=>{if($('how-list').hidden)$('how-btn').click();$('how-btn').scrollIntoView()}),'Here’s what you can say.'],
   ['about|about this app|why this app|about the app|why fairway access',()=>{location.href='about.html'},'Why this app.'],
+  ['i have a disability|disability|disabilities|my setup|change my setup|disability settings|accessibility|accessibility settings|make it fit me',()=>openNeeds(),''],
   ['free vs pro|free versus pro|compare|compare free and pro|pricing|price|why pro|why is pro better|how much is pro|how much does pro cost',()=>goCompare(),'Free vs Pro. Pro is $5, one time.'],
   ['pro|go pro|fairway access pro|upgrade',()=>openPro(''),'Fairway Access Pro.'],
   ['one big button|big button|one button mode',()=>$('onebtn').click(),''],
@@ -4344,7 +4391,7 @@ const RQA=[
   [H('wheelchairs?|solo ?rider','drop|relief|lengths?|unplayable|room|space'),'y','','With a wheelchair or other wheeled device, your side relief area is 4 club-lengths instead of 2.','Wheelchairs: more room for relief'],
   [H('wheelchairs?|crutch(?:es)?|canes?|walkers?|solo ?rider'),'y','n','You can use a wheelchair, cane or crutches, and an aide or anyone else can help position you.','Wheelchairs, canes and crutches: help and stance'],
   [H('aide|someone|somebody|helper|friend|caddie|else|partner','drop|lift|place|replace|pick up|put back','ball','!hit|hits|clubs?'),'d','','Someone else can lift, drop and replace your ball if Rule 25 covers you, like if you use a wheelchair or are blind. Everyone else must drop their own ball.','Wheelchairs, canes and crutches: help and stance'],
-  [H('anchor(?:ed|ing)?|belly putter|against my (?:body|chest|stomach|belly)'),'n','y','You can’t hold the club or your gripping hand against your body when you swing. It’s 2 penalty strokes. Rule 25 lets some disabled players do it.','Anchoring the club'],
+  [H('anchor(?:ed|ing)?|belly putter|against my (?:body|chest|stomach|belly)'),'n','y','You can’t hold the club or your gripping hand against your body when you swing. It’s 2 penalty strokes. Rule 25 lets some players with disabilities do it.','Anchoring the club'],
   [H('mov(?:e|es|ed|ing)|blew|blows?|blown|roll(?:s|ed)','wind|dogs?|birds?|squirrel|animal|by itself|on its own','ball'),'','n','No penalty. If the wind moved it, play it from the new spot. If an animal moved it, put it back.','Wind or an animal moves your ball'],
   [H(B,'leaf|leaves|sticks?|twigs?|stones?|rocks?|pine ?cones?|acorns?|loose|bottles?|trash|(?:move|remove|pick up|take out) (?:a |the )?rakes?'),'y','n','You can move loose leaves, sticks, stones, rakes and trash in a bunker. If your ball moves when you move a leaf, stick or stone, it’s 1 penalty stroke.','What you can do in a bunker'],
   [H('rake|raking','!move|remove|hits?'),'y','n','You can rake the sand, as long as it doesn’t make your shot easier and you aren’t testing the sand.','What you can do in a bunker'],
@@ -4978,7 +5025,7 @@ $('dist-btn').onclick=()=>{if(tourn&&!tournDist)return tSay('distances are off. 
     e=>{const t=e.code===1?'Location is turned off for this site. Allow it in your browser settings to see distances.':'Couldn’t find your location. Try again outside with a clear view of the sky.';distStop();$('dist').hidden=false;$('dist').textContent=t;say(t)},
     {enableHighAccuracy:true,maximumAge:5000,timeout:20000})};
 /* ---------- backup: saving a backup is Pro; loading one stays free so nobody loses their rounds ---------- */
-var BK_SKIP=/^(fa_dont_count_me|fa-search-cache)$/;
+var BK_SKIP=/^(fa_dont_count_me|fa-search-cache|fa-needs)$/;
 $('bk-save').addEventListener('click',()=>{
   if(proLocked())return openPro('backup');
   const data={};try{for(const k of Object.keys(localStorage))if(/^(fa[-_]|fairway)/.test(k)&&!BK_SKIP.test(k))data[k]=localStorage.getItem(k)}catch{}
@@ -5021,6 +5068,44 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   $('inst-x').addEventListener('click',()=>{panel.hidden=true;btn.focus()});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;btn.focus()}});
 }
+
+/* ---------- I have a disability: change the app to fit the player ---------- */
+const NSET={ // each setting: how to read it and how to change it without talking
+  big:[()=>document.documentElement.classList.contains('big'),v=>{document.documentElement.classList.toggle('big',v);try{localStorage.setItem('fa-big',v?'1':'0')}catch{}showBig()}],
+  read:[()=>readAloud,v=>{readAloud=v;try{localStorage.setItem('fa-read',v?'1':'0')}catch{}if(!v)tts?.stop?.();showMute()}],
+  turn:[()=>turnCall,v=>{turnCall=v;$('s-turn').checked=v;try{localStorage.setItem('fa-turn',v?'1':'0')}catch{}}],
+  lefty:[()=>document.body.classList.contains('lefty'),v=>setLefty(v)],
+  water:[()=>REM.water.every,v=>{REM.water.every=v;REM.water.last=Date.now();saveRem();remShow()}],
+  heat:[()=>heatBoost,v=>{heatBoost=v;$('heat-boost').checked=v;try{localStorage.setItem('fa-heatboost',v?'1':'0')}catch{}}]};
+function remShow(){const e=$('rem-water'),v=String(REM.water.every);if([...e.options].some(o=>o.value===v)){e.value=v;$('rem-water-cl').hidden=true}else{e.value='custom';$('rem-water-cl').hidden=false;$('rem-water-c').value=v}}
+function needApply(on){
+  // First put back anything this turned on before (unless the player changed it since), then set what's needed now
+  for(const [k,w] of Object.entries(needs.was))if(NSET[k]&&Array.isArray(w)&&NSET[k][0]()===w[1])NSET[k][1](w[0]);
+  needs={on,was:{}};const say2=[],set=(k,v,t)=>{const b=NSET[k][0]();if(b!==v){needs.was[k]=[b,v];NSET[k][1](v)}say2.push(t)};
+  if(need('low','shaky'))set('big',true,'Bigger text and buttons');
+  if(need('low','blind'))set('read',true,'Scores and answers read out loud');else if(need('hear'))set('read',false,'The voice is off. Everything it says shows on the screen');
+  if(need('blind','low','focus'))set('turn',true,'The next hole and par are read out when you move on');
+  if(need('left')&&!need('right'))set('lefty',true,'Main buttons on the left side');else if(need('right')&&!need('left'))set('lefty',false,'Main buttons on the right side');
+  if(need('tired')){const w=REM.water.every;set('water',w&&w<15?w:15,`Water reminders every ${w&&w<15?w:15} minutes`);set('heat',true,'More water reminders when it’s hot')}
+  if(need('tired','focus'))say2.push('A shorter practice plan: 2 drills and 5 tries each');
+  if(on.some(k=>NEEDS[k].tip))say2.push('Tips for you at the top of every drill');
+  if(on.some(k=>NEEDS[k].acc))say2.push('Find courses shows the access features you need first');
+  if(need('low','blind','seat','walk','left','right'))say2.push('The rule book opens on the rules for players with disabilities');
+  try{if(on.length)localStorage.setItem('fa-needs',JSON.stringify(needs));else localStorage.removeItem('fa-needs')}catch{}
+  needRules();needBtn();renderAcc();day0=null;dayBadge();if(!$('drills-panel').hidden)renderDrills();render();
+  return say2;
+}
+function needRules(){rcat=need('low','blind','seat','walk','left','right')?'adapt':'all';for(const b of $('rules-cats').children)b.setAttribute('aria-pressed',b.dataset.c===rcat)}
+const needBtn=()=>{$('need-btn').textContent=needs.on.length?'Change my setup':'I have a disability'};
+function openNeeds(){closeAll();$('need-list').innerHTML=Object.entries(NEEDS).map(([k,v])=>`<label class="needo"><input type="checkbox" value="${k}"${needs.on.includes(k)?' checked':''}> ${v.n}</label>`).join('');
+  $('need-f').hidden=false;$('need-done').hidden=true;$('need-h').textContent='Make the app fit you';$('needd').showModal();$('needd').scrollTop=0;$('need-list').querySelector('input').focus({preventScroll:true});say('Check everything that fits you, then tap Submit. This stays on your device.')}
+$('need-btn').onclick=openNeeds;$('need-x').onclick=$('need-ok').onclick=()=>$('needd').close();
+$('need-f').onsubmit=e=>{e.preventDefault();const had=needs.on.length,on=[...$('need-list').querySelectorAll('input:checked')].map(x=>x.value),L=needApply(on);
+  $('need-h').textContent=on.length?'The app is set up for you':'Regular setup';$('need-what').textContent=on.length?'Here’s what changed:':had?'Your setup was cleared, and the app is back to the way it was.':'Nothing was checked, so nothing changed.';
+  $('need-ul').innerHTML=L.map(x=>`<li>${x}</li>`).join('');$('need-one').hidden=!need('shaky','blind','low','focus');$('need-drills').hidden=!on.length;$('need-f').hidden=true;$('need-done').hidden=false;$('needd').scrollTop=0;$('need-ok').focus({preventScroll:true});
+  say(on.length?`Done. ${L.join('. ')}.`:$('need-what').textContent)};
+$('need-drills').onclick=()=>{$('needd').close();openDrills('day')};$('need-one').onclick=()=>{$('needd').close();if($('one').hidden)$('onebtn').click()};
+if(needs.on.length)needRules();needBtn();
 
 /* ---------- Pro window (see the Fairway Access Pro section near the top) ---------- */
 async function proCheck(key){
@@ -5093,10 +5178,10 @@ function openPro(why){
   setTimeout(()=>{const b=$('pro-win').firstElementChild;$('pro-close').focus({preventScroll:true});b.scrollTop=0;$('pro-win').scrollTop=0},30);
   if(reason)say(`Sorry, you need Fairway Access Pro for this. ${reason.replace('🔒 ','')} Pro is $5, one time.`);
 }
-// "See Free vs Pro" at the top of the Pro window: close it and go to that section (it's under both tabs)
-function goCompare(){$('pro-win').hidden=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const i of['rules-panel','drills-panel','rem-panel','fb-panel'])$(i).hidden=true;$('free-vs-pro').scrollIntoView();$('fvp-h').focus({preventScroll:true})}
+// "See Free vs Pro" at the bottom of the Pro window: close it and open that page
+function goCompare(){$('pro-win').hidden=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const i of['rules-panel','drills-panel','rem-panel','fb-panel'])$(i).hidden=true;location.hash='free-vs-pro';setTimeout(()=>{$('free-vs-pro').scrollIntoView();$('fvp-h').focus({preventScroll:true})},80)}
 // The title at the top left goes home: closes any window, shows Play & score, and scrolls to the top. Your round stays as it is.
-$('home').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();closeAll();$('pro-win').hidden=true;if(location.hash==='#courses')location.hash='play';setTimeout(()=>scrollTo({top:0}),60)};
+$('home').onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();closeAll();$('pro-win').hidden=true;if(pageNow()!=='play')location.hash='play';setTimeout(()=>scrollTo({top:0}),60)};
 $('fvp-start').onclick=()=>$('home').click();
 $('pro-cmp').onclick=e=>{e.preventDefault();goCompare()};
 const proClose=()=>{$('pro-win').hidden=true;$('pro-btn').focus()};
