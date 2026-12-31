@@ -1112,7 +1112,7 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
         <li><b>Stats for every game</b> (scramble, best ball, shamble, alternate shot, match play, skins, Stableford): whose ball was used most, strokes saved, holes and skins won, points and more, plus your totals across all your rounds</li>
         <li><b>Past rounds:</b> every round is saved, so you can look back any time</li>
         <li>The <b>Which club?</b> picker</li>
-        <li><b>Distance to the green</b>: front, middle and back, using your phone’s location</li>
+        <li><b>Distance to the green</b>: see the yards to the front, middle and back from where you’re standing. It uses your location only while it’s on, and the app never saves or sends it</li>
         <li><b>Yardage book</b> for every hole: today’s pin, hole length, tee club, green slopes, best miss and your notes, read out when you get there</li>
         <li><b>Today’s practice built from your stats</b>: more putting or more chipping, whichever costs you more strokes (free gets a new general plan every day)</li>
         <li><b>Favorite courses</b></li>
@@ -5112,7 +5112,7 @@ $('dist-btn').onclick=()=>{if(tourn&&!tournDist)return tSay('distances are off. 
   if(proLocked())return openPro('dist');
   if(distWatch!=null){distStop();return say('Distance off.')}
   if(!navigator.geolocation){return say('This device can’t share its location, so distance isn’t available.')}
-  $('dist').hidden=false;$('dist').textContent='Finding where you are… If your phone asks, allow location.';$('dist-btn').firstChild.textContent='Stop distance';
+  $('dist').hidden=false;$('dist').textContent='Finding your yards… If your phone asks, tap Allow. Your location is only used to measure the distance, and the app never saves or sends it.';$('dist-btn').firstChild.textContent='Stop distance';
   distWatch=navigator.geolocation.watchPosition(p=>{const first=!distPos;distPos=p;distRefresh(first)},
     e=>{const t=e.code===1?'Location is turned off for this site. Allow it in your browser settings to see distances.':'Couldn’t find your location. Try again outside with a clear view of the sky.';distStop();$('dist').hidden=false;$('dist').textContent=t;say(t)},
     {enableHighAccuracy:true,maximumAge:5000,timeout:20000})};

@@ -129,7 +129,7 @@ Fairway Access is a single web page. There's no server and no account.
 - **Voice input** uses your browser's built-in speech recognition (the Web Speech API)
 - **Reading scores out loud** uses your device's built-in voice (speech synthesis)
 - **Understanding what you say**: a small parser turns phrases like "double bogey on the 12th" into a hole number and a score. It knows golf words (birdie, bogey, eagle, hole in one…), number words ("six") and ordinals ("12th")
-- **Finding nearby courses** searches Google Maps and [OpenStreetMap](https://www.openstreetmap.org/) around the course or town you type, at the same time, and shows results as soon as the first ones arrive. Typed towns and ZIP codes are looked up with OpenStreetMap's Nominatim search. Finding courses never uses your location. The app asks for it only if you turn on **Distance to the green** (Pro), and it stays on your phone: it’s never saved or sent anywhere.
+- **Finding nearby courses** searches Google Maps and [OpenStreetMap](https://www.openstreetmap.org/) around the course or town you type, at the same time, and shows results as soon as the first ones arrive. Typed towns and ZIP codes are looked up with OpenStreetMap's Nominatim search. Finding courses never uses your location. **Distance to the green** (Pro) uses it to show how many yards you have left. It’s off until you turn it on, and the app never saves your location or sends it anywhere.
 - **Saving**: your rounds and courses are saved in your own browser (localStorage), so they stay after you close the page but only on that device. Nothing is sent anywhere
 
 ## Built with
