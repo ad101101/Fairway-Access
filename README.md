@@ -62,7 +62,7 @@ The main things it does:
 - **Past rounds** are saved, so you can look back at old scores or pick up where you left off. Tap **Delete** (then tap again to confirm) to remove one
 
 ### I have a disability
-Tap **I have a disability** at the top and check what fits you, like low vision, playing seated, one arm or shaky hands. The app changes its buttons, voice, drills, rules and course list to fit. It's saved only on your device, and unchecking everything puts the app back the way it was.
+Tap **I have a disability** next to the Round button and check what fits you, like low vision, playing seated, one arm or shaky hands. The app changes its buttons, voice, drills, rules and course list to fit. It's saved only on your device, and unchecking everything puts the app back the way it was.
 
 ### Today's practice
 Tap **Drills** for a new 20-minute plan every day: 4 putting and chipping drills, with a count of your tries and how many days in a row you've practiced. With Pro, the plan comes from your own stats.
