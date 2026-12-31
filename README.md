@@ -31,7 +31,7 @@ The main things it does:
 - **Play**: a start screen to set up your round, then just the hole, your score and the mic. Putts, clubs, penalties and greens are right under it
 - **Card**: your whole scorecard, with a circle for under par and a square for over par, like on paper. Tap a hole to go to it
 - **Courses**: find a course and tap **Play here**
-- **More**: drills, your clubs, stats, past rounds, handicap, backups, mini golf and feedback
+- **More**: your saved name (type it once and every round uses it), drills, your clubs, stats, past rounds, handicap, backups, mini golf and feedback
 
 ### Voice scorecard
 - **Say your score**: tap the big microphone button once and talk. The mic stops by itself when it hears your score. Tap **How to use the mic** in the app to see this list:

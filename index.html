@@ -553,6 +553,11 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <button id="install" type="button" hidden>Add to home screen</button>
   </div>
 </div>
+  <form id="namef" class="namef" data-in="more" novalidate>
+    <label for="my-name">Your saved name</label>
+    <div class="row"><input id="my-name" type="text" maxlength="20" autocomplete="given-name" placeholder="Like: Alex" aria-describedby="name-note"><button type="submit" class="pri">Save</button></div>
+    <p id="name-note" role="status">Type it once. It’s used for every round, your scorecard and your PDF.</p>
+  </form>
   <div class="morelist" data-in="more">
 <button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Drills <b id="drills-st" class="dst" aria-hidden="true"></b><span class="sr"></span></span></button>
   </div>
@@ -1103,13 +1108,15 @@ html[data-sub=card] #play>[data-in]:not([data-in~=card]),html[data-sub=more] #pl
 .roundbar b{font-size:18px}
 .prebtn,html.pre .roundbar>button,html.pre #need-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;padding:0 16px;border:2px solid var(--green);border-radius:12px;background:var(--bg);color:var(--ink);font-size:18px;font-weight:700;text-decoration:none}
 html.pre #play .roundbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}html.pre #play .roundbar>div:first-child{grid-column:auto}
-html.pre #rmenu,html:not(.pre) .prebtn,html:not(.pre) .roundbar>#need-btn,html:not(.pre) .roundbar>#game-btn{display:none}
+html.pre #rmenu,html:not(.pre) .prebtn,html:not(.pre) .roundbar>#game-btn{display:none}
 #game-btn{order:1}html.pre #need-btn{order:2}
 .heatbox{margin:16px 0 0}.heatbox input,.heatbox button{min-height:52px;font-size:18px}
 #pre-go{min-height:84px;margin-top:18px;border-radius:16px;font-size:22px}
 html[data-sub=more] #play>.heatbox,html[data-sub=more] #funtop{order:1}
 html.pre #play>.topbar{margin-top:24px}
-html.pre[data-sub=play] #need-more{display:none}/* the start screen has its own */
+html[data-sub=play] #need-more{display:none}/* Play has its own, next to Round */
+html:not(.pre) #play #need-btn{flex:none;width:auto;min-height:48px;padding:0 16px;font-size:17px;border:2px solid var(--green);background:var(--bg);color:var(--ink)}
+@media(max-width:760px){html:not(.pre) #play #need-btn{flex:0 1 140px;padding:4px 8px;font-size:16px;line-height:1.2}html:not(.pre) #course-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.25}}
 @media(max-width:760px){#play .topbar #need-more{grid-column:1/-1}}
 /* during a round: above the hole on a computer, under it on a phone so the mic stays on the first screen */
 html[data-sub=play]:not(.pre) #play>.topbar{margin-top:10px;padding-top:0}html[data-sub=play]:not(.pre) #play .topbar #status{display:none}
@@ -1159,6 +1166,7 @@ html:not(.pro) .hx{display:none}.hx button{font-size:18px}
 #play .fun{margin:0;border-top:2px solid var(--line);padding-top:14px}#mg-open,#quiz-open{background:var(--bg);border-color:var(--green);color:var(--ink);min-height:56px}
 /* tabs: along the bottom on a phone, where a thumb reaches */
 html .tabs a{font-size:18px}
+.namef{margin-top:18px;padding:16px 0;border-top:2px solid var(--line)}.namef label{display:block;font-weight:700;margin-bottom:6px}.namef .row{display:flex;gap:8px}.namef input{flex:1;min-width:0;min-height:52px;font-size:18px}.namef button.pri{min-height:52px;font-size:18px;background:var(--bg);color:var(--ink)}.namef p{margin:8px 0 0;font-size:16px;color:var(--mute)}.namef+.morelist{margin-top:0}
 .topctl #rules-btn,.topctl #rem-btn{display:flex;align-items:center;gap:8px}.topctl #rules-btn svg,.topctl #rem-btn svg{width:22px;height:22px;flex:none}
 html[data-sub=play] #rset{margin-top:16px!important}
 #backrow{padding-top:10px}#back-btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;font-size:18px}#backrow:not([hidden])~main #play{padding-top:10px}
@@ -3849,7 +3857,7 @@ function backShow(){$('backrow').hidden=!backTo()}
 var preOff=false; // true once something on the hole was asked for before tapping Start
 function preShow(){
   const on=!preOff&&!round.asked&&!round.t0&&round.cur===0&&!round.strokes.some(v=>v!=null)&&!(round.clubs||[]).some(c=>c&&c.length)&&!(round.pen||[]).some(c=>c&&c.length);
-  document.documentElement.classList.toggle('pre',on);$('pre-course').textContent=round.course?'Change course':'Pick a course';backShow();
+  document.documentElement.classList.toggle('pre',on);$('pre-course').textContent=round.course?'Change course':'Pick a course';backShow();try{nameShow()}catch{}
 }
 function xtraOpen(on){$('xtra').classList.toggle('open',on);$('xtra-btn').setAttribute('aria-expanded',String(on))}
 // Makes sure the screen that holds this part is the one showing
@@ -3862,6 +3870,13 @@ function reveal(el){
   if($('xtra').contains(el))xtraOpen(true);
 }
 {const go=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(o){try{reveal(this)}catch{}return go.call(this,o)}}
+// Your saved name: kept in this browser, so the start of a round never asks for it again
+function nameShow(){const f=$('my-name');if(document.activeElement!==f)f.value=myName()}
+$('namef').onsubmit=e=>{e.preventDefault();const n=setMyName($('my-name').value),had=myName();
+  if(!n)try{localStorage.removeItem('fa-pdf-name')}catch{}
+  $('my-name').value=n;$('name-note').textContent=n?`Saved. Every round will use ${n}.`:had?'Name removed. You’ll be asked at the start of your next round.':'Type your name, then tap Save.';
+  render();say($('name-note').textContent)};
+$('my-name').onchange=()=>{if($('my-name').value.trim()&&$('my-name').value.trim()!==myName())$('namef').requestSubmit()}; // saves even without tapping Save
 $('back-btn').onclick=()=>{const to=backTo();
   if(to==='start'){preOff=false;round.asked=false;delete round.t0;delete round.hs;delete round.ht;save();render();scrollTo({top:0});return $('pre-go').focus({preventScroll:true})}
   if(!to)return;trail.pop();backing=true;location.hash=to;route()};
