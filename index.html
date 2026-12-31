@@ -874,8 +874,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 </style>
 <div class="side">
 <button id="rules-btn" aria-haspopup="dialog" aria-controls="rules-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M5 18a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2"/></svg>Rules</button>
-<button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Putting drills</button>
-<button id="chip-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 18c3-10 9-12 13-4" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.5 2.5"/><circle cx="18.5" cy="17" r="2.3" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Chipping drills</button>
+<button id="drills-btn" aria-haspopup="dialog" aria-controls="drills-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19" rx="9" ry="3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="19" rx="2.4" ry="1" fill="currentColor"/><path d="M12 19V3l6 3-6 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Drills</button>
 <button id="rem-btn" aria-haspopup="dialog" aria-controls="rem-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1.4 16.2A2 2 0 0 1 13.6 21h-3.2a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10h8l-.7 8.5a1 1 0 0 1-1 .9H9.7a1 1 0 0 1-1-.9z" fill="currentColor"/></svg>Reminders</button>
 <button id="fb-btn" aria-haspopup="dialog" aria-controls="fb-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Feedback</button>
 </div>
@@ -3194,20 +3193,17 @@ function renderDrills(){
       <small id="best-${i}">${tal(i).best?'Best streak: '+tal(i).best:''}</small></div>
     <button type="button" data-dsay="${i}">Read out loud</button></details>`).join('');
 }
-let drillFrom='drills-btn';
 // Slides the tall header away so the tabs and the mic stay in reach above an open panel
 function tabsUp(){const y=document.querySelector('header').getBoundingClientRect().bottom;if(y>0)scrollBy(0,y)}
 function openDrills(m='putt'){
   tabsUp();
   if(m!==dmode){dmode=m;dcat='all'}
-  drillFrom=m==='chip'?'chip-btn':'drills-btn';
   $('rules-panel').hidden=true;$('rem-panel').hidden=true;$('fb-panel').hidden=true;$('drills-panel').hidden=false;
-  $('drills-btn').setAttribute('aria-expanded',m==='putt');$('chip-btn').setAttribute('aria-expanded',m==='chip');
+  $('drills-btn').setAttribute('aria-expanded','true');
   renderDrills();$('drills-x').focus();
 }
-const closeDrills=()=>{$('drills-panel').hidden=true;$('drills-btn').setAttribute('aria-expanded','false');$('chip-btn').setAttribute('aria-expanded','false');$(drillFrom).focus()};
-$('drills-btn').onclick=()=>!$('drills-panel').hidden&&dmode==='putt'?closeDrills():openDrills('putt');
-$('chip-btn').onclick=()=>!$('drills-panel').hidden&&dmode==='chip'?closeDrills():openDrills('chip');
+const closeDrills=()=>{$('drills-panel').hidden=true;$('drills-btn').setAttribute('aria-expanded','false');$('drills-btn').focus()};
+$('drills-btn').onclick=()=>!$('drills-panel').hidden?closeDrills():openDrills(dmode); // opens on the kind used last: putting or chipping
 $('drill-mode').onclick=e=>{const b=e.target.closest('[data-m]');if(b)openDrills(b.dataset.m)};
 $('drills-x').onclick=closeDrills;
 $('drills-panel').onkeydown=e=>{if(e.key==='Escape')closeDrills()};
@@ -4050,7 +4046,7 @@ function closeAll(){let n=0;
   for(const d of document.querySelectorAll('dialog[open]')){if(d.id==='startd'&&needName())continue;d.close();n++}
   for(const id of['rules-panel','drills-panel','rem-panel','fb-panel','setp','rm-list'])if(!$(id).hidden){$(id).hidden=true;n++}
   if(!$('mg').hidden){$('mg-close').click();n++}
-  for(const id of['rules-btn','drills-btn','chip-btn','rem-btn','fb-btn','set-btn','rm-btn'])$(id).setAttribute('aria-expanded','false');return n}
+  for(const id of['rules-btn','drills-btn','rem-btn','fb-btn','set-btn','rm-btn'])$(id).setAttribute('aria-expanded','false');return n}
 // Goes to Play & score or Find courses, then runs fn once that page is showing
 function goTab(tab,fn){const now=location.hash==='#courses'?'courses':'play';if(now!==tab)location.hash=tab;setTimeout(()=>{if(fn)fn();else $(tab).scrollIntoView()},now===tab?0:80)}
 function showEl(el){el.scrollIntoView({block:'center'});(el.matches('button,input,select,summary,a')?el:el.querySelector('button:not([hidden]),input,select,summary'))?.focus({preventScroll:true})}
