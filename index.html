@@ -540,7 +540,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     #mic{min-height:64px;font-size:19px}
   }
   </style>
-  <div id="funtop"><div id="fun" class="fun"><p id="fun-t">Not on the course? Play something.</p><div class="funrow"><button id="mg-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3l9 3.5L7 10" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="9" cy="21" rx="6" ry="1.6" fill="currentColor" opacity=".5"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Play mini golf</button><button id="quiz-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.1-1.5 2.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1.4" fill="currentColor"/></svg>Rules quiz</button></div></div></div>
+  <div id="funtop"><div id="fun" class="fun"><p id="fun-t">Not on the course? Play something.</p><div class="funrow"><button id="mg-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3l9 3.5L7 10" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="9" cy="21" rx="6" ry="1.6" fill="currentColor" opacity=".5"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Play mini golf</button><button id="quiz-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.1-1.5 2.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1.4" fill="currentColor"/></svg>Know your golfers?</button></div></div></div>
   <div class="board">
     <div class="hole" aria-label="Current hole">
       <p id="who" class="who" hidden></p>
@@ -969,7 +969,7 @@ html.big #rules-panel,html.big #drills-panel{width:min(600px,calc(100vw/1.3 - 24
 #quiz-open{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:18px;background:var(--green);color:#fff}#quiz-open svg{width:24px;height:24px;flex:none}
 #quizd{width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:18px;background:var(--bg);color:inherit}#quizd::backdrop{background:#000a}html.big #quizd{width:min(560px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1.3 - 12px)}
 #quizd .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.qbar{height:8px;border-radius:9px;background:var(--grass);margin:14px 0 4px;overflow:hidden}.qbar i{display:block;height:100%;width:0;background:#e0b400;transition:width .3s}
-.quizq{font-size:26px;font-weight:700;line-height:1.25;min-height:3.8em;display:grid;align-items:center;margin:8px 0;outline:0;text-wrap:balance}#quizd .nav2[hidden]{display:none}#quiz-a button{min-height:84px;font-size:26px}#quiz-r{border-radius:14px;padding:12px 16px;font-size:18px;margin-bottom:12px}#quiz-r p{margin:4px 0 0}#quiz-r.ok{background:var(--grass)}#quiz-r.no{background:light-dark(#fdebd3,#3d2c12)}
+.quizq{font-size:26px;font-weight:700;line-height:1.25;min-height:2.6em;display:grid;align-items:center;margin:8px 0;outline:0;text-wrap:balance}#quizd .nav2[hidden]{display:none}#quiz-a button{min-height:72px;font-size:19px;line-height:1.2;padding:6px 8px;white-space:normal}#quizd .cm-top button,#bookd .cm-top button{flex:none}#quiz-a button.right{background:var(--green);color:#fff}#quiz-a button.wrong{border-color:var(--flag);border-style:dashed}#quiz-a{margin-bottom:12px}#quizd h2{font-size:22px}#quiz-r{border-radius:14px;padding:12px 16px;font-size:18px;margin-bottom:12px}#quiz-r p{margin:4px 0 0}#quiz-r.ok{background:var(--grass)}#quiz-r.no{background:light-dark(#fdebd3,#3d2c12)}
 #quiz-next,#quiz-end button{width:100%;min-height:60px;font-size:19px}#quiz-end:not([hidden]){display:grid;gap:8px}
 .tbar{display:grid;gap:4px;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:var(--deep);color:#fff;font-size:16px}.tbar .chk{font-weight:400}
 html.tourn #pickf,html.tourn #sum .mtile,html.tourn #mullf,html.tourn:not(.tdist) #dist-btn{display:none}html.tourn:not(.tdist) .hx{grid-template-columns:1fr}
@@ -999,6 +999,7 @@ html.big #bookd{width:min(640px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1
   html.big #mic{font-size:17px}
   #club-btn{width:100%}
 }
+@media(max-width:600px){html.big #quiz-a button{font-size:16.5px;padding-inline:2px}html.big .funrow{grid-template-columns:1fr}}
 </style>
 <div id="rules-panel" role="dialog" aria-labelledby="rules-h" hidden>
   <div class="top"><h2 id="rules-h">Rules of golf</h2><button id="rules-x">Close</button></div>
@@ -1040,7 +1041,7 @@ html.big #bookd{width:min(640px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1
         <li><b>Backups</b> of your rounds, clubs and favorites, to keep them safe or move to a new phone</li>
         <li><b>22 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Putting golf, Eyes on the hole, Up and down, Par 2 game, Clock swings and Beat the pro (the other 26 drills are free)</li>
       </ul>
-      <p class="pro-free">Voice scoring, keeping score for people playing with you, playing every game and seeing who’s winning, My handicap, the golf rules quiz, a new practice plan every day, Tournament mode, One big button, Bigger size, loading a backup, Share my round, saving your scorecard as a PDF, all 6 mini golf holes, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
+      <p class="pro-free">Voice scoring, keeping score for people playing with you, playing every game and seeing who’s winning, My handicap, the Know your golfers quiz, a new practice plan every day, Tournament mode, One big button, Bigger size, loading a backup, Share my round, saving your scorecard as a PDF, all 6 mini golf holes, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 90 days. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the Privacy Data, Cookie Policy, and Refund Policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
@@ -1095,11 +1096,11 @@ html.big #bookd{width:min(640px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1
     <button id="game-x" type="button">Close</button>
   </dialog>
   <dialog id="quizd" aria-labelledby="quiz-h">
-    <div class="cm-top"><h2 id="quiz-h">Golf rules quiz</h2><button id="quiz-x" type="button">Close</button></div>
+    <div class="cm-top"><h2 id="quiz-h">Do you know your golfers?</h2><button id="quiz-x" type="button">Close</button></div>
     <div class="qbar" aria-hidden="true"><i id="quiz-bar"></i></div>
     <p id="quiz-n" class="stnote"></p>
     <p id="quiz-q" class="quizq" tabindex="-1"></p>
-    <div id="quiz-a" class="nav2"><button type="button" data-a="y">Yes</button><button type="button" data-a="n">No</button></div>
+    <div id="quiz-a" class="nav2"></div>
     <div id="quiz-r" role="status" hidden></div>
     <button id="quiz-next" class="pri" type="button" hidden>Next question</button>
     <div id="quiz-end" hidden><button id="quiz-again" class="pri" type="button">Play again</button><button id="quiz-share" type="button">Share my score</button><button id="quiz-mg" type="button">Play mini golf</button></div>
@@ -4180,7 +4181,7 @@ const NAV=[
   ['share|share round|share my round|share scorecard|share my scorecard',()=>goTab('play',()=>{showEl($('share-btn'));$('share-btn').click()}),''],
   ['pdf|save pdf|save scorecard|save my scorecard|save scorecard as pdf|save as pdf',()=>goTab('play',()=>{showEl($('pdf-btn'));$('pdf-btn').click()}),''],
   ['mini golf|minigolf|mini golf game|putt putt',()=>goTab('play',()=>$('mg-open').click()),'Mini golf.'],
-  ['quiz|golf quiz|rules quiz|golf rules quiz|quiz me|test me',()=>goTab('play',()=>quizStart()),''],
+  ['quiz|golf quiz|golfer quiz|golfers quiz|know your golfers|do you know your golfers|do i know my golfers|quiz me|test me',()=>goTab('play',()=>quizStart()),''],
   ['daily challenge|the daily|mini golf challenge',()=>goTab('play',()=>{if($('mg').hidden)$('mg-open').click();$('mg-daily').click()}),''],
   ['scoreboard|leaderboard|leader board|mini golf scoreboard',()=>goTab('play',()=>{if($('mg').hidden)$('mg-open').click();$('mg-boardbtn').click()}),''],
   ['stats|my stats|statistics|my statistics|all my stats',()=>{if(liveHid())return tStats();if(proLocked())return openPro('stats');openBox('My stats');say('My stats. Say read my stats to hear them.')},''],
@@ -4376,22 +4377,51 @@ const RQA=[
   [H('sign(?:ed|ing)?|wrong score|scorecard'),'','','You’re responsible for each hole’s score. Signing for a lower score than you made gets you disqualified.','Your scorecard'],
   [H('slow|pace|hurry|how much time|how long (?:do i have )?to (?:hit|swing|play)|ready golf'),'','','Try to hit within about 40 seconds. In stroke play, whoever is ready can go first.','Ready golf and pace of play'],
   [H('max(?:imum)?','score|strokes'),'','','For a handicap score, the most you count on a hole is a net double bogey.','Maximum score for your handicap']];
-/* ---------- golf rules quiz (free): 10 yes-or-no questions. The answers come from the same rules list the mic uses. ---------- */
-const QUIZ=['Can I move a leaf in a bunker?','Can I touch the sand in a bunker with a practice swing?','Can I leave the flagstick in when I putt?','Can I repair a spike mark on the green?','Can I hit my ball out of the water?','Can I ask another player for advice about which club to hit?','Can I ask someone how far it is to the hole?','Can I use a tee in the fairway?','Can I tee off in front of the markers?','Can I tee my ball up behind the markers?','Is there a penalty if I hit the ball twice in one swing?','Can I play a ball that is out of bounds?','Can I break a branch to make my swing easier?','Can I get free relief from a cart path?','Can I get free relief from a divot hole?','Can I get free relief from an animal hole?','Can I borrow my friend’s putter?','Can I listen to music while I play?','Can I carry 15 clubs?','Can I clean my ball on the green?','Can I roll a ball on the green to test its speed?','Can I drop my ball from shoulder height?','Can I putt from the wrong green?','Can I move a white out of bounds stake?','Can I get free relief from a puddle?','Can I hit someone else’s ball?','Is there a penalty if my ball hits my cart?','Can I look for a lost ball for 5 minutes?','Is there a penalty if the wind moves my ball?','Can I use a rangefinder?','Is there a penalty for a lost ball?','Is there a penalty if my ball falls off the tee before I swing?','Can I rake the bunker before my shot?','Can I play a provisional ball if mine might be lost?','Can I press down the grass behind my ball?','Is there a penalty if my putt hits the flagstick?'];
-function quizKey(q){const a=rulesAnswer(frKey(q));if(!a)return null;const k=/penalty/.test(q)?a[1]:a[0];return k==='y'||k==='n'?{k,txt:a[2]}:null}
+/* ---------- Do you know your golfers? (free): 10 "who won" questions with 4 choices.
+   Winners checked in December 2026 against Wikipedia's list of men's majors, golfchannel.com (U.S. Women's Open), golfmonthly.com (Olympics)
+   and usga.org (U.S. Adaptive Open). Add new winners here each year. ---------- */
+// Each list starts at the year given and goes up one year at a time ('' = not played or not checked yet).
+const WON=[
+  ['the YEAR Masters',1997,'Tiger Woods|Mark O’Meara|José María Olazábal|Vijay Singh|Tiger Woods|Tiger Woods|Mike Weir|Phil Mickelson|Tiger Woods|Phil Mickelson|Zach Johnson|Trevor Immelman|Ángel Cabrera|Phil Mickelson|Charl Schwartzel|Bubba Watson|Adam Scott|Bubba Watson|Jordan Spieth|Danny Willett|Sergio García|Patrick Reed|Tiger Woods|Dustin Johnson|Hideki Matsuyama|Scottie Scheffler|Jon Rahm|Scottie Scheffler|Rory McIlroy|Rory McIlroy'],
+  ['the YEAR PGA Championship',1997,'Davis Love III|Vijay Singh|Tiger Woods|Tiger Woods|David Toms|Rich Beem|Shaun Micheel|Vijay Singh|Phil Mickelson|Tiger Woods|Tiger Woods|Pádraig Harrington|Y.E. Yang|Martin Kaymer|Keegan Bradley|Rory McIlroy|Jason Dufner|Rory McIlroy|Jason Day|Jimmy Walker|Justin Thomas|Brooks Koepka|Brooks Koepka|Collin Morikawa|Phil Mickelson|Justin Thomas|Brooks Koepka|Xander Schauffele|Scottie Scheffler|Aaron Rai'],
+  ['the YEAR U.S. Open',1997,'Ernie Els|Lee Janzen|Payne Stewart|Tiger Woods|Retief Goosen|Tiger Woods|Jim Furyk|Retief Goosen|Michael Campbell|Geoff Ogilvy|Ángel Cabrera|Tiger Woods|Lucas Glover|Graeme McDowell|Rory McIlroy|Webb Simpson|Justin Rose|Martin Kaymer|Jordan Spieth|Dustin Johnson|Brooks Koepka|Brooks Koepka|Gary Woodland|Bryson DeChambeau|Jon Rahm|Matt Fitzpatrick|Wyndham Clark|Bryson DeChambeau|J.J. Spaun|Wyndham Clark'],
+  ['the YEAR Open Championship',1997,'Justin Leonard|Mark O’Meara|Paul Lawrie|Tiger Woods|David Duval|Ernie Els|Ben Curtis|Todd Hamilton|Tiger Woods|Tiger Woods|Pádraig Harrington|Pádraig Harrington|Stewart Cink|Louis Oosthuizen|Darren Clarke|Ernie Els|Phil Mickelson|Rory McIlroy|Zach Johnson|Henrik Stenson|Jordan Spieth|Francesco Molinari|Shane Lowry||Collin Morikawa|Cameron Smith|Brian Harman|Xander Schauffele|Scottie Scheffler|'],
+  ['the YEAR U.S. Women’s Open',2010,'Paula Creamer|So Yeon Ryu|Na Yeon Choi|Inbee Park|Michelle Wie|In Gee Chun|Brittany Lang|Sung Hyun Park|Ariya Jutanugarn|Jeongeun Lee6|A Lim Kim|Yuka Saso|Minjee Lee|Allisen Corpuz|Yuka Saso|Maja Stark|Nelly Korda']];
+// One of a kind: [question, answer, three wrong choices, what to say after]
+const WONX=[
+  ['Who won the 1986 Masters at age 46?','Jack Nicklaus',['Greg Norman','Tom Watson','Seve Ballesteros'],'Jack Nicklaus won it at 46. It was his 18th and last major.'],
+  ['Who has won the most men’s majors?','Jack Nicklaus',['Tiger Woods','Arnold Palmer','Gary Player'],'Jack Nicklaus won 18. Tiger Woods is next with 15.'],
+  ['Who won men’s Olympic gold in golf in 2016?','Justin Rose',['Henrik Stenson','Matt Kuchar','Sergio García'],'Justin Rose won in Rio. Henrik Stenson got silver and Matt Kuchar got bronze.'],
+  ['Who won women’s Olympic gold in golf in 2016?','Inbee Park',['Lydia Ko','Shanshan Feng','Stacy Lewis'],'Inbee Park won in Rio. Lydia Ko got silver and Shanshan Feng got bronze.'],
+  ['Who won men’s Olympic gold in golf at the Tokyo Games?','Xander Schauffele',['Rory Sabbatini','C.T. Pan','Hideki Matsuyama'],'Xander Schauffele won. Rory Sabbatini got silver and C.T. Pan got bronze.'],
+  ['Who won women’s Olympic gold in golf at the Tokyo Games?','Nelly Korda',['Mone Inami','Lydia Ko','Inbee Park'],'Nelly Korda won. Mone Inami got silver and Lydia Ko got bronze.'],
+  ['Who won the men’s title at the first U.S. Adaptive Open, in 2022?','Simon Lee',['Kipp Popert','Tiger Woods','Justin Rose'],'Simon Lee of South Korea won in a playoff. The U.S. Adaptive Open is the national championship for golfers with disabilities.'],
+  ['Who won the men’s title at the 2026 U.S. Adaptive Open?','Kipp Popert',['Simon Lee','Scottie Scheffler','Rory McIlroy'],'Kipp Popert of England won it for the fourth year in a row. It’s the national championship for golfers with disabilities.'],
+  ['Who won the women’s title at the 2026 U.S. Adaptive Open?','Kim Moore',['Bailey Bish','Nelly Korda','Minjee Lee'],'Kim Moore won by 6 strokes. She also won the first one, in 2022.']];
+const QUIZ=[...WONX.map(([q,a,w,t])=>({q,a,w,t})),...WON.flatMap(([ev,y0,l])=>{const W=l.split('|');return W.map((a,i)=>{if(!a)return null;const y=y0+i,name=ev.replace('YEAR ',''),also=W.map((x,k)=>x===a&&k!==i?y0+k:0).filter(Boolean);
+  // wrong choices: people who won this event within a few years of it, so nobody is an obvious no
+  const near=[...new Set(W.map((x,k)=>[x,Math.abs(k-i)]).filter(([x,d])=>x&&x!==a&&d<=7).map(([x])=>x))];
+  return{q:`Who won ${ev.replace('YEAR',y)}?`,a,near,y,t:`${a} won ${ev.replace('YEAR',y)}.${also.length?` Also won ${name} in ${also.length>1?also.slice(0,-1).join(', ')+' and '+also[also.length-1]:also[0]}.`:''}`}}).filter(Boolean)})];
+const mixUp=l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
 let qz=null;
-function quizStart(){const l=QUIZ.filter(quizKey);for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
-  const seen=new Set(qz?.l||[]);qz={l:[...l.filter(x=>!seen.has(x)),...l.filter(x=>seen.has(x))].slice(0,10),i:0,ok:0,run:0};if(!$('quizd').open)$('quizd').showModal();quizShow()}
-function quizShow(){const q=qz.l[qz.i];$('quiz-n').textContent=`Question ${qz.i+1} of ${qz.l.length} · ${qz.ok} right`;$('quiz-bar').style.width=qz.i/qz.l.length*100+'%';$('quiz-q').textContent=q;$('quiz-a').hidden=false;$('quiz-r').hidden=$('quiz-next').hidden=$('quiz-end').hidden=true;$('quiz-q').focus({preventScroll:true});say(q)}
-$('quiz-a').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!qz)return;const a=quizKey(qz.l[qz.i]),ok=b.dataset.a===a.k;if(ok){qz.ok++;qz.run++}else qz.run=0;
-  const lead=ok?qz.run>2?`Right! ${qz.run} in a row!`:'Right!':`Not quite. It’s ${a.k==='y'?'yes':'no'}.`;$('quiz-a').hidden=true;$('quiz-r').className=ok?'ok':'no';$('quiz-r').innerHTML=`<b>${lead}</b><p>${esc(a.txt)}</p>`;$('quiz-r').hidden=false;
-  $('quiz-next').textContent=qz.i===qz.l.length-1?'See my score':'Next question';$('quiz-next').hidden=false;$('quiz-next').focus();say(`${lead} ${a.txt}`)};
-$('quiz-next').onclick=()=>{if(++qz.i<qz.l.length)return quizShow();let best=0;try{best=+localStorage.getItem('fa-quiz-best')||0;if(qz.ok>best)localStorage.setItem('fa-quiz-best',String(qz.ok))}catch{}
-  const n=qz.ok,t=n===10?'Perfect! You know the rules cold.':n>=8?'Great score!':n>=5?'Nice work. Try to beat it.':'Now you know a few more rules. Try again!';
-  $('quiz-bar').style.width='100%';$('quiz-n').textContent=best&&n>best?'New best!':best?`Your best: ${Math.max(best,n)} of 10`:'';$('quiz-q').textContent=`${n} of 10. ${t}`;$('quiz-r').hidden=$('quiz-next').hidden=true;$('quiz-end').hidden=false;$('quiz-again').focus();say(`You got ${n} of 10. ${t}`)};
+function quizStart(){const seen=new Set(qz?.seen||[]);if(QUIZ.length-seen.size<10)seen.clear(); // every question once before any repeat
+  // Starts easy: 4 from the last 8 years, then 2 of the special ones, then 4 from any year
+  const left=mixUp(QUIZ.filter(x=>!seen.has(x.q))),top=Math.max(...QUIZ.map(x=>x.y||0)),take=(n,f)=>{const o=[];for(let i=0;i<left.length&&o.length<n;)f(left[i])?o.push(left.splice(i,1)[0]):i++;return o};
+  let l=[...take(4,x=>x.y>top-8),...take(2,x=>!x.y),...take(4,x=>x.y)];l.push(...take(10-l.length,()=>true));
+  l=l.map(x=>({...x,c:mixUp([x.a,...(x.w||mixUp([...x.near]).slice(0,3))])}));
+  qz={l,i:0,ok:0,run:0,seen:[...seen,...l.map(x=>x.q)]};if(!$('quizd').open)$('quizd').showModal();quizShow()}
+function quizShow(){const q=qz.l[qz.i];$('quiz-n').textContent=`Question ${qz.i+1} of ${qz.l.length} · ${qz.ok} right`;$('quiz-bar').style.width=qz.i/qz.l.length*100+'%';$('quiz-q').textContent=q.q;
+  $('quiz-a').replaceChildren(...q.c.map((n,k)=>{const b=document.createElement('button');b.type='button';b.dataset.a=k;b.textContent=n;return b}));$('quiz-a').hidden=false;$('quiz-r').hidden=$('quiz-next').hidden=$('quiz-end').hidden=true;$('quiz-q').focus({preventScroll:true});say(q.q+' '+q.c.slice(0,-1).join(', ')+' or '+q.c[q.c.length-1]+'?')}
+$('quiz-a').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!qz||b.disabled)return;const x=qz.l[qz.i],ok=x.c[b.dataset.a]===x.a;if(ok){qz.ok++;qz.run++}else qz.run=0;
+  for(const y of $('quiz-a').children){y.disabled=true;if(y.textContent===x.a)y.className='right';else if(y===b)y.className='wrong'}
+  const lead=ok?qz.run>2?`Right! ${qz.run} in a row!`:'Right!':'Not quite.';$('quiz-r').className=ok?'ok':'no';$('quiz-r').innerHTML=`<b>${lead}</b><p>${esc(x.t)}</p>`;$('quiz-r').hidden=false;
+  $('quiz-next').textContent=qz.i===qz.l.length-1?'See my score':'Next question';$('quiz-next').hidden=false;$('quiz-next').focus();say(`${lead} ${x.t}`)};
+$('quiz-next').onclick=()=>{if(++qz.i<qz.l.length)return quizShow();let best=0;try{best=+localStorage.getItem('fa-golfers-best')||0;if(qz.ok>best)localStorage.setItem('fa-golfers-best',String(qz.ok))}catch{}
+  const n=qz.ok,t=n===10?'Perfect! You know your golfers!':n>=8?'Great score!':n>=5?'Nice work. Try to beat it.':'Some tough ones in there. Try again!';
+  $('quiz-bar').style.width='100%';$('quiz-n').textContent=best&&n>best?'New best!':best?`Your best: ${Math.max(best,n)} of 10`:'';$('quiz-q').textContent=`${n} of 10. ${t}`;$('quiz-a').hidden=$('quiz-r').hidden=$('quiz-next').hidden=true;$('quiz-end').hidden=false;$('quiz-again').focus();say(`You got ${n} of 10. ${t}`)};
 $('quiz-open').onclick=quizStart;$('quiz-again').onclick=quizStart;$('quiz-x').onclick=()=>$('quizd').close();$('quizd').addEventListener('close',()=>$('quiz-open').focus({preventScroll:true}));
 $('quiz-mg').onclick=()=>{$('quizd').close();$('mg-open').click()};
-$('quiz-share').onclick=async()=>{const text=`I got ${qz.ok} of 10 on the Fairway Access golf rules quiz. Can you beat me?`,url=SITE;
+$('quiz-share').onclick=async()=>{const text=`I got ${qz.ok} of 10 on “Do you know your golfers?” Can you beat me?`,url=SITE;
   try{if(navigator.share)return await navigator.share({text,url})}catch(e){if(e?.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);$('quiz-n').textContent='Copied. Paste it anywhere to share.'}catch{$('quiz-n').textContent=text+' '+url}};
 // The games sit above the hole until the first score, then move down out of the way
