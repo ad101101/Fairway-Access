@@ -427,9 +427,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div id="tbar" class="tbar" role="status" data-in="play pre" hidden><b>Tournament mode</b><span>Hidden for this round: club picker, live stats, green slopes and mulligans.</span>
     <label class="chk"><input type="checkbox" id="tdist"> My competition allows distance devices</label></div>
   <h3 id="pre-h" data-in="pre">Ready to play?</h3>
-  <div class="heatnow" data-in="play">
-    <div id="heat" role="status" aria-live="polite"></div>
-  </div>
   <div class="roundbar" data-in="play pre">
     <div><span id="course-lbl">Course:</span> <b id="course-name">No course picked</b>
       <a id="course-dir" class="coursedir" href="#" target="_blank" rel="noopener" hidden>Directions<span class="sr"></span></a></div>
@@ -465,17 +462,13 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   #heat.l2{background:#ffd9a8;color:#4a2600}
   #heat.l3,#heat.l4{background:#c62828;color:#fff}
   </style>
-  <div class="heatbox" data-in="pre more">
+  <div class="heatbox" data-in="play pre more">
     <form id="heatf">
-      <label for="heatcity">City you’re playing in (for heat warnings)</label>
-      <div class="hrow"><input id="heatcity" placeholder="Like: Phoenix, AZ" autocomplete="address-level2"><button class="pri" type="submit">Check heat</button></div>
+      <label for="heatcity">Weather for any course or city</label>
+      <div class="hrow"><input id="heatcity" list="heat-list" placeholder="Type any golf course or city" autocomplete="off"><datalist id="heat-list"></datalist><button class="pri" type="submit">Get weather</button></div>
     </form>
+    <div id="heat" role="status" aria-live="polite"></div>
   </div>
-  <script>
-  (function(){var q=matchMedia('(max-width:600px)'),i=document.getElementById('heatcity');
-    function set(){i.placeholder=q.matches?'City, like Phoenix, AZ':'Like: Phoenix, AZ'}
-    set();q.addEventListener&&q.addEventListener('change',set);})();
-  </script>
 
   <style>
   /* Phones: smaller setup buttons so the hole, par, strokes and score box fit on the first screen.
@@ -1125,8 +1118,13 @@ html[data-sub=play]:not(.pre) #play>.topbar{margin-top:10px;padding-top:0}html[d
 #play .topbar .topctl{flex:1 1 auto}
 /* the hole */
 html:not(.pre) #play .roundbar{display:flex;flex-wrap:nowrap;align-items:center;position:relative}html:not(.pre) .roundbar>div:first-child{flex:1}
-html:not(.pre) .coursedir{border:0;background:none;padding:0;margin:0;min-height:44px;font-size:16px;text-decoration:underline}
-.heatnow{margin-bottom:10px}.heatnow:has(#heat:empty){display:none}
+html:not(.pre) .roundbar>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}#play .coursedir{margin:0;min-height:48px;padding:0 16px;border:2px solid var(--green);border-radius:12px;background:var(--bg);color:var(--ink);font-size:17px;text-decoration:none}#play .coursedir[hidden]{display:none}#play .coursedir{white-space:nowrap}
+@media(max-width:760px){html:not(.pre) #play .roundbar:has(#course-dir:not([hidden])){flex-wrap:wrap;gap:8px}html:not(.pre) .roundbar:has(#course-dir:not([hidden]))>div:first-child{display:contents}html:not(.pre) .roundbar:has(#course-dir:not([hidden])) #course-name{flex:1 0 100%}html:not(.pre) #play .coursedir{padding:0 10px;font-size:16px}}
+@media(min-width:761px){html[data-sub=play]:not(.pre) header p,html[data-sub=play]:not(.pre) .hright>svg{display:none}html[data-sub=play]:not(.pre) header h1{font-size:28px}html[data-sub=play]:not(.pre) header .wrap{padding-top:10px;align-items:center}} /* playing on a computer: a short header, so the hole is higher up */html.pre #play .coursedir{margin-top:8px}
+#play #need-btn,#play #need-more{background:#fff!important;color:#0f4428!important}@media(prefers-color-scheme:dark){#play #need-btn,#play #need-more{border-color:#fff!important}}:root[data-theme=dark] #play #need-btn{border-color:#fff!important}
+.heatbox:has(#heat:empty){gap:0}html[data-sub=play]:not(.pre) #play>.heatbox{order:-1;margin:0 0 14px}
+@media(max-width:760px){html[data-sub=play]:not(.pre) #play>.heatbox{order:1;margin:20px 0 0}html[data-sub=play]:not(.pre) #play>.heatbox:has(.l1,.l2,.l3,.l4){order:-1;margin:0 0 14px}} /* phones: under the hole, unless there's a heat warning */
+#play>.heatbox label{position:static;width:auto;height:auto;clip:auto;font-size:18px}
 .hole .num{font-size:40px}.par{font-size:22px}.hole .top{align-items:center}
 .strokes{grid-template-columns:80px minmax(0,1fr) 80px}.strokes button{width:80px;height:80px;border-radius:50%;font-size:40px}
 #sv{justify-self:center;display:grid;place-items:center;width:136px;height:136px;font-size:100px;border:4px solid transparent;border-radius:8px}
@@ -3669,6 +3667,28 @@ const HEAT=[
  {n:'Extreme danger',t:'Heat stroke is very likely. It’s safest not to play right now.'}];
 const heatLevel=f=>f>=125?4:f>=103?3:f>=90?2:f>=80?1:0;
 let heatCity=null;try{heatCity=JSON.parse(localStorage.getItem('fa-heatcity')||'null')}catch{}
+// Weather for a golf course by name: from the app's own list of US courses. If a few share a name, the closest one wins.
+const courseTag=c=>c.city?`${c.name}, ${c.city}`:c.name;
+function courseNear(list){const at=round.ll?{lat:+round.ll[0],lon:+round.ll[1]}:heatCity;if(!at||list.length<2)return list[0]||null;
+  const d=c=>Math.hypot(c.lat-at.lat,(c.lon-at.lon)*Math.cos(at.lat*Math.PI/180));return list.reduce((a,c)=>d(c)<d(a)?c:a)}
+async function findWeatherSpot(q){
+  const t=q.toLowerCase().trim(),all=await usaCourses(),is=c=>c&&{name:c.name,lat:c.lat,lon:c.lon};
+  const same=all.filter(c=>c.name.toLowerCase()===t||courseTag(c).toLowerCase()===t);if(same.length)return is(courseNear(same));
+  const town=all.some(c=>{const l=c.city.toLowerCase();return l===t||l.split(', ')[0]===t});
+  if(!town&&t.length>2){const words=t.split(/[\s,]+/).filter(Boolean),start=all.filter(c=>c.name.toLowerCase().replace(/^the\s+/,'').startsWith(t.replace(/^the\s+/,'')));
+    const any=start.length?start:all.filter(c=>{const n=c.name.toLowerCase();return words.every(w=>n.includes(w))});if(any.length)return is(courseNear(any));
+    // Not on the app's list: ask Photon (OpenStreetMap), the same course search Find courses uses
+    try{const r=await fetch('https://photon.komoot.io/api/?limit=10&lang=en&osm_tag=leisure:golf_course&q='+encodeURIComponent(q),{signal:AbortSignal.timeout?.(6000)});
+      const l=r.ok?((await r.json()).features||[]).map(f=>({name:f.properties?.name||'',city:'',lat:f.geometry?.coordinates?.[1],lon:f.geometry?.coordinates?.[0]})).filter(c=>Number.isFinite(c.lat)&&words.every(w=>c.name.toLowerCase().includes(w))):[];
+      if(l.length)return is(courseNear(l))}catch{}}
+  return findCity(q);
+}
+let heatSug=0;
+$('heatcity').addEventListener('input',async()=>{const q=$('heatcity').value.toLowerCase().trim(),n=++heatSug;if(q.length<2)return $('heat-list').replaceChildren();
+  const all=await usaCourses();if(n!==heatSug)return;const hit=(c,k)=>{const x=c.name.toLowerCase().replace(/^the\s+/,'');return k?x.split(/[\s\-–&/]+/).some(w=>w.startsWith(q)):x.startsWith(q)};
+  let l=all.filter(c=>hit(c,0));if(l.length<8)l=l.concat(all.filter(c=>!hit(c,0)&&hit(c,1)));
+  const at=round.ll?{lat:+round.ll[0],lon:+round.ll[1]}:heatCity,d=c=>at?Math.hypot(c.lat-at.lat,c.lon-at.lon):0;
+  $('heat-list').replaceChildren(...l.sort((a,b)=>hit(b,0)-hit(a,0)||d(a)-d(b)).slice(0,8).map(c=>new Option('',courseTag(c))))});
 async function findCity(q){
   const [name,...rest]=q.split(',').map(x=>x.trim());const hint=rest.join(' ').toLowerCase();
   const ST={al:'alabama',ak:'alaska',az:'arizona',ar:'arkansas',ca:'california',co:'colorado',ct:'connecticut',de:'delaware',fl:'florida',ga:'georgia',hi:'hawaii',id:'idaho',il:'illinois',in:'indiana',ia:'iowa',ks:'kansas',ky:'kentucky',la:'louisiana',me:'maine',md:'maryland',ma:'massachusetts',mi:'michigan',mn:'minnesota',ms:'mississippi',mo:'missouri',mt:'montana',ne:'nebraska',nv:'nevada',nh:'new hampshire',nj:'new jersey',nm:'new mexico',ny:'new york',nc:'north carolina',nd:'north dakota',oh:'ohio',ok:'oklahoma',or:'oregon',pa:'pennsylvania',ri:'rhode island',sc:'south carolina',sd:'south dakota',tn:'tennessee',tx:'texas',ut:'utah',vt:'vermont',va:'virginia',wa:'washington',wv:'west virginia',wi:'wisconsin',wy:'wyoming',dc:'district of columbia'};
@@ -3691,7 +3711,7 @@ function heatIndex(t,h){
 function windText(p){const v=String(p.windSpeed||'').match(/\d+/g),D={N:'north',S:'south',E:'east',W:'west',NE:'northeast',NW:'northwest',SE:'southeast',SW:'southwest',NNE:'northeast',ENE:'northeast',ESE:'southeast',SSE:'southeast',SSW:'southwest',WSW:'southwest',WNW:'northwest',NNW:'northwest'}[p.windDirection];
   if(!v)return'';const n=Math.max(...v.map(Number));return n<1?'no wind':`${v.length>1&&v[0]!==v[1]?v[0]+' to '+v[1]:n} mph${D?' from the '+D:''}`}
 async function windSay(){
-  if(!heatCity)return goTab('play',()=>{showEl($('heatcity'));say('Type your city here first, then I can tell you the wind.')});
+  if(!heatCity)return goTab('play',()=>{showEl($('heatcity'));say('Type a course or city here first, then I can tell you the wind.')});
   if(!canNet)return say('Weather works on the Fairway Access website.');
   try{const w=await nwsNow(heatCity.lat,heatCity.lon);say(`${heatCity.name}: ${w.wind?`wind ${w.wind}`.replace('wind no wind','no wind'):'no wind report right now'}, ${Math.round(w.temp)} degrees.`)}
   catch(e){say(e?.message==='outside'?'Weather only works in the USA right now.':'Couldn’t get the weather right now. Try again in a minute.')}
@@ -3711,7 +3731,7 @@ async function checkHeat(city,speak){
   if(!Number.isFinite(feels))throw new Error('no weather');
   const before=heatLvl;heatLvl=heatLevel(feels);const H=HEAT[heatLvl];
   const box=$('heat');box.className='l'+heatLvl;
-  box.innerHTML=`<b></b><p class="t1"></p>${heatLvl?'<p class="t2"></p>':''}<p class="t3" style="font-size:14px;opacity:.85"></p>`;
+  box.innerHTML=`<b></b><p class="t1"></p>${heatLvl?'<p class="t2"></p>':''}<p class="t3" style="font-size:16px;opacity:.9"></p>`;
   box.querySelector('b').textContent=`${city.name}: feels like ${feels}°F. ${H.n}.`;
   box.querySelector('.t1').textContent=H.t;
   if(heatLvl)box.querySelector('.t2').textContent=(heatBoost?`Water reminders are now every ${every('water')} minutes. `:'')+'Some disabilities, like spinal cord injuries or MS, make it harder for the body to cool down, so take extra care.';
@@ -3723,8 +3743,8 @@ async function heatFor(q,speak){
   if(!canNet){$('heat').className='l0';$('heat').innerHTML='';$('heat').textContent='Heat warnings work on the Fairway Access website.';return}
   $('heat').className='l0';$('heat').textContent=`Checking the weather in ${q}…`;
   try{
-    const city=await findCity(q);
-    if(!city){$('heat').textContent=`Couldn’t find “${q}”. Try the city and state, like Phoenix, AZ.`;return}
+    const city=await findWeatherSpot(q);
+    if(!city){$('heat').textContent=`Couldn’t find “${q}”. Try the full course name, or a city and state, like Phoenix, AZ.`;return}
     heatCity={...city,q};try{localStorage.setItem('fa-heatcity',JSON.stringify(heatCity))}catch{}
     await checkHeat(heatCity,speak);
   }catch(e){$('heat').textContent=e?.message==='outside'?'Heat warnings only work in the USA right now.':'Couldn’t get the weather right now. Check your internet and try again.'}
