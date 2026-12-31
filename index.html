@@ -89,7 +89,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
   <div class="wrap">
     <div>
       <h1>Fairway Access<span id="pro-tag" hidden> Pro</span></h1>
-      <p>Say your score. Keep playing. The golf app for every golfer.</p>
+      <p>Say your score. Keep playing.<span class="tag2"> The golf app for every golfer.</span></p>
     </div>
     <div class="hright">
     <div class="hmeta">
@@ -958,6 +958,35 @@ html.big #rules-panel,html.big #drills-panel{width:min(600px,calc(100vw/1.3 - 24
 #rules-panel .src,#drills-panel .src{margin:0;font-size:13px;color:var(--mute)}
 #rules-panel .src a,#drills-panel .src a{color:inherit}
 </style>
+<style>
+/* ---------- finishing touches (last, so they win over the rules above) ---------- */
+#play details>summary,#acc summary{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%232f9a5c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:22px;padding-right:44px}
+#play details[open]>summary,#acc details[open]>summary{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 15l7-7 7 7' fill='none' stroke='%232f9a5c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.prolockb{padding-block:10px;text-wrap:balance}
+.chk input[type=checkbox]{flex:none;width:24px;height:24px;margin:0 4px 0 0;accent-color:var(--green)}
+#heatf button{background:var(--bg);color:var(--ink)}
+#near-msg{font-weight:400}
+#bagadd select{margin-bottom:8px}
+.sum .mtile{flex-wrap:wrap}.sum .mtile .mrow{flex-wrap:nowrap}
+@media(min-width:601px) and (max-width:1000px){header .hright>svg{display:none}header .wrap{align-items:center}}
+#play label.chk{grid-column:1/-1}
+@media(min-width:761px){#bag{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}#bag>*{margin:0}}
+.howbtn[aria-expanded=false]{color:light-dark(var(--green),#8fdcae)}
+#club-undo[hidden]{display:none}
+.row:has(>#club-btn){align-items:center}
+@media(max-width:600px){
+  .tag2{display:none}
+  header .wrap{position:relative}header .hright>svg{position:absolute;right:16px;top:8px;width:72px;height:auto;margin:0}
+  .topctl{display:grid;grid-template-columns:1fr 1fr}.topctl>*{width:100%;justify-content:center}.topctl .sr{width:1px}
+  #lang{text-align-last:center}
+  #mic{font-size:18px;gap:8px;padding-inline:8px}
+  .hx{grid-template-columns:1fr 1fr}.hx button{font-size:15px;padding-inline:6px;text-wrap:balance}
+  #fwrow button{text-wrap:balance}
+  .pacerow{gap:8px}.pace{font-size:16px}
+  html.big #mic{font-size:17px}
+  #club-btn{width:100%}
+}
+</style>
 <div id="rules-panel" role="dialog" aria-labelledby="rules-h" hidden>
   <div class="top"><h2 id="rules-h">Rules of golf</h2><button id="rules-x">Close</button></div>
   <form id="rules-f" role="search"><label class="sr" for="rules-q">Search the rules</label><input id="rules-q" type="search" placeholder="Search: bunker, lost ball, birdie…" autocomplete="off"></form>
@@ -1388,13 +1417,13 @@ function paceText(){
   if(!round.t0)return'';const now=round.paused||Date.now(),tot=(now-round.t0)/60000;
   if(tot>12*60)return''; // left the round open overnight: don't show a silly time
   const typed=round.hm?.[round.cur],here=(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0);
-  return`Round time ${paceMins(tot)} · This hole is ${paceMins(typed!=null?typed:Math.min(here,90))}${round.paused?' · paused':''}`;
+  return`Round ${paceMins(tot)} · This hole ${paceMins(typed!=null?typed:Math.min(here,90))}${round.paused?' · paused':''}`;
 }
 function renderPace(){
   // Next to the timer button: round time and this hole's time (the time you typed in, or else the timer). Always shown while the pace timer setting is on.
   const typed=round.hm?.[round.cur],now=round.paused||Date.now(),tot=round.t0?(now-round.t0)/60000:0;
   const here=round.t0?(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0):0;
-  const t=`Round time ${tot>12*60?'over 12 hours':paceMins(tot)} · This hole is ${paceMins(typed!=null?typed:Math.min(here,90))}${round.paused?' · paused':''}`;
+  const t=`Round ${tot>12*60?'over 12 hours':paceMins(tot)} · This hole ${paceMins(typed!=null?typed:Math.min(here,90))}${round.paused?' · paused':''}`;
   $('pace').textContent=t;$('pace').hidden=false;$('pace').closest('.pacerow').hidden=!pacing;
   // Settings: Pause timer (only while the timer is on) and Turn off / Turn on timer
   $('tm-pause').textContent=round.paused?'Resume timer':'Pause timer';$('tm-pause').hidden=!pacing;
@@ -1714,7 +1743,7 @@ function renderShots(){
   const who=perPlayer()?pName(round.act|0):'';
   $('club-line').replaceChildren(`${who?who+' · ':''}Hole ${round.cur+1}: `,b);
   $('club-btn').textContent=who&&round.act?`What club did ${who} hit?`:'What club did you hit?';
-  $('club-undo').disabled=!L;
+  $('club-undo').disabled=!L;$('club-undo').hidden=!L;
 }
 const openClubForm=o=>{$('club-form').hidden=!o;$('club-btn').setAttribute('aria-expanded',o);if(o){$('club-in').value='';$('club-in').focus()}};
 $('club-btn').onclick=()=>openClubForm($('club-form').hidden);
