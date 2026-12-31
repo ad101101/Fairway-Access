@@ -227,6 +227,8 @@ html.big .side{zoom:.85}
     <span id="cc-d" class="sr">After your putts, reminds you to pick up your wedge and other clubs before you leave the green.</span>
     <button id="awake" type="button" aria-pressed="false" aria-describedby="awake-d" hidden>Keep screen on</button>
     <span id="awake-d" class="sr">Stops your screen from going dark during a round. Uses more battery.</span>
+    <button id="tourn" type="button" aria-pressed="false" aria-describedby="tourn-d">Tournament mode</button>
+    <span id="tourn-d" class="sr">Hides things that aren’t allowed in a competition round, like the club picker.</span>
     <button id="tm-pause" type="button">Pause timer</button>
     <button id="tm-off" type="button">Turn off timer</button>
     <button id="install" type="button" hidden>Add to home screen</button>
@@ -444,6 +446,8 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 <main>
 <section id="play" class="wrap" aria-labelledby="play-h">
   <h2 id="play-h" class="sr">Play and score</h2>
+  <div id="tbar" class="tbar" role="status" hidden><b>Tournament mode</b><span>Hidden for this round: club picker, live stats, green slopes and mulligans.</span>
+    <label class="chk"><input type="checkbox" id="tdist"> My competition allows distance devices</label></div>
   <div class="roundbar">
     <div><span id="course-lbl">Course:</span> <b id="course-name">No course picked</b>
       <a id="course-dir" class="coursedir" href="#" target="_blank" rel="noopener" hidden>Directions<span class="sr"></span></a></div>
@@ -536,6 +540,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     #mic{min-height:64px;font-size:19px}
   }
   </style>
+  <div id="funtop"><div id="fun" class="fun"><p id="fun-t">Not on the course? Play something.</p><div class="funrow"><button id="mg-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3l9 3.5L7 10" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="9" cy="21" rx="6" ry="1.6" fill="currentColor" opacity=".5"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Play mini golf</button><button id="quiz-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.1-1.5 2.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1.4" fill="currentColor"/></svg>Rules quiz</button></div></div></div>
   <div class="board">
     <div class="hole" aria-label="Current hole">
       <p id="who" class="who" hidden></p>
@@ -560,12 +565,9 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <p id="ht-msg" class="stnote" role="status"></p>
       </form>
       </div>
-      <div class="hx"><button id="dist-btn" type="button">Distance to the green</button><button id="note-btn" type="button">Note for this hole</button></div>
+      <div class="hx"><button id="dist-btn" type="button">Distance to the green</button><button id="note-btn" type="button" aria-haspopup="dialog">Yardage book</button></div>
       <p id="dist" class="gdist" role="status" hidden></p>
       <p id="note-show" class="note-show" hidden></p>
-      <form id="note-form" hidden><label for="note-in">Your note for this hole (only you see it)</label>
-        <textarea id="note-in" maxlength="300" rows="2" placeholder="Like: aim left of the bunker, use the cart path on the right"></textarea>
-        <div class="row"><button class="pri" type="submit">Save note</button><button type="button" id="note-del">Delete note</button><button type="button" id="note-x">Cancel</button></div></form>
     </div>
 
     <div class="voice">
@@ -633,7 +635,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div class="sharerow">
     <button id="share-btn" class="pri" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2" stroke="currentColor" stroke-width="2"/></svg>Share my round</button>
     <button id="pdf-btn" type="button">Save scorecard as PDF</button>
-    <button id="mg-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3l9 3.5L7 10" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="9" cy="21" rx="6" ry="1.6" fill="currentColor" opacity=".5"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Play mini golf</button>
+    <div id="funbot"></div>
     <p id="share-msg" role="status"></p>
   </div>
   <dialog id="pdfname" aria-labelledby="pdfname-h">
@@ -926,7 +928,7 @@ html.big #rules-panel,html.big #drills-panel{width:min(600px,calc(100vw/1.3 - 24
 .tabs a{white-space:nowrap}@media(max-width:370px){.tabs{padding:6px 8px 0;gap:4px}.tabs a{font-size:15px;padding:12px 2px}.side button{font-size:11.5px}}
 @media(max-width:480px){html.big .tabs{padding:6px 8px 0;gap:4px}html.big .tabs a{font-size:13.5px;padding:12px 2px}html.big .side button{font-size:11.5px}}
 #drills-panel{grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
-#drill-mode{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--green);border-radius:14px;overflow:hidden}
+#drill-mode{display:grid;grid-template-columns:1fr 1fr 1fr;border:2px solid var(--green);border-radius:14px;overflow:hidden}
 #drill-mode button{border:0;border-radius:0;min-height:44px}
 #drill-mode button[aria-pressed=true]{background:var(--green);color:#fff}
 #rules-panel .top,#drills-panel .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -963,6 +965,21 @@ html.big #rules-panel,html.big #drills-panel{width:min(600px,calc(100vw/1.3 - 24
 #heatf button{background:var(--bg);color:var(--ink)}
 #near-msg{font-weight:400}
 #bagadd select{margin-bottom:8px}
+.fun{margin:10px 0}.fun p{margin:0 0 6px;font-weight:700}.fun p[hidden]{display:none}.funrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.funrow button{padding-inline:8px}
+#quiz-open{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:18px;background:var(--green);color:#fff}#quiz-open svg{width:24px;height:24px;flex:none}
+#quizd{width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:18px;background:var(--bg);color:inherit}#quizd::backdrop{background:#000a}html.big #quizd{width:min(560px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1.3 - 12px)}
+#quizd .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.qbar{height:8px;border-radius:9px;background:var(--grass);margin:14px 0 4px;overflow:hidden}.qbar i{display:block;height:100%;width:0;background:#e0b400;transition:width .3s}
+.quizq{font-size:26px;font-weight:700;line-height:1.25;min-height:3.8em;display:grid;align-items:center;margin:8px 0;outline:0;text-wrap:balance}#quizd .nav2[hidden]{display:none}#quiz-a button{min-height:84px;font-size:26px}#quiz-r{border-radius:14px;padding:12px 16px;font-size:18px;margin-bottom:12px}#quiz-r p{margin:4px 0 0}#quiz-r.ok{background:var(--grass)}#quiz-r.no{background:light-dark(#fdebd3,#3d2c12)}
+#quiz-next,#quiz-end button{width:100%;min-height:60px;font-size:19px}#quiz-end:not([hidden]){display:grid;gap:8px}
+.tbar{display:grid;gap:4px;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:var(--deep);color:#fff;font-size:16px}.tbar .chk{font-weight:400}
+html.tourn #pickf,html.tourn #sum .mtile,html.tourn #mullf,html.tourn:not(.tdist) #dist-btn{display:none}html.tourn:not(.tdist) .hx{grid-template-columns:1fr}
+#setp #tourn[aria-pressed=false]{border-color:var(--mute);border-style:dashed;color:var(--mute)}
+#bookd{width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:16px;background:var(--bg);color:inherit}#bookd::backdrop{background:#000a}
+html.big #bookd{width:min(640px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1.3 - 12px)}
+#bookd .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#bookd h2{font-size:22px}#bookd .stq{display:block;font-weight:700;margin:14px 0 6px}
+.ping{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:14px;border-radius:45%/40%;background:#3aa163}.ping button{min-height:52px;padding:4px;font-size:15px;line-height:1.15;border-color:transparent;background:#ffffffe6;color:#0d1f14}.ping button[aria-pressed=true]{background:#ffd166;border-color:#3a2800}
+.bookrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.bookrow label{display:grid;gap:4px;font-weight:700;align-content:end}
+.dayhead{margin:0!important;padding:12px 14px;border-radius:14px;background:var(--grass)}.dayck:not(:empty){color:light-dark(#17603a,#8fdcae);margin-right:6px}.daytry{font-weight:700}
 .sum .mtile{flex-wrap:wrap}.sum .mtile .mrow{flex-wrap:nowrap}
 @media(min-width:601px) and (max-width:1000px){header .hright>svg{display:none}header .wrap{align-items:center}}
 #play label.chk{grid-column:1/-1}
@@ -993,11 +1010,11 @@ html.big #rules-panel,html.big #drills-panel{width:min(600px,calc(100vw/1.3 - 24
 </div>
 <div id="drills-panel" role="dialog" aria-labelledby="drills-h" hidden>
   <div class="top"><h2 id="drills-h">Putting drills</h2><button id="drills-x">Close</button></div>
-  <div id="drill-mode" role="group" aria-label="Kind of drills"><button type="button" data-m="putt" aria-pressed="true">Putting</button><button type="button" data-m="chip" aria-pressed="false">Chipping</button></div>
+  <div id="drill-mode" role="group" aria-label="Kind of drills"><button type="button" data-m="day" aria-pressed="true">Today</button><button type="button" data-m="putt" aria-pressed="false">Putting</button><button type="button" data-m="chip" aria-pressed="false">Chipping</button></div>
   <div id="drills-cats" aria-label="Show drills for"></div>
   <p id="drills-count" role="status"></p>
   <div id="drills-list"></div>
-  <p class="src">Each drill has tips for seated players, one-arm players and players with low vision. Use the counter to track how you do; your best streak is saved on this device. Tip: say “putting drills” or “chipping drills” into the mic.</p>
+  <p class="src">Each drill has tips for seated players, one-arm players and players with low vision. Use the counter to track how you do; your best streak is saved on this device. Tip: say “today’s practice” into the mic.</p>
 </div>
 <div id="like-tip" role="status" hidden></div>
 <div id="pro-win" role="dialog" aria-modal="true" aria-labelledby="pro-title" hidden>
@@ -1017,12 +1034,13 @@ html.big #rules-panel,html.big #drills-panel{width:min(600px,calc(100vw/1.3 - 24
         <li><b>All your past rounds</b> (free keeps the last 3)</li>
         <li>The <b>Which club?</b> picker</li>
         <li><b>Distance to the green</b>: front, middle and back, using your phone’s location</li>
-        <li><b>Notes for each hole</b>, read out when you get there</li>
+        <li><b>Yardage book</b> for every hole: today’s pin, hole length, tee club, green slopes, best miss and your notes, read out when you get there</li>
+        <li><b>Today’s practice built from your stats</b>: more putting or more chipping, whichever costs you more strokes (free gets a new general plan every day)</li>
         <li><b>Favorite courses</b></li>
         <li><b>Backups</b> of your rounds, clubs and favorites, to keep them safe or move to a new phone</li>
         <li><b>22 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Putting golf, Eyes on the hole, Up and down, Par 2 game, Clock swings and Beat the pro (the other 26 drills are free)</li>
       </ul>
-      <p class="pro-free">Voice scoring, keeping score for people playing with you, playing every game and seeing who’s winning, My handicap, One big button, Bigger size, loading a backup, Share my round, saving your scorecard as a PDF, all 6 mini golf holes, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
+      <p class="pro-free">Voice scoring, keeping score for people playing with you, playing every game and seeing who’s winning, My handicap, the golf rules quiz, a new practice plan every day, Tournament mode, One big button, Bigger size, loading a backup, Share my round, saving your scorecard as a PDF, all 6 mini golf holes, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 90 days. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the Privacy Data, Cookie Policy, and Refund Policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
@@ -1076,6 +1094,32 @@ html.big #rules-panel,html.big #drills-panel{width:min(600px,calc(100vw/1.3 - 24
     <div id="game-list"></div>
     <button id="game-x" type="button">Close</button>
   </dialog>
+  <dialog id="quizd" aria-labelledby="quiz-h">
+    <div class="cm-top"><h2 id="quiz-h">Golf rules quiz</h2><button id="quiz-x" type="button">Close</button></div>
+    <div class="qbar" aria-hidden="true"><i id="quiz-bar"></i></div>
+    <p id="quiz-n" class="stnote"></p>
+    <p id="quiz-q" class="quizq" tabindex="-1"></p>
+    <div id="quiz-a" class="nav2"><button type="button" data-a="y">Yes</button><button type="button" data-a="n">No</button></div>
+    <div id="quiz-r" role="status" hidden></div>
+    <button id="quiz-next" class="pri" type="button" hidden>Next question</button>
+    <div id="quiz-end" hidden><button id="quiz-again" class="pri" type="button">Play again</button><button id="quiz-share" type="button">Share my score</button><button id="quiz-mg" type="button">Play mini golf</button></div>
+  </dialog>
+  <dialog id="bookd" aria-labelledby="book-h">
+    <div class="cm-top"><h2 id="book-h">Yardage book</h2><button id="book-x" type="button">Done</button></div>
+    <div class="nav2"><button id="book-prev" type="button">Previous hole</button><button id="book-next" type="button">Next hole</button></div>
+    <p id="book-none" hidden>Pick a course in <b>Find courses</b> first. Your book is saved for that course.</p>
+    <div id="book-f">
+      <p class="stq" id="pin-h">Where’s the pin today?</p>
+      <div id="pin-g" class="ping" role="group" aria-labelledby="pin-h"></div>
+      <div class="bookrow"><label>Hole length (yards)<input id="book-yd" type="number" inputmode="numeric" min="50" max="800" placeholder="Like 410"></label>
+        <label>Off the tee<select id="book-tee"></select></label>
+        <label id="book-slopew">Green slopes down to<select id="book-slope"></select></label>
+        <label>Best place to miss<select id="book-miss"></select></label></div>
+      <label for="note-in" class="stq">Your notes</label>
+      <textarea id="note-in" maxlength="300" rows="3" placeholder="Like: aim left of the bunker, 240 to carry the water"></textarea>
+      <p class="stnote">Saves by itself. Read out loud when you get to the hole. Pins are only for this round; the rest is kept for the course.</p>
+    </div>
+  </dialog>
   <dialog id="startd" aria-labelledby="start-h">
     <h2 id="start-h">Ready to play?</h2>
     <p id="start-p">Tap Start when you’re at the first tee. The timer for hole 1 starts then, and each hole gets its own timer when you move on.</p>
@@ -1094,8 +1138,9 @@ html.big #rules-panel,html.big #drills-panel{width:min(600px,calc(100vw/1.3 - 24
     <ul class="about-list">
       <li><b>Score with your voice.</b> Say “birdie”, “5 on hole 3” or “par with 2 putts”, and it reads your score back.</li>
       <li><b>Ask it anything.</b> “What am I at?”, “How windy is it?”, “Can I move this rake?” You get a short, clear answer.</li>
+      <li><b>Tournament mode</b> hides what isn’t allowed in a competition round.</li>
       <li><b>Play any game</b>: match play, skins, scramble, best ball, Stableford and more, with everyone’s scores.</li>
-      <li><b>Get better</b>: putting and chipping drills (26 are free), your handicap, clubs and distances, fairways and greens.</li>
+      <li><b>Get better</b>: a new practice plan every day, putting and chipping drills (26 are free), your handicap, clubs and distances, fairways and greens.</li>
       <li><b>Find courses</b> near any town, with real pars.</li>
       <li><b>English, Spanish and French</b>, works offline, and the main features are free.</li>
     </ul>
@@ -1186,6 +1231,12 @@ const FREE_ROUNDS=3,FREE_MG_HOLES=6; // all 6 mini golf holes are free
 // Pro starts off. It only turns on after a pass signed by the server checks out (see proPassOk), so editing saved data can't unlock it.
 try{PRO.key=localStorage.getItem(PRO_KEY)||'';localStorage.removeItem('fa-pro-ok-until')}catch{}
 const proLocked=()=>PRO.ready&&!PRO.on;
+// Tournament mode (free): hides what Rule 4.3 doesn't allow in a competition round. Checked against randa.org, December 2026:
+// club advice from your distance, stats worked out from the round being played, and green slopes on a phone. Forecast wind and
+// plain distances are allowed, but some competitions ban distance devices, so distances stay hidden until the player says they're OK.
+var tourn=false,tournDist=false;try{tourn=localStorage.getItem('fa-tourn')==='1';tournDist=localStorage.getItem('fa-tourn-dist')==='1'}catch{}
+const liveHid=()=>tourn&&round.strokes.some(v=>v!=null)&&round.strokes.some(v=>v==null); // in the middle of a tournament round
+const tSay=x=>say(`Tournament mode is on, so ${x}.`),tStats=()=>tSay('stats are hidden until every hole is scored');
 // Play here is free and unlimited for everyone. Favorites stay Pro (they show a lock for free users).
 const FREE_PICKS=2,PICKS_KEY='fa-picks',today=()=>new Date().toLocaleDateString('en-CA');
 function picksLeft(){try{const v=JSON.parse(localStorage.getItem(PICKS_KEY)||'{}');return v.d===today()?Math.max(0,FREE_PICKS-(+v.n||0)):FREE_PICKS}catch{return FREE_PICKS}}
@@ -1502,7 +1553,7 @@ function roundAsk(t){
     say(n?`${m[1]==='front'?'Front':'Back'} 9: ${gPl(s,'stroke')}, ${sayPar(d)}${n<b-a?`, after ${gPl(n,'hole')}`:''}.`:`No scores on the ${m[1]} 9 yet.`)}}
   if(/^(what am i( at)?|what s my score( to par)?|where am i( at)?|where do i stand|how many (over|under)( par)? am i|am i (over|under)( par)?|what am i (over|under|shooting))$/.test(t)&&!teamBall())return sum;
   if(m=t.match(/^how many (hole in ones|eagles|birdies|pars|bogeys|doubles|double bogeys|putts|greens|fairways)\b(?: (?:do|have|did) i\b.*| so far| today| this round)?$/))return()=>{
-    if(proLocked())return openPro('roundstats');const st=statsOf([canon(round)]),k=st.kinds,w=m[1];
+    if(liveHid())return tStats();if(proLocked())return openPro('roundstats');const st=statsOf([canon(round)]),k=st.kinds,w=m[1];
     say(w==='putts'?st.puttHoles?`${gPl(st.putts,'putt')} on ${gPl(st.puttHoles,'hole')}.`:'No putts saved yet. Say “2 putts” to save them.'
       :w==='greens'?`${st.gir} of ${gPl(st.girHoles,'green')} in regulation.`:w==='fairways'?`${st.fw.hit} of ${gPl(st.fw.hit+st.fw.left+st.fw.right,'fairway')} hit.`
       :w==='hole in ones'?(n=>n?`${n}!`:'None yet today.')(round.strokes.filter(v=>v===1).length)
@@ -1512,6 +1563,9 @@ function roundAsk(t){
   if(m=t.match(/^(?:what|whats|what s)(?: is)? (?:the par|par (?:on|for|here)|this par|par is (?:this|it))(?: on| for| of)?(?: (?:this hole|this|it|hole (\d{1,2})))?$/)){const h=+(m[1]||round.cur+1);return()=>say(h<=round.holes?T.hole(h,round.par[h-1]):T.badHole(round.holes,h))}
   if(!frList().length&&/^who (is|s) (winning|ahead)$/.test(t))return()=>{const n=played().length;say(`It’s just you today.${n?` You’re ${sayPar(toPar())} after ${gPl(n,'hole')}.`:' Say “add people” to play with friends.'}`)};
   if(/^(what time is it|what s the time|time)$/.test(t))return()=>say(`It’s ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`);
+  if(m=t.match(/^(?:the |today s )?(?:pin|flag|hole location)(?: is| s)?(?: in| on| at)?(?: the)? (front|back|middle|center|left|right)(?: (left|right|center|middle))?$/))return()=>{if(proLocked())return openPro('notes');
+    const row={back:0,front:2}[m[1]]??1,col={left:0,right:2}[m[2]||m[1]]??1,v=row*3+col;setPin(round.cur,v);say(`Hole ${round.cur+1}: pin ${PINS[v].toLowerCase()}.`)};
+  if(/^where (is|s) the (pin|flag)( today)?$/.test(t))return()=>{if(proLocked())return openPro('notes');const p=pinAt(round.cur);say(p==null?'You haven’t set the pin for this hole. Say “pin is back left”.':`Pin: ${PINS[p].toLowerCase()}.`)};
   if(/^(thanks|thank you|thanks a lot|thank you so much)$/.test(t))return()=>say('You’re welcome. Have a great round!');
   if(/^(hi|hello|hey|good morning|good afternoon)$/.test(t))return()=>say(`Hi${myName()?' '+myName():''}! Say your score, or ask me anything about golf.`);
   if(/\bwind(y)?\b|\btemperature\b|^how (hot|cold|warm) is it\b/.test(t)&&/^(what|how|is|which|wind|check|temperature)\b/.test(t))return()=>windSay();
@@ -1615,6 +1669,7 @@ function move(d){
   change(()=>round.cur=n);say((n===round.holes-1?T.final(n+1,round.par[n]):T.onTo(n+1,round.par[n]))+noteSay(n));
 }
 function useMull(){
+  if(tourn)return tSay('there are no mulligans');
   if(round.mull>=round.mullMax)return say(T.noMull());
   change(()=>round.mull++);say(T.mullUsed(round.mullMax-round.mull));
 }
@@ -1781,6 +1836,7 @@ $('bagadd').onsubmit=e=>{e.preventDefault();const c=$('bag-club').value,y=Math.r
   bag.push({c,y});saveBag();$('bag-yd').value='';renderBag();say(`Added ${clubInfo(c)[2]}, ${y} yards.`)};
 // The club that gets there: the shortest club that still reaches. If none reaches, the longest club.
 function clubFor(yd){
+  if(tourn)return tSay('I can’t pick a club for you');
   if(proLocked())return openPro('clubs');
   if(!bag.length)return say('Add your clubs and how far you hit them under My clubs.');
   sortBag();const reach=bag.filter(x=>x.y>=yd),pick=reach.length?reach[reach.length-1]:bag[0];
@@ -1796,7 +1852,7 @@ renderBag();
 // Draws the scorecard as a picture, then opens the phone's share menu (Messages, Instagram, etc.).
 // Short stats for one round, for Pro users' PDF and shared picture/message. null if nothing to show.
 function shareStats(){
-  if(proLocked())return null;const st=statsOf([round]);if(!st.holes)return null;
+  if(proLocked()||liveHid())return null;const st=statsOf([round]);if(!st.holes)return null;
   const k=st.kinds,avg=(a,b)=>b?(a/b).toFixed(1):null,b=st.best,w=st.worst;
   return{st,gir:st.girHoles?`${st.gir}/${st.girHoles}`:null,girPct:st.girHoles?Math.round(st.gir/st.girHoles*100):null,putts:st.puttHoles?avg(st.putts,st.puttHoles):null,chips:st.puttHoles?avg(st.chips,st.puttHoles):null,good:k.par+k.birdie+k.eagle,birdies:k.birdie+k.eagle,
     best:b&&`Hole ${b.hole}: ${b.s} on a par ${b.p} (${vsPar(b.d)})`,worst:w&&`Hole ${w.hole}: ${w.s} on a par ${w.p} (${vsPar(w.d)})`,
@@ -1867,7 +1923,7 @@ function finishRound(){
   $('fin-card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;
     return`<div role="listitem" class="${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span class="hn">${k+1}</span><span class="hp">Par ${pk}</span><b>${sv??'–'}</b></div>`}).join('');
   $('fin-msg').textContent='';
-  $('fin-stats').innerHTML=proLocked()?'<button type="button" class="prolockb" data-pro="roundstats">🔒 Stats for this round are Pro. Unlock for $5 one time</button>':statsHTML(statsOf([round]));
+  $('fin-stats').innerHTML=liveHid()?'<p>Tournament mode: your stats show when every hole is scored.</p>':proLocked()?'<button type="button" class="prolockb" data-pro="roundstats">🔒 Stats for this round are Pro. Unlock for $5 one time</button>':statsHTML(statsOf([round]));
   const d=$('fin');if(!d.open)d.showModal();$('fin-share').focus();
   const hm=m<60?`${m} min`:`${h} h${r?` ${r} min`:''}`,en=m<60?`${m} minute${m===1?'':'s'}`:`${h} hour${h>1?'s':''}${r?` ${r} minute${r===1?'':'s'}`:''}`;
   const took=mins?' '+({es:`La ronda duró ${hm}.`,fr:`La partie a duré ${hm}.`}[lang]||`This round took ${en}.`):'';
@@ -1939,6 +1995,7 @@ function statsHTML(st,{many=false}={}){
   </ul>`;
 }
 function renderStats(){
+  if(liveHid()&&$('stats')){$('stats').innerHTML='<p>Tournament mode is on. Your stats come back when every hole is scored.</p>';return}
   if(proLocked()&&$('stats')){$('stats').innerHTML='<button type="button" class="prolockb" data-pro="stats">🔒 My stats across all your rounds is Pro. Unlock for $5 one time</button>';return}
   const every=[canon(round),...rounds.filter(r=>r.id!==round.id&&Array.isArray(r.par)).map(canon)],all=every.filter(ownGolf),st=statsOf(all),el=$('stats');if(!el)return;
   const done=all.filter(r=>(r.strokes||[]).some(v=>v!=null));
@@ -2155,7 +2212,7 @@ function renderCourseDir(){const d=$('course-dir');d.hidden=!round.course;if(rou
     const gid=/^g-(.+)/.exec(round.courseId||'')?.[1]||'',ll=Array.isArray(round.ll)?round.ll:null;
     d.href=gid||ll?dirUrl({name:round.course,gid,lat:ll?.[0],lon:ll?.[1]}):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(round.course+' golf course');
     d.lastElementChild.textContent=` to ${round.course}, opens in a new tab`}}
-function render(){try{renderOne()}catch{}try{awakeSync()}catch{}
+function render(){try{renderOne()}catch{}try{funPlace()}catch{}try{awakeSync()}catch{}
   const i=round.cur,p=round.par[i],s=round.strokes[i];
   $('course-name').textContent=round.course||'No course picked';
   renderCourseDir();
@@ -3098,7 +3155,7 @@ const CHIPS=[
 {k:'c_clock',c:'land',n:'Clock swings',t:'Three swing sizes, three distances',p:true,set:'Pick one wedge. Think of your arms as clock hands: a small swing back to 7 o’clock, a medium one to 8, a bigger one to 9.',how:['Chip 3 balls with each swing size.','Notice where each group stops, and remember it for the course.'],goal:'Each swing size makes its own group of balls: short, medium and long.',ad:'One arm or limited turn: use small, medium and full swings that feel comfortable instead of clock times. Blind: a helper can call out where each ball stops.'},
 {k:'c_beat',c:'game',n:'Beat the pro',t:'Up and down against a pretend pro',p:true,set:'Put 9 balls in different spots around the green.',how:['From each spot, chip and then putt out.','If you get it in with 2 shots or fewer, you win the point. If not, the pro gets the point.','Add up the score after all 9.'],goal:'Beat the pro: 5 points or more.',ad:'Low stamina: play 5 spots and win 3. Wheelchair: pick spots on firm, flat ground you can reach, and let a helper bring the balls back.'},
 ];
-let dmode='putt';
+let dmode='day';
 const SETS={putt:{title:'Putting drills',cats:DCATS,list:()=>DRILLS,id:(d,i)=>i,ok:'Made it',yes:'Made it! Nice putt!',no:'Missed. Reset and roll the next one.'},
             chip:{title:'Chipping drills',cats:CCATS,list:()=>CHIPS,id:d=>d.k,ok:'Got it',yes:'Got it! Nice chip!',no:'Missed. Shake it off and hit the next one.'}};
 // Top-down pictures of each drill on the green (SVG, drawn in code)
@@ -3176,8 +3233,61 @@ const tallies=(()=>{try{return JSON.parse(localStorage.getItem('fa-drills')||'{}
 const saveTal=()=>{try{localStorage.setItem('fa-drills',JSON.stringify(tallies))}catch{}};
 const tal=i=>tallies[i]=tallies[i]||{made:0,tried:0,best:0};
 function tallyText(i){const t=tal(i);return`${t.made} / ${t.tried}`}
+function drillCard(d,i,S,day){const m=S===SETS.chip?'chip':'putt';return`<details data-dm="${m}"><summary><span>${day?`<b class="dayck" id="dk-${i}">${dayDone(i)?'✓':''}</b>`:''}${d.n}</span><small>${d.t}</small></summary>
+    ${PIC(d.k)}<h4>Set up</h4><p>${d.set}</p><h4>How</h4><ul>${d.how.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h4>Goal</h4><p>${d.goal}</p><div class="adapt"><b>Adaptive tips:</b> ${d.ad}</div>
+    <div class="tally" aria-label="${d.n} counter"><span>Made / tried:</span><output id="tal-${i}" aria-live="polite">${tallyText(i)}</output>
+      <button type="button" class="pri" data-make="${i}">${S.ok}</button><button type="button" data-miss="${i}">Missed</button><button type="button" data-reset="${i}">Reset</button>
+      <small id="best-${i}">${tal(i).best?'Best streak: '+tal(i).best:''}</small></div>
+    ${day?`<p class="daytry" id="dt-${i}">${dayTry(i)}</p>`:''}<div class="row"><button type="button" data-dsay="${i}">Read out loud</button>${day?`<button type="button" data-done="${i}">Done with this drill</button>`:''}</div></details>`}
+/* Today's practice: 4 drills, about 20 minutes, new every day. Free gets a mix of free drills. Pro leans toward putting or
+   chipping, whichever costs more strokes in the player's own rounds, and picks the drills they make least. */
+const DAY_KEY='fa-practice',DAY_TRIES=10;
+let day0=null;
+const dayRead=()=>{try{const p=JSON.parse(localStorage.getItem(DAY_KEY)||'{}');return p&&typeof p==='object'?p:{}}catch{return{}}};
+const daySave=()=>{try{localStorage.setItem(DAY_KEY,JSON.stringify(day0))}catch{}};
+const dayFind=x=>{const[m,id]=String(x).split(':'),S=Object.hasOwn(SETS,m)&&SETS[m];if(!S)return null;const L=S.list(),i=L.findIndex((d,k)=>String(S.id(d,k))===id);return i<0||proLocked()&&L[i].p===true?null:{m,S,d:L[i],id:S.id(L[i],i)}};
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')};
+function dayWeak(){ // how often the player three-putts or needs a second chip, over their last 10 rounds
+  let n=0,three=0,chip=0,two=0;const L=[canon(round),...rounds.filter(r=>r.id!==round.id&&Array.isArray(r.par)).sort((a,b)=>b.started-a.started).slice(0,10).map(canon)].filter(ownGolf);
+  for(const r of L)(r.strokes||[]).forEach((v,k)=>{const c=holeClubs(r,k),p=c.filter(x=>x==='putter').length,ch=c.filter(isChip).length;if(v==null||!c.length)return;if(p){n++;if(p>2)three++}if(ch){chip++;if(ch>1)two++}});
+  return{n,three,chip,two};
+}
+function dayPlan(){
+  const d=today(),old=dayRead(),pro=!proLocked(),ok=Array.isArray(old.ids)&&old.ids.length===4&&old.d===d&&old.ids.every(dayFind)&&(old.pro===pro||Object.keys(old.n||{}).length||(old.done||[]).length);
+  if(ok)return day0={...old,n:old.n&&typeof old.n==='object'?old.n:{},done:Array.isArray(old.done)?old.done:[]};
+  const h=x=>{let v=7;for(const c of d+x)v=(v*31+c.charCodeAt(0))>>>0;v^=v>>>13;return Math.imul(v,2654435761)>>>0},ids=[];
+  const rate=id=>{const t=tallies[id];return pro&&t&&t.tried>=10?t.made/t.tried:.6};
+  const pick=(m,cats)=>{const S=SETS[m],x=S.list().map((q,i)=>({q,id:S.id(q,i)})).filter(({q,id})=>(pro||!q.p)&&cats.includes(q.c)&&!ids.includes(m+':'+id)).sort((a,b)=>rate(a.id)-rate(b.id)||h(a.q.k)-h(b.q.k))[0];if(x)ids.push(m+':'+x.id)};
+  let why='A mix of putting and chipping for today.';const w=pro?dayWeak():null,tp=w&&w.n>=9?w.three/w.n:null,tc=w&&w.chip>=5?w.two/w.chip:null;
+  if(tp!=null&&tp>=.12&&(tc==null||tp>=tc)){pick('putt',['long']);pick('putt',['long']);pick('putt',['short']);pick('chip',['land']);why=`You three-putted ${w.three} of your last ${w.n} holes, so today is mostly long putts.`}
+  else if(tc!=null&&tc>=.15){pick('chip',['land']);pick('chip',['contact']);pick('chip',['game']);pick('putt',['short']);why=`You needed a second chip on ${w.two} of your last ${w.chip} chipping holes, so today is mostly chipping.`}
+  else{pick('putt',['short']);pick('putt',h('a')%2?['long']:['aim']);pick('chip',h('b')%2?['land']:['contact']);pick('chip',['game']);
+    if(pro)why=tp==null?'Save your putts and chips when you play, and this plan will lean toward what costs you strokes.':'Your putting and chipping are both solid, so today is a mix.'}
+  day0={d,pro,ids,why,n:{},done:[],last:old.last||'',streak:+old.streak||0};daySave();return day0;
+}
+const dayDone=id=>day0.done.includes(String(id)),dayTry=id=>dayDone(id)?'Done for today.':`${Math.min(DAY_TRIES,+day0.n[id]||0)} of ${DAY_TRIES} tries today`;
+const dayStreak=()=>day0.last===today()||day0.last===yesterday()?+day0.streak||0:0;
+function dayHead(){const n=day0.done.length,k=dayStreak();return`<b>${n>=4?'All done. Great work today!':`${n} of 4 done`}</b>${k?` · ${k} day${k===1?'':'s'} in a row`:''}<br>${esc(day0.why)}`}
+function renderDay(){
+  dayPlan();$('drills-h').textContent='Today’s practice';$('drills-cats').hidden=true;$('drills-cats').innerHTML='';
+  for(const b of $('drill-mode').children)b.setAttribute('aria-pressed',b.dataset.m==='day');
+  $('drills-count').textContent='4 drills · about 20 minutes';
+  $('drills-list').innerHTML=`<p class="dayhead" id="dayhead">${dayHead()}</p>`+day0.ids.map(dayFind).map(x=>drillCard(x.d,x.id,x.S,true)).join('')
+    +(proLocked()?'<button type="button" class="prolockb" data-pro="plan">🔒 Get a plan built from your own stats with Pro</button>':'');
+}
+function dayCount(id,done){ // a try, or "done", on a drill that's in today's plan
+  dayPlan();id=String(id);if(!day0.ids.some(x=>x.split(':')[1]===id)||dayDone(id))return'';
+  if(!done)day0.n[id]=(+day0.n[id]||0)+1;let msg='';
+  if(done||day0.n[id]>=DAY_TRIES){day0.done.push(id);const n=day0.done.length;
+    if(n>=4){if(day0.last!==today()){day0.streak=dayStreak()+1;day0.last=today()}msg=` That’s today’s practice done!${day0.streak>1?` ${day0.streak} days in a row!`:''}`}
+    else msg=` Drill done. ${4-n} to go.`}
+  daySave();const a=$('dt-'+id),b=$('dk-'+id);if(a)a.textContent=dayTry(id);if(b)b.textContent=dayDone(id)?'✓':'';if($('dayhead'))$('dayhead').innerHTML=dayHead();
+  return msg;
+}
 function renderDrills(){
-  const S=SETS[dmode];
+  if(dmode==='day')return renderDay();
+  const S=SETS[dmode];$('drills-cats').hidden=false;
   $('drills-h').textContent=S.title;
   for(const b of $('drill-mode').children)b.setAttribute('aria-pressed',b.dataset.m===dmode);
   $('drills-cats').innerHTML=S.cats.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${k===dcat}">${l}</button>`).join('');
@@ -3185,17 +3295,11 @@ function renderDrills(){
   $('drills-count').textContent=`${list.length} drills`;
   // Most drills are free; the ones marked p:true are Pro
   const locked=d=>proLocked()&&d.p===true;
-  $('drills-list').innerHTML=list.map(([d,i])=>locked(d)?`<button type="button" class="prolockb drlock" data-pro="drills"><span>🔒 ${d.n}</span><small>${d.t}</small></button>`:`<details><summary><span>${d.n}</span><small>${d.t}</small></summary>
-    ${PIC(d.k)}<h4>Set up</h4><p>${d.set}</p><h4>How</h4><ul>${d.how.map(x=>`<li>${x}</li>`).join('')}</ul>
-    <h4>Goal</h4><p>${d.goal}</p><div class="adapt"><b>Adaptive tips:</b> ${d.ad}</div>
-    <div class="tally" aria-label="${d.n} counter"><span>Made / tried:</span><output id="tal-${i}" aria-live="polite">${tallyText(i)}</output>
-      <button type="button" class="pri" data-make="${i}">${S.ok}</button><button type="button" data-miss="${i}">Missed</button><button type="button" data-reset="${i}">Reset</button>
-      <small id="best-${i}">${tal(i).best?'Best streak: '+tal(i).best:''}</small></div>
-    <button type="button" data-dsay="${i}">Read out loud</button></details>`).join('');
+  $('drills-list').innerHTML=list.map(([d,i])=>locked(d)?`<button type="button" class="prolockb drlock" data-pro="drills"><span>🔒 ${d.n}</span><small>${d.t}</small></button>`:drillCard(d,i,S)).join('');
 }
 // Slides the tall header away so the tabs and the mic stay in reach above an open panel
 function tabsUp(){const y=document.querySelector('header').getBoundingClientRect().bottom;if(y>0)scrollBy(0,y)}
-function openDrills(m='putt'){
+function openDrills(m='day'){
   tabsUp();
   if(m!==dmode){dmode=m;dcat='all'}
   $('rules-panel').hidden=true;$('rem-panel').hidden=true;$('fb-panel').hidden=true;$('drills-panel').hidden=false;
@@ -3210,11 +3314,12 @@ $('drills-panel').onkeydown=e=>{if(e.key==='Escape')closeDrills()};
 $('drills-cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;dcat=b.dataset.c;for(const x of $('drills-cats').children)x.setAttribute('aria-pressed',x===b);renderDrills()};
 $('drills-list').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  const S=SETS[dmode],byId=id=>S.list().find((x,i)=>String(S.id(x,i))===String(id));
+  const S=SETS[b.closest('[data-dm]')?.dataset.dm||dmode];if(!S)return;const byId=id=>S.list().find((x,i)=>String(S.id(x,i))===String(id));
   if(d.dsay){const x=byId(d.dsay);say(`${x.n}. ${x.set} ${x.how.join(' ')} Goal: ${x.goal} ${x.ad}`);return}
-  const i=d.make??d.miss??d.reset;if(i==null)return;const t=tal(i);
-  if(d.make!=null){t.made++;t.tried++;t.run=(t.run||0)+1;if(t.run>t.best){t.best=t.run}say(t.run>=3?`${t.run} in a row! You’re on fire!`:S.yes)}
-  if(d.miss!=null){t.tried++;t.run=0;say(S.no)}
+  if(d.done!=null){const x=dayCount(d.done,true);return say(x.trim()||'That drill is already done for today.')}
+  const i=d.make??d.miss??d.reset;if(i==null)return;const more=d.reset==null?dayCount(i):'';const t=tal(i);
+  if(d.make!=null){t.made++;t.tried++;t.run=(t.run||0)+1;if(t.run>t.best){t.best=t.run}say((t.run>=3?`${t.run} in a row! You’re on fire!`:S.yes)+more)}
+  if(d.miss!=null){t.tried++;t.run=0;say(S.no+more)}
   if(d.reset!=null){t.made=0;t.tried=0;t.run=0}
   saveTal();$('tal-'+i).textContent=tallyText(i);$('best-'+i).textContent=t.best?'Best streak: '+t.best:'';
 };
@@ -3766,7 +3871,7 @@ function renderGame(){
     if(pickOdd(i))out.push(mk('p','gsm','The scores on this hole say something different. Tap the same button again to go by the scores.'));
     if(k==='stableford'){const j=round.act|0,q=stPt(round.strokes[i],round.par[i]),nm=pName(j);row('pts',`${j?nm+'’s':'Your'} points on hole ${i+1}`,[['0',0,'no points'],['1 · bogey',1],['2 · par',2],['3 · birdie',3],['4 · eagle',4]].filter(([,v])=>round.par[i]+2-v>0).map(([t,v,al])=>[t,v,q===v,al]));tip(j?`${nm} got 2 points`:'2 points” or “I picked up')}
   }
-  if(['scramble','bestball','shamble'].includes(k)&&pl.length>1&&!proLocked()&&(byStroke()?usedAll():ballUsed().got).some(v=>v))out.push(mk('p','gsm',mostUsed()));
+  if(['scramble','bestball','shamble'].includes(k)&&pl.length>1&&!proLocked()&&!liveHid()&&(byStroke()?usedAll():ballUsed().got).some(v=>v))out.push(mk('p','gsm',mostUsed()));
   b.replaceChildren(...out);
 }
 $('game-list').innerHTML=Object.entries(GAMES).map(([k,g])=>`<button type="button" data-g="${k}"><b>${g.n}</b><small>${g.d}</small></button>`).join('');
@@ -3872,7 +3977,7 @@ function ballAuto(k){const v=gamePl().map(p=>p.s[k]);if(v.some(x=>x==null))retur
 function useBall(j,i=round.cur){
   const nm=gamePl()[j].n;gSet('ball',i,j);
   const mine=gamePl()[j].s[i],lo=ballCalc().at[i];
-  say(`Used ${nm==='You'?'your':nm+'’s'} ball on hole ${i+1}.${mine!=null&&lo<mine?` The lowest score was ${lo}, so the team’s score stays ${lo}.`:''}${proLocked()?'':' '+mostUsed()}`);
+  say(`Used ${nm==='You'?'your':nm+'’s'} ball on hole ${i+1}.${mine!=null&&lo<mine?` The lowest score was ${lo}, so the team’s score stays ${lo}.`:''}${proLocked()||liveHid()?'':' '+mostUsed()}`);
 }
 function pickTee(j,i=round.cur){const nm=gamePl()[j].n;gSet('tee',i,j);say(`${nm} teed off on hole ${i+1}.${i<round.holes-1&&frList().length?` ${gamePl()[teeAt(i+1)].n} tee${gS(gamePl()[teeAt(i+1)].n)} off next.`:''}`)}
 // Match play and skins: who won the hole. j is a player, or -1 for a tie. It counts even if nobody's strokes are typed in.
@@ -4001,6 +4106,7 @@ $('game-box').addEventListener('click',e=>{const b=e.target.closest('[data-pk]')
 function usedCmd(t){
   if(/^(whose|who s) (ball|shot|drive|score)s?\b.*\b(most|used)\b|^(game|match|skins|scramble|best ball) stats$/.test(t)){
     if(gameKey()==='stroke')return()=>say('Pick a game first, like scramble or best ball, then I can keep those stats.');
+    if(liveHid())return tStats;
     if(proLocked())return()=>openPro('gamestats');
     return()=>say(/stats$/.test(t)?gameStats().map(([a,b])=>`${a}: ${b}.`).join(' ')||'No stats yet. Score a hole first.':mostUsed()||'That works for scramble, shamble and best ball.')}
   return pickCmd(t);
@@ -4053,7 +4159,7 @@ function showEl(el){el.scrollIntoView({block:'center'});(el.matches('button,inpu
 function openBox(text){goTab('play',()=>{const s=[...document.querySelectorAll('#play details>summary')].find(x=>x.textContent.trim().startsWith(text));if(s){s.parentNode.open=true;s.scrollIntoView();s.focus({preventScroll:true})}})}
 const tapIt=id=>()=>{const b=$(id);if(!b.closest('[hidden]'))b.click()};
 const NAV=[
-  ['putting drills|putting|putting practice|drills|practice drills',()=>openDrills('putt'),'Putting drills.'],
+  ['putting drills|putting|putting practice',()=>openDrills('putt'),'Putting drills.'],
   ['chipping drills|chipping|chipping practice|chip drills',()=>openDrills('chip'),'Chipping drills.'],
   ['rules|rule book|rulebook|rules of golf|golf rules|the rules',()=>openRules(),'Rules of golf. Ask me a question, like can I move leaves in a bunker.'],
   ['vocabulary|vocab|golf words|golf vocabulary|golf terms|glossary|golf dictionary|dictionary',()=>openRcat('vocab'),'Golf vocabulary. You can also ask me, like what is a birdie.'],
@@ -4074,12 +4180,13 @@ const NAV=[
   ['share|share round|share my round|share scorecard|share my scorecard',()=>goTab('play',()=>{showEl($('share-btn'));$('share-btn').click()}),''],
   ['pdf|save pdf|save scorecard|save my scorecard|save scorecard as pdf|save as pdf',()=>goTab('play',()=>{showEl($('pdf-btn'));$('pdf-btn').click()}),''],
   ['mini golf|minigolf|mini golf game|putt putt',()=>goTab('play',()=>$('mg-open').click()),'Mini golf.'],
+  ['quiz|golf quiz|rules quiz|golf rules quiz|quiz me|test me',()=>goTab('play',()=>quizStart()),''],
   ['daily challenge|the daily|mini golf challenge',()=>goTab('play',()=>{if($('mg').hidden)$('mg-open').click();$('mg-daily').click()}),''],
   ['scoreboard|leaderboard|leader board|mini golf scoreboard',()=>goTab('play',()=>{if($('mg').hidden)$('mg-open').click();$('mg-boardbtn').click()}),''],
-  ['stats|my stats|statistics|my statistics|all my stats',()=>{if(proLocked())return openPro('stats');openBox('My stats');say('My stats. Say read my stats to hear them.')},''],
+  ['stats|my stats|statistics|my statistics|all my stats',()=>{if(liveHid())return tStats();if(proLocked())return openPro('stats');openBox('My stats');say('My stats. Say read my stats to hear them.')},''],
   ['round stats|my round stats|stats for this round|stats this round|this round s stats',()=>readOut('round stats')(),''],
-  ['player stats|stats for each player|everyone s stats|everybody s stats',()=>{if(proLocked())return openPro('playerstats');goTab('play',()=>{openFull();if(!pstatsOpen)$('pstats-btn')?.click()})},''],
-  ['which club|club picker|which club picker|what club should i hit|what club',()=>{if(proLocked())return openPro('clubs');goTab('play',()=>{$('pick-yd').scrollIntoView({block:'center'});$('pick-yd').focus({preventScroll:true});say('How far to the pin? Say club for, and the yards.')})},''],
+  ['player stats|stats for each player|everyone s stats|everybody s stats',()=>{if(liveHid())return tStats();if(proLocked())return openPro('playerstats');goTab('play',()=>{openFull();if(!pstatsOpen)$('pstats-btn')?.click()})},''],
+  ['which club|club picker|which club picker|what club should i hit|what club',()=>{if(tourn)return tSay('I can’t pick a club for you');if(proLocked())return openPro('clubs');goTab('play',()=>{$('pick-yd').scrollIntoView({block:'center'});$('pick-yd').focus({preventScroll:true});say('How far to the pin? Say club for, and the yards.')})},''],
   ['club check|turn on club check|turn off club check',()=>$('cc').click(),''],
   ['log a club|club buttons|what club did i hit|log my clubs',()=>goTab('play',()=>{showEl($('club-btn'));$('club-btn').click()}),''],
   ['language|languages|change language|change the language',()=>{$('lang').scrollIntoView({block:'center'});$('lang').focus({preventScroll:true})},'Pick a language: English, Spanish or French.'],
@@ -4099,7 +4206,10 @@ const NAV=[
   ['backup|back up|back up my rounds|backup my rounds|save a backup|load a backup',()=>openBox('Back up'),'Back up my rounds.'],
   ['directions|directions to the course|get directions',()=>goTab('play',()=>{const a=$('course-dir');if(a.hidden)return say('Pick a course first, then I can show directions.');showEl(a);const w=window.open(a.href,'_blank','noopener');say('Here are your directions. If they didn’t open, tap Directions.')}),''],
   ['heat|check heat|check the heat|heat check|weather',()=>goTab('play',()=>{showEl($('heatcity'));if($('heatcity').value.trim())$('heatf').requestSubmit()}),''],
-  ['notes|note|hole notes|note for this hole|add a note',()=>goTab('play',()=>{showEl($('note-btn'));$('note-btn').click()}),''],
+  ['yardage book|the yardage book|my yardage book|green book|pin sheet|notes|note|hole notes|note for this hole|add a note',()=>goTab('play',()=>openBook()),''],
+  ['tournament mode|tournament|competition mode|tournament mode on|turn on tournament mode|start tournament mode',()=>tournSet(true),''],
+  ['tournament mode off|turn off tournament mode|stop tournament mode|end tournament mode|no tournament mode',()=>tournSet(false),''],
+  ['today s practice|practice|practice plan|daily practice|my practice|today s plan|what should i practice|what should i practice today|drills|practice drills',()=>openDrills('day'),'Today’s practice.'],
   ['hole time|hole timer|change hole time|change the time',()=>goTab('play',()=>{showEl($('ht-btn'));$('ht-btn').click()}),''],
   ['help|mic help|how to use the mic|what can i say|voice help|how do i use the mic|how does the mic work',()=>goTab('play',()=>{if($('how-list').hidden)$('how-btn').click();$('how-btn').scrollIntoView()}),'Here’s what you can say.'],
   ['about|about this app|why this app|about the app|why fairway access',()=>$('about-btn').click(),''],
@@ -4148,8 +4258,8 @@ function readOut(q){
   const mine=()=>[canon(round),...rounds.filter(r=>r.id!==round.id&&Array.isArray(r.par)).map(canon)],f1=(a,b)=>(a/b).toFixed(1);
   const tell=(st,head)=>{if(!st.holes)return say('No holes scored yet. Play a few holes and I can read your stats.');const k=st.kinds,fw=st.fw,fn=fw.hit+fw.left+fw.right,good=k.par+k.birdie+k.eagle,bd=k.birdie+k.eagle;
     say(`${head} over ${gPl(st.holes,'hole')}: ${f1(st.strokes,st.holes)} strokes per hole${st.puttHoles?`, ${f1(st.putts,st.puttHoles)} putts per hole`:''}. ${gPl(good,'hole')} at par or better${bd?`, with ${gPl(bd,'birdie')} or better`:''}.${st.girHoles?` ${st.gir} of ${gPl(st.girHoles,'green')} in regulation.`:''}${fn?` ${fw.hit} of ${gPl(fn,'fairway')} hit.`:''} Best hole: hole ${st.best.hole}, ${nameOf(st.best.s,st.best.p)}.${st.top.length?` You used your ${clubInfo(st.top[0][0])[2].toLowerCase()} most.`:''}`)};
-  if(/^(stats|statistics|overall stats|all time stats)$/.test(q))return()=>proLocked()?openPro('stats'):tell(statsOf(mine().filter(ownGolf)),'Your stats');
-  if(/^(round stats|stats (?:for|from|on) this round|stats this round|this round s stats|round s stats)$/.test(q))return()=>proLocked()?openPro('roundstats'):tell(statsOf([canon(round)]),'This round');
+  if(/^(stats|statistics|overall stats|all time stats)$/.test(q))return()=>liveHid()?tStats():proLocked()?openPro('stats'):tell(statsOf(mine().filter(ownGolf)),'Your stats');
+  if(/^(round stats|stats (?:for|from|on) this round|stats this round|this round s stats|round s stats)$/.test(q))return()=>liveHid()?tStats():proLocked()?openPro('roundstats'):tell(statsOf([canon(round)]),'This round');
   if(/^(game|match|skins|scramble|best ball|shamble|stableford) stats$/.test(q))return usedCmd('game stats');
   if(q==='handicap')return()=>{const sc=hcpScores(mine().filter(ownGolf)),h=hcpOf(sc);say(h?`Your handicap is ${h.v<0?`plus ${(-h.v).toFixed(1)}`:h.v.toFixed(1)}. It’s an estimate from your ${gPl(sc.length,'full round')}.`:`Play ${gPl(3-sc.length,'more full round')} to get a handicap.`)};
   if(/^(past|last|old|recent) rounds?$|^round history$/.test(q))return()=>{const L=rounds.filter(r=>r.id!==round.id&&Array.isArray(r.par)).sort((a,b)=>b.started-a.started).slice(0,proLocked()?FREE_ROUNDS:5);if(!L.length)return say('No past rounds yet.');
@@ -4157,7 +4267,7 @@ function readOut(q){
   if(/^(scorecard|score card|scores|hole scores|score on (?:every|each) hole|scores? (?:for|on) (?:every|each) hole)$/.test(q))return()=>{const h=round.strokes.map((v,k)=>v==null?'':`Hole ${k+1}, ${v}.`).filter(Boolean);say(h.length?`${h.join(' ')} ${T.card(h.length,total(),toPar(),Math.max(0,round.mullMax-round.mull))}`:T.cardEmpty())};
   if(/^(score|total|total score)$/.test(q))return()=>{const n=played().length;say(n?T.card(n,total(),toPar(),Math.max(0,round.mullMax-round.mull)):T.cardEmpty())};
   if(/^(clubs|distances|club distances|bag)$/.test(q))return()=>say(bag.length?`${bag.map(x=>`${clubInfo(x.c)[2]}, ${x.y} yards`).join('. ')}.`:'Your bag is empty. Add your clubs under My clubs.');
-  if(/^(notes?|note (?:for|on) this hole|hole note)$/.test(q))return()=>proLocked()?openPro('notes'):say(noteSay(round.cur).trim()||'There’s no note for this hole.');
+  if(/^(notes?|note (?:for|on) this hole|hole note|yardage book)$/.test(q))return()=>proLocked()?openPro('notes'):say(noteSay(round.cur).trim()||'Nothing in your yardage book for this hole yet.');
   return null;
 }
 function wordCmd(t){
@@ -4200,7 +4310,7 @@ const RQA=[
   [H('wheelchairs?|crutch(?:es)?|canes?|walkers?|solo ?rider'),'y','n','You can use a wheelchair, cane or crutches, and an aide or anyone else can help position you.','Wheelchairs, canes and crutches: help and stance'],
   [H('aide|someone|somebody|helper|friend|caddie|else|partner','drop|lift|place|replace|pick up|put back','ball','!hit|hits|clubs?'),'d','','Someone else can lift, drop and replace your ball if Rule 25 covers you, like if you use a wheelchair or are blind. Everyone else must drop their own ball.','Wheelchairs, canes and crutches: help and stance'],
   [H('anchor(?:ed|ing)?|belly putter|against my (?:body|chest|stomach|belly)'),'n','y','You can’t hold the club or your gripping hand against your body when you swing. It’s 2 penalty strokes. Rule 25 lets some disabled players do it.','Anchoring the club'],
-  [H('mov(?:e|ed|ing)|blew|blown|rolled','wind|dogs?|birds?|squirrel|animal|by itself|on its own','ball'),'','n','No penalty. If the wind moved it, play it from the new spot. If an animal moved it, put it back.','Wind or an animal moves your ball'],
+  [H('mov(?:e|es|ed|ing)|blew|blows?|blown|roll(?:s|ed)','wind|dogs?|birds?|squirrel|animal|by itself|on its own','ball'),'','n','No penalty. If the wind moved it, play it from the new spot. If an animal moved it, put it back.','Wind or an animal moves your ball'],
   [H(B,'leaf|leaves|sticks?|twigs?|stones?|rocks?|pine ?cones?|acorns?|loose|bottles?|trash|(?:move|remove|pick up|take out) (?:a |the )?rakes?'),'y','n','You can move loose leaves, sticks, stones, rakes and trash in a bunker. If your ball moves when you move a leaf, stick or stone, it’s 1 penalty stroke.','What you can do in a bunker'],
   [H('rake|raking','!move|remove|hits?'),'y','n','You can rake the sand, as long as it doesn’t make your shot easier and you aren’t testing the sand.','What you can do in a bunker'],
   [H(B,'puddles?|casual water|temporary water|ground under repair|wet|flooded'),'y','n','You get free relief inside the bunker. Dropping outside the bunker costs 1 penalty stroke.','Puddle or repair area in a bunker'],
@@ -4266,6 +4376,27 @@ const RQA=[
   [H('sign(?:ed|ing)?|wrong score|scorecard'),'','','You’re responsible for each hole’s score. Signing for a lower score than you made gets you disqualified.','Your scorecard'],
   [H('slow|pace|hurry|how much time|how long (?:do i have )?to (?:hit|swing|play)|ready golf'),'','','Try to hit within about 40 seconds. In stroke play, whoever is ready can go first.','Ready golf and pace of play'],
   [H('max(?:imum)?','score|strokes'),'','','For a handicap score, the most you count on a hole is a net double bogey.','Maximum score for your handicap']];
+/* ---------- golf rules quiz (free): 10 yes-or-no questions. The answers come from the same rules list the mic uses. ---------- */
+const QUIZ=['Can I move a leaf in a bunker?','Can I touch the sand in a bunker with a practice swing?','Can I leave the flagstick in when I putt?','Can I repair a spike mark on the green?','Can I hit my ball out of the water?','Can I ask another player for advice about which club to hit?','Can I ask someone how far it is to the hole?','Can I use a tee in the fairway?','Can I tee off in front of the markers?','Can I tee my ball up behind the markers?','Is there a penalty if I hit the ball twice in one swing?','Can I play a ball that is out of bounds?','Can I break a branch to make my swing easier?','Can I get free relief from a cart path?','Can I get free relief from a divot hole?','Can I get free relief from an animal hole?','Can I borrow my friend’s putter?','Can I listen to music while I play?','Can I carry 15 clubs?','Can I clean my ball on the green?','Can I roll a ball on the green to test its speed?','Can I drop my ball from shoulder height?','Can I putt from the wrong green?','Can I move a white out of bounds stake?','Can I get free relief from a puddle?','Can I hit someone else’s ball?','Is there a penalty if my ball hits my cart?','Can I look for a lost ball for 5 minutes?','Is there a penalty if the wind moves my ball?','Can I use a rangefinder?','Is there a penalty for a lost ball?','Is there a penalty if my ball falls off the tee before I swing?','Can I rake the bunker before my shot?','Can I play a provisional ball if mine might be lost?','Can I press down the grass behind my ball?','Is there a penalty if my putt hits the flagstick?'];
+function quizKey(q){const a=rulesAnswer(frKey(q));if(!a)return null;const k=/penalty/.test(q)?a[1]:a[0];return k==='y'||k==='n'?{k,txt:a[2]}:null}
+let qz=null;
+function quizStart(){const l=QUIZ.filter(quizKey);for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}
+  const seen=new Set(qz?.l||[]);qz={l:[...l.filter(x=>!seen.has(x)),...l.filter(x=>seen.has(x))].slice(0,10),i:0,ok:0,run:0};if(!$('quizd').open)$('quizd').showModal();quizShow()}
+function quizShow(){const q=qz.l[qz.i];$('quiz-n').textContent=`Question ${qz.i+1} of ${qz.l.length} · ${qz.ok} right`;$('quiz-bar').style.width=qz.i/qz.l.length*100+'%';$('quiz-q').textContent=q;$('quiz-a').hidden=false;$('quiz-r').hidden=$('quiz-next').hidden=$('quiz-end').hidden=true;$('quiz-q').focus({preventScroll:true});say(q)}
+$('quiz-a').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!qz)return;const a=quizKey(qz.l[qz.i]),ok=b.dataset.a===a.k;if(ok){qz.ok++;qz.run++}else qz.run=0;
+  const lead=ok?qz.run>2?`Right! ${qz.run} in a row!`:'Right!':`Not quite. It’s ${a.k==='y'?'yes':'no'}.`;$('quiz-a').hidden=true;$('quiz-r').className=ok?'ok':'no';$('quiz-r').innerHTML=`<b>${lead}</b><p>${esc(a.txt)}</p>`;$('quiz-r').hidden=false;
+  $('quiz-next').textContent=qz.i===qz.l.length-1?'See my score':'Next question';$('quiz-next').hidden=false;$('quiz-next').focus();say(`${lead} ${a.txt}`)};
+$('quiz-next').onclick=()=>{if(++qz.i<qz.l.length)return quizShow();let best=0;try{best=+localStorage.getItem('fa-quiz-best')||0;if(qz.ok>best)localStorage.setItem('fa-quiz-best',String(qz.ok))}catch{}
+  const n=qz.ok,t=n===10?'Perfect! You know the rules cold.':n>=8?'Great score!':n>=5?'Nice work. Try to beat it.':'Now you know a few more rules. Try again!';
+  $('quiz-bar').style.width='100%';$('quiz-n').textContent=best&&n>best?'New best!':best?`Your best: ${Math.max(best,n)} of 10`:'';$('quiz-q').textContent=`${n} of 10. ${t}`;$('quiz-r').hidden=$('quiz-next').hidden=true;$('quiz-end').hidden=false;$('quiz-again').focus();say(`You got ${n} of 10. ${t}`)};
+$('quiz-open').onclick=quizStart;$('quiz-again').onclick=quizStart;$('quiz-x').onclick=()=>$('quizd').close();$('quizd').addEventListener('close',()=>$('quiz-open').focus({preventScroll:true}));
+$('quiz-mg').onclick=()=>{$('quizd').close();$('mg-open').click()};
+$('quiz-share').onclick=async()=>{const text=`I got ${qz.ok} of 10 on the Fairway Access golf rules quiz. Can you beat me?`,url=SITE;
+  try{if(navigator.share)return await navigator.share({text,url})}catch(e){if(e?.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+' '+url);$('quiz-n').textContent='Copied. Paste it anywhere to share.'}catch{$('quiz-n').textContent=text+' '+url}};
+// The games sit above the hole until the first score, then move down out of the way
+function funPlace(){const t=round.strokes.some(v=>v!=null)?'funbot':'funtop',f=$('fun');if(f.parentNode.id!==t)$(t).append(f);$('fun-t').hidden=t==='funbot'}
+funPlace();
 const RSTOP=new Set('the my in on a an of is are what if do does did i to can could may am you we it its s t there any rule rules about for golf that says with when how be allowed legal get take from at or and me your this have has was should must happens happen'.split(' '));
 function ruleBest(q){
   const ws=frKey(q).split(' ').filter(w=>w.length>1&&!RSTOP.has(w)).map(w=>w.replace(/(ing|ed|es|s)$/,m=>w.length-m.length>2?'':m));if(!ws.length)return null;
@@ -4567,8 +4698,8 @@ function renderFull(){
   const withSub=(c,bi)=>subs?[...c,{t:'s',lab:subs[bi],a:c[0].k,b:c[c.length-1].k+1}]:c;
   const cards=wide?table([...nines.flatMap(withSub),...ends],`Scores on every hole`,'Hole',' fullone')
     :nines.map((c,bi)=>table([...withSub(c,bi),...Array(9-c.length).fill({t:'x'})],`Holes ${c[0].k+1} to ${c[c.length-1].k+1}`,'Hole')).join('')+table(ends,'Totals','',' fulltot');
-  el.innerHTML=`<h3 class="sth" id="full-h">Full scorecard${gameKey()==='stroke'?'':': '+esc(gameName())}</h3>${pl.length<2&&!teamBall()?'<p class="fullnote">Only you so far. Tap “Add people playing with you” above to keep their scores too.</p>':''}<div class="fullcards" role="group" aria-label="Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}">${cards}</div>`+gameStatsHTML()
-    +(proLocked()?'<button type="button" class="prolockb" data-pro="playerstats" id="pstats-btn">🔒 Stats for each player is Pro. Unlock for $5 one time</button>'
+  el.innerHTML=`<h3 class="sth" id="full-h">Full scorecard${gameKey()==='stroke'?'':': '+esc(gameName())}</h3>${pl.length<2&&!teamBall()?'<p class="fullnote">Only you so far. Tap “Add people playing with you” above to keep their scores too.</p>':''}<div class="fullcards" role="group" aria-label="Scores on every hole for ${esc(andList(pl.map(x=>x.n)))}">${cards}</div>`+(liveHid()?'':gameStatsHTML())
+    +(liveHid()?'<p class="fullnote">Tournament mode: stats show when every hole is scored.</p>':proLocked()?'<button type="button" class="prolockb" data-pro="playerstats" id="pstats-btn">🔒 Stats for each player is Pro. Unlock for $5 one time</button>'
       :`<button type="button" id="pstats-btn" aria-expanded="${pstatsOpen}" aria-controls="pstats">${pstatsOpen?'Hide stats for each player':'Show stats for each player'}</button><div id="pstats"${pstatsOpen?'':' hidden'}>${pstatsOpen?pl.map(x=>playerStatsHTML(x)).join(''):''}</div>`);
 }
 // Stats from one player's strokes: works for friends too, since only the score on each hole is needed
@@ -4698,16 +4829,38 @@ const noteCourse=()=>round.courseId||round.course||'';
 function notesAll(){try{return JSON.parse(localStorage.getItem(NOTE_KEY)||'{}')}catch{return{}}}
 function noteGet(k){if(proLocked()||!noteCourse())return'';return notesAll()[noteCourse()]?.[k]||''}
 function noteSet(k,t){const m=notesAll(),c=noteCourse();m[c]=m[c]||{};if(t)m[c][k]=t;else delete m[c][k];if(!Object.keys(m[c]).length)delete m[c];try{localStorage.setItem(NOTE_KEY,JSON.stringify(m))}catch{}}
-const noteSay=k=>{const t=noteGet(k);return t?' Your note: '+t:''};
-function renderNote(){const t=noteGet(round.cur);$('note-show').textContent=t||'';$('note-show').hidden=!t;
-  $('note-btn').firstChild.textContent=t?'Edit note':'Note for this hole'}
-$('note-btn').onclick=()=>{if(proLocked())return openPro('notes');
-  if(!noteCourse()){return say('Pick a course first, so your notes are saved for that course.')}
-  const f=$('note-form');f.hidden=!f.hidden;if(!f.hidden){$('note-in').value=noteGet(round.cur);$('note-in').focus()}};
-$('note-form').onsubmit=e=>{e.preventDefault();const t=$('note-in').value.trim().slice(0,300);noteSet(round.cur,t);$('note-form').hidden=true;renderNote();
-  say(t?`Saved your note for hole ${round.cur+1}.`:`No note for hole ${round.cur+1}.`)};
-$('note-del').onclick=()=>{noteSet(round.cur,'');$('note-form').hidden=true;renderNote();say(`Deleted your note for hole ${round.cur+1}.`)};
-$('note-x').onclick=()=>{$('note-form').hidden=true};
+// Yardage book: hole length, tee club, slope and best miss for each course and hole. Today's pin is saved with the round.
+const BOOK_KEY='fa-book',PINS=['Back left','Back','Back right','Left','Middle','Right','Front left','Front','Front right'],WAYS=['front','back','left','right','front left','front right','back left','back right'];
+function booksAll(){try{const b=JSON.parse(localStorage.getItem(BOOK_KEY)||'{}');return b&&typeof b==='object'?b:{}}catch{return{}}}
+function bookGet(k){if(proLocked()||!noteCourse())return{};const b=booksAll()[noteCourse()]?.[k];return b&&typeof b==='object'?b:{}}
+function bookSet(k,f,v){const m=booksAll(),c=noteCourse();m[c]=m[c]||{};const b=m[c][k]=m[c][k]||{};if(v)b[f]=v;else delete b[f];try{localStorage.setItem(BOOK_KEY,JSON.stringify(m))}catch{}}
+const pinAt=k=>{const v=Array.isArray(round.pins)?round.pins[k]:null;return !proLocked()&&Number.isInteger(v)&&PINS[v]?v:null};
+function setPin(k,v){change(()=>{if(!Array.isArray(round.pins))round.pins=[];for(let i=0;i<round.holes;i++)if(round.pins[i]===undefined)round.pins[i]=null;round.pins[k]=v})}
+function bookLines(k){const b=bookGet(k),p=pinAt(k),n=noteGet(k),t=clubInfo(b.tee);
+  return[+b.yd>0?`${Math.round(+b.yd)} yards`:'',p!=null?`Pin: ${PINS[p].toLowerCase()}`:'',t?`Off the tee: ${t[2].toLowerCase()}`:'',!tourn&&(b.slope==='flat'||WAYS.includes(b.slope))?b.slope==='flat'?'Flat green':`Green slopes down to the ${b.slope}`:'',WAYS.concat('short','long').includes(b.miss)?`Best miss: ${b.miss}`:'',n].filter(Boolean)}
+const noteSay=k=>{const l=bookLines(k);return l.length?' '+l.map(x=>x.replace(/[.!?]*$/,'.')).join(' '):''};
+function renderNote(){const l=bookLines(round.cur);$('note-show').textContent=l.join(' · ');$('note-show').hidden=!l.length;if($('bookd').open)renderBook()}
+let bookK=0;
+function renderBook(){
+  const k=bookK=Math.min(bookK,round.holes-1),ok=!!noteCourse(),b=bookGet(k),p=pinAt(k);
+  $('book-h').textContent=`Yardage book: hole ${k+1}, par ${Math.round(+round.par[k])||4}`;$('book-f').hidden=!ok;$('book-none').hidden=ok;
+  $('book-prev').disabled=k===0;$('book-next').disabled=k===round.holes-1;
+  $('pin-g').innerHTML=PINS.map((x,i)=>`<button type="button" data-pin="${i}" aria-pressed="${i===p}">${i===p?'<span aria-hidden="true">⛳ </span>':''}${x}</button>`).join('');
+  const opt=(id,list,v)=>{$(id).innerHTML='<option value="">Not set</option>'+list.map(([a,t])=>`<option value="${a}">${t}</option>`).join('');$(id).value=v||'';if($(id).selectedIndex<0)$(id).value=''},cap=x=>x[0].toUpperCase()+x.slice(1);
+  opt('book-slope',[['flat','Flat'],...WAYS.map(w=>[w,cap(w)])],b.slope);opt('book-miss',[['short','Short'],['long','Long'],['left','Left'],['right','Right']],b.miss);
+  opt('book-tee',bag.map(x=>[x.c,`${clubInfo(x.c)[2]} (${Math.round(+x.y)})`]),b.tee);$('book-slopew').hidden=tourn;
+  if(document.activeElement!==$('book-yd'))$('book-yd').value=+b.yd||'';if(document.activeElement!==$('note-in'))$('note-in').value=noteGet(k);
+}
+function openBook(){if(proLocked())return openPro('notes');bookK=round.cur;if(!$('bookd').open)$('bookd').showModal();renderBook();$('book-x').focus();$('bookd').scrollTop=0;say(noteCourse()?`Yardage book, hole ${bookK+1}.${noteSay(bookK)}`:'Pick a course in Find courses first. Your yardage book is saved for that course.')}
+$('note-btn').onclick=openBook;$('book-x').onclick=()=>$('bookd').close();
+$('bookd').addEventListener('click',e=>{if(e.target===$('bookd'))$('bookd').close()});
+$('bookd').addEventListener('close',()=>{renderNote();$('note-btn').focus({preventScroll:true})});
+const bookGo=d=>{document.activeElement?.blur?.();bookK=Math.max(0,Math.min(round.holes-1,bookK+d));renderBook();$(d>0?'book-next':'book-prev').focus()};
+$('book-prev').onclick=()=>bookGo(-1);$('book-next').onclick=()=>bookGo(1);
+$('pin-g').onclick=e=>{const b=e.target.closest('[data-pin]');if(!b||proLocked())return;const v=+b.dataset.pin,off=pinAt(bookK)===v;setPin(bookK,off?null:v);renderBook();$('pin-g').children[v].focus();say(off?`Pin cleared on hole ${bookK+1}.`:`Hole ${bookK+1}: pin ${PINS[v].toLowerCase()}.`)};
+for(const [id,f] of [['book-slope','slope'],['book-miss','miss'],['book-tee','tee']])$(id).onchange=e=>{if(!proLocked())bookSet(bookK,f,e.target.value)};
+$('book-yd').onchange=e=>{const y=Math.round(+e.target.value);if(proLocked())return;if(e.target.value&&!(y>=50&&y<=800)){e.target.value=bookGet(bookK).yd||'';return say('Hole length is 50 to 800 yards.')}bookSet(bookK,'yd',y||null)};
+$('note-in').oninput=e=>{if(!proLocked())noteSet(bookK,e.target.value.trim().slice(0,300))};
 renderNote();
 
 /* ---------- distance to the green (Pro) ---------- */
@@ -4735,12 +4888,14 @@ async function distRefresh(speak){
   const mid=yd(cmDist(me,g.mid));let front=null,back=null;
   if(g.ring){const ds=g.ring.map(p=>cmDist(me,p));front=yd(Math.min(...ds));back=yd(Math.max(...ds))}
   box.innerHTML='';const b=document.createElement('span');b.textContent=`Hole ${k+1}: ${mid} yards to the middle of the green`;box.append(b);
-  const sm=document.createElement('small');sm.textContent=[front!=null?`Front ${front} · Back ${back}`:'',acc>25?`GPS is rough right now (about ${yd(acc)} yards off)`:'',mid>800?'You seem far from this hole. Distances work best on the course.':''].filter(Boolean).join(' · ');
+  const sm=document.createElement('small');const pn=pinAt(k),pd=g.ring&&pn!=null?Math.round(front+(back-front)*[.8,.5,.2][Math.floor(pn/3)]):null;
+  sm.textContent=[pd!=null?`Pin about ${pd}`:'',front!=null?`Front ${front} · Back ${back}`:'',acc>25?`GPS is rough right now (about ${yd(acc)} yards off)`:'',mid>800?'You seem far from this hole. Distances work best on the course.':''].filter(Boolean).join(' · ');
   if(sm.textContent)box.append(sm);
   if(speak){distSpoken=k;say(`${mid} yards to the middle of the green${front!=null?`. Front ${front}, back ${back}`:''}.`)}
 }
 function distStop(){if(distWatch!=null)navigator.geolocation.clearWatch(distWatch);distWatch=null;distPos=null;distSpoken=-1;$('dist').hidden=true;$('dist-btn').firstChild.textContent='Distance to the green'}
-$('dist-btn').onclick=()=>{if(proLocked())return openPro('dist');
+$('dist-btn').onclick=()=>{if(tourn&&!tournDist)return tSay('distances are off. If your competition allows distance devices, check the box at the top of the page');
+  if(proLocked())return openPro('dist');
   if(distWatch!=null){distStop();return say('Distance off.')}
   if(!navigator.geolocation){return say('This device can’t share its location, so distance isn’t available.')}
   $('dist').hidden=false;$('dist').textContent='Finding where you are… If your phone asks, allow location.';$('dist-btn').firstChild.textContent='Stop distance';
@@ -4847,7 +5002,8 @@ function openPro(why){
     minigolf:`🔒 Mini golf holes ${FREE_MG_HOLES+1} to 6 are Pro.`,
     drills:'🔒 This is a Pro drill. 26 putting and chipping drills stay free.',
     favs:'🔒 Favorite courses is a Pro feature.',
-    notes:'🔒 Notes for each hole are a Pro feature.',
+    notes:'🔒 The Yardage book (today’s pin, slopes, best miss and notes for every hole) is a Pro feature.',
+    plan:'🔒 A practice plan built from your own stats is a Pro feature. A new free plan comes every day.',
     dist:'🔒 Distance to the green is a Pro feature.',
     backup:'🔒 Saving a backup of your rounds is a Pro feature. Loading a backup you already have stays free.',
     share:'🔒 Sharing your round is a Pro feature.',
@@ -4918,6 +5074,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(
 // If the purchase was refunded, the server says no and Pro turns off.
 if(PRO.ready&&PRO.key){let pass='';try{pass=localStorage.getItem(PRO_PASS)||''}catch{}
   proPassOk(PRO.key,pass).then(ok=>{if(ok)proSet(true)}).finally(()=>{if(navigator.onLine)proCheck(PRO.key).then(proSet).catch(()=>{})})}
+function tournShow(){const root=document.documentElement;root.classList.toggle('tourn',tourn);root.classList.toggle('tdist',tournDist);$('tourn').setAttribute('aria-pressed',String(tourn));$('tbar').hidden=!tourn;$('tdist').checked=tournDist;if(tourn&&!tournDist)distStop()}
+function tournSet(on){tourn=on;try{localStorage.setItem('fa-tourn',on?'1':'0')}catch{}if(on)$('mullf').hidden=true;tournShow();render();
+  say(on?'Tournament mode is on. The club picker, live stats, green slopes and mulligans are hidden. Always check your competition’s own rules.':'Tournament mode is off.')}
+$('tourn').onclick=()=>tournSet(!tourn);
+$('tdist').onchange=e=>{tournDist=e.target.checked;try{localStorage.setItem('fa-tourn-dist',tournDist?'1':'0')}catch{}tournShow();say(tournDist?'Distances are on.':'Distances are hidden.')};
+tournShow();render();
 proUI();
 // In the middle of a round on a phone, open right at the hole being played
 setTimeout(()=>{if(innerWidth<=760&&scrollY<20&&!location.hash&&$('pro-win').hidden&&!document.querySelector('dialog[open]')&&round.strokes.some(v=>v!=null)&&round.strokes.some(v=>v==null))

@@ -61,6 +61,15 @@ The main things it does:
 - **Keep screen on** during a round, so your phone doesn't go dark between shots
 - **Past rounds** are saved, so you can look back at old scores or pick up where you left off. Tap **Delete** (then tap again to confirm) to remove one
 
+### Today's practice
+Tap **Drills** for a new 20-minute plan every day: 4 putting and chipping drills, with a count of your tries and how many days in a row you've practiced. With Pro, the plan comes from your own stats.
+
+### Yardage book (Pro)
+For every hole: today's pin, the hole's length, your tee club, how the green slopes, the best place to miss and your notes. It's read out loud when you get to the hole.
+
+### Tournament mode
+In **Settings**. It hides what the Rules of Golf (Rule 4.3) don't allow in a competition round: club advice, stats from the round you're playing and green slopes on a phone. Mulligans are hidden too, and so are distances unless your competition allows them. Always check your competition's own rules.
+
 ### Course finder
 - **Courses near you**: open *Find courses* and type the name of a golf course, a town or a ZIP code. It lists every golf course within 10, 25 or 50 miles of it, closest first, with the distance, phone number and a **Directions** link. The app never asks for your location.
 - **Search any golf course**: type a course name, like *Pebble Beach*, to find it anywhere. It shows that course first, then every other golf course within the miles you picked (10, 25 or 50) around it. Courses come from **Google Maps** (when it's set up) plus OpenStreetMap, and Google's wheelchair-accessible parking, entrance and restroom info is shown on each course
