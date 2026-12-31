@@ -1066,7 +1066,7 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
 .pro-agree a{color:var(--gtext)}
 #pro-win.short .pro-list,#pro-win.short .pro-free,#pro-win.short .pro-cmp{display:none}
 #addd{width:min(480px,calc(100vw - 16px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit}#addd::backdrop{background:#000b}#addd h2{font-size:24px;line-height:1.25}#addd p{margin:12px 0}#addd button{min-height:60px;font-size:18px}
-.drw{position:relative;min-width:0}#drills-list .drw>button.drlock{width:100%;padding:6px 66px 6px 14px;justify-content:start;text-align:left}#drills-list .drw summary{padding-right:58px}.dradd{position:absolute;top:8px;right:8px;width:48px;min-width:48px;height:48px;min-height:48px;padding:0;font-size:26px;line-height:1;font-weight:700;display:grid;place-items:center;border-radius:12px}.drlk{position:absolute;top:-7px;right:-7px;font-size:15px;line-height:1}.myh{font-size:20px;margin:10px 0 0}
+.drw{position:relative;min-width:0}#drills-list .drw>button.drlock{width:100%;padding:6px 66px 6px 14px;justify-content:start;text-align:left}#drills-list .drw:has(.dradd) summary{padding-right:58px}.dradd{position:absolute;top:8px;right:8px;width:48px;min-width:48px;height:48px;min-height:48px;padding:0;font-size:26px;line-height:1;font-weight:700;display:grid;place-items:center;border-radius:12px}.drlk{position:absolute;top:-7px;right:-7px;font-size:15px;line-height:1}.myh{font-size:20px;margin:10px 0 0}
 #prorm{width:min(480px,calc(100vw - 16px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit}#prorm::backdrop{background:#000b}#prorm h2{font-size:24px;line-height:1.2}#prorm p{margin:12px 0}#prorm button{min-height:60px;font-size:18px;white-space:normal}#prorm-msg{color:var(--flag);font-weight:700}#prorm-msg:empty{display:none}
 #need-btn{flex:none;background:#fff;color:#0f4428;min-height:48px;padding:0 18px;font-size:17px;border-radius:12px;line-height:1.2}
 #needd{width:min(620px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:16px;background:var(--bg);color:inherit}#needd::backdrop{background:#000a}
@@ -3364,8 +3364,9 @@ function tallyText(i){const t=tal(i);return`${t.made} / ${t.tried}`}
 const MY_KEY='fa-mydrills';
 const mySaved=()=>{try{const a=JSON.parse(localStorage.getItem(MY_KEY)||'[]');return Array.isArray(a)?[...new Set(a.map(String))].slice(0,60):[]}catch{return[]}};
 const myDrills=()=>proLocked()?[]:mySaved().filter(dayFind);
-const addBtn=(d,m,i)=>{if(proLocked())return`<button type="button" class="dradd" data-pro="mydrills" aria-label="Add ${d.n} to your everyday drills (Pro)">+<span class="drlk" aria-hidden="true">🔒</span></button>`;
-  const on=myDrills().includes(m+':'+i);return`<button type="button" class="dradd" data-add="${m}:${i}" aria-label="${on?`Remove ${d.n} from`:`Add ${d.n} to`} your everyday drills">${on?'✓':'+'}</button>`};
+// In Today the drills are already there, so there's no plus: only an ✕ on the ones the player added
+const addBtn=(d,m,i,day)=>{if(day&&!myDrills().includes(m+':'+i))return'';if(proLocked())return`<button type="button" class="dradd" data-pro="mydrills" aria-label="Add ${d.n} to your everyday drills (Pro)">+<span class="drlk" aria-hidden="true">🔒</span></button>`;
+  const on=myDrills().includes(m+':'+i);return`<button type="button" class="dradd" data-add="${m}:${i}" aria-label="${on?`Remove ${d.n} from`:`Add ${d.n} to`} your everyday drills">${on?day?'✕':'✓':'+'}</button>`};
 let addId='';
 function askAdd(id){const f=dayFind(id);if(!f||proLocked())return;addId=id;const on=myDrills().includes(id),q=on?`Do you want to remove “${f.d.n}” from your everyday drills?`:`Do you want to add “${f.d.n}” to your everyday drills?`;
   $('addd-h').textContent=q;$('addd-p').textContent=on?'You can add it back any time with the plus button.':'It will be in Today every day, after your practice plan.';$('addd-yes').textContent=on?'Yes, remove it':'Yes, add it';$('addd').showModal();$('addd-yes').focus();say(q)}
@@ -3382,7 +3383,7 @@ function drillCard(d,i,S,day){const m=S===SETS.chip?'chip':'putt';return`<div cl
     <div class="tally" aria-label="${d.n} counter"><span>Made / tried:</span><output id="tal-${i}" aria-live="polite">${tallyText(i)}</output>
       <button type="button" class="pri" data-make="${i}">${S.ok}</button><button type="button" data-miss="${i}">Missed</button><button type="button" data-reset="${i}">Reset</button>
       <small id="best-${i}">${tal(i).best?'Best streak: '+tal(i).best:''}</small></div>
-    ${day?`<p class="daytry" id="dt-${i}">${dayTry(i)}</p>`:''}<div class="row"><button type="button" data-dsay="${i}">Read out loud</button>${day?`<button type="button" data-done="${i}">Done with this drill</button>`:''}</div></details>${addBtn(d,m,i)}</div>`}
+    ${day?`<p class="daytry" id="dt-${i}">${dayTry(i)}</p>`:''}<div class="row"><button type="button" data-dsay="${i}">Read out loud</button>${day?`<button type="button" data-done="${i}">Done with this drill</button>`:''}</div></details>${addBtn(d,m,i,day)}</div>`}
 /* Today's practice: 4 drills, about 20 minutes, new every day. Free gets a mix of free drills. Pro leans toward putting or
    chipping, whichever costs more strokes in the player's own rounds, and picks the drills they make least. */
 const DAY_KEY='fa-practice',DAY_TRIES=10,dayN=()=>need('tired','focus')?2:4,dayTries=()=>need('tired','focus')?5:DAY_TRIES;
