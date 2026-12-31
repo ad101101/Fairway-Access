@@ -4409,7 +4409,7 @@ const QUIZ=[...WONX.map(([q,a,w,t])=>({q,a,w,t})),...WON.flatMap(([ev,y0,l])=>{c
 const mixUp=l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
 let qz=null,qrun=0; // qrun: right answers in a row, carried from game to game until a miss or the app is closed
 const qBest=()=>{try{return Math.max(0,Math.round(+localStorage.getItem('fa-golfers-streak'))||0)}catch{return 0}};
-function qStreak(){$('quiz-st').textContent=`Streak ${qrun} · Best ${qBest()}`}
+function qStreak(){$('quiz-st').textContent=`🔥 Streak ${qrun} · Best ${qBest()}`}
 function quizStart(){const seen=new Set(qz?.seen||[]);if(QUIZ.length-seen.size<10)seen.clear(); // every question once before any repeat
   // Starts easy: 4 from the last 8 years, then 2 of the special ones, then 4 from any year
   const left=mixUp(QUIZ.filter(x=>!seen.has(x.q))),top=Math.max(...QUIZ.map(x=>x.y||0)),take=(n,f)=>{const o=[];for(let i=0;i<left.length&&o.length<n;)f(left[i])?o.push(left.splice(i,1)[0]):i++;return o};
