@@ -449,7 +449,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
  .coursedir{display:flex;width:fit-content;align-items:center;min-height:48px;margin-top:8px;padding:0 18px;border:2px solid var(--green);border-radius:12px;background:var(--card);color:inherit;font-weight:700;text-decoration:none}
   .coursedir[hidden]{display:none}
   .whererow{display:grid;gap:6px;margin:4px 0 12px}.whererow label{font-weight:700}.wsel{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.3}.wsel span{flex:1;min-width:0}.wsel svg{flex:none}.wsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:18px}.wsel:focus-within{outline:3px solid var(--flag);outline-offset:2px}
-  .roundbar{flex-wrap:nowrap;align-items:flex-start}.roundbar>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}#rmenu{position:relative;flex:none}#rm-btn,#game-btn{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;font-size:17px}#rm-btn[aria-expanded=true]{background:var(--green);color:#fff}#rm-btn[aria-expanded=true] svg{transform:rotate(180deg)}#rm-list{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(280px,calc(100vw - 48px));display:grid;gap:8px;padding:10px;background:var(--card);border:2px solid var(--green);border-radius:16px;box-shadow:0 8px 28px #0006}#game-btn{flex:none}@media(max-width:640px){.roundbar{flex-wrap:wrap}.roundbar>div:first-child{flex:1 0 100%}#rmenu,#game-btn{flex:1 1 0;min-width:0}#rm-btn,#game-btn{width:100%;justify-content:center}#rm-list{right:auto;left:0}}.gamebox{background:var(--bg);border:2px solid var(--green);border-radius:14px;padding:12px 14px;text-align:center;font-size:18px}.gamebox[hidden]{display:none}.gamebox b{font-size:20px}.gamebox p{margin:4px 0 0;font-weight:700}.gamebox .gsm{font-weight:400}#gamed{width:min(520px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}#gamed::backdrop{background:#0008}#gamed h2{margin:0 0 12px;font-size:26px;text-align:center}#game-list{display:grid;gap:10px}#game-list button{display:grid;gap:4px;text-align:left;padding:12px 16px;min-height:64px;height:auto;white-space:normal}#game-list b{font-size:20px}#game-list small{font-size:16px;font-weight:400;line-height:1.35}#game-list button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}#game-x{width:100%;min-height:52px;margin-top:12px;font-size:18px}#start-game{min-height:56px;font-size:20px}#full td.gcol{white-space:normal;line-height:1.2;font-size:18px;padding:6px 8px}html.big #rm-list{width:min(280px,calc((100vw - 48px)/1.3))}#rm-list[hidden]{display:none}#rm-list button{width:100%;min-height:56px;font-size:18px;text-align:left;padding:0 16px}
+  .roundbar{flex-wrap:nowrap;align-items:flex-start}.roundbar>div:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}#rmenu{position:relative;flex:none}#rm-btn,#game-btn{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;font-size:17px}#rm-btn[aria-expanded=true]{background:var(--green);color:#fff}#rm-btn[aria-expanded=true] svg{transform:rotate(180deg)}#rm-list{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(280px,calc(100vw - 48px));display:grid;gap:8px;padding:10px;background:var(--card);border:2px solid var(--green);border-radius:16px;box-shadow:0 8px 28px #0006}#game-btn{flex:none}@media(max-width:640px){.roundbar{flex-wrap:wrap}.roundbar>div:first-of-type{flex:1 0 100%}#rmenu,#game-btn{flex:1 1 0;min-width:0}#rm-btn,#game-btn{width:100%;justify-content:center}#rm-list{right:auto;left:0}}.gamebox{background:var(--bg);border:2px solid var(--green);border-radius:14px;padding:12px 14px;text-align:center;font-size:18px}.gamebox[hidden]{display:none}.gamebox b{font-size:20px}.gamebox p{margin:4px 0 0;font-weight:700}.gamebox .gsm{font-weight:400}#gamed{width:min(520px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}#gamed::backdrop{background:#0008}#gamed h2{margin:0 0 12px;font-size:26px;text-align:center}#game-list{display:grid;gap:10px}#game-list button{display:grid;gap:4px;text-align:left;padding:12px 16px;min-height:64px;height:auto;white-space:normal}#game-list b{font-size:20px}#game-list small{font-size:16px;font-weight:400;line-height:1.35}#game-list button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}#game-x{width:100%;min-height:52px;margin-top:12px;font-size:18px}#start-game{min-height:56px;font-size:20px}#full td.gcol{white-space:normal;line-height:1.2;font-size:18px;padding:6px 8px}html.big #rm-list{width:min(280px,calc((100vw - 48px)/1.3))}#rm-list[hidden]{display:none}#rm-list button{width:100%;min-height:56px;font-size:18px;text-align:left;padding:0 16px}
   .heatbox{margin:12px 0 4px;display:grid;gap:8px}
   .heatbox label{font-weight:700}
   .heatbox .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -463,11 +463,14 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   #heat.l3,#heat.l4{background:#c62828;color:#fff}
   </style>
   <div class="heatbox" data-in="play pre more">
+    <button type="button" id="wx-btn" aria-expanded="false" aria-controls="wx-body"><span id="wx-l">Weather for any course or city</span></button>
+    <div id="wx-body" hidden>
     <form id="heatf">
       <label for="heatcity">Weather for any course or city</label>
       <div class="hrow"><input id="heatcity" list="heat-list" placeholder="Type any golf course or city" autocomplete="off"><datalist id="heat-list"></datalist><button class="pri" type="submit">Get weather</button></div>
     </form>
     <div id="heat" role="status" aria-live="polite"></div>
+    </div>
   </div>
 
   <style>
@@ -602,7 +605,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     </form>
   </section>
       <form id="pickf" class="bagpick">
-        <button type="button" class="prolockb" data-pro="clubs">🔒 Get yards to the green and a club picker with Pro</button>
         <label for="pick-yd">How far to the pin?</label>
         <div class="row"><input id="pick-yd" type="number" inputmode="numeric" min="1" max="400" placeholder="Yards"><button class="pri" type="submit">Which club?</button></div>
         <p id="pick-out" role="status" aria-live="polite"></p>
@@ -616,11 +618,15 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <div class="fwbtns"><button type="button" data-gr="left" aria-pressed="false"><span aria-hidden="true">⬅</span> Missed left</button><button type="button" data-gr="hit" aria-pressed="false">Hit green</button><button type="button" data-gr="right" aria-pressed="false">Missed right <span aria-hidden="true">➡</span></button></div>
       </div>
       <p id="pen-info" class="peninfo" hidden><span id="pen-txt"></span> <button id="pen-undo" type="button" class="linkbtn">Remove one</button></p>
+      <button type="button" id="show-card" aria-haspopup="dialog">Show scorecard</button>
+      <div id="side-tools"></div>
+      <div id="said" aria-hidden="true">Ready. Say or type a score.</div>
       <button type="button" id="how-btn" class="howbtn" aria-expanded="false" aria-controls="how-list"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3" fill="currentColor"/></svg><span id="how-l">How to use the mic</span></button>
       <ul id="how-list" hidden></ul>
       <p id="mic-hint" class="stnote michint">Say the name of anything, like “stats” or “mini golf”, and it opens. Say “read my score” or “read my stats” to hear them, or ask a golf rule.</p>
-      <div id="said" aria-hidden="true">Ready. Say or type a score.</div>
-      <button type="button" id="show-card" aria-haspopup="dialog">Show scorecard</button>
+      <div id="pro-spot">
+        <button type="button" class="prolockb" data-pro="clubs">🔒 Get yards to the green and a club picker with Pro</button>
+      </div>
     </div>
   </div>
 
@@ -1091,7 +1097,7 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
 #need-ot{margin-top:8px}#need-ot label{display:block;font-weight:700;margin-bottom:4px}#need-txt{min-height:56px;font-size:19px}#need-err{font-weight:700;color:var(--flag)}#need-err:empty{display:none}#need-f>.pri{width:100%;min-height:62px;font-size:20px}#need-ul{margin:0 0 14px;padding-left:22px;display:grid;gap:8px;font-size:18px}.needrow{display:grid;gap:8px}.needrow button{min-height:58px;font-size:18px}
 .foryou{border:2px solid var(--green)}.foryou ul{margin:4px 0 0!important}
 /* three tabs */
-@media(max-width:600px){.tabs{gap:4px;padding-inline:8px}.tabs a{font-size:15.5px;padding:12px 2px}html.big .tabs a{font-size:13px}#rm-btn svg,#game-btn svg{flex:none}#need-btn{flex:1 1 0;min-width:0;padding:4px 6px;font-size:15.5px;text-wrap:balance}.roundbar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto}.roundbar>div:first-child{grid-column:1/-1}#need-btn{width:100%}#rmenu{position:static}#rm-btn,#game-btn{padding-inline:12px;gap:6px}html.big #rm-btn,html.big #game-btn{padding-inline:7px;gap:4px;font-size:16px}html.big #need-btn{font-size:14.5px;padding-inline:3px}}
+@media(max-width:600px){.tabs{gap:4px;padding-inline:8px}.tabs a{font-size:15.5px;padding:12px 2px}html.big .tabs a{font-size:13px}#rm-btn svg,#game-btn svg{flex:none}#need-btn{flex:1 1 0;min-width:0;padding:4px 6px;font-size:15.5px;text-wrap:balance}.roundbar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto}.roundbar>div:first-of-type{grid-column:1/-1}#need-btn{width:100%}#rmenu{position:static}#rm-btn,#game-btn{padding-inline:12px;gap:6px}html.big #rm-btn,html.big #game-btn{padding-inline:7px;gap:4px;font-size:16px}html.big #need-btn{font-size:14.5px;padding-inline:3px}}
 /* ---------- Play, Card, Courses, More ---------- */
 /* Text sizes here: 16, 18, 22, 40 and the big score. Solid green is only the mic (or Start round). Gold is only Pro. */
 #play:not([hidden]){display:flex;flex-direction:column;font-size:18px;padding-top:16px}
@@ -1100,7 +1106,7 @@ html[data-sub=card] #play>[data-in]:not([data-in~=card]),html[data-sub=more] #pl
 /* start screen */
 .roundbar b{font-size:18px}
 .prebtn,html.pre .roundbar>button,html.pre #need-btn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;padding:0 16px;border:2px solid var(--green);border-radius:12px;background:var(--bg);color:var(--ink);font-size:18px;font-weight:700;text-decoration:none}
-html.pre #play .roundbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}html.pre #play .roundbar>div:first-child{grid-column:auto}
+html.pre #play .roundbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}html.pre #play .roundbar>div:first-of-type{grid-column:auto}
 html.pre #rmenu,html:not(.pre) .prebtn,html:not(.pre) .roundbar>#game-btn{display:none}
 #game-btn{order:1}html.pre #need-btn{order:2}
 .heatbox{margin:16px 0 0}.heatbox input,.heatbox button{min-height:52px;font-size:18px}
@@ -1117,13 +1123,12 @@ html[data-sub=play]:not(.pre) #play>.topbar{margin-top:10px;padding-top:0}html[d
 #play>.topbar .topctl>*{min-height:48px;font-size:16px}#play>.topbar #status{font-size:16px}
 #play .topbar .topctl{flex:1 1 auto}
 /* the hole */
-html:not(.pre) #play .roundbar{display:flex;flex-wrap:nowrap;align-items:center;position:relative}html:not(.pre) .roundbar>div:first-child{flex:1}
-html:not(.pre) .roundbar>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}#play .coursedir{margin:0;min-height:48px;padding:0 16px;border:2px solid var(--green);border-radius:12px;background:var(--bg);color:var(--ink);font-size:17px;text-decoration:none}#play .coursedir[hidden]{display:none}#play .coursedir{white-space:nowrap}
-@media(max-width:760px){html:not(.pre) #play .roundbar:has(#course-dir:not([hidden])){flex-wrap:wrap;gap:8px}html:not(.pre) .roundbar:has(#course-dir:not([hidden]))>div:first-child{display:contents}html:not(.pre) .roundbar:has(#course-dir:not([hidden])) #course-name{flex:1 0 100%}html:not(.pre) #play .coursedir{padding:0 10px;font-size:16px}}
+html:not(.pre) #play .roundbar{display:flex;flex-wrap:nowrap;align-items:center;position:relative}html:not(.pre) .roundbar>div:first-of-type{flex:1}
+html:not(.pre) .roundbar>div:first-of-type{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}#play .coursedir{margin:0;min-height:48px;padding:0 16px;border:2px solid var(--green);border-radius:12px;background:var(--bg);color:var(--ink);font-size:17px;text-decoration:none}#play .coursedir[hidden]{display:none}#play .coursedir{white-space:nowrap}
+@media(max-width:760px){html:not(.pre) #play .roundbar{flex-wrap:wrap;gap:8px}html:not(.pre) .roundbar>div:first-of-type{display:contents}html:not(.pre) .roundbar #course-name{flex:1 0 calc(100% - 120px)}html:not(.pre) #play #need-btn{flex:1 1 130px}html:not(.pre) #play .coursedir{padding:0 10px;font-size:16px}}
 @media(min-width:761px){html[data-sub=play]:not(.pre) header p,html[data-sub=play]:not(.pre) .hright>svg{display:none}html[data-sub=play]:not(.pre) header h1{font-size:28px}html[data-sub=play]:not(.pre) header .wrap{padding-top:10px;align-items:center}} /* playing on a computer: a short header, so the hole is higher up */html.pre #play .coursedir{margin-top:8px}
 #play #need-btn,#play #need-more{background:#fff!important;color:#0f4428!important}@media(prefers-color-scheme:dark){#play #need-btn,#play #need-more{border-color:#fff!important}}:root[data-theme=dark] #play #need-btn{border-color:#fff!important}
-.heatbox:has(#heat:empty){gap:0}html[data-sub=play]:not(.pre) #play>.heatbox{order:-1;margin:0 0 14px}
-@media(max-width:760px){html[data-sub=play]:not(.pre) #play>.heatbox{order:1;margin:20px 0 0}html[data-sub=play]:not(.pre) #play>.heatbox:has(.l1,.l2,.l3,.l4){order:-1;margin:0 0 14px}} /* phones: under the hole, unless there's a heat warning */
+.heatbox:has(#heat:empty){gap:0}@media(max-width:760px){html[data-sub=play]:not(.pre) #play>.heatbox:not(:has(.warn)){order:1;margin:20px 0 0}} /* phones: under the hole, unless there's a heat warning */
 #play>.heatbox label{position:static;width:auto;height:auto;clip:auto;font-size:18px}
 .hole .num{font-size:40px}.par{font-size:22px}.hole .top{align-items:center}
 .strokes{grid-template-columns:80px minmax(0,1fr) 80px}.strokes button{width:80px;height:80px;border-radius:50%;font-size:40px}
@@ -1164,7 +1169,20 @@ html:not(.pro) .hx{display:none}.hx button{font-size:18px}
 #play .fun{margin:0;border-top:2px solid var(--line);padding-top:14px}#mg-open,#quiz-open{background:var(--bg);border-color:var(--green);color:var(--ink);min-height:56px}
 /* tabs: along the bottom on a phone, where a thumb reaches */
 html .tabs a{font-size:18px}
+/* ---------- a calmer Play tab: hole first, one line of weather, tools underneath ---------- */
+.heatbox{gap:0}#wx-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:6px 16px;text-align:left;font-size:17px;border-color:var(--line);line-height:1.25}
+#wx-btn::after{content:'';flex:none;width:10px;height:10px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-2px,-2px)}#wx-btn[aria-expanded=true]::after{transform:rotate(225deg) translate(-2px,-2px)}
+#wx-btn.warn{background:#fff4c2;color:#3d3100;border-color:#d9a400}
+#wx-body:not([hidden]){display:grid;gap:8px;padding-top:10px}#play #wx-body label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html.pre #play #wx-btn{min-height:60px;font-size:18px;font-weight:700;border-color:var(--green)}
+html[data-sub=play]:not(.pre) #play>.heatbox{order:0;margin:10px 0 0}
+html[data-sub=play]:not(.pre) #play>.topbar{order:1;margin-top:20px;padding-top:16px;border-top:2px solid var(--line)}html[data-sub=play]:not(.pre) #play>#rset{order:2;margin-top:12px!important}
+#play>.topbar button,#play>.topbar select{border-color:var(--line)}#play>.topbar button[aria-expanded=true]{border-color:var(--green)}
+html:not(.pre) .roundbar>div:first-of-type{flex:1}#back-btn[hidden]{display:none}html:not(.pre) .roundbar #back-btn{flex:none;padding:0 14px}
+#play .howbtn{border:0;background:none;min-height:48px;text-decoration:underline;text-underline-offset:4px;color:var(--gtext)}#play .howbtn[aria-expanded=true]{color:var(--gtext)}
+#play #said{min-height:0}#pro-spot .prolockb{min-height:48px;font-size:17px}#pickf:empty{display:none}html:not(.pro) #pickf{display:none}html.pro #pro-spot,html.tourn #pro-spot{display:none}
 .namef{margin-top:18px;padding:16px 0;border-top:2px solid var(--line)}.namef label{display:block;font-weight:700;margin-bottom:6px}.namef .row{display:flex;gap:8px}.namef input{flex:1;min-width:0;min-height:52px;font-size:18px}.namef button.pri{min-height:52px;font-size:18px;background:var(--bg);color:var(--ink)}.namef p{margin:8px 0 0;font-size:16px;color:var(--mute)}.namef+.morelist{margin-top:0}
+#side-tools:empty{display:none}#side-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}#side-tools button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;font-size:18px}#side-tools svg{width:22px;height:22px;flex:none}
 .topctl #rules-btn,.topctl #rem-btn{display:flex;align-items:center;gap:8px}.topctl #rules-btn svg,.topctl #rem-btn svg{width:22px;height:22px;flex:none}
 html[data-sub=play] #rset{margin-top:16px!important}
 #backrow{padding-top:10px}#back-btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;font-size:18px}#backrow:not([hidden])~main #play{padding-top:10px}
@@ -3734,6 +3752,7 @@ async function checkHeat(city,speak){
   box.innerHTML=`<b></b><p class="t1"></p>${heatLvl?'<p class="t2"></p>':''}<p class="t3" style="font-size:16px;opacity:.9"></p>`;
   box.querySelector('b').textContent=`${city.name}: feels like ${feels}°F. ${H.n}.`;
   box.querySelector('.t1').textContent=H.t;
+  $('wx-l').textContent=`Weather${city.name===round.course?'':' at '+city.name}: ${heatLvl?H.n+', ':''}feels like ${feels}°F${w.wind?', '+w.wind.split(' from')[0].replace(/^(\d)/,'wind $1'):''}`;$('wx-btn').className=heatLvl?'warn':'';if(heatLvl>=2&&heatLvl>before)wxOpen(true);
   if(heatLvl)box.querySelector('.t2').textContent=(heatBoost?`Water reminders are now every ${every('water')} minutes. `:'')+'Some disabilities, like spinal cord injuries or MS, make it harder for the body to cool down, so take extra care.';
   box.querySelector('.t3').textContent=`${w.wind?`Wind: ${w.wind}. `.replace('Wind: no wind','No wind'):''}Air temperature ${temp}°F. Full sun can feel up to 15°F hotter. Weather data: National Weather Service. Updated ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`;
   if(speak||heatLvl>before)say(`${city.name} feels like ${feels} degrees. ${H.n}. ${H.t}`);
@@ -3873,7 +3892,15 @@ function backTo(){
   if(sub==='play'&&!pre&&round.cur===0&&!round.strokes.some(v=>v!=null)&&!(round.clubs||[]).some(c=>c&&c.length)&&!(round.pen||[]).some(c=>c&&c.length)&&!frList().some(f=>(f.s||[]).some(v=>v!=null)))return'start';
   return trail[trail.length-1]||(sub==='play'?'':'play');
 }
-function backShow(){$('backrow').hidden=!backTo()}
+// While playing, Back sits beside the course name, so it doesn't need a row of its own
+function backShow(){const no=!backTo(),b=$('back-btn'),bar=document.querySelector('.roundbar'),play=subNow()==='play';
+  if(play?b.parentNode!==bar:b.parentNode===bar)play?bar.prepend(b):$('backrow').append(b);b.hidden=no;$('backrow').hidden=no||play;sideTools()}
+// Rules and Reminders: under Show scorecard while playing on a computer; in the row of tools everywhere else
+function sideTools(){const side=innerWidth>760&&subNow()==='play'&&!document.documentElement.classList.contains('pre'),r=$('rules-btn'),m=$('rem-btn'),box=$('side-tools');
+  if((r.parentNode===box)===side)return;if(side)box.append(r,m);else $('set-btn').before(r,m)}
+addEventListener('resize',sideTools);
+function wxOpen(on){$('wx-body').hidden=!on;$('wx-btn').setAttribute('aria-expanded',String(on))}
+$('wx-btn').onclick=()=>{const on=$('wx-body').hidden;wxOpen(on);if(on)$('heatcity').focus({preventScroll:true})};
 var preOff=false; // true once something on the hole was asked for before tapping Start
 function preShow(){
   const on=!preOff&&!round.asked&&!round.t0&&round.cur===0&&!round.strokes.some(v=>v!=null)&&!(round.clubs||[]).some(c=>c&&c.length)&&!(round.pen||[]).some(c=>c&&c.length);
@@ -3888,6 +3915,7 @@ function reveal(el){
   if(!at.includes(sub)&&!(sub==='play'&&pre&&at.includes('pre'))){const to=at.find(x=>x!=='pre')||'play';location.hash=to;route()}
   if(el!==box&&subNow()==='play'&&pre&&!at.includes('pre')){preOff=true;preShow()}
   if($('xtra').contains(el))xtraOpen(true);
+  if($('wx-body').contains(el))wxOpen(true);
 }
 {const go=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(o){try{reveal(this)}catch{}return go.call(this,o)}}
 // Your saved name: kept in this browser, so the start of a round never asks for it again
