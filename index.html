@@ -4409,7 +4409,7 @@ const QUIZ=[...WONX.map(([q,a,w,t])=>({q,a,w,t})),...WON.flatMap(([ev,y0,l])=>{c
 const mixUp=l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
 let qz=null,qrun=0; // qrun: right answers in a row, carried from game to game until a miss or the app is closed
 const qBest=()=>{try{return Math.max(0,Math.round(+localStorage.getItem('fa-golfers-streak'))||0)}catch{return 0}};
-function qStreak(){$('quiz-st').textContent=`🔥 Streak ${qrun} · Best ${qBest()}`}
+function qStreak(){$('quiz-st').textContent=`Streak ${qrun} · Best ${qBest()}`}
 function quizStart(){const seen=new Set(qz?.seen||[]);if(QUIZ.length-seen.size<10)seen.clear(); // every question once before any repeat
   // Starts easy: 4 from the last 8 years, then 2 of the special ones, then 4 from any year
   const left=mixUp(QUIZ.filter(x=>!seen.has(x.q))),top=Math.max(...QUIZ.map(x=>x.y||0)),take=(n,f)=>{const o=[];for(let i=0;i<left.length&&o.length<n;)f(left[i])?o.push(left.splice(i,1)[0]):i++;return o};
@@ -4887,7 +4887,7 @@ function renderBook(){
   const k=bookK=Math.min(bookK,round.holes-1),ok=!!noteCourse(),b=bookGet(k),p=pinAt(k);
   $('book-h').textContent=`Yardage book: hole ${k+1}, par ${Math.round(+round.par[k])||4}`;$('book-f').hidden=!ok;$('book-none').hidden=ok;
   $('book-prev').disabled=k===0;$('book-next').disabled=k===round.holes-1;
-  $('pin-g').innerHTML=PINS.map((x,i)=>`<button type="button" data-pin="${i}" aria-pressed="${i===p}">${i===p?'<span aria-hidden="true">⛳ </span>':''}${x}</button>`).join('');
+  $('pin-g').innerHTML=PINS.map((x,i)=>`<button type="button" data-pin="${i}" aria-pressed="${i===p}">${i===p?'<span aria-hidden="true">✓ </span>':''}${x}</button>`).join('');
   const opt=(id,list,v)=>{$(id).replaceChildren(new Option('Not set',''),...list.map(([a,t])=>new Option(t,a)));$(id).value=v||'';if($(id).selectedIndex<0)$(id).value=''},cap=x=>x[0].toUpperCase()+x.slice(1);
   opt('book-slope',[['flat','Flat'],...WAYS.map(w=>[w,cap(w)])],b.slope);opt('book-miss',[['short','Short'],['long','Long'],['left','Left'],['right','Right']],b.miss);
   opt('book-tee',bag.map(x=>[x.c,`${clubInfo(x.c)[2]} (${Math.round(+x.y)})`]),b.tee);$('book-slopew').hidden=tourn;
