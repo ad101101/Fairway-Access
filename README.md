@@ -77,7 +77,7 @@ For every hole: today's pin, the hole's length, your tee club, how the green slo
 In **Settings**. It hides what the Rules of Golf (Rule 4.3) don't allow in a competition round: club advice, stats from the round you're playing and green slopes on a phone. Mulligans are hidden too, and so are distances unless your competition allows them. Always check your competition's own rules.
 
 ### Course finder
-- **Courses near you**: open *Find courses* and type the name of a golf course, a town or a ZIP code. It lists every golf course within 10, 25 or 50 miles of it, closest first, with the distance, phone number and a **Directions** link. The app never asks for your location.
+- **Courses near you**: open *Find courses* and type the name of a golf course, a town or a ZIP code. It lists every golf course within 10, 25 or 50 miles of it, closest first, with the distance, phone number and a **Directions** link. Finding courses never uses your location.
 - **Search any golf course**: type a course name, like *Pebble Beach*, to find it anywhere. It shows that course first, then every other golf course within the miles you picked (10, 25 or 50) around it. Courses come from **Google Maps** (when it's set up) plus OpenStreetMap, and Google's wheelchair-accessible parking, entrance and restroom info is shown on each course
 - **Favorites**: tap **☆ Favorite** on any course to save it. Tap the **★ Favorites** button at the top of *Find courses* to see your list, then tap **Play here** to start a round there. Favorites are saved on your device
 - **Accessible courses**: real US golf courses grouped by feature (single-rider adaptive cart, paved paths, step-free tees, flat, adaptive lessons), each with a link to the public source that says it has that feature. Call ahead before you go
@@ -129,7 +129,7 @@ Fairway Access is a single web page. There's no server and no account.
 - **Voice input** uses your browser's built-in speech recognition (the Web Speech API)
 - **Reading scores out loud** uses your device's built-in voice (speech synthesis)
 - **Understanding what you say**: a small parser turns phrases like "double bogey on the 12th" into a hole number and a score. It knows golf words (birdie, bogey, eagle, hole in one…), number words ("six") and ordinals ("12th")
-- **Finding nearby courses** searches Google Maps and [OpenStreetMap](https://www.openstreetmap.org/) around the course or town you type, at the same time, and shows results as soon as the first ones arrive. Typed towns and ZIP codes are looked up with OpenStreetMap's Nominatim search. The app never asks for or saves your location.
+- **Finding nearby courses** searches Google Maps and [OpenStreetMap](https://www.openstreetmap.org/) around the course or town you type, at the same time, and shows results as soon as the first ones arrive. Typed towns and ZIP codes are looked up with OpenStreetMap's Nominatim search. Finding courses never uses your location. The app asks for it only if you turn on **Distance to the green** (Pro), and it stays on your phone: it’s never saved or sent anywhere.
 - **Saving**: your rounds and courses are saved in your own browser (localStorage), so they stay after you close the page but only on that device. Nothing is sent anywhere
 
 ## Built with
