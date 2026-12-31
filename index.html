@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{if(localStorage.getItem('fa-big')==='1')document.documentElement.classList.add('big')}catch(e){}</script>
 <title>Fairway Access</title>
-<meta name="description" content="Accessible golf for every player: courses near you with wheelchair and mobility access ratings, a voice scorecard and big high-contrast buttons.">
+<meta name="description" content="A free golf app for every golfer: keep score with your voice, play any game, find courses, practice with drills and ask any rules question. With extra help for players with disabilities.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fairway Access">
-<meta property="og:title" content="Fairway Access – Golf for every player">
-<meta property="og:description" content="Accessible courses near you, a voice scorecard and big buttons. Works on any phone.">
+<meta property="og:title" content="Fairway Access – The golf app for every golfer">
+<meta property="og:description" content="Keep score with your voice, play any game, find courses and get better. With extra help for players with disabilities. Works on any phone.">
 <meta property="og:url" content="https://fairway-access.pages.dev/">
 <meta property="og:image" content="https://fairway-access.pages.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Fairway Access logo: a yellow flag on a green with a golf ball, and the words Golf for every player">
+<meta property="og:image:alt" content="Fairway Access logo: a yellow flag on a green with a golf ball, and the words Say your score. Keep playing.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://fairway-access.pages.dev/og-image.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -25,7 +25,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fairway">
-<meta name="claude:search" content="An accessible golf app that lists golf courses near any course or town you type with their wheelchair and mobility access ratings, and a voice-controlled scorecard in English, Spanish or French with a mute button, water and snack reminders and a searchable rules of golf guide. Players say a score like bogey on hole five and hear it read back, or tap extra-large buttons. Big high-contrast text on a fairway-green header with a flag illustration. Similar to a golf GPS scorecard app built for adaptive golfers.">
+<meta name="claude:search" content="A golf app for every golfer, with extra help for players with disabilities, that lists golf courses near any course or town you type with their wheelchair and mobility access ratings, and a voice-controlled scorecard in English, Spanish or French with a mute button, water and snack reminders and a searchable rules of golf guide. Players say a score like bogey on hole five and hear it read back, or tap extra-large buttons. Big high-contrast text on a fairway-green header with a flag illustration. Similar to a golf GPS scorecard app built for adaptive golfers.">
 <link rel="preconnect" href="https://fairway-courses.codeswap.workers.dev" crossorigin>
 <link rel="preconnect" href="https://overpass-api.de" crossorigin>
 <link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin>
@@ -89,7 +89,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
   <div class="wrap">
     <div>
       <h1>Fairway Access<span id="pro-tag" hidden> Pro</span></h1>
-      <p>Find courses you can play. Keep score with your voice.</p>
+      <p>Say your score. Keep playing. The golf app for every golfer.</p>
     </div>
     <div class="hright">
     <div class="hmeta">
@@ -292,6 +292,15 @@ html.big .side{zoom:.85}
 .sum span{font-size:14px;color:var(--mute)}
 .sum button{margin-top:6px;min-height:40px;font-size:15px}
 .sum .mrow{display:flex;gap:6px;flex-wrap:wrap}
+#sum,#fin-sum{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sum .mtile{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 12px}.sum .mtile>b{font-size:22px}.sum .mtile .mrow{margin-left:auto;padding:0;background:none}.sum .mtile button{margin:0;min-height:44px}
+.nowline{margin:0;text-align:center;font-size:17px}.nowline b{font-size:20px}.nowline[hidden]{display:none}
+/* hole boxes: 9 across like a scorecard (6 across on phones) */
+#card,#fin-card{grid-template-columns:repeat(9,minmax(0,1fr))}@media(max-width:700px){#card,#fin-card{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}}@media(max-width:700px){html.big #card,html.big #fin-card{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}}
+.card .hn{font-size:15px;font-weight:700}.card .hp{font-size:12.5px;color:var(--mute);white-space:nowrap}
+#setp button:not([hidden]){display:flex;align-items:center}
+summary[data-locked=true]::after{margin-left:.4em}
+main a:not([class]),footer a,#play a:not([class]),#courses p a{color:light-dark(#125c33,#8fdcae)}
 #mullf{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px;background:var(--card);border:2px solid var(--green);border-radius:14px;padding:14px}
 #mullf label{display:grid;gap:4px;font-weight:700;flex:1 1 180px}
 #mullf .step{display:flex;gap:6px;align-items:center}
@@ -541,6 +550,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <button id="sp" aria-label="One more stroke">+</button>
       </div>
       <div class="vs" id="vs"></div>
+      <p class="nowline" id="nowline"></p>
       <div id="game-box" class="gamebox" role="group" aria-label="Game" hidden></div>
       <div id="fr" class="fr"></div>
       <div class="nav2"><button id="prev">Previous hole</button><button id="next" class="pri">Next hole</button></div>
@@ -652,7 +662,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </dialog>
 
   <details>
-    <summary>Adaptive rules &amp; settings</summary>
+    <summary>Round rules &amp; settings</summary>
     <div class="set">
       <label>Holes<select id="s-holes"><option value="9">9 holes</option><option value="18">18 holes</option></select></label>
       <label>Max strokes per hole<select id="s-cap"><option value="off">No limit</option><option value="p2">Par + 2</option><option value="p3">Par + 3</option><option value="dbl">Double par</option></select></label>
@@ -1054,19 +1064,26 @@ html.big #rules-panel,html.big #drills-panel{width:min(600px,calc(100vw/1.3 - 24
   </dialog>
   <dialog id="aboutd" aria-labelledby="about-h">
     <div class="cm-top"><h2 id="about-h">Why Fairway Access?</h2><button id="about-x" type="button">Close</button></div>
-    <p><b>Golf should be for every player.</b> Fairway Access started as a golf app for disabled golfers: players who use a wheelchair, play with one arm, have low vision, or get tired or hot more easily. Most golf apps are full of tiny buttons and expect you to type and read small text while you play. This one doesn’t.</p>
-    <h3>What makes it special</h3>
+    <p><b>One golf app for every golfer.</b> Weekend players, serious players, beginners and players with disabilities all use the same app. Most golf apps make you stop and tap tiny buttons while you play. Here, you just say your score and keep playing.</p>
+    <h3>For every golfer</h3>
     <ul class="about-list">
-      <li><b>Score with your voice.</b> Just say “bogey” or “5 on hole 3”, and it reads your score back. No small buttons needed.</li>
-      <li><b>Big, clear buttons and text</b>, Bigger size, One big button mode, and a left-handed layout.</li>
-      <li><b>Find courses you can actually play</b>, with access ratings from other players: carts, paved paths, ramps and accessible restrooms.</li>
-      <li><b>Adaptive rules</b>, like a stroke limit per hole and mulligans, so a round stays fun and not frustrating.</li>
-      <li><b>Drills made for every body</b>, with tips for seated players, one-arm players and players with low vision.</li>
-      <li><b>Safety built in</b>: heat warnings, water and snack reminders, and a reminder to pick up your clubs before you leave the green.</li>
+      <li><b>Score with your voice.</b> Say “birdie”, “5 on hole 3” or “par with 2 putts”, and it reads your score back.</li>
+      <li><b>Ask it anything.</b> “What am I at?”, “How windy is it?”, “Can I move this rake?” You get a short, clear answer.</li>
+      <li><b>Play any game</b>: match play, skins, scramble, best ball, Stableford and more, with everyone’s scores.</li>
+      <li><b>Get better</b>: putting and chipping drills (26 are free), your handicap, clubs and distances, fairways and greens.</li>
+      <li><b>Find courses</b> near any town, with real pars.</li>
       <li><b>English, Spanish and French</b>, works offline, and the main features are free.</li>
     </ul>
-    <h3>Now it helps a lot more people</h3>
-    <p>Things that make golf easier for disabled players make it easier for everyone. Fairway Access is also great for <b>beginners</b> learning to keep score, <b>older golfers</b> who want bigger text and less fuss, players <b>coming back from an injury</b>, <b>kids and families</b>, and anyone who just wants to keep their phone in their pocket and enjoy the round.</p>
+    <h3>Extra help for players with disabilities</h3>
+    <p>Fairway Access started as an app for disabled golfers, and that help is built into every part of it:</p>
+    <ul class="about-list">
+      <li><b>Big, clear buttons and text</b>, Bigger size, One big button mode, and a left-handed layout.</li>
+      <li><b>Course access info</b>: adaptive carts, paved paths, ramps and accessible restrooms.</li>
+      <li><b>Drill tips</b> for seated players, one-arm players and players with low vision.</li>
+      <li><b>Rule 25</b>, the official rules for players with disabilities, in plain words.</li>
+      <li><b>Safety built in</b>: heat warnings, water and snack reminders, and a reminder to pick up your clubs.</li>
+      <li><b>A stroke limit and mulligans</b> if you want them, so a round stays fun.</li>
+    </ul>
     <p class="about-end">Have an idea or found a problem? Tap <b>Feedback</b>. Every message is read.</p>
   </dialog>
   <dialog id="cmapd" aria-labelledby="cmap-h">
@@ -1160,13 +1177,15 @@ const LANGS=[['en','English','en-US'],['es','Español','es-ES'],['fr','Français
 let lang='en';try{const l=localStorage.getItem('fa-lang');if(LANGS.some(x=>x[0]===l))lang=l}catch{}
 window.__faSR=()=>LANGS.find(x=>x[0]===lang)[2];
 const pl=(n,one,many)=>n===1?one:many;
+// Never the same words twice in a row
+let lastPick='';const pickOne=a=>{const l=a.filter(x=>x!==lastPick),x=l[Math.floor(Math.random()*l.length)]||a[0];lastPick=x;return x};
 const TX={
 en:{
-  cheer:(s,p)=>s===1?'Hole in one! Unbelievable!':s-p<=-2?'Eagle! What a hole!':s-p===-1?'Birdie! Great shot!':s===p?'Par! Nice and solid!':s-p===1?'Bogey. No worries, you’ve got the next one!':'Tough hole. Shake it off, let’s keep going!',
+  cheer:(s,p)=>s===1?'Hole in one! Unbelievable!':pickOne(s-p<=-2?['Eagle! What a hole!','Eagle! That was special!','Eagle! Wow!']:s-p===-1?['Birdie! Great shot!','Birdie! That’s how it’s done!','Birdie! Beautiful!','Birdie! Keep it rolling!']:s===p?['Par! Nice and solid!','Par. Good golf.','Par! Steady.','Par. Well played.']:s-p===1?['Bogey. On to the next one.','Bogey. No worries, you’ve got the next one!','Bogey. You’ll get it back.']:['Tough hole. Shake it off, let’s keep going!','That one’s done. Fresh start on the next tee.','Tough one. Next hole is a new chance.']),
   name:(s,p)=>nameOf(s,p),
   vsPar:d=>d===0?'even par':d>0?d+' over par':(-d)+' under par',
   scored:(h,s,p,capped,t,d)=>`${T.cheer(s,p)} Hole ${h}: ${s} ${pl(s,'stroke','strokes')}${s>1&&s-p>=2?', '+T.name(s,p):''}.${capped?' Capped at your max.':''} Total ${t}, ${T.vsPar(d)}.`,
-  card:(n,t,d,m)=>`Here’s your scorecard! ${n} ${pl(n,'hole','holes')} played, ${t} strokes, ${T.vsPar(d)}${d<=0?'. You’re playing great!':'. Keep it up!'} Mulligans left: ${m}.`,
+  card:(n,t,d,m)=>`Here’s your scorecard! ${n} ${pl(n,'hole','holes')} played, ${t} strokes, ${T.vsPar(d)}${d<=0?'. You’re playing great!':'. Keep it up!'}${round.mull?` Mulligans left: ${m}.`:''}`,
   cardEmpty:()=>'No scores yet. Say something like: par on 1.',
   notCaught:x=>`I didn’t catch a score in “${x}”. Just say a number, like “5”, or try “bogey on 5”.`,
   badHole:(n,h)=>`This round has ${n} holes. Hole ${h} isn’t one of them.`,
@@ -1202,10 +1221,10 @@ en:{
   remRange:(w,lo,hi,m)=>`${w?'Water':'Snack'} reminders can be every ${lo} to ${hi} minutes, so I set it to ${m}.`,
   micOff:()=>'Voice input is off. You can type scores instead.',
   hello:()=>'Hi! I’ll speak English now.', voiceOn:()=>'Voice is on!',
-  ui:{mic:'Say your score or ask anything',listen:'Listening… tap to stop',type:'Or type: bogey on 5',how:'How to use the mic',tips:[['5','Tap the mic and just say a number to score the hole you’re on. The mic stops by itself.'],['bogey on 5','Score a different hole.'],['6 on hole 7','Strokes for a certain hole.'],['par','Also birdie, eagle, bogey, double bogey.'],['hole in one','You aced it!'],['next hole','Or “previous hole”, or “go to hole 4”.'],['this hole is par 5','Change the par. Or “hole 7 is a par 3”.'],['undo','Take back the last change.'],['scorecard','Hear your total and score to par.'],['mulligan','Use one of your do-overs.'],['driver, 7 iron, 2 putts','Say the clubs you hit. Shortcuts work too, like “S W”, “7 I”, “56” for a 56 degree wedge, or “two 7 irons”. After your putts, it goes to the next hole.'],['stats','Say the name of anything to open it, like “stats”, “past rounds”, “settings” or “mini golf”. Say “close” to close it.'],['read my score','Hear it out loud. Also “read my stats”, “read my scorecard”, “read my past rounds” or “what’s my handicap?”'],['can I move leaves in a bunker?','Ask a rules question. You get a yes or no, and the rule book opens on that rule.'],['search for Pebble Beach','Find a golf course.'],['we’re playing scramble','Pick a game. Then ask “who is winning?” or “game stats”.'],['we used Sam’s ball, then mine','In best ball and scramble, say whose ball for each stroke, or “Sam’s ball the whole time”. In other games, say “Sam teed off”, “I won the hole”, “we tied” or “2 points”. Add “on hole 3” for another hole.'],['hit the green','Green in regulation. Or “missed left” or “missed right”.'],['putting drills','Or “chipping drills”, “rules bunker”.']],ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off',ccOn:'Club check on',ccOff:'Club check off'}
+  ui:{mic:'Say your score or ask anything',listen:'Listening… tap to stop',type:'Or type: bogey on 5',how:'How to use the mic',tips:[['5','Tap the mic and just say a number to score the hole you’re on. The mic stops by itself.'],['birdie with 1 putt','Save your score and your putts together.'],['what did I make on 3?','Also “what am I at?”, “my front 9 score” and “how many holes left?”'],['how windy is it?','Hear the wind and temperature where you’re playing.'],['my driver goes 250','Change a club’s distance in My clubs.'],['bogey on 5','Score a different hole.'],['6 on hole 7','Strokes for a certain hole.'],['par','Also birdie, eagle, bogey, double bogey.'],['hole in one','You aced it!'],['next hole','Or “previous hole”, or “go to hole 4”.'],['this hole is par 5','Change the par. Or “hole 7 is a par 3”.'],['undo','Take back the last change.'],['scorecard','Hear your total and score to par.'],['mulligan','Use one of your do-overs.'],['driver, 7 iron, 2 putts','Say the clubs you hit. Shortcuts work too, like “S W”, “7 I”, “56” for a 56 degree wedge, or “two 7 irons”. After your putts, it goes to the next hole.'],['stats','Say the name of anything to open it, like “stats”, “past rounds”, “settings” or “mini golf”. Say “close” to close it.'],['read my score','Hear it out loud. Also “read my stats”, “read my scorecard”, “read my past rounds” or “what’s my handicap?”'],['can I move leaves in a bunker?','Ask a rules question. You get a yes or no, and the rule book opens on that rule.'],['search for Pebble Beach','Find a golf course.'],['we’re playing scramble','Pick a game. Then ask “who is winning?” or “game stats”.'],['we used Sam’s ball, then mine','In best ball and scramble, say whose ball for each stroke, or “Sam’s ball the whole time”. In other games, say “Sam teed off”, “I won the hole”, “we tied” or “2 points”. Add “on hole 3” for another hole.'],['hit the green','Green in regulation. Or “missed left” or “missed right”.'],['putting drills','Or “chipping drills”, “rules bunker”.']],ready:'Ready. Say or type a score.',on:'Voice on',off:'Voice off',ccOn:'Club check on',ccOff:'Club check off'}
 },
 es:{
-  cheer:(s,p)=>s===1?'¡Hoyo en uno! ¡Increíble!':s-p<=-2?'¡Águila! ¡Qué hoyo!':s-p===-1?'¡Birdie! ¡Gran golpe!':s===p?'¡Par! ¡Muy sólido!':s-p===1?'Bogey. ¡Tranquilo, el próximo es tuyo!':'Hoyo difícil. ¡Ánimo, sigamos!',
+  cheer:(s,p)=>s===1?'¡Hoyo en uno! ¡Increíble!':pickOne(s-p<=-2?['¡Águila! ¡Qué hoyo!','¡Águila! ¡Espectacular!']:s-p===-1?['¡Birdie! ¡Gran golpe!','¡Birdie! ¡Así se hace!']:s===p?['¡Par! ¡Muy sólido!','Par. ¡Bien jugado!']:s-p===1?['Bogey. ¡Tranquilo, el próximo es tuyo!','Bogey. Vamos al siguiente.']:['Hoyo difícil. ¡Ánimo, sigamos!','Ese ya pasó. ¡A por el siguiente!']),
   name:(s,p)=>({'-3':'albatros','-2':'águila','-1':'birdie','0':'par','1':'bogey','2':'doble bogey','3':'triple bogey'})[s-p]||(s>p?`${s-p} sobre par`:`${p-s} bajo par`),
   vsPar:d=>d===0?'al par':d>0?d+' sobre par':(-d)+' bajo par',
   scored:(h,s,p,capped,t,d)=>`${T.cheer(s,p)} Hoyo ${h}: ${s} ${pl(s,'golpe','golpes')}${s>1&&s-p>=2?', '+T.name(s,p):''}.${capped?' Limitado a tu máximo.':''} Total ${t}, ${T.vsPar(d)}.`,
@@ -1248,7 +1267,7 @@ es:{
   ui:{mic:'Toca y di tu resultado',listen:'Escuchando… toca para parar',type:'O escribe: bogey en el 5',how:'Cómo usar el micrófono',tips:[['5','Toca el micrófono y di solo un número para el hoyo actual. El micrófono se apaga solo.'],['bogey en el 5','Anota otro hoyo.'],['6 en el hoyo 7','Golpes para un hoyo.'],['par','También birdie, águila, bogey, doble bogey.'],['hoyo en uno','¡Lo lograste!'],['siguiente hoyo','O “hoyo anterior”.'],['deshacer','Deshace el último cambio.'],['tarjeta','Escucha tu total.'],['mulligan','Usa uno de tus mulligans.']],ready:'Listo. Di o escribe un resultado.',on:'Voz encendida',off:'Voz apagada',ccOn:'Revisar palos: sí',ccOff:'Revisar palos: no'}
 },
 fr:{
-  cheer:(s,p)=>s===1?'Trou en un ! Incroyable !':s-p<=-2?'Eagle ! Quel trou !':s-p===-1?'Birdie ! Superbe coup !':s===p?'Par ! Bien joué, c’est solide !':s-p===1?'Bogey. Pas de souci, le prochain est pour toi !':'Trou difficile. On oublie et on continue !',
+  cheer:(s,p)=>s===1?'Trou en un ! Incroyable !':pickOne(s-p<=-2?['Eagle ! Quel trou !','Eagle ! Magnifique !']:s-p===-1?['Birdie ! Superbe coup !','Birdie ! Bravo !']:s===p?['Par ! Bien joué, c’est solide !','Par. Bien joué.']:s-p===1?['Bogey. Pas de souci, le prochain est pour toi !','Bogey. On passe au suivant.']:['Trou difficile. On oublie et on continue !','C’est passé. Au prochain trou !']),
   name:(s,p)=>({'-3':'albatros','-2':'eagle','-1':'birdie','0':'par','1':'bogey','2':'double bogey','3':'triple bogey'})[s-p]||(s>p?`${s-p} au-dessus du par`:`${p-s} sous le par`),
   vsPar:d=>d===0?'au par':d>0?d+' au-dessus du par':(-d)+' sous le par',
   scored:(h,s,p,capped,t,d)=>`${T.cheer(s,p)} Trou ${h} : ${s} ${pl(s,'coup','coups')}${s>1&&s-p>=2?', '+T.name(s,p):''}.${capped?' Limité à ton maximum.':''} Total ${t}, ${T.vsPar(d)}.`,
@@ -1322,6 +1341,7 @@ const played=()=>round.strokes.map((s,i)=>[s,round.par[i]]).filter(([s])=>s!=nul
 const total=()=>played().reduce((a,[s])=>a+s,0);
 const toPar=()=>played().reduce((a,[s,p])=>a+s-p,0);
 const fmtPar=d=>d===0?'even':d>0?'+'+d:String(d);
+const capPar=d=>d===0?'Even':fmtPar(d);
 const sayPar=d=>d===0?'even par':d>0?d+' over par':(-d)+' under par';
 const NAMES={'-3':'albatross','-2':'eagle','-1':'birdie','0':'par','1':'bogey','2':'double bogey','3':'triple bogey'};
 const nameOf=(s,p)=>s===1?'hole in one':NAMES[s-p]||(s>p?(s-p)+' over':(p-s)+' under');
@@ -1382,20 +1402,33 @@ function renderPace(){
 setInterval(renderPace,30000);
 
 /* ---------- applying a score ---------- */
-function setScore(i,s,spoken){
+// A little extra after your score: a run of holes under par, a bounce-back, or your front 9
+function momentum(i){
+  if(lang!=='en'||round.act||teamBall())return'';
+  const d=k=>k<0||round.strokes[k]==null?null:round.strokes[k]-round.par[k],now=d(i);let n=0,out='';
+  while(d(i-n)!=null&&d(i-n)<0)n++;
+  if(n>1)out=` That’s ${n} holes in a row under par!`;
+  else if(now<0&&d(i-1)>0)out=' Way to bounce back!';
+  else if(now===0){let k=0;while(d(i-k)!=null&&d(i-k)<=0)k++;if(k>=4)out=` ${k} holes in a row without a bogey.`}
+  if(i===8&&round.holes===18&&round.strokes.slice(0,9).every(v=>v!=null))out+=` Front 9: ${round.strokes.slice(0,9).reduce((a,v)=>a+v,0)}.`;
+  return out;
+}
+function setScore(i,s,spoken,putts){
   const p=round.par[i];let capped=false;
   s=Math.max(1,Math.min(20,s));
   if(s>capFor(p)){s=capFor(p);capped=true}
   const was=round.cur;
-  change(()=>{round.strokes[i]=s;if(spoken&&i===round.cur&&i<round.holes-1&&!perPlayer())round.cur++}); // with friends, stay on the hole so everyone can score it
+  change(()=>{round.strokes[i]=s;
+    if(putts!=null&&putts<s){if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).filter(c=>c!=='putter').concat(Array(putts).fill('putter'))}
+    if(spoken&&i===round.cur&&i<round.holes-1&&!perPlayer())round.cur++}); // with friends, stay on the hole so everyone can score it
   // Moved on to the next hole by itself: tell the player which hole and par is next.
   const turn=turnCall&&round.cur!==was?' '+T.turn(round.cur+1,round.par[round.cur])+noteSay(round.cur):'';
-  say((round.act?pName(round.act)+': ':teamBall()?'Team: ':'')+T.scored(i+1,s,p,capped,total(),toPar())+gameAfter(i)+turn);
+  say((round.act?pName(round.act)+': ':teamBall()?'Team: ':'')+T.scored(i+1,s,p,capped,total(),toPar())+momentum(i)+gameAfter(i)+turn);
 }
 
 /* ---------- voice / text parser ---------- */
-const NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10};
-const TERMS=[[/\b(albatross|double eagle)\b/,-3],[/\beagle\b/,-2],[/\bbirdie\b/,-1],[/\b(quadruple|quad) bogey\b/,4],[/\btriple bogey\b/,3],[/\bdouble bogey\b/,2],[/\bbogey\b/,1],[/\bpar\b/,0]];
+const NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10,snowman:8};
+const TERMS=[[/\b(albatross|double eagle)\b/,-3],[/\beagle\b/,-2],[/\bbirdie\b/,-1],[/\b(quadruple|quad) bogey\b/,4],[/\btriple bogey\b/,3],[/\bdouble bogey\b/,2],[/\bquad\b/,4],[/\btriple\b/,3],[/\bdouble\b(?! (?:hit|check|cross))/,2],[/\bbogey\b/,1],[/\bpar\b/,0]];
 function parse(raw){
   let t=' '+raw.toLowerCase().replace(/(\d+)(st|nd|rd|th)\b/g,'$1').replace(/[^a-z0-9 ]/g,' ')+' ';
   // Voice typing often hears a lone number as a sound-alike word ("for" = 4). Fix it only when
@@ -1406,6 +1439,10 @@ function parse(raw){
   t=t.replace(/[a-z]+/g,w=>w in NUM?String(NUM[w]):w).replace(/\s+/g,' ');
   if(/\bundo\b|\btake (that|it) back\b/.test(t))return{cmd:'undo'};
   if(/\bmulligan\b/.test(t))return{cmd:'mull'};
+  if(/\b(front|back) (9|side)\b/.test(t))return{cmd:'sum'}; // "front nine score" is never a 9
+  // "two putt par", "par with 1 putt", "4 with 2 putts", "chip in birdie": the putts aren't the score or the hole
+  let putts=null;t=t.replace(/\b(?:with |and |in )?(?:a )?(\d|no) ?putts?(?: for)?\b/,(m,n)=>{putts=n==='no'?0:+n;return' '});
+  if(/\b(chip(ped)?|pitched|holed?) (it )?(in|out)\b/.test(t)&&putts==null)putts=0; // no putts on that hole
   let ace=false;
   if(/\b(hole in 1|ace)\b/.test(t)){ace=true;t=t.replace(/\b(hole in 1|ace)\b/,' ')}
   let hole=null,m;
@@ -1416,16 +1453,50 @@ function parse(raw){
     if(/\b(scorecard|score card|score|total|how am i|summary|doing)\b/.test(t))return{cmd:'sum'};
   }
   let term=ace?'ace':null;
-  if(!ace)for(const[re,v]of TERMS)if(re.test(t)){term=v;t=t.replace(re,' ');break}
+  if(term==null){const u=t.match(/\b(\d) (under|over)\b(?: par\b)?/);if(u){term=(u[2]==='under'?-1:1)*u[1];t=t.replace(u[0],' ')}} // "one under", "2 over on hole 5"
+  if(term==null)for(const[re,v]of TERMS)if(re.test(t)){term=v;t=t.replace(re,' ');break}
   const nums=(t.match(/\b\d+\b/g)||[]).map(Number);
   let strokes=null;
   if(term==null){if(nums.length){strokes=nums[0];if(hole==null&&nums.length>1)hole=nums[1]}}
   else if(hole==null&&nums.length)hole=nums[0];
   if(term==null&&strokes==null)return hole!=null?{cmd:'goto',hole}:{cmd:'?'};
-  return{cmd:'score',hole,term,strokes};
+  return{cmd:'score',hole,term,strokes,putts};
 }
 // "finish round", "end my round", "I'm done", "terminar ronda", "terminer la partie"
 const FINISH_RE=/\b(finish|end|done with|close)( (the|my|this))? (round|game)\b|^(i m |i am |im |we re )?(done|finished)( playing)?[.!]?$|\b(terminar|acabar) (la )?ronda\b|\bterminer (la )?partie\b/;
+// Questions about the round you're playing. They only answer; they never change a score.
+function roundAsk(t){
+  t=t.replace(/^(what|who|how)s\b/,'$1 s');
+  let m;const sum=()=>{const n=played().length;say(n?`You’re ${sayPar(toPar())} after ${gPl(n,'hole')}, with ${gPl(total(),'stroke')}.`:T.cardEmpty())};
+  if(m=t.match(/^(?:(?:what|whats|what s|tell me)(?: (?:did i|was|is))? ?)?(?:(?:my|the) score|(?:shoot|get|make|score|have|take|hit))(?: for| on| at| in)?(?: hole)? (\w+)$/)){
+    const h=+(NUM[m[1]]??m[1]);if(/^(what|tell|my|the)/.test(t)&&h>=1){if(h>round.holes)return()=>say(T.badHole(round.holes,h));const v=round.strokes[h-1];
+      return()=>say(v==null?`Hole ${h} isn’t scored yet.`:`Hole ${h}: ${v}, ${v===round.par[h-1]?'par':(/^[ae]/.test(nameOf(v,round.par[h-1]))?'an ':/\d/.test(nameOf(v,round.par[h-1]))?'':'a ')+nameOf(v,round.par[h-1])}.`)}}
+  if((m=t.match(/\b(front|back) (?:9|nine|side)\b/))&&/\b(score|shoot|shot|total|my|did i|how am i)\b/.test(t)){const a=m[1]==='front'?0:9,b=Math.min(round.holes,a+9);return()=>{
+    if(a>=round.holes)return say('This round is 9 holes, so there’s no back 9.');
+    let n=0,s=0,d=0;for(let k=a;k<b;k++)if(round.strokes[k]!=null){n++;s+=round.strokes[k];d+=round.strokes[k]-round.par[k]}
+    say(n?`${m[1]==='front'?'Front':'Back'} 9: ${gPl(s,'stroke')}, ${sayPar(d)}${n<b-a?`, after ${gPl(n,'hole')}`:''}.`:`No scores on the ${m[1]} 9 yet.`)}}
+  if(/^(what am i( at)?|what s my score( to par)?|where am i( at)?|where do i stand|how many (over|under)( par)? am i|am i (over|under)( par)?|what am i (over|under|shooting))$/.test(t)&&!teamBall())return sum;
+  if(m=t.match(/^how many (hole in ones|eagles|birdies|pars|bogeys|doubles|double bogeys|putts|greens|fairways)\b(?: (?:do|have|did) i\b.*| so far| today| this round)?$/))return()=>{
+    if(proLocked())return openPro('roundstats');const st=statsOf([canon(round)]),k=st.kinds,w=m[1];
+    say(w==='putts'?st.puttHoles?`${gPl(st.putts,'putt')} on ${gPl(st.puttHoles,'hole')}.`:'No putts saved yet. Say “2 putts” to save them.'
+      :w==='greens'?`${st.gir} of ${gPl(st.girHoles,'green')} in regulation.`:w==='fairways'?`${st.fw.hit} of ${gPl(st.fw.hit+st.fw.left+st.fw.right,'fairway')} hit.`
+      :w==='hole in ones'?(n=>n?`${n}!`:'None yet today.')(round.strokes.filter(v=>v===1).length)
+      :`${gPl({eagles:k.eagle,birdies:k.birdie,pars:k.par,bogeys:k.bogey}[w]??k.double,/^double/.test(w)?'double bogey':w.slice(0,-1)).replace(/^0 /,'No ')}${/^double/.test(w)?' or worse':''} so far.`)};
+  if(/^how many (more )?holes( are| do i have| do we have)? (left|to go|remaining|to play)$|^holes left$/.test(t))return()=>{const n=round.holes-played().length;say(n?`${gPl(n,'hole')} left to score.`:'Every hole is scored. Say finish round.')};
+  if(/^(what|which) hole( is this| is it| am i on| are we on| is next)?$|^what s (this|the) hole$/.test(t))return()=>say(T.hole(round.cur+1,round.par[round.cur]));
+  if(m=t.match(/^(?:what|whats|what s)(?: is)? (?:the par|par (?:on|for|here)|this par|par is (?:this|it))(?: on| for| of)?(?: (?:this hole|this|it|hole (\d{1,2})))?$/)){const h=+(m[1]||round.cur+1);return()=>say(h<=round.holes?T.hole(h,round.par[h-1]):T.badHole(round.holes,h))}
+  if(!frList().length&&/^who (is|s) (winning|ahead)$/.test(t))return()=>{const n=played().length;say(`It’s just you today.${n?` You’re ${sayPar(toPar())} after ${gPl(n,'hole')}.`:' Say “add people” to play with friends.'}`)};
+  if(/^(what time is it|what s the time|time)$/.test(t))return()=>say(`It’s ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`);
+  if(/^(thanks|thank you|thanks a lot|thank you so much)$/.test(t))return()=>say('You’re welcome. Have a great round!');
+  if(/^(hi|hello|hey|good morning|good afternoon)$/.test(t))return()=>say(`Hi${myName()?' '+myName():''}! Say your score, or ask me anything about golf.`);
+  if(/\bwind(y)?\b|\btemperature\b|^how (hot|cold|warm) is it\b/.test(t)&&/^(what|how|is|which|wind|check|temperature)\b/.test(t))return()=>windSay();
+  // "my driver goes 330 yards" changes My clubs; "I hit driver 310" saves the driver on this hole. Neither is a score.
+  if(m=t.match(/^(?:i hit )?(?:my |a )?(.+?) (?:goes|flies|carries|is|about|around|for)?(?: about| around)? ?(\d{2,3})(?: yards?| yds?)?$/)){const y=+m[2],c=clubsOf(m[1].replace(/^i hit( my| a)? /,''));
+    if(c&&c.length===1&&c[0]!=='putter'&&y>=30&&y<=400){
+      if(/\b(goes|flies|carries|is)\b/.test(t)||/^my\b/.test(t))return()=>{const x=bag.find(b=>b.c===c[0]);if(!x&&bagFull())return say('Your bag is full: 14 clubs, counting your putter.');if(x)x.y=y;else bag.push({c:c[0],y});saveBag();renderBag();say(`Got it. Your ${clubInfo(c[0])[2].toLowerCase()} goes ${y} yards.`)};
+      return()=>logShot(c)}}
+  return null;
+}
 const DUNNO='I don’t know that one yet. Ask me about golf rules or golf words, who’s winning, your score or which club to hit. I can also open anything in the app, or find a course.';
 function run(text){
   vsUntil=Date.now()+4000;
@@ -1435,12 +1506,13 @@ function run(text){
   if(/^(randomi[sz]e|random|pick (someone|somebody|anyone|a player|for me|for us|who s (going|next|hitting|up)|who goes( next)?)|you pick|you choose|choose (someone|for me|for us)|who should go( next)?)[.!?]?$/.test(en))return pickRandom();
   {const me=frKey(myName());if(me&&frList().length&&new RegExp(`^(?:(?:it s |its |now )?${me.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?: s| is)? (?:hitting|going|up|up next|next|turn|playing)|switch to ${me.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})$`).test(frKey(en)))return pickP(0)}
   if(frList().length&&/^(my turn|my go|me|i am (hitting|up|going|next|playing)|i m (hitting|up|going|next|playing)|back to me|switch to me|it s my turn)[.!]?$/.test(en))return pickP(0);
+  if(lang==='en'){const f=roundAsk(frKey(en));if(f)return f()}
   {const g=gameCmd(en);if(g)return g()}
   {const f=frCmd(en);if(f)return f()}
   if(lang==='en'){const n=navCmd(en)||rulesAsk(en);if(n)return n()}
   // A question never changes your score: "what is a birdie", "where is the water"
   if(lang==='en'&&/^\s*(?:(?:what|whats|how|why|who|whos|when|where|which|is|are|does|did|should|am)\b|(?:can|could|may|do|must) (?:i|we|you)\b)/.test(en)&&!/\b(score|scorecard|total|summary|doing|am i|club|undo)\b|^\s*how far/.test(en))return say(DUNNO);
-  if(/^chip(ping)?( drills?)?\b/.test(en))return openDrills('chip');
+  if(/^chip(ping)?( drills?| practice)?[.!]?$/.test(en))return openDrills('chip');
   if(/^(putting )?drills?\b|^(ejercicios|exercices)\b/.test(en))return openDrills('putt');
   {const m=en.match(/^(?:golf )?rules?\b(?: (?:about|for|on))?\s*(.*)$/i);if(m)return openRules(m[1].replace(/[.?!]+$/,''))}
   {const m=en.match(/^(?:what|which)?\s*club (?:for|from|at) (\d{1,3})(?: yards?| yds?)?$|^(\d{1,3}) ?(?:yards?|yds?)(?: out| away| to (?:the )?(?:pin|hole|green))?$/);
@@ -1471,6 +1543,7 @@ function run(text){
   if(r.cmd==='prev')return move(-1);
   if(r.cmd==='mull')return useMull();
   if(r.cmd==='sum'){const n=played().length;return say(n?T.card(n,total(),toPar(),Math.max(0,round.mullMax-round.mull)):T.cardEmpty())}
+  if(r.cmd==='?'&&lang==='en'){const f=ruleTopic(en);if(f)return f()}
   if(r.cmd==='?')return say(lang==='en'&&/^\s*(can|could|may|am|is|are|do|does|did|should|must|what|how|where|when|who|why|which|tell|explain)\b/i.test(text)?DUNNO:T.notCaught(text));
   const i=r.hole!=null?r.hole-1:round.cur;
   if(i<0||i>=round.holes)return say(T.badHole(round.holes,r.hole));
@@ -1478,7 +1551,8 @@ function run(text){
   const p=round.par[i];
   const s=r.term==='ace'?1:r.term!=null?p+r.term:r.strokes;
   if(s<1)return say(T.under1(p));
-  setScore(i,s,true);
+  if(r.term==null&&s>20)return say(`I heard ${s}. That’s too high for one hole, so I didn’t save it.`);
+  setScore(i,s,true,r.putts);
 }
 // Change a hole's par by voice or typing: "this hole is par 5", "this is a par 3", "par 4 hole",
 // "hole 7 is a par 3", "set par to 5", "change hole 12 par to 4", "make this a par 5".
@@ -1488,7 +1562,7 @@ function parCmd(en){
   const pats=[
     new RegExp(`^(?:make |set |change )?(?:this hole|this|it|hole (\\d{1,2}))(?: is| to| as| should be)?(?: a)? par ${N}(?: hole)?$`),
     new RegExp(`^(?:this is|it'?s|it is|that'?s|that is|this one is|this one'?s)(?: a)? par ${N}(?: hole)?$`),
-    new RegExp(`^(?:a )?par ${N} hole$`),
+    new RegExp(`^(?:a )?par ${N} hole$`),/^par ([345]|three|four|five)$/, // golfers say "par 5" to mean the hole; "par on 5" scores hole 5
     new RegExp(`^(?:set|change|make|fix)(?: the)? par(?: (?:of|on|for) (?:hole (\\d{1,2})|this hole))?(?: to| is)? ${N}$`),
     new RegExp(`^(?:set|change|make|fix)(?: the)? hole (\\d{1,2}) par(?: to)? ${N}$`),
   ];
@@ -1584,18 +1658,21 @@ const holeClubs=(r,k)=>(Array.isArray(r.clubs)&&Array.isArray(r.clubs[k])?r.club
 const clubLetters=(r,k)=>holeClubs(r,k).map(c=>clubInfo(c)[1]).join(' ');
 // Each club logged is one stroke. If the hole's score came from the clubs (or is empty), it follows the club count;
 // if the player typed a bigger score themselves (like a penalty), that score is kept.
+const onlyPutts=(r,k)=>{const c=holeClubs(r,k);return c.length>0&&c.every(x=>x==='putter')};
 function clubStrokes(i,before){
+  if(onlyPutts(round,i)&&round.strokes[i]==null)return; // just putts, no score yet: putts alone aren't the score
   // Penalty strokes (water, lost ball) count too
   const pn=penStrokes(round,i),n=holeClubs(round,i).length+pn,cur=round.strokes[i],fromClubs=cur==null||cur===''||+cur===before+pn;
   if(fromClubs)round.strokes[i]=n?Math.min(20,n):null;else if(n>+cur)round.strokes[i]=Math.min(20,n);
 }
 // Rounds saved before clubs counted as strokes: a hole with clubs but no score gets the club count.
-function fillClubScores(r){let f=false;(r.strokes||[]).forEach((v,k)=>{const n=holeClubs(r,k).length;if((v==null||v==='')&&n){r.strokes[k]=Math.min(20,n);f=true}});return f}
+function fillClubScores(r){let f=false;(r.strokes||[]).forEach((v,k)=>{const n=holeClubs(r,k).length;if((v==null||v==='')&&n&&!onlyPutts(r,k)){r.strokes[k]=Math.min(20,n);f=true}});return f}
 function logShot(list){
   // Saving which clubs you hit on each hole is free for everyone. Pro shows the averages (putts, chips) in My stats.
   const i=round.cur;
   change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];const before=holeClubs(round,i).length;round.clubs[i]=holeClubs(round,i).concat(list);clubStrokes(i,before)});
   const P=list.filter(c=>c==='putter').length,rest=[];
+  if(P&&round.strokes[i]==null)return say(`${perPlayer()?pName(round.act|0)+': ':''}${gPl(P,'putt')} on hole ${i+1}. What was the score?`);
   for(const c of list){if(c==='putter')continue;const nm=clubInfo(c)[2],last=rest[rest.length-1];
     if(last&&last.c===c)last.n++;else rest.push({c,nm,n:1})}
   for(let k=0;k<rest.length;k++){const x=rest[k];rest[k]=x.n>1?`${x.n} ${x.nm.toLowerCase()}s`:x.nm}
@@ -1609,7 +1686,7 @@ function logShot(list){
   // After the putts are logged: tell the player if they hit the green in regulation (same rule as the GIR stat)
   let gir='';
   if(P){const cl=holeClubs(round,i),fp=cl.indexOf('putter'),par=round.par[i];
-    if(fp>=0&&fp+penStrokes(round,i)<=par-2)gir=' You hit the green in regulation!'}
+    if(fp>=0&&shotsToGreen(round,i)<=par-2)gir=' You hit the green in regulation!'}
   // With friends, stay on the hole so the next player can score it
   const who=perPlayer()?pName(round.act|0)+': ':'';
   if(P&&n<round.holes&&!perPlayer()){
@@ -1739,7 +1816,7 @@ async function roundImage(type='image/png',who=''){
     const tiles=[[ss.putts??'–','Putts per hole'],[ss.gir??'–','Greens (GIR)'],[String(ss.good),'Pars or better'],[String(ss.birdies),'Birdies +'],[ss.st.best?vsPar(ss.st.best.d):'–',ss.st.best?'Best: hole '+ss.st.best.hole:'Best hole']];
     tiles.forEach(([big,small],i)=>{const x=x1+i*(tw+gap);g.fillStyle='#1d5a38';g.beginPath();g.roundRect(x,y+6,tw,170,18);g.fill();
       txt(big,x+tw/2,y+100,fit(big,tw-24,60));txt(small,x+tw/2,y+150,24,'400','#d6eedd')});}
-  txt('Golf for every player · fairway-access.pages.dev',W/2,H-60,34,'400','#d6eedd');
+  txt('Golf for every golfer · fairway-access.pages.dev',W/2,H-60,34,'400','#d6eedd');
   return new Promise(res=>cv.toBlob(res,type,.92));
 }
 $('share-btn').onclick=()=>askPDF($('share-msg'),'share');
@@ -1761,9 +1838,9 @@ function finishRound(){
   $('fin-course').textContent=round.course||'';$('fin-course').hidden=!round.course;
   const m=Math.round(mins),h=Math.floor(m/60),r=m%60,show=m<60?`${m} min`:`${h} hr${r?` ${r} min`:''}`;
   $('fin-time').textContent=mins?`⏱ This round took ${show}`:'';$('fin-time').hidden=!mins;
-  $('fin-sum').innerHTML=$('sum').innerHTML;$('fin-sum').querySelectorAll('.mrow').forEach(e=>e.remove()); // no duplicate mulligan buttons
+  $('fin-sum').innerHTML=$('sum').innerHTML;$('fin-sum').querySelectorAll('.mrow,.m0').forEach(e=>e.remove()); // no duplicate mulligan buttons
   $('fin-card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;
-    return`<div role="listitem" class="${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b></div>`}).join('');
+    return`<div role="listitem" class="${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span class="hn">${k+1}</span><span class="hp">Par ${pk}</span><b>${sv??'–'}</b></div>`}).join('');
   $('fin-msg').textContent='';
   $('fin-stats').innerHTML=proLocked()?'<button type="button" class="prolockb" data-pro="roundstats">🔒 Stats for this round are Pro. Unlock for $5 one time</button>':statsHTML(statsOf([round]));
   const d=$('fin');if(!d.open)d.showModal();$('fin-share').focus();
@@ -2061,13 +2138,14 @@ function render(){try{renderOne()}catch{}try{awakeSync()}catch{}
   $('par').textContent='Par '+p;
   $('sv').textContent=s??'–';
   $('vs').textContent=s==null?'Not scored yet':nameOf(s,p).replace(/^./,c=>c.toUpperCase());
+  {const n=played().length;$('nowline').hidden=!n;$('nowline').innerHTML=n?`<b>${esc(capPar(toPar()))}</b> · ${+total()} stroke${total()===1?'':'s'} · ${n} hole${n===1?'':'s'} played`:''}
   try{renderPen()}catch{}try{renderFw()}catch{}try{renderFr();renderGame()}catch{}
   $('prev').disabled=i===0;
   // On the last hole, the Next button finishes the round instead.
   $('next').textContent=i===round.holes-1?'Finish round ✓':'Next hole';
   const n=played().length,N=v=>Number.isFinite(+v)?Math.round(+v):0; // only plain numbers go into the page
-  $('sum').innerHTML=`<div><b>${N(total())}</b><span>Strokes</span></div><div><b>${n?esc(fmtPar(N(toPar()))):'–'}</b><span>To par</span></div><div><b>${N(n)}/${N(round.holes)}</b><span>Holes played</span></div><div><b>${N(round.mull)}/${N(round.mullMax)}</b><span>Mulligans used</span><div class="mrow"><button id="mullb">Use one</button><button id="mulle" aria-label="Edit how many mulligans">Edit</button></div></div>`;
-  $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span>Hole ${k+1} · P${pk}</span><b>${sv??'–'}</b><small>${esc(clubLetters(round,k))}</small></button>`}).join('')
+  $('sum').innerHTML=`<div><b>${N(total())}</b><span>Strokes</span></div><div><b>${n?esc(capPar(N(toPar()))):'–'}</b><span>To par</span></div><div><b>${N(n)}/${N(round.holes)}</b><span>Holes played</span></div><div class="mtile${round.mull?'':' m0'}"><b>${N(round.mull)}/${N(round.mullMax)}</b><span>Mulligans used</span><div class="mrow"><button id="mullb">Use one</button><button id="mulle" aria-label="Edit how many mulligans">Edit</button></div></div>`;
+  $('card').innerHTML=round.strokes.map((v,k)=>{const sv=v==null?null:N(v),pk=N(round.par[k]),d=sv==null?null:sv-pk;return`<button data-h="${k}" class="${k===i?'cur ':''}${d==null?'':d<0?'u':d>0?'o':''}" aria-label="Hole ${k+1}, par ${pk}, ${sv==null?'not scored':sv+' strokes'}"><span class="hn">${k+1}</span><span class="hp">Par ${pk}</span><b>${sv??'–'}</b><small>${esc(clubLetters(round,k))}</small></button>`}).join('')
     // right after the last hole, filling the rest of that row (only once people are playing with you)
     +(frList().length?`<button type="button" id="full-btn" class="fullbtn" aria-haspopup="dialog">Show full scorecard</button>`:'');
   try{fitFull();renderWho();renderFull()}catch{}
@@ -2885,7 +2963,7 @@ const PGA=[
 ['10','When the results are final','The test is over once all the scores are on the official scoreboard and the officials have approved them.','result final scoreboard closed'],
 ].map(([n,t,x,k])=>['pga',n,`PGA test: ${t}`,x,`pga playing ability test pat hard card ${k}`]);
 // Golf words, for the Vocabulary tab in the rule book and for "what is a birdie". [every way to say it, meaning, title if it's not the first one]
-const WORDS=[['par','Par is how many strokes a good player should need on a hole.'],['birdie|birdies','A birdie is one stroke under par on a hole, like a 3 on a par 4.'],['eagle|eagles','An eagle is two strokes under par on a hole, like a 3 on a par 5.'],
+const WORDS=[['stinger','A stinger is a low, hard shot that stays under the wind and rolls a long way.'],['strokes gained|stroke gained','Strokes gained compares each of your shots to what other good players average from the same spot. Plus is better than them, minus is worse.','Strokes gained'],['stimp|stimpmeter|green speed','The stimpmeter measures how fast a green is, in feet of roll. About 8 is slow, 10 is quick, and 12 or more is very fast, like at big tournaments.','Stimpmeter (green speed)'],['smash factor','Smash factor is ball speed divided by club speed. It shows how cleanly you hit it. About 1.5 is the best with a driver.','Smash factor'],['launch angle','Launch angle is how steeply the ball leaves the club, in degrees.','Launch angle'],['spin rate|backspin|spin','Spin is how fast the ball turns in the air. More spin stops the ball faster on the green.','Spin'],['par','Par is how many strokes a good player should need on a hole.'],['birdie|birdies','A birdie is one stroke under par on a hole, like a 3 on a par 4.'],['eagle|eagles','An eagle is two strokes under par on a hole, like a 3 on a par 5.'],
   ['albatross|double eagle','An albatross is three strokes under par on a hole, like a 2 on a par 5.','Albatross (double eagle)'],['bogey|bogeys','A bogey is one stroke over par on a hole, like a 5 on a par 4.'],['double bogey|double','A double bogey is two strokes over par on a hole.'],['triple bogey|triple','A triple bogey is three strokes over par on a hole.'],
   ['hole in one|hole in 1|ace','A hole in one is when your tee shot goes in the hole. It’s also called an ace.','Hole in one (ace)'],['even par|even','Even par means you’ve taken exactly as many strokes as par.'],
   ['gir|g i r|green in regulation|greens in regulation','Green in regulation, or GIR, means your ball is on the green with two strokes left for par. That’s 1 stroke on a par 3, 2 on a par 4 and 3 on a par 5.','Green in regulation (GIR)'],
@@ -3192,6 +3270,15 @@ function heatIndex(t,h){
   let x=-42.379+2.04901523*t+10.14333127*h-.22475541*t*h-.00683783*t*t-.05481717*h*h+.00122874*t*t*h+.00085282*t*h*h-.00000199*t*t*h*h;
   if(h<13&&t<=112)x-=(13-h)/4*Math.sqrt((17-Math.abs(t-95))/17);else if(h>85&&t<=87)x+=(h-85)/10*((87-t)/5);
   return x}
+// "10 mph from the southwest", or '' when the forecast doesn't say
+function windText(p){const v=String(p.windSpeed||'').match(/\d+/g),D={N:'north',S:'south',E:'east',W:'west',NE:'northeast',NW:'northwest',SE:'southeast',SW:'southwest',NNE:'northeast',ENE:'northeast',ESE:'southeast',SSE:'southeast',SSW:'southwest',WSW:'southwest',WNW:'northwest',NNW:'northwest'}[p.windDirection];
+  if(!v)return'';const n=Math.max(...v.map(Number));return n<1?'no wind':`${v.length>1&&v[0]!==v[1]?v[0]+' to '+v[1]:n} mph${D?' from the '+D:''}`}
+async function windSay(){
+  if(!heatCity)return goTab('play',()=>{showEl($('heatcity'));say('Type your city here first, then I can tell you the wind.')});
+  if(!canNet)return say('Weather works on the Fairway Access website.');
+  try{const w=await nwsNow(heatCity.lat,heatCity.lon);say(`${heatCity.name}: ${w.wind?`wind ${w.wind}`.replace('wind no wind','no wind'):'no wind report right now'}, ${Math.round(w.temp)} degrees.`)}
+  catch(e){say(e?.message==='outside'?'Weather only works in the USA right now.':'Couldn’t get the weather right now. Try again in a minute.')}
+}
 const nwsUrl={};
 async function nwsNow(lat,lon){
   const get=async u=>{let r;for(let k=0;k<2;k++){r=await fetch(u);if(r.ok||r.status===404)break;await new Promise(d=>setTimeout(d,1500))}
@@ -3200,7 +3287,7 @@ async function nwsNow(lat,lon){
   if(!nwsUrl[k]){const u=(await get('https://api.weather.gov/points/'+k)).properties?.forecastHourly||'';if(!/^https:\/\/api\.weather\.gov\//.test(u))throw new Error('outside');nwsUrl[k]=u}
   const now=Date.now(),p=((await get(nwsUrl[k])).properties?.periods||[]).find(x=>Date.parse(x.endTime)>now);
   if(!p)throw new Error('busy');
-  const t=p.temperatureUnit==='C'?p.temperature*1.8+32:p.temperature;return{temp:t,feels:heatIndex(t,p.relativeHumidity?.value??40)};
+  const t=p.temperatureUnit==='C'?p.temperature*1.8+32:p.temperature;return{temp:t,feels:heatIndex(t,p.relativeHumidity?.value??40),wind:windText(p)};
 }
 async function checkHeat(city,speak){
   const w=await nwsNow(city.lat,city.lon),feels=Math.round(w.feels),temp=Math.round(w.temp);
@@ -3211,7 +3298,7 @@ async function checkHeat(city,speak){
   box.querySelector('b').textContent=`${city.name}: feels like ${feels}°F. ${H.n}.`;
   box.querySelector('.t1').textContent=H.t;
   if(heatLvl)box.querySelector('.t2').textContent=(heatBoost?`Water reminders are now every ${every('water')} minutes. `:'')+'Some disabilities, like spinal cord injuries or MS, make it harder for the body to cool down, so take extra care.';
-  box.querySelector('.t3').textContent=`Air temperature ${temp}°F. Full sun can feel up to 15°F hotter. Weather data: National Weather Service. Updated ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`;
+  box.querySelector('.t3').textContent=`${w.wind?`Wind: ${w.wind}. `.replace('Wind: no wind','No wind'):''}Air temperature ${temp}°F. Full sun can feel up to 15°F hotter. Weather data: National Weather Service. Updated ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`;
   if(speak||heatLvl>before)say(`${city.name} feels like ${feels} degrees. ${H.n}. ${H.t}`);
   if(!$('rem-panel').hidden)remNext();
 }
@@ -3436,9 +3523,9 @@ function renderOne(){
 /* ---------- fairways hit (saving it is free; the stat is in Pro's My stats) ----------
    round.fw[k] = 'hit' | 'left' | 'right' for the tee shot on a par 4 or 5. Tapping the same button again clears it. */
 const holeFw=(r,k)=>{const v=Array.isArray(r.fw)?r.fw[k]:null;return v==='hit'||v==='left'||v==='right'?v:null};
-function setFairway(k,v){
+function setFairway(k,v,tap){
   if(round.par[k]<4){say(`Hole ${k+1} is a par 3, so there's no fairway to hit. Greens in regulation still count.`);return}
-  const same=holeFw(round,k)===v;
+  const same=tap&&holeFw(round,k)===v; // saying it again doesn't clear it
   change(()=>{if(!Array.isArray(round.fw))round.fw=[];round.fw[k]=same?null:v});
   say(same?`Cleared the tee shot on hole ${k+1}.`:v==='hit'?`Fairway hit on hole ${k+1}. Nice drive!`:`Missed the fairway ${v} on hole ${k+1}.`);
 }
@@ -3447,7 +3534,8 @@ function setFairway(k,v){
 const holeGr=(r,k)=>{const v=Array.isArray(r.gr)?r.gr[k]:null;return v==='hit'||v==='left'||v==='right'?v:null};
 // From the clubs: true, false, or null when there are none. On the green in par minus 2 shots or fewer (the shots before the first
 // putt). Holed out with no putt counts if it took par minus 2 or fewer.
-function girAuto(r,k){const cl=holeClubs(r,k),s=r.strokes?.[k],p=+r.par?.[k];if(!cl.length||s==null)return null;const fp=cl.indexOf('putter');return(fp<0?+s:fp+penStrokes(r,k))<=p-2}
+function girAuto(r,k){const cl=holeClubs(r,k),s=r.strokes?.[k],p=+r.par?.[k];if(!cl.length||s==null)return null;const fp=cl.indexOf('putter');return shotsToGreen(r,k)<=p-2}
+function shotsToGreen(r,k){const cl=holeClubs(r,k),s=+r.strokes[k],fp=cl.indexOf('putter');return fp<0?s:Math.max(fp+penStrokes(r,k),s-cl.filter(c=>c==='putter').length)}
 function setGreen(k,v,tap){
   const same=tap&&holeGr(round,k)===v; // tapping it again clears it; saying it again doesn't
   change(()=>{if(!Array.isArray(round.gr))round.gr=[];for(let i=0;i<round.holes;i++)if(round.gr[i]===undefined)round.gr[i]=null;round.gr[k]=same?null:v});
@@ -3546,7 +3634,7 @@ function renderHcp(){
   <p class="stnote">This is an estimate. It uses each course’s par instead of its course rating and slope, so it won’t match an official USGA handicap exactly.</p>`;
 }
 
-$('about-btn').onclick=()=>{$('aboutd').showModal();$('about-x').focus();say('Fairway Access started as a golf app for disabled golfers. Now it helps beginners, older golfers, players coming back from injury, kids, and anyone who wants golf to be easier.')};
+$('about-btn').onclick=()=>{$('aboutd').showModal();$('about-x').focus();say('Fairway Access is one golf app for every golfer, with extra help built in for players with disabilities.')};
 $('about-x').onclick=()=>$('aboutd').close();
 /* ---------- ways to play: scramble, best ball, match play, skins and more (free) ---------- */
 // round.game says which one; nothing saved means regular golf. The scores never change with the game: it only
@@ -3977,9 +4065,9 @@ const NAV=[
   ['club check|turn on club check|turn off club check',()=>$('cc').click(),''],
   ['log a club|club buttons|what club did i hit|log my clubs',()=>goTab('play',()=>{showEl($('club-btn'));$('club-btn').click()}),''],
   ['language|languages|change language|change the language',()=>{$('lang').scrollIntoView({block:'center'});$('lang').focus({preventScroll:true})},'Pick a language: English, Spanish or French.'],
-  ['left handed|left handed layout|lefty|left hand mode',()=>{openBox('Adaptive rules');const l=$('s-lefty');if(!l.checked)l.click()},'Left-handed layout is on.'],
-  ['right handed|right handed layout|righty',()=>{openBox('Adaptive rules');const l=$('s-lefty');if(l.checked)l.click()},'Left-handed layout is off.'],
-  ['max strokes|maximum strokes|stroke limit|mulligans allowed|edit mulligans|number of holes',()=>openBox('Adaptive rules'),'Adaptive rules and settings.'],
+  ['left handed|left handed layout|lefty|left hand mode',()=>{openBox('Round rules');const l=$('s-lefty');if(!l.checked)l.click()},'Left-handed layout is on.'],
+  ['right handed|right handed layout|righty',()=>{openBox('Round rules');const l=$('s-lefty');if(l.checked)l.click()},'Left-handed layout is off.'],
+  ['max strokes|maximum strokes|stroke limit|mulligans allowed|edit mulligans|number of holes',()=>openBox('Round rules'),'Round rules and settings.'],
   ['add to home screen|install|install the app|install app|download the app',()=>{const b=$('install');if(b.closest('[hidden]'))return say('It’s already installed, or this browser can’t install it.');b.click()},''],
   ['penalties|penalty buttons|penalty strokes',()=>goTab('play',()=>showEl($('pen-water'))),'Penalty strokes. Tap or say water, or lost ball.'],
   ['add a course|add course',()=>goTab('courses',()=>{showEl($('addc'));$('addc').click()}),''],
@@ -3988,7 +4076,7 @@ const NAV=[
   ['past rounds|old rounds|my rounds|round history|history|last rounds',()=>openBox('Past rounds'),'Past rounds.'],
   ['handicap|my handicap',()=>openBox('My handicap'),'My handicap.'],
   ['clubs|my clubs|club distances|my clubs and distances|clubs and distances|my distances|my bag',()=>openBox('My clubs'),'My clubs and distances.'],
-  ['adaptive rules|adaptive settings|adaptive rules and settings|adaptive',()=>openBox('Adaptive rules'),'Adaptive rules and settings.'],
+  ['round rules|round settings|round rules and settings|adaptive rules|adaptive settings|adaptive rules and settings|adaptive',()=>openBox('Round rules'),'Round rules and settings.'],
   ['backup|back up|back up my rounds|backup my rounds|save a backup|load a backup',()=>openBox('Back up'),'Back up my rounds.'],
   ['directions|directions to the course|get directions',()=>goTab('play',()=>{const a=$('course-dir');if(a.hidden)return say('Pick a course first, then I can show directions.');showEl(a);const w=window.open(a.href,'_blank','noopener');say('Here are your directions. If they didn’t open, tap Directions.')}),''],
   ['heat|check heat|check the heat|heat check|weather',()=>goTab('play',()=>{showEl($('heatcity'));if($('heatcity').value.trim())$('heatf').requestSubmit()}),''],
@@ -4081,6 +4169,7 @@ function navCmd(en){
 // Checked against the official rules on randa.org and usga.org (December 2026). A question that isn't here gets the closest rule, never a guessed yes or no.
 const B='bunkers?|sand|traps?',W='water|penalty areas?|hazards?|ponds?|creeks?|lakes?|rivers?',H=(...a)=>new RegExp('^'+a.map(x=>x[0]==='!'?`(?!.*\\b(?:${x.slice(1)})\\b)`:`(?=.*\\b(?:${x})\\b)`).join(''));
 const RQA=[
+  [H('ball (?:moved|moves|rolled|rolls)|moved my ball','green|putting'),'','n','No penalty on the green if it moved by accident. Put it back where it was. If the wind moved it before you had marked it, play it from the new spot.','Moving your ball by accident'],
   [H('mulligans?|do overs?'),'n','','Mulligans aren’t in the Rules of Golf. Playing again from the same spot costs 1 penalty stroke. In a friendly round, your group can agree to allow them, and this app counts them for you.','Mulligans'],
   [H('blind|low vision|visually impaired',B),'y','n','A blind player may touch the sand with the club near the ball and in the backswing, but can’t test the sand.','Blind players: bunkers and the ball'],
   [H('blind|low vision|visually impaired'),'y','','A blind player can have an aide help with stance, aim and advice.','Blind players: help with stance and aim'],
@@ -4170,6 +4259,11 @@ function rulesAnswer(t){
   if(/\bclubs\b/.test(t)&&!/\b(share|borrow|lengths?)\b/.test(t)){const m=t.match(/\b(\d{1,2}|fifteen|sixteen|seventeen|eighteen|twenty|more than)\b/);if(m&&!/^how\b/.test(t)){const n=NUM[m[1]]||({twenty:20,'more than':15})[m[1]]||+m[1],ok=n<=14;return[ok?'y':'n',ok?'n':'y','You can carry up to 14 clubs.','14 clubs maximum']}if(/how many|limit|max/.test(t))return['','','You can carry up to 14 clubs.','14 clubs maximum']}
   if(/\b(search|look|looking|find)\b/.test(t)&&/\b(minutes?|long|time)\b/.test(t)){const m=t.match(/\b(\d+|one|two|three|four|five|six|ten)\b/),n=m?(NUM[m[1]]??+m[1]):0;return[n?n<=3?'y':'n':'','','You have 3 minutes to look for your ball.','Lost ball']}
   const q=RQA.find(([re])=>re.test(t));return q&&q.slice(1);
+}
+// A rules topic said without a question: "plugged ball", "cart path relief", "lift, clean and place"
+function ruleTopic(en){
+  const t=frKey(en);if(t.split(' ').length<2||t.split(' ').length>9||!/\b(ball|relief|drop|path|bunker|sand|stakes?|lie|clean|embedded|plugged|unplayable|provisional|rule|green|tee|flagstick|pin|divot)\b/.test(t))return null;
+  const a=rulesAnswer(t),q=a?ruleBy(a[3]):ruleBest(t);return q?()=>showRule(q,'',a?a[2]:q[3]):null;
 }
 function rulesAsk(en){
   const t=frKey(en),W0=t.split(' ').length;
@@ -4546,7 +4640,7 @@ async function savePDF(m,who=''){
       ...(ss.best?[`Best hole: ${ss.best}`,`Toughest hole: ${ss.worst}`]:[]),
       ...(ss.parAvg?[`Average score: ${ss.parAvg}`]:[]),
       ...(ss.clubs?[`Clubs used most: ${ss.clubs}`]:[]))}
-    lines.push('','Golf for every player - fairway-access.pages.dev');
+    lines.push('','Golf for every golfer - fairway-access.pages.dev');
     const blob=buildPDF(jpg,IMG_W,imgH(),lines);
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`fairway-access-${who?who.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'s-':''}scorecard-${new Date(round.started||Date.now()).toLocaleDateString('en-CA')}.pdf`;
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
@@ -4745,7 +4839,7 @@ function openPro(why){
   $('pro-msg').textContent='';$('pro-msg').className='';$('pro-key').value='';
   $('pro-rf').hidden=true;$('pro-refund').hidden=false;$('pro-refund').setAttribute('aria-expanded','false');
   proUI();$('pro-win').hidden=false;
-  setTimeout(()=>(PRO.on?$('pro-done'):$('pro-buy')).focus(),30);
+  setTimeout(()=>{const b=$('pro-win').firstElementChild;$('pro-close').focus({preventScroll:true});b.scrollTop=0;$('pro-win').scrollTop=0},30);
   if(reason)say(`Sorry, you need Fairway Access Pro for this. ${reason.replace('🔒 ','')} Pro is $5, one time.`);
 }
 const proClose=()=>{$('pro-win').hidden=true;$('pro-btn').focus()};
@@ -4806,6 +4900,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pro]');if(
 if(PRO.ready&&PRO.key){let pass='';try{pass=localStorage.getItem(PRO_PASS)||''}catch{}
   proPassOk(PRO.key,pass).then(ok=>{if(ok)proSet(true)}).finally(()=>{if(navigator.onLine)proCheck(PRO.key).then(proSet).catch(()=>{})})}
 proUI();
+// In the middle of a round on a phone, open right at the hole being played
+setTimeout(()=>{if(innerWidth<=760&&scrollY<20&&!location.hash&&$('pro-win').hidden&&!document.querySelector('dialog[open]')&&round.strokes.some(v=>v!=null)&&round.strokes.some(v=>v==null))
+  scrollTo({top:$('hnum').getBoundingClientRect().top+scrollY-document.querySelector('nav').offsetHeight-24})},500);
 // Gumroad's "Activate Fairway Access Pro" button links to fairway-access.pages.dev/?pro=1, which opens this window.
 try{const u=new URL(location.href);if(u.searchParams.get('pro')==='1'){u.searchParams.delete('pro');history.replaceState(null,'',u.pathname+u.search+u.hash);openPro('')}}catch{}
 

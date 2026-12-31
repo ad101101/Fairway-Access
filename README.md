@@ -18,12 +18,12 @@
 
 ## What is Fairway Access?
 
-**Fairway Access** is a free website that helps people with disabilities play golf. All you need is your phone: no extra equipment, no app to install.
+**Fairway Access** is a free golf app for every golfer, with extra help built in for players with disabilities. All you need is your phone: no extra equipment, no app to install.
 
-It does two things:
+The main things it does:
 
-1. **Keeps score with your voice.** Tap the mic once and just say a number, like "5", or say "bogey on 5". The mic turns itself off when it hears your score, and it writes the score down and reads it back to you. Great for golfers with limited hand movement, tremors or low vision, who find tiny scorecard buttons and pencils hard to use.
-2. **Finds courses you can actually play.** Save golf courses and check off the access features each one has, like single-rider adaptive carts, paved paths and accessible restrooms, then filter for the ones you need.
+1. **Keeps score with your voice.** Tap the mic once and just say a number, like "5", or say "bogey on 5". The mic turns itself off when it hears your score, and it writes the score down and reads it back to you. You can also say your putts ("par with 2 putts"), or ask "what am I at?", "how windy is it?" or any rules question. It’s quick for everyone, and a big help for golfers with limited hand movement, tremors or low vision.
+2. **Finds courses near any town**, with real pars. You can also see and check off the access features each one has, like single-rider adaptive carts, paved paths and accessible restrooms, then filter for the ones you need.
 
 ## Features
 
@@ -51,7 +51,7 @@ It does two things:
 - **Live totals**: strokes, score to par, holes played and mulligans used, always on screen
 - **Tap any hole** on the scorecard grid to jump to it or fix a score
 
-### Adaptive rules
+### Round rules
 - **Max strokes per hole**: cap each hole at par + 2, par + 3 or double par, so one tough hole doesn't ruin the round
 - **Mulligans**: tap **Edit** next to *Mulligans used* and type how many do-overs this round gets (0 to 18), or use the − and + buttons
 - **9 or 18 holes**, and change the par of any hole

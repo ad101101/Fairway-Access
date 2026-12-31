@@ -1,7 +1,7 @@
 {
   "name": "Fairway Access",
   "short_name": "Fairway",
-  "description": "Accessible golf: voice scorecard, course finder with access info, drills and stats.",
+  "description": "Golf for every golfer: voice scorecard, games, course finder, drills and stats, with extra help for players with disabilities.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
