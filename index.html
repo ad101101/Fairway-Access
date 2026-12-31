@@ -96,7 +96,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
       <button id="like" type="button" aria-pressed="false" aria-describedby="like-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.8C1.3 8 3.3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.4 0 5.4 3.5 3.9 6.7C19 15.6 12 20 12 20z" fill="currentColor"/></svg><span id="like-l">Like the app?</span><span id="like-c"></span></button>
       <span id="like-n" class="sr" aria-live="polite"></span>
       <span id="views" hidden tabindex="0" aria-describedby="views-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span id="views-n"></span><span id="views-tip" role="tooltip">Views in the past 7 days. Each view is one time someone opened Fairway Access, so one person can add more than one.</span></span>
-      <button id="about-btn" type="button">Why this app?</button>
+      <a id="about-btn" href="about.html">Why this app?</a>
       <button id="pro-btn" type="button" hidden><span id="pro-l">Go Pro</span></button>
     </div>
     <svg viewBox="0 0 150 90" aria-hidden="true">
@@ -189,7 +189,7 @@ html.big .side{zoom:.85}
 /* header: about the app, beside the flag */
 .hright{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .hmeta{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
-.hmeta #about-btn{min-height:44px;background:transparent;color:#fff;border-color:#8cc7a2}
+.hmeta #about-btn{display:inline-flex;align-items:center;border:2px solid;border-radius:12px;padding:0 16px;font-weight:700;text-decoration:none;min-height:44px;background:transparent;color:#fff;border-color:#8cc7a2}
 .hmeta #views{color:#d8eadf}
 /* settings you set once, behind one button */
 #set-btn{display:flex;align-items:center;gap:8px;min-height:44px}
@@ -380,7 +380,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 /* Round finished popup */
 #pdfname{width:min(420px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0006}#pdfname::backdrop{background:#0008}#pdfname h2{margin:0 0 10px;font-size:24px}#pdfname label{font-weight:800;display:block;margin-bottom:6px}#pdfname input{width:100%;min-height:52px;font-size:20px;box-sizing:border-box}#pdfname .row{display:flex;gap:10px;flex-wrap:wrap}#pdfname .row button{flex:1;min-height:52px}
 #fin{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
-#fin::backdrop,#cmapd::backdrop,#aboutd::backdrop,#startd::backdrop{background:#0008}
+#fin::backdrop,#cmapd::backdrop,#startd::backdrop{background:#0008}
 #startd{width:min(480px,calc(100vw - 24px));border:3px solid var(--green);border-radius:20px;padding:22px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005;text-align:center;font-size:18px}
 #startd h2{margin:0 0 8px;font-size:26px}
 #start-pl{text-align:left;margin-top:10px}#start-pl .stq{font-size:20px;font-weight:700;margin:0 0 8px;text-align:center}
@@ -395,8 +395,6 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
 .who{display:block;width:fit-content;margin:0 0 8px;padding:4px 14px;border-radius:999px;background:var(--green);color:#fff;font-weight:700;font-size:20px}
 .cardtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}.cardtop h3{margin:0;font-size:20px}.card button.fullbtn{grid-column:1/-1;min-height:70px;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;border-color:var(--green);border-width:2px}.cardtop+.card{margin-top:8px}
 .frfin{text-align:left;font-size:18px;padding-left:28px;margin:6px 0}.frfin li{margin:4px 0}#startd .row{display:grid;gap:10px;margin-top:14px}.pl-merow{display:flex;gap:8px}.pl-merow input{flex:1;min-width:0;min-height:52px;font-size:20px;box-sizing:border-box}.pl-merow button{flex:none;min-height:52px;padding:0 14px}#startd button[aria-disabled=true]{opacity:.45;cursor:not-allowed}#startd .row button{min-height:60px;font-size:20px}
-#aboutd{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:18px 20px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005;font-size:18px;line-height:1.5}
-#aboutd h3{margin:16px 0 6px;font-size:20px}.about-list{padding-left:22px;display:grid;gap:6px}.about-end{font-weight:700}
 #cmapd{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:18px;background:var(--bg);color:inherit;box-shadow:0 10px 40px #0005}
 .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.cm-top h2{margin:0;font-size:24px}
 #cmap-msg{margin:8px 0;font-weight:700}.cm-retry{margin-top:8px;min-height:48px;padding:0 18px}#cmap-msg:empty{display:none}
@@ -1190,31 +1188,6 @@ html.big dialog[open]{max-width:calc(100vw/1.3 - 12px)!important;max-height:calc
     <div id="start-aw" hidden><p class="stq" id="aw-q">Keep your screen on during the round?</p><p class="stnote" id="aw-n" style="margin:0">So it doesn’t go dark between shots. Uses more battery.</p>
       <div id="aw-yn" role="group" aria-labelledby="aw-q" aria-describedby="aw-n"><button type="button" data-aw="1" aria-pressed="false">Yes</button><button type="button" data-aw="0" aria-pressed="false">No</button></div></div>
     <div class="row"><button id="start-go" class="pri" type="button">Start round</button><button id="start-no" type="button">Not yet</button></div>
-  </dialog>
-  <dialog id="aboutd" aria-labelledby="about-h">
-    <div class="cm-top"><h2 id="about-h">Why Fairway Access?</h2><button id="about-x" type="button">Close</button></div>
-    <p><b>One golf app for every golfer.</b> Weekend players, serious players, beginners and players with disabilities all use the same app. Most golf apps make you stop and tap tiny buttons while you play. Here, you just say your score and keep playing.</p>
-    <h3>For every golfer</h3>
-    <ul class="about-list">
-      <li><b>Score with your voice.</b> Say “birdie”, “5 on hole 3” or “par with 2 putts”, and it reads your score back.</li>
-      <li><b>Ask it anything.</b> “What am I at?”, “How windy is it?”, “Can I move this rake?” You get a short, clear answer.</li>
-      <li><b>Tournament mode</b> hides what isn’t allowed in a competition round.</li>
-      <li><b>Play any game</b>: match play, skins, scramble, best ball, Stableford and more, with everyone’s scores.</li>
-      <li><b>Get better</b>: a new practice plan every day, putting and chipping drills (26 are free), your handicap, clubs and distances, fairways and greens.</li>
-      <li><b>Find courses</b> near any town, with real pars.</li>
-      <li><b>English, Spanish and French</b>, works offline, and the main features are free.</li>
-    </ul>
-    <h3>Extra help for players with disabilities</h3>
-    <p>Fairway Access started as an app for disabled golfers, and that help is built into every part of it:</p>
-    <ul class="about-list">
-      <li><b>Big, clear buttons and text</b>, Bigger size, One big button mode, and a left-handed layout.</li>
-      <li><b>Course access info</b>: adaptive carts, paved paths, ramps and accessible restrooms.</li>
-      <li><b>Drill tips</b> for seated players, one-arm players and players with low vision.</li>
-      <li><b>Rule 25</b>, the official rules for players with disabilities, in plain words.</li>
-      <li><b>Safety built in</b>: heat warnings, water and snack reminders, and a reminder to pick up your clubs.</li>
-      <li><b>A stroke limit and mulligans</b> if you want them, so a round stays fun.</li>
-    </ul>
-    <p class="about-end">Have an idea or found a problem? Tap <b>Feedback</b>. Every message is read.</p>
   </dialog>
   <dialog id="cmapd" aria-labelledby="cmap-h">
     <div class="cm-top"><h2 id="cmap-h">Course map</h2><button id="cmap-x" type="button">Close</button></div>
@@ -3820,8 +3793,6 @@ function renderHcp(){
   <p class="stnote">This is an estimate. It uses each course’s par instead of its course rating and slope, so it won’t match an official USGA handicap exactly.</p>`;
 }
 
-$('about-btn').onclick=()=>{$('aboutd').showModal();$('about-x').focus();say('Fairway Access is one golf app for every golfer, with extra help built in for players with disabilities.')};
-$('about-x').onclick=()=>$('aboutd').close();
 /* ---------- ways to play: scramble, best ball, match play, skins and more (free) ---------- */
 // round.game says which one; nothing saved means regular golf. The scores never change with the game: it only
 // changes who is scored (team games keep one score) and what is worked out from the scores.
@@ -4275,7 +4246,7 @@ const NAV=[
   ['today s practice|practice|practice plan|daily practice|my practice|today s plan|what should i practice|what should i practice today|drills|practice drills',()=>openDrills('day'),'Today’s practice.'],
   ['hole time|hole timer|change hole time|change the time',()=>goTab('play',()=>{showEl($('ht-btn'));$('ht-btn').click()}),''],
   ['help|mic help|how to use the mic|what can i say|voice help|how do i use the mic|how does the mic work',()=>goTab('play',()=>{if($('how-list').hidden)$('how-btn').click();$('how-btn').scrollIntoView()}),'Here’s what you can say.'],
-  ['about|about this app|why this app|about the app|why fairway access',()=>$('about-btn').click(),''],
+  ['about|about this app|why this app|about the app|why fairway access',()=>{location.href='about.html'},'Why this app.'],
   ['free vs pro|free versus pro|compare|compare free and pro|pricing|price|why pro|why is pro better|how much is pro|how much does pro cost',()=>goCompare(),'Free vs Pro. Pro is $5, one time.'],
   ['pro|go pro|fairway access pro|upgrade',()=>openPro(''),'Fairway Access Pro.'],
   ['one big button|big button|one button mode',()=>$('onebtn').click(),''],

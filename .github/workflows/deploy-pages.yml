@@ -20,7 +20,7 @@ jobs:
       - name: Collect the website files
         run: |
           mkdir site
-          cp index.html courses.txt privacy.html sw.js manifest.webmanifest icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png favicon-32.png og-image.png site/
+          cp index.html courses.txt privacy.html about.html sw.js manifest.webmanifest icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png favicon-32.png og-image.png site/
           cp -r fonts site/
       - name: Create the Pages project (first time only)
         env:

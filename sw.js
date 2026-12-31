@@ -1,7 +1,7 @@
 // Fairway Access offline helper. Keeps a copy of the app on the phone so it opens with no signal.
 // Course search, pars, weather and Pro checks still need internet; they are never cached here.
-const V = 'fa-app-v2'; // v2: drops broken font copies saved before the fonts folder was published
-const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png', './fonts/atkinson-hyperlegible-latin-400-normal.woff2', './fonts/atkinson-hyperlegible-latin-700-normal.woff2'];
+const V = 'fa-app-v3'; // v3: the Why this app page
+const CORE = ['./', './about.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png', './fonts/atkinson-hyperlegible-latin-400-normal.woff2', './fonts/atkinson-hyperlegible-latin-700-normal.woff2'];
 
 // A redirected response can't be used for a page load, so copy it into a plain one.
 const plain = async r => r.redirected ? new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
@@ -23,7 +23,8 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate' && same) {
     e.respondWith((async () => {
       const cache = await caches.open(V);
-      const key = /\/privacy(\.html)?$/.test(url.pathname) ? './privacy.html' : './';
+      const m = url.pathname.match(/\/(privacy|about)(\.html)?$/);
+      const key = m ? './' + m[1] + '.html' : './'; // each page has its own saved copy, so one never replaces the app
       const net = fetch(req).then(plain).then(r => { if (r.ok) cache.put(key, r.clone()); return r; });
       const slow = new Promise(ok => setTimeout(ok, 3500));
       try {
