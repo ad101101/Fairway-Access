@@ -65,7 +65,7 @@ The main things it does:
 Tap **I have a disability** next to the Round button and check what fits you, like low vision, playing seated, one arm or shaky hands. The app changes its buttons, voice, drills, rules and course list to fit. It's saved only on your device, and unchecking everything puts the app back the way it was.
 
 ### Today's practice
-Tap **Drills** for a new 20-minute plan every day: 4 putting and chipping drills, with a count of your tries and how many days in a row you've practiced. With Pro, the plan comes from your own stats. Pro can also add any drill to **Your everyday drills**: tap the plus next to it, then Yes.
+Tap **Drills** for a new 20-minute plan every day: 4 putting and chipping drills, with a count of your tries and how many days in a row you've practiced. With Pro, the plan comes from your own stats. Add any drill to **Your everyday drills**: tap the plus next to it, then Yes. Free holds 10, and Pro has no limit. The X takes a drill out. You can save today's drills for tomorrow, or get new ones every day that never repeat the day before.
 
 ### One key, one browser
 A Pro key works in one browser at a time. To move it, tap **Pro**, then **Remove Pro from this browser**, and activate the key in the new one. That isn't a refund: you still own Pro. If a browser with Pro isn't opened for 7 days, the key frees up by itself, so a lost phone doesn't lock you out.
