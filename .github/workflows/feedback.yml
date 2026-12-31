@@ -1,8 +1,8 @@
-name: Read feedback
+name: Feedback count
 
-# Shows the feedback people sent from the app's Feedback button.
-# Feedback is stored privately in Cloudflare; only this workflow (with the Cloudflare key) can read it.
-# Run it from the Actions tab (or ask Claude), then look at the run's summary.
+# Shows only HOW MANY feedback messages are saved. This repo is public, so anyone can open these logs:
+# never print a message, a name or a device here. The messages stay in Cloudflare, and Aditya
+# (or Claude, through his Cloudflare connection) reads them there.
 on:
   workflow_dispatch:
 
@@ -10,10 +10,10 @@ permissions:
   contents: read
 
 jobs:
-  read:
+  count:
     runs-on: ubuntu-latest
     steps:
-      - name: Read feedback
+      - name: Count feedback
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -21,15 +21,6 @@ jobs:
           api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/storage/kv/namespaces"
           id=$(curl -fsS -H "Authorization: Bearer $CF_TOKEN" "$api?per_page=100" | jq -r '[.result[] | select(.title == "fairway-courses-usage")][0].id // empty')
           [ -n "$id" ] || { echo "FEEDBACK: storage not set up yet. Run 'Deploy course search proxy' first."; exit 0; }
-          keys=$(curl -fsS -H "Authorization: Bearer $CF_TOKEN" "$api/$id/keys?prefix=fb:&limit=1000" | jq -r '.result[].name' | sort -r | head -50)
-          n=$(printf '%s' "$keys" | grep -c . || true)
-          echo "FEEDBACK: $n message(s) (newest first, up to 50)"
-          echo "## Fairway Access feedback: $n message(s)" >> "$GITHUB_STEP_SUMMARY"
-          for k in $keys; do
-            v=$(curl -fsS -H "Authorization: Bearer $CF_TOKEN" "$api/$id/values/$k") || continue
-            when=$(echo "$v" | jq -r '(.t/1000|floor|strftime("%Y-%m-%d %H:%M UTC"))')
-            from=$(echo "$v" | jq -r '.from // "" | if .=="" then "no name" else . end')
-            dev=$(echo "$v" | jq -r '.device // ""')
-            echo "----- $when · $from · $dev"; echo "$v" | jq -r '.text'
-            { echo "### $when · $from ${dev:+· $dev}"; echo '```'; echo "$v" | jq -r '.text'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          done
+          n=$(curl -fsS -H "Authorization: Bearer $CF_TOKEN" "$api/$id/keys?prefix=fb:&limit=1000" | jq '.result | length')
+          echo "FEEDBACK: $n message(s) saved"
+          echo "## Fairway Access feedback: $n message(s) saved" >> "$GITHUB_STEP_SUMMARY"

@@ -241,7 +241,7 @@ export default {
     }
 
     // ---- Feedback: POST /feedback saves a message. There is no way to read it from the web:
-    // only the "Read feedback" GitHub workflow (with the Cloudflare key) can read it. ----
+    // only the owner's Cloudflare account can read it. Never print messages in a GitHub workflow: the logs are public. ----
     if (new URL(request.url).pathname === '/feedback') {
       if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
       if (!okOrigin) return json(403, { error: 'This service only works from the Fairway Access website.' });
