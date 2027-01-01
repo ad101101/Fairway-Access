@@ -152,6 +152,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 #pro-close{min-width:48px;min-height:48px;font-size:22px}
 .pro-why{margin:0;font-weight:700;background:#fff3c4;color:#3b2a00;border-radius:12px;padding:10px 12px}
 .pro-price{margin:0;font-size:20px}
+.dcheck{border:2px solid var(--line);border-radius:12px;padding:12px}.dcheck label{display:block;font-weight:700;margin-bottom:6px}.dcheck .row{display:flex;gap:8px}.dcheck input{flex:1;min-width:0;min-height:48px;font-size:16px}.dcheck button{min-height:48px}.dcheck p{margin:8px 0 0;font-size:16px;font-weight:700}.dcheck p:empty{display:none}
 .pro-list{margin:0;padding-left:20px;display:grid;gap:6px}
 .pro-free,.pro-note{margin:0;font-size:15px;color:var(--mute)}
 .pro-agree{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}.pro-ok{display:flex!important;gap:10px;align-items:center;font-weight:700}.pro-ok input{width:26px;height:26px;min-height:0;flex:none}#pro-buy[aria-disabled=true]{opacity:.45;filter:grayscale(1);cursor:not-allowed}.site-foot{text-align:center;margin:28px 0 24px;font-size:16px}
@@ -1246,13 +1247,18 @@ html.big .hole .top{flex-wrap:nowrap}html.big .hole .num{font-size:32px}
         <li><b>Stats for every game</b> (scramble, best ball, shamble, alternate shot, match play, skins, Stableford): whose ball was used most, strokes saved, holes and skins won, points and more, plus your totals across all your rounds</li>
         <li><b>Past rounds:</b> every round is saved, so you can look back any time</li>
         <li>The <b>Which club?</b> picker</li>
-        <li><b>Distance to the green</b>: see the yards to the front, middle and back from where you’re standing. It uses your location only while it’s on, and the app never saves or sends it</li>
+        <li><b>Distance to the green</b>: see the yards to the front, middle and back from where you’re standing. It uses your location only while it’s on, and the app never saves or sends it. Works on courses with holes on the free map: check yours below</li>
         <li><b>Yardage book</b> for every hole: today’s pin, hole length, tee club, green slopes, best miss and your notes, read out when you get there</li>
         <li><b>Today’s practice built from your stats</b>: more putting or more chipping, whichever costs you more strokes (free gets a new general plan every day)</li>
         <li><b>Favorite courses</b></li>
         <li><b>Backups</b> of your rounds, clubs and favorites, to keep them safe or move to a new phone</li>
         <li><b>22 bonus drills</b> like Ladder, Lag circle, Listen drill, 3-6-9, Putting golf, Eyes on the hole, Up and down, Par 2 game, Clock swings and Beat the pro (the other 26 drills are free)</li>
       </ul>
+      <form id="dcheck" class="dcheck" novalidate>
+        <label for="dc-in">Does your course have distances? Check free</label>
+        <div class="row"><input id="dc-in" type="text" list="heat-list" autocomplete="off" placeholder="Type your golf course"><button type="submit">Check</button></div>
+        <p id="dc-msg" role="status"></p>
+      </form>
       <p class="pro-free">Voice scoring, keeping score for people playing with you, playing every game and seeing who’s winning, My handicap, the Know your golfers quiz, a new practice plan every day, Tournament mode, One big button, Bigger size, loading a backup, Share my round, saving your scorecard as a PDF, all 6 mini golf holes, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 90 days. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the Privacy Data, Cookie Policy, and Refund Policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
@@ -1738,6 +1744,10 @@ function momentum(i){
   if(i===8&&round.holes===18&&round.strokes.slice(0,9).every(v=>v!=null))out+=` Front 9: ${round.strokes.slice(0,9).reduce((a,v)=>a+v,0)}.`;
   return out;
 }
+// After a spoken score the app moves on by itself. The Putts row then asks about the hole just finished, until it's answered or the next hole has a score.
+var askPutt=-1;
+function puttAsk(){const i=askPutt;return i>=0&&i===round.cur-1&&round.strokes[i]>1&&round.strokes[round.cur]==null&&!perPlayer()&&!holeClubs(round,i).includes('putter')?i:-1}
+function puttSave(i,k){askPutt=-1;change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).filter(c=>c!=='putter').concat(Array(k).fill('putter'))});renderPutts();say(`${gPl(k,'putt')} on hole ${i+1}. You’re on hole ${round.cur+1}.`)}
 function setScore(i,s,spoken,putts){
   const p=round.par[i];let capped=false;
   s=Math.max(1,Math.min(20,s));
@@ -1746,6 +1756,7 @@ function setScore(i,s,spoken,putts){
   change(()=>{round.strokes[i]=s;
     if(putts!=null&&putts<s){if(!Array.isArray(round.clubs))round.clubs=[];round.clubs[i]=holeClubs(round,i).filter(c=>c!=='putter').concat(Array(putts).fill('putter'))}
     if(spoken&&i===round.cur&&i<round.holes-1&&!perPlayer())round.cur++}); // with friends, stay on the hole so everyone can score it
+  askPutt=spoken&&putts==null&&round.cur===was+1&&i===was?i:-1;if(askPutt>=0)renderPutts();
   // Moved on to the next hole by itself: tell the player which hole and par is next.
   const turn=turnCall&&round.cur!==was?' '+T.turn(round.cur+1,round.par[round.cur])+noteSay(round.cur):'';
   say((round.act?pName(round.act)+': ':teamBall()?'Team: ':'')+T.scored(i+1,s,p,capped,total(),toPar())+momentum(i)+gameAfter(i)+turn);
@@ -2003,7 +2014,8 @@ function clubStrokes(i,before){
 function fillClubScores(r){let f=false;(r.strokes||[]).forEach((v,k)=>{const n=holeClubs(r,k).length;if((v==null||v==='')&&n&&!onlyPutts(r,k)){r.strokes[k]=Math.min(20,n);f=true}});return f}
 function logShot(list){
   // Saving which clubs you hit on each hole is free for everyone. Pro shows the averages (putts, chips) in My stats.
-  const i=round.cur;
+  const i=round.cur,pa=puttAsk();
+  if(pa>=0&&list.length&&list.length<round.strokes[pa]&&list.every(c=>c==='putter'))return puttSave(pa,list.length); // "2 putts" right after a score is for that hole
   change(()=>{if(!Array.isArray(round.clubs))round.clubs=[];const before=holeClubs(round,i).length;round.clubs[i]=holeClubs(round,i).concat(list);clubStrokes(i,before)});
   const P=list.filter(c=>c==='putter').length,rest=[];
   if(P&&round.strokes[i]==null)return say(`${perPlayer()?pName(round.act|0)+': ':''}${gPl(P,'putt')} on hole ${i+1}. What was the score?`);
@@ -3707,24 +3719,25 @@ let heatCity=null;try{heatCity=JSON.parse(localStorage.getItem('fa-heatcity')||'
 const courseTag=c=>c.city?`${c.name}, ${c.city}`:c.name;
 function courseNear(list){const at=round.ll?{lat:+round.ll[0],lon:+round.ll[1]}:heatCity;if(!at||list.length<2)return list[0]||null;
   const d=c=>Math.hypot(c.lat-at.lat,(c.lon-at.lon)*Math.cos(at.lat*Math.PI/180));return list.reduce((a,c)=>d(c)<d(a)?c:a)}
-async function findWeatherSpot(q){
-  const t=q.toLowerCase().trim(),all=await usaCourses(),is=c=>c&&{name:c.name,lat:c.lat,lon:c.lon};
+async function findWeatherSpot(q,only){ // only: golf courses, never a city
+  const t=q.toLowerCase().trim(),all=await usaCourses(),is=c=>c&&{name:c.name,lat:c.lat,lon:c.lon,tag:courseTag(c)};
   const same=all.filter(c=>c.name.toLowerCase()===t||courseTag(c).toLowerCase()===t);if(same.length)return is(courseNear(same));
-  const town=all.some(c=>{const l=c.city.toLowerCase();return l===t||l.split(', ')[0]===t});
+  const town=!only&&all.some(c=>{const l=c.city.toLowerCase();return l===t||l.split(', ')[0]===t});
   if(!town&&t.length>2){const words=t.split(/[\s,]+/).filter(Boolean),start=all.filter(c=>c.name.toLowerCase().replace(/^the\s+/,'').startsWith(t.replace(/^the\s+/,'')));
     const any=start.length?start:all.filter(c=>{const n=c.name.toLowerCase();return words.every(w=>n.includes(w))});if(any.length)return is(courseNear(any));
     // Not on the app's list: ask Photon (OpenStreetMap), the same course search Find courses uses
     try{const r=await fetch('https://photon.komoot.io/api/?limit=10&lang=en&osm_tag=leisure:golf_course&q='+encodeURIComponent(q),{signal:AbortSignal.timeout?.(6000)});
       const l=r.ok?((await r.json()).features||[]).map(f=>({name:f.properties?.name||'',city:'',lat:f.geometry?.coordinates?.[1],lon:f.geometry?.coordinates?.[0]})).filter(c=>Number.isFinite(c.lat)&&words.every(w=>c.name.toLowerCase().includes(w))):[];
       if(l.length)return is(courseNear(l))}catch{}}
-  return findCity(q);
+  return only?null:findCity(q);
 }
 let heatSug=0;
-$('heatcity').addEventListener('input',async()=>{const q=$('heatcity').value.toLowerCase().trim(),n=++heatSug;if(q.length<2)return $('heat-list').replaceChildren();
+$('heatcity').addEventListener('input',()=>courseSug($('heatcity').value));
+async function courseSug(v){const q=v.toLowerCase().trim(),n=++heatSug;if(q.length<2)return $('heat-list').replaceChildren();
   const all=await usaCourses();if(n!==heatSug)return;const hit=(c,k)=>{const x=c.name.toLowerCase().replace(/^the\s+/,'');return k?x.split(/[\s\-–&/]+/).some(w=>w.startsWith(q)):x.startsWith(q)};
   let l=all.filter(c=>hit(c,0));if(l.length<8)l=l.concat(all.filter(c=>!hit(c,0)&&hit(c,1)));
   const at=round.ll?{lat:+round.ll[0],lon:+round.ll[1]}:heatCity,d=c=>at?Math.hypot(c.lat-at.lat,c.lon-at.lon):0;
-  $('heat-list').replaceChildren(...l.sort((a,b)=>hit(b,0)-hit(a,0)||d(a)-d(b)).slice(0,8).map(c=>new Option('',courseTag(c))))});
+  $('heat-list').replaceChildren(...l.sort((a,b)=>hit(b,0)-hit(a,0)||d(a)-d(b)).slice(0,8).map(c=>new Option('',courseTag(c))))}
 async function findCity(q){
   const [name,...rest]=q.split(',').map(x=>x.trim());const hint=rest.join(' ').toLowerCase();
   const ST={al:'alabama',ak:'alaska',az:'arizona',ar:'arkansas',ca:'california',co:'colorado',ct:'connecticut',de:'delaware',fl:'florida',ga:'georgia',hi:'hawaii',id:'idaho',il:'illinois',in:'indiana',ia:'iowa',ks:'kansas',ky:'kentucky',la:'louisiana',me:'maine',md:'maryland',ma:'massachusetts',mi:'michigan',mn:'minnesota',ms:'mississippi',mo:'missouri',mt:'montana',ne:'nebraska',nv:'nevada',nh:'new hampshire',nj:'new jersey',nm:'new mexico',ny:'new york',nc:'north carolina',nd:'north dakota',oh:'ohio',ok:'oklahoma',or:'oregon',pa:'pennsylvania',ri:'rhode island',sc:'south carolina',sd:'south dakota',tn:'tennessee',tx:'texas',ut:'utah',vt:'vermont',va:'virginia',wa:'washington',wv:'west virginia',wi:'wisconsin',wy:'wyoming',dc:'district of columbia'};
@@ -3933,12 +3946,12 @@ $('set-btn').addEventListener('click',()=>{if(!$('set-btn').checkVisibility())re
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tap]');if(!b)return;if($('rmenu').contains(b))roundMenu(false,true);$(b.dataset.tap)?.click()});
 // Putts: shows once the hole has a score. Same saved data as saying "par with 2 putts".
 function renderPutts(){
-  const i=round.cur,s=round.strokes[i],n=holeClubs(round,i).filter(c=>c==='putter').length;$('puttrow').hidden=s==null||s<2;if(s==null)return;
+  const pa=puttAsk(),i=pa>=0?pa:round.cur,s=round.strokes[i],n=holeClubs(round,i).filter(c=>c==='putter').length;$('putt-h').textContent=pa>=0?`Putts on hole\u00a0${pa+1}?`:'Putts';$('puttrow').hidden=s==null||s<2;if(s==null)return;
   const f=document.activeElement?.dataset?.putts;
   $('putt-b').innerHTML=[1,2,3,4].map(k=>`<button type="button" data-putts="${k}" aria-pressed="${n===k}" aria-label="${k} putt${k>1?'s':''}"${k>=s?' disabled':''}>${k}</button>`).join('');
   if(f)$('putt-b').querySelector(`[data-putts="${f}"]`)?.focus({preventScroll:true});
 }
-$('putt-b').onclick=e=>{const b=e.target.closest('[data-putts]');if(!b)return;const i=round.cur,k=+b.dataset.putts,off=b.getAttribute('aria-pressed')==='true';
+$('putt-b').onclick=e=>{const b=e.target.closest('[data-putts]');if(!b)return;const pa=puttAsk();if(pa>=0){puttSave(pa,+b.dataset.putts);return $('sp').focus({preventScroll:true})}const i=round.cur,k=+b.dataset.putts,off=b.getAttribute('aria-pressed')==='true';
   // Putts finish the hole. Alone (or one team score): on to the next hole. With friends: on to whoever has no score yet, then the next hole.
   const n=i+1,left=off||!perPlayer()?-1:[...Array(frList().length+1).keys()].findIndex(j=>pData(j)?.s?.[i]==null),go=!off&&left<0&&n<round.holes,was=perPlayer()?pName(round.act|0)+': ':'';
   const near=off||!clubCheck?[]:[...new Set(holeClubs(round,i).filter(c=>/^(pw|gw|sw|lw|ch|d\d\d)$/.test(c)))].map(c=>clubInfo(c)[2].toLowerCase()),fg=near.length?T.forgot(near.length>1?near.slice(0,-1).join(', ')+(lang==='es'?' y ':lang==='fr'?' et ':' and ')+near[near.length-1]:near[0]):'';
@@ -5350,6 +5363,20 @@ $('dist-btn').onclick=()=>{if(tourn&&!tournDist)return tSay('distances are off. 
   distWatch=navigator.geolocation.watchPosition(p=>{const first=!distPos;distPos=p;distRefresh(first)},
     e=>{const t=e.code===1?'Location is turned off for this site. Allow it in your browser settings to see distances.':'Couldn’t find your location. Try again outside with a clear view of the sky.';distStop();$('dist').hidden=false;$('dist').textContent=t;say(t)},
     {enableHighAccuracy:true,maximumAge:5000,timeout:20000})};
+// Free for everyone: before paying, see if the free map has the holes drawn for your course. Distances need them.
+let dcN=0;
+$('dc-in').addEventListener('input',()=>{$('dc-msg').textContent='';courseSug($('dc-in').value)});
+$('dcheck').onsubmit=async e=>{e.preventDefault();const q=$('dc-in').value.trim(),m=$('dc-msg'),n=++dcN,put=t=>{if(n===dcN)m.textContent=t};
+  if(!q)return put('Type your golf course first.');
+  put('Checking…');
+  try{
+    const c=round.ll&&q.toLowerCase()===String(round.course||'').toLowerCase()?{tag:round.course,lat:+round.ll[0],lon:+round.ll[1]}:await findWeatherSpot(q,true);
+    if(!c)return put(`Couldn’t find “${q}”. Try the full course name.`);
+    const els=await courseMapData(c),have=[...new Set(els.filter(x=>x.tags?.golf==='hole'&&x.geometry?.length>1).map(x=>parseInt(x.tags.ref)).filter(x=>x>=1&&x<=18))].sort((a,b)=>a-b);
+    put(!have.length?`No distances yet at ${c.tag}. The free map doesn’t have its holes. The rest of Pro still works there.`
+      :have[have.length-1]===have.length?`Yes! ${c.tag} has distances for holes 1 to ${have.length}.`
+      :`Some. ${c.tag} has distances for ${have.length===1?'hole':'holes'} ${have.join(', ')}.`);
+  }catch{put('Couldn’t load the map right now. Check your internet and try again in a minute.')}};
 /* ---------- backup: saving a backup is Pro; loading one stays free so nobody loses their rounds ---------- */
 var BK_SKIP=/^(fa_dont_count_me|fa-search-cache|fa-needs|fa-pro-key|fa-pro-pass|fa-pro-dev|fa-pro-at)$/;
 $('bk-save').addEventListener('click',()=>{
@@ -5522,6 +5549,8 @@ function openPro(why){
     gamestats:'🔒 Game stats, like whose ball was used most, are a Pro feature. Playing every game and seeing who’s winning stay free.',
     holeclubs:'🔒 Your average putts and chips per hole are a Pro feature. Saving the clubs you hit stays free.'}[why]||'';
   $('pro-why').textContent=reason;$('pro-why').hidden=!reason;
+  if(!$('dc-in').value&&round.course)$('dc-in').value=round.course;
+  if(why==='dist')$('pro-sell').querySelector('.pro-price').after($('dcheck'));else $('pro-sell').querySelector('.pro-list').after($('dcheck')); // asked about distance: the check comes first
   $('pro-msg').textContent=proMoved&&!PRO.on?'Pro is on in another browser now, so it’s off here. To use it here, remove it from that browser, then paste your key.':'';$('pro-msg').className='';$('pro-key').value='';
   $('pro-rf').hidden=true;$('pro-refund').hidden=false;$('pro-refund').setAttribute('aria-expanded','false');
   // On the Pricing page they've just read what Pro has, so the window shows only the price and how to buy

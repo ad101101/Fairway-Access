@@ -29,6 +29,8 @@ The main things it does:
 
 ### Four tabs
 - **Play**: a start screen to set up your round, then just the hole, your score and the mic. Putts, clubs, penalties and greens are right under it
+- **Putts after a spoken score**: when you say your score and the app moves on, it asks how many putts you had on the hole you just finished. Tap the number, say "2 putts", or ignore it
+- **Free distance check**: before buying Pro, type your course in the Pro window to see if it has distances
 - **Card**: your whole scorecard, with a circle for under par and a square for over par, like on paper. Tap a hole to go to it
 - **Courses**: find a course and tap **Play here**
 - **More**: your saved name (type it once and every round uses it), drills, your clubs, stats, past rounds, handicap, backups, mini golf and feedback
