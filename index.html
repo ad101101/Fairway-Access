@@ -856,7 +856,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div class="fvp-plans">
     <div class="fvp-card fvp-free"><h3>Free</h3><p class="fvp-price"><b>$0</b> for everyone, no sign-up</p>
       <p class="fvp-plus">Everything you need to play:</p>
-      <ul><li><b>Score with your voice</b>, and ask any rules question</li><li><b>Play every game</b> with up to 5 friends: skins, match play, scramble and more</li><li><b>Find courses</b> anywhere in the USA, with real pars</li><li><b>Practice every day:</b> 26 drills, a new plan each day, and up to 10 drills you add</li><li><b>My handicap</b>, full scorecard, sharing and PDF</li><li><b>My clubs</b> and how far you hit each one</li><li><b>Made to fit you:</b> bigger buttons, One big button and help for players with disabilities</li><li><b>Tournament mode</b>, mini golf and the golfers quiz</li></ul>
+      <ul><li><b>Score with your voice</b>, and ask any rules question</li><li><b>Play every game</b> with up to 5 friends: skins, match play, scramble and more</li><li><b>Find courses</b> anywhere in the USA, with real pars</li><li><b>Practice every day:</b> 26 drills, a new plan each day, and 10 drills in all, counting the plan</li><li><b>My handicap</b>, full scorecard, sharing and PDF</li><li><b>My clubs</b> and how far you hit each one</li><li><b>Made to fit you:</b> bigger buttons, One big button and help for players with disabilities</li><li><b>Tournament mode</b>, mini golf and the golfers quiz</li></ul>
       <button type="button" class="fvp-start" id="fvp-start">Start playing free</button><p class="fvp-note2">No account and no ads.</p></div>
     <div class="fvp-card fvp-pro"><h3>Pro</h3><p class="fvp-price"><b>$5</b> one time, keep it forever</p>
       <p class="fvp-plus">Everything in Free, plus a few extras:</p>
@@ -879,7 +879,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <tr><th scope="row">Works with no signal</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
         <tr class="fvp-g"><th scope="rowgroup" colspan="3">Free, with a little more in Pro</th></tr>
         <tr><th scope="row">Today’s practice</th><td>New plan every day</td><td>Built from your stats</td></tr>
-        <tr><th scope="row">Your own everyday drills</th><td>Up to 10</td><td>No limit</td></tr>
+        <tr><th scope="row">Your own everyday drills</th><td>10 in all, counting today’s plan</td><td>No limit</td></tr>
         <tr><th scope="row">Putting and chipping drills</th><td>26</td><td>All 48</td></tr>
         <tr><th scope="row">Backups</th><td>Load</td><td>Save and load</td></tr>
         <tr class="fvp-g"><th scope="rowgroup" colspan="3">Pro extras</th></tr>
@@ -3491,30 +3491,34 @@ const tallies=(()=>{try{return JSON.parse(localStorage.getItem('fa-drills')||'{}
 const saveTal=()=>{try{localStorage.setItem('fa-drills',JSON.stringify(tallies))}catch{}};
 const tal=i=>tallies[i]=tallies[i]||{made:0,tried:0,best:0};
 function tallyText(i){const t=tal(i);return`${t.made} / ${t.tried}`}
-// Everyday drills (free: up to 10, Pro: no limit): drills the player added with the plus button. They show in Today every day, after the plan.
+// Everyday drills (free: 10 in all, counting today's plan; Pro: no limit): drills the player added with the plus button. They show in Today every day, after the plan.
 const MY_KEY='fa-mydrills',FREE_MY=10;
 const mySaved=()=>{try{const a=JSON.parse(localStorage.getItem(MY_KEY)||'[]');return Array.isArray(a)?[...new Set(a.map(String))].slice(0,60):[]}catch{return[]}};
-const myDrills=()=>mySaved().filter(dayFind).slice(0,proLocked()?FREE_MY:99);
-const myFull=()=>proLocked()&&myDrills().length>=FREE_MY,myCount=()=>proLocked()?`${myDrills().length}/${FREE_MY}`:String(myDrills().length);
+// Free: 10 drills in all, and today's plan counts toward them (4 plan drills leave room for 6 of your own)
+const planIds=()=>{try{return dayPlan().ids}catch{return[]}};
+const myDrills=()=>{const s=mySaved().filter(dayFind);if(!proLocked())return s.slice(0,99);const P=planIds(),out=[];let n=P.length;
+  for(const x of s){if(P.includes(x))out.push(x);else if(n<FREE_MY){out.push(x);n++}}return out};
+const myUsed=()=>proLocked()?new Set([...planIds(),...myDrills()]).size:myDrills().length;
+const myFull=()=>proLocked()&&myUsed()>=FREE_MY,myCount=()=>proLocked()?`${myUsed()}/${FREE_MY}`:String(myDrills().length);
 // In Today the drills are already there, so there's no plus: just an ✕ to remove one
 const addBtn=(d,m,i,day)=>{const k=m+':'+i,on=myDrills().includes(k);
   if(day)return`<button type="button" class="dradd" data-k="${k}" data-add="${k}" aria-label="Remove ${d.n}">✕</button>`;
-  if(!on&&proLocked()&&(d.p===true||myFull()))return`<button type="button" class="dradd" data-k="${k}" data-pro="${d.p===true?'drills':'mydrills'}" aria-label="Add ${d.n} to your everyday drills (Pro)">+<span class="drlk" aria-hidden="true">🔒</span></button>`;
+  if(!on&&proLocked()&&(d.p===true||myFull()&&!planIds().includes(k)))return`<button type="button" class="dradd" data-k="${k}" data-pro="${d.p===true?'drills':'mydrills'}" aria-label="Add ${d.n} to your everyday drills (Pro)">+<span class="drlk" aria-hidden="true">🔒</span></button>`;
   return`<button type="button" class="dradd" data-k="${k}" data-add="${k}" aria-label="${on?`Remove ${d.n} from`:`Add ${d.n} to`} your everyday drills">${on?'✓':'+'}</button>`};
-const drCount=n=>`${n} drills · ${myCount()} in your everyday drills`;
+const drCount=n=>`${n} drills · ${proLocked()?`${myCount()} used`:`${myCount()} in your everyday drills`}`;
 let addId='';
-function askAdd(id){const f=dayFind(id);if(!f)return;const on=myDrills().includes(id),plan=!on&&dmode==='day';if(!on&&!plan&&myFull())return openPro('mydrills');addId=id;const q=plan?`Do you want to remove “${f.d.n}” from today’s practice?`:on?`Do you want to remove “${f.d.n}” from your everyday drills?`:`Do you want to add “${f.d.n}” to your everyday drills?`;
-  $('addd-h').textContent=q;$('addd-p').textContent=plan?dayKeep()?'It won’t be in your saved drills either.':'It’s just for today. You get new drills tomorrow.':on?'You can add it back any time with the plus button.':'It will be in Today every day, after your practice plan.'+(proLocked()?` You’ve added ${myCount()}.`:'');$('addd-yes').textContent=on||plan?'Yes, remove it':'Yes, add it';$('addd').showModal();$('addd-yes').focus();say(q)}
+function askAdd(id){const f=dayFind(id);if(!f)return;const on=myDrills().includes(id),plan=!on&&dmode==='day';if(!on&&!plan&&myFull()&&!planIds().includes(id))return openPro('mydrills');addId=id;const q=plan?`Do you want to remove “${f.d.n}” from today’s practice?`:on?`Do you want to remove “${f.d.n}” from your everyday drills?`:`Do you want to add “${f.d.n}” to your everyday drills?`;
+  $('addd-h').textContent=q;$('addd-p').textContent=plan?dayKeep()?'It won’t be in your saved drills either.':'It’s just for today. You get new drills tomorrow.':on?'You can add it back any time with the plus button.':'It will be in Today every day, after your practice plan.'+(proLocked()?` You’re using ${myUsed()} of ${FREE_MY}, counting today’s plan.`:'');$('addd-yes').textContent=on||plan?'Yes, remove it':'Yes, add it';$('addd').showModal();$('addd-yes').focus();say(q)}
 function addYes(){const f=dayFind(addId);$('addd').close();if(!f)return;const L=mySaved(),on=myDrills().includes(addId),day=dmode==='day';
   if(day&&day0.ids.includes(addId)){day0.ids=day0.ids.filter(x=>x!==addId);day0.done=day0.done.filter(x=>x!==String(f.id));day0.rm=(+day0.rm||0)+1;day0.out=[...(day0.out||[]),addId];const g=dayGoal();if(g.n&&g.n>=g.all)dayCredit();daySave();dayBadge()}
-  if(!on&&!day&&myFull())return openPro('mydrills');
+  if(!on&&!day&&myFull()&&!planIds().includes(addId))return openPro('mydrills');
   if(on||!day)try{localStorage.setItem(MY_KEY,JSON.stringify(on?L.filter(x=>x!==addId):[...L.filter(x=>x!==addId),addId]))}catch{return say('Couldn’t save that on this device.')}
   if(dmode==='day'){const y=$('drills-list').scrollTop;renderDay();$('drills-list').scrollTop=y}
   else{ // every plus is drawn again, because the locks come and go at 10
     const S=SETS[dmode];S.list().forEach((d,i)=>{const id=S.id(d,i),b=$('drills-list').querySelector(`[data-k="${dmode}:${id}"]`);if(b)b.outerHTML=addBtn(d,dmode,id)});
     $('drills-count').textContent=drCount($('drills-list').querySelectorAll('.drw').length)}
   ($('drills-list').querySelector(`[data-add="${addId}"]`)||$('drills-x')).focus();
-  say(on||day?`${f.d.n} removed.`:`${f.d.n} added. You’ll find it in Today.${proLocked()?` That’s ${myDrills().length} of ${FREE_MY}.`:''}`)}
+  say(on||day?`${f.d.n} removed.`:`${f.d.n} added. You’ll find it in Today.${proLocked()?` That’s ${myUsed()} of ${FREE_MY}, counting today’s plan.`:''}`)}
 $('addd-no').onclick=()=>$('addd').close();$('addd-yes').onclick=addYes;
 function drillCard(d,i,S,day){const m=S===SETS.chip?'chip':'putt';return`<div class="drw"><details data-dm="${m}"><summary><span>${day?`<b class="dayck" id="dk-${i}">${dayDone(i)?'✓':''}</b>`:''}${d.n}</span><small>${d.t}</small></summary>
     ${needs.on.length&&needTips(d.ad).length?`<div class="adapt foryou"><b>For you:</b><ul>${needTips(d.ad).map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}${PIC(d.k)}<h4>Set up</h4><p>${d.set}</p><h4>How</h4><ul>${d.how.map(x=>`<li>${x}</li>`).join('')}</ul>
@@ -3576,7 +3580,7 @@ function renderDay(){
   $('drills-count').textContent=`${day0.ids.length} drill${day0.ids.length===1?'':'s'} · about ${day0.ids.length*5} minutes${mine.length?` · plus ${mine.length} you added`:''}`;
   $('drills-list').innerHTML=`<p class="dayhead" id="dayhead">${dayHead()}</p>${dayPick()}`+day0.ids.map(dayFind).map(x=>drillCard(x.d,x.id,x.S,true)).join('')
     +(proLocked()?'<button type="button" class="prolockb" data-pro="plan">🔒 Get a plan built from your own stats with Pro</button>':'')
-    +`<h3 class="myh">Your everyday drills<span>${proLocked()?`${myDrills().length} of ${FREE_MY} added`:`${myDrills().length} added`}</span></h3>`+(mine.length?mine.map(dayFind).map(x=>drillCard(x.d,x.id,x.S,true)).join(''):`<p class="dayhead">${myDrills().length&&day0.ids.length?'The ones you added are already in today’s plan above.':'Pick your own: open Putting or Chipping and tap the plus next to a drill. It will be here every day.'}</p>`);
+    +`<h3 class="myh">Your everyday drills<span>${proLocked()?`${myUsed()} of ${FREE_MY} used, counting today’s plan`:`${myDrills().length} added`}</span></h3>`+(mine.length?mine.map(dayFind).map(x=>drillCard(x.d,x.id,x.S,true)).join(''):`<p class="dayhead">${myDrills().length&&day0.ids.length?'The ones you added are already in today’s plan above.':'Pick your own: open Putting or Chipping and tap the plus next to a drill. It will be here every day.'}</p>`);
 }
 function dayCount(id,done){ // a try, or "done", on a drill that's in today's plan
   dayPlan();id=String(id);const at=x=>x.split(':')[1]===id,plan=day0.ids.some(at);if(!plan&&!myDrills().some(at)||dayDone(id))return'';
@@ -5480,7 +5484,7 @@ function openPro(why){
     drills:'🔒 This is a Pro drill. 26 putting and chipping drills stay free.',
     favs:'🔒 Favorite courses is a Pro feature.',
     notes:'🔒 The Yardage book (today’s pin, slopes, best miss and notes for every hole) is a Pro feature.',
-    mydrills:'🔒 You’ve added 10 of 10 free everyday drills. Pro has no limit. Or remove one to make room.',
+    mydrills:'🔒 You’re using all 10 free drills. Today’s plan counts toward them. Pro has no limit. Or remove one to make room.',
     plan:'🔒 A practice plan built from your own stats is a Pro feature. A new free plan comes every day.',
     dist:'🔒 Distance to the green is a Pro feature.',
     backup:'🔒 Saving a backup of your rounds is a Pro feature. Loading a backup you already have stays free.',
