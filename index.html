@@ -539,7 +539,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <span id="awake-d" class="sr">Stops your screen from going dark during a round. Uses more battery.</span>
     <button id="tourn" type="button" aria-pressed="false" aria-describedby="tourn-d">Tournament mode</button>
     <span id="tourn-d" class="sr">Hides things that aren’t allowed in a competition round, like the club picker.</span>
-    <button id="drask" type="button" aria-pressed="true">Ask before adding or removing drills: on</button>
+    <button id="drask" type="button" aria-pressed="true">Ask before changing my drills</button>
     <button id="tm-pause" type="button">Pause timer</button>
     <button id="tm-off" type="button">Turn off timer</button>
     <button id="install" type="button" hidden>Add to home screen</button>
@@ -1031,7 +1031,7 @@ html.big #rules-panel,html.big #drills-panel{width:min(600px,calc(100vw/1.3 - 24
 #quiz-nav button,#quiz-end button{width:100%;min-height:60px;font-size:19px}#quiz-nav button:disabled{background:light-dark(#e4e7e5,#26302a);border-color:light-dark(#c9cfcb,#39453e);color:light-dark(#5f6a64,#98a59d);opacity:1;cursor:not-allowed}#quiz-nav[hidden]{display:none}#quiz-a button:disabled{opacity:1}.qtop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}.qtop p{margin:0}.qst{font-weight:700}#quiz-end:not([hidden]){display:grid;gap:8px}
 .tbar{display:grid;gap:4px;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:var(--deep);color:#fff;font-size:16px}.tbar .chk{font-weight:400}
 html.tourn #pickf,html.tourn #sum .mtile,html.tourn #mullf,html.tourn:not(.tdist) #dist-btn{display:none}html.tourn:not(.tdist) .hx{grid-template-columns:1fr}
-#setp #tourn[aria-pressed=false]{border-color:var(--mute);border-style:dashed;color:var(--mute)}
+#setp #drask{text-align:start;line-height:1.25}#setp #tourn[aria-pressed=false],#setp #drask[aria-pressed=false]{border-color:var(--mute);border-style:dashed;color:var(--mute)}
 #bookd{width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border:3px solid var(--green);border-radius:20px;padding:16px;background:var(--bg);color:inherit}#bookd::backdrop{background:#000a}
 html.big #bookd{width:min(640px,calc(100vw/1.3 - 12px));max-height:calc(100dvh/1.3 - 12px)}
 #bookd .cm-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#bookd h2{font-size:22px}#bookd .stq{display:block;font-weight:700;margin:14px 0 6px}
@@ -3520,7 +3520,7 @@ const drCount=n=>`${n} drills · ${proLocked()?`${myCount()} used`:`${myCount()}
 let addId='';
 const NOASK_KEY='fa-drill-noask',noAsk=()=>{try{return localStorage.getItem(NOASK_KEY)==='1'}catch{return false}};
 // The switch in Settings, so "Don't ask me again" can be turned back off
-function askUI(){const on=!noAsk();$('drask').textContent=`Ask before adding or removing drills: ${on?'on':'off'}`;$('drask').setAttribute('aria-pressed',on)}
+function askUI(){$('drask').setAttribute('aria-pressed',!noAsk())} // the On/Off pill shows the state
 $('drask').onclick=()=>{const on=noAsk();try{if(on)localStorage.removeItem(NOASK_KEY);else localStorage.setItem(NOASK_KEY,'1')}catch{return say('Couldn’t save that on this device.')}askUI();say(on?'I’ll ask before adding or removing drills.':'Drills are added or removed right away, without asking.')};
 askUI();
 function askAdd(id){const f=dayFind(id);if(!f)return;const on=myDrills().includes(id),plan=!on&&dmode==='day';if(!on&&!plan&&myFull()&&!planIds().includes(id))return openPro('mydrills');addId=id;if(noAsk())return addYes();$('addd-noask').checked=false;const q=plan?`Do you want to remove “${f.d.n}” from today’s practice?`:on?`Do you want to remove “${f.d.n}” from your everyday drills?`:`Do you want to add “${f.d.n}” to your everyday drills?`;
