@@ -152,6 +152,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 #pro-close{min-width:48px;min-height:48px;font-size:22px}
 .pro-why{margin:0;font-weight:700;background:#fff3c4;color:#3b2a00;border-radius:12px;padding:10px 12px}
 .pro-price{margin:0;font-size:20px}
+.rate-h{margin:18px 0 4px;font-size:18px}.rate{display:grid;grid-template-columns:minmax(0,1fr) 104px 92px;gap:10px;align-items:end;padding:10px 0;border-top:2px solid var(--line)}.rate b{align-self:center;overflow-wrap:anywhere}.rate label{font-size:16px;font-weight:700}.rate input{display:block;width:100%;min-height:48px;font-size:18px;margin-top:4px}#rate-msg{font-weight:700}#rate-msg:empty{display:none}@media(max-width:480px){.rate{grid-template-columns:1fr 1fr}.rate b{grid-column:1/-1}}
 .dcheck{border:2px solid var(--line);border-radius:12px;padding:12px}.dcheck label{display:block;font-weight:700;margin-bottom:6px}.dcheck .row{display:flex;gap:8px}.dcheck input{flex:1;min-width:0;min-height:48px;font-size:16px}.dcheck button{min-height:48px}.dcheck p{margin:8px 0 0;font-size:16px;font-weight:700}.dcheck p:empty{display:none}
 .pro-list{margin:0;padding-left:20px;display:grid;gap:6px}
 .pro-free,.pro-note{margin:0;font-size:15px;color:var(--mute)}
@@ -715,8 +716,13 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   </details>
 
   <details data-in="more" id="hcp-box">
-    <summary>My handicap</summary>
+    <summary>My estimated handicap</summary>
     <div id="hcp"></div>
+    <h3 class="rate-h">Course rating and slope</h3>
+    <p>They’re printed on the scorecard, next to the tees you play. Type both to make your handicap closer to an official one.</p>
+    <p id="rate-none">Pick a course in Courses first, then it shows here.</p>
+    <div id="rate-list"></div>
+    <p id="rate-msg" role="status"></p>
   </details>
 
   <details data-in="more" id="bk-box">
@@ -859,7 +865,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
   <div class="fvp-plans">
     <div class="fvp-card fvp-free"><h3>Free</h3><p class="fvp-price"><b>$0</b> for everyone, no sign-up</p>
       <p class="fvp-plus">Everything you need to play:</p>
-      <ul><li><b>Score with your voice</b>, and ask any rules question</li><li><b>Play every game</b> with up to 5 friends: skins, match play, scramble and more</li><li><b>Find courses</b> anywhere in the USA, with real pars</li><li><b>Practice every day:</b> 26 drills, a new plan each day, and 10 drills in all, counting the plan</li><li><b>My handicap</b>, full scorecard, sharing and PDF</li><li><b>My clubs</b> and how far you hit each one</li><li><b>Made to fit you:</b> bigger buttons, One big button and help for players with disabilities</li><li><b>Tournament mode</b>, mini golf and the golfers quiz</li></ul>
+      <ul><li><b>Score with your voice</b>, and ask any rules question</li><li><b>Play every game</b> with up to 5 friends: skins, match play, scramble and more</li><li><b>Find courses</b> anywhere in the USA, with real pars</li><li><b>Practice every day:</b> 26 drills, a new plan each day, and 10 drills in all, counting the plan</li><li><b>My estimated handicap</b>, full scorecard, sharing and PDF</li><li><b>My clubs</b> and how far you hit each one</li><li><b>Made to fit you:</b> bigger buttons, One big button and help for players with disabilities</li><li><b>Tournament mode</b>, mini golf and the golfers quiz</li></ul>
       <button type="button" class="fvp-start" id="fvp-start">Start playing free</button><p class="fvp-note2">No account and no ads.</p></div>
     <div class="fvp-card fvp-pro"><h3>Pro</h3><p class="fvp-price"><b>$5</b> one time, keep it forever</p>
       <p class="fvp-plus">Everything in Free, plus a few extras:</p>
@@ -873,7 +879,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
         <tr><th scope="row">Every game, with everyone’s scores</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
         <tr><th scope="row">Find courses, with real pars</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
         <tr><th scope="row">Full scorecard, PDF and Share my round</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
-        <tr><th scope="row">My handicap</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+        <tr><th scope="row">My estimated handicap</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
         <tr><th scope="row">My clubs and distances</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
         <tr><th scope="row">Rules book</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
         <tr><th scope="row">Tournament mode</th><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td class="y"><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
@@ -1259,7 +1265,7 @@ html.big .hole .top{flex-wrap:nowrap}html.big .hole .num{font-size:32px}
         <div class="row"><input id="dc-in" type="text" list="heat-list" autocomplete="off" placeholder="Type your golf course"><button type="submit">Check</button></div>
         <p id="dc-msg" role="status"></p>
       </form>
-      <p class="pro-free">Voice scoring, keeping score for people playing with you, playing every game and seeing who’s winning, My handicap, the Know your golfers quiz, a new practice plan every day, Tournament mode, One big button, Bigger size, loading a backup, Share my round, saving your scorecard as a PDF, all 6 mini golf holes, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
+      <p class="pro-free">Voice scoring, keeping score for people playing with you, playing every game and seeing who’s winning, My estimated handicap, the Know your golfers quiz, a new practice plan every day, Tournament mode, One big button, Bigger size, loading a backup, Share my round, saving your scorecard as a PDF, all 6 mini golf holes, finding courses, Play here on any course, real pars, rules and saving the clubs you hit on each hole always stay free.</p>
       <div class="pro-agree"><p class="pro-note"><b>Before you pay:</b> payment is handled by Gumroad, so we never see your card. Your rounds and clubs stay in your browser. Feedback is deleted after 90 days. You can get a refund within 1 hour of buying. <a href="privacy.html" target="_blank" rel="noopener">Read the Privacy Data, Cookie Policy, and Refund Policy</a></p>
       <label class="pro-ok"><input type="checkbox" id="pro-agree"> I read the privacy and refund policy</label></div>
       <a class="pro-buyl" id="pro-buy" href="#" target="_blank" rel="noopener" aria-disabled="true">Click here to get Pro – $5 one time</a>
@@ -2569,14 +2575,14 @@ $('hist').onclick=async e=>{
     return;
   }
   const b=e.target.closest('[data-r]');if(!b)return;if(proLocked())return openPro('rounds');const r=rounds.find(x=>x.id===b.dataset.r);if(r){flush();round=JSON.parse(JSON.stringify(r));undo=[];if(fillClubScores(round))save();render();say(T.opened(r.course));scrollTo({top:0})}};
-// Past rounds are Pro. On free, a finished round isn't kept when the next one starts: only the totals My handicap needs.
+// Past rounds are Pro. On free, a finished round isn't kept when the next one starts: only the totals My estimated handicap needs.
 // A saved Pro key counts as Pro here even while it's still being checked, so a paying player never loses a round.
 const roundsFree=()=>proLocked()&&!PRO.key;
 const hcpKept=()=>{try{const a=JSON.parse(localStorage.getItem('fa-hcp')||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&[x.adj,x.par,x.holes].every(Number.isFinite)):[]}catch{return[]}};
 function roundDrop(){
   const old=canon(round),n=old.strokes.length;
   if(n>=9&&ownGolf(old)&&old.strokes.every(v=>v!=null&&v!=='')){const adj=old.strokes.reduce((a,v,k)=>a+Math.min(+v,(+old.par[k]||4)+5),0),par=old.par.slice(0,n).reduce((a,p)=>a+(+p||4),0);
-    try{localStorage.setItem('fa-hcp',JSON.stringify([...hcpKept().filter(x=>x.id!==old.id),{id:old.id,adj,par,holes:n,started:+old.started||0}].slice(-40)))}catch{}}
+    try{localStorage.setItem('fa-hcp',JSON.stringify([...hcpKept().filter(x=>x.id!==old.id),{id:old.id,adj,par,holes:n,started:+old.started||0,course:String(old.course||'')}].slice(-40)))}catch{}}
   clearTimeout(saveT);rounds=rounds.filter(q=>q.id!==old.id);if(db&&uid)Promise.resolve(db.doc('data/users/'+uid+'/'+old.id).delete()).catch(()=>{});
 }
 const okToDrop=()=>!roundsFree()||!played().length||confirm('Start a new round? Free doesn’t keep past rounds, so these scores will be gone.\n\nTo keep them, tap Cancel, then save the PDF or share your round. Pro saves every round.');
@@ -4135,17 +4141,25 @@ function renderHt(){
 }
 
 /* ---------- handicap (Pro) ---------- */
-// Estimate like the World Handicap System, but with each course's par in place of its rating and slope
-// (the app doesn't know those), so it's an estimate, not an official handicap.
+// Estimate like the World Handicap System: (113 / slope) x (score - course rating) for each round.
+// The player can type in a course's rating and slope from the scorecard. Without them, the course's par is used instead.
+// It's never an official handicap.
 // Only full rounds count. Two 9-hole rounds in a row join into one 18. No hole counts worse than par + 5.
+var RATE_KEY='fa-ratings'; // var and function here: the first render runs before this part of the page loads
+function ratesAll(){try{const m=JSON.parse(localStorage.getItem('fa-ratings')||'{}');return m&&typeof m==='object'&&!Array.isArray(m)?m:{}}catch{return{}}}
+function rateOk(r){return r>=55&&r<=85||r>=25&&r<=45}function slopeOk(s){return s>=55&&s<=155} // a rating of 25 to 45 is for 9 holes
+function rateOf(course){const m=ratesAll(),x=course&&Object.hasOwn(m,course)?m[course]:null,r=+x?.r,s=+x?.s;return rateOk(r)&&slopeOk(s)?{r,s}:null}
+function hcpDiff(adj,par,len,course){const x=rateOf(course);if(!x)return{d:adj-par,rated:false};
+  const nine=x.r<50,r=len>=18?(nine?x.r*2:x.r):(nine?x.r:x.r/2);return{d:113/x.s*(adj-r),rated:true}}
 function hcpScores(list){
   const N=v=>v!=null&&v!==''&&Number.isFinite(+v)?+v:null,out=[];let nine=null;
   const have=new Set(list.map(r=>r&&r.id)),full=[...list.filter(r=>r&&Array.isArray(r.strokes)&&r.strokes.length>=9&&r.strokes.every(v=>N(v)!=null)),...hcpKept().filter(x=>!have.has(x.id))].sort((a,b)=>(a.started||0)-(b.started||0));
   for(const r of full){
     const kept=!r.strokes,len=kept?r.holes:r.strokes.length,adj=kept?r.adj:r.strokes.reduce((a,v,k)=>{const p=N(r.par&&r.par[k])||4;return a+Math.min(+v,p+5)},0),par=kept?r.par:(r.par||[]).slice(0,len).reduce((a,p)=>a+(N(p)||4),0);
-    if(len>=18)out.push({d:adj-par,t:adj,par,day:r.started,course:r.course||''});
-    else if(nine){out.push({d:nine.d+adj-par,t:nine.t+adj,par:nine.par+par,day:r.started,course:nine.course===r.course?r.course:'two 9-hole rounds'});nine=null}
-    else nine={d:adj-par,t:adj,par,course:r.course||''};
+    const q=hcpDiff(adj,par,len,r.course||'');
+    if(len>=18)out.push({...q,t:adj,par,day:r.started,course:r.course||''});
+    else if(nine){out.push({rated:q.rated&&nine.rated,d:nine.d+q.d,t:nine.t+adj,par:nine.par+par,day:r.started,course:nine.course===r.course?r.course:'two 9-hole rounds'});nine=null}
+    else nine={...q,t:adj,par,course:r.course||''};
   }
   return out.slice(-20);
 }
@@ -4157,7 +4171,7 @@ function hcpOf(sc){
   return{v,used:new Set(low.map(x=>x.i)),take};
 }
 function renderHcp(){
-  const el=$('hcp');if(!el)return;
+  const el=$('hcp');if(!el)return;try{renderRates()}catch{}
   const all=[canon(round),...rounds.filter(r=>r.id!==round.id)],sc=hcpScores(all.filter(ownGolf)),h=hcpOf(sc);
   const n=v=>Math.round(+v)||0,f=v=>(v<0?'+'+(-v).toFixed(1):(+v).toFixed(1));
   if(!h){el.innerHTML=`<p>Play ${3-sc.length} more full round${3-sc.length===1?'':'s'} to see your handicap. It needs 3 full 18-hole rounds (two 9-hole rounds count as one).</p><p class="stnote">${sc.length} of 3 so far.</p>`;return}
@@ -4165,9 +4179,24 @@ function renderHcp(){
   const trend=!before?'':diff<0?`<span>${Math.abs(diff).toFixed(1)} better since your last round</span>`:diff>0?`<span>${diff.toFixed(1)} higher since your last round</span>`:'<span>No change since your last round</span>';
   el.innerHTML=`<div class="hcpbig"><b>${esc(f(h.v))}</b>${h.v<0?'<span>(better than scratch)</span>':''}${trend}</div>
   <p class="stnote">From your ${n(sc.length)} most recent full round${sc.length===1?'':'s'} (up to 20). The best ${n(h.take)} count, shown in bold.</p>
-  <ol>${sc.map((x,i)=>`<li${h.used.has(i)?' class="used"':''}>${n(x.t)} (${esc(vsPar(n(x.d)))})${x.course?' at '+esc(x.course):''}${x.day?', '+esc(new Date(+x.day).toLocaleDateString()):''}</li>`).join('')}</ol>
-  <p class="stnote">This is an estimate. It uses each course’s par instead of its course rating and slope, so it won’t match an official USGA handicap exactly.</p>`;
+  <ol>${sc.map((x,i)=>`<li${h.used.has(i)?' class="used"':''}>${n(x.t)} (${esc(vsPar(n(x.t-x.par)))})${x.course?' at '+esc(x.course):''}${x.day?', '+esc(new Date(+x.day).toLocaleDateString()):''}</li>`).join('')}</ol>
+  <p class="stnote">${sc.every(x=>x.rated)?'This is an estimate that uses the course rating and slope you typed in. It isn’t an official handicap.':sc.some(x=>x.rated)?'This is an estimate. Some rounds use the course rating and slope you typed in, and the others use the course’s par. Add the rest below to get closer.':'This is an estimate. It uses each course’s par. Add the course rating and slope below to get closer to an official handicap.'}</p>`;
 }
+// Course rating and slope, one row for each course you've played
+var rateSig='';
+function renderRates(){
+  const names=[...new Set([round,...rounds,...hcpKept()].filter(r=>r&&(r.holes||r.strokes)).map(r=>r.course).filter(Boolean))].slice(0,20),sig=names.join('|');
+  $('rate-none').hidden=!!names.length;if(sig===rateSig&&$('rate-list').children.length===names.length)return;rateSig=sig;
+  const m=ratesAll();$('rate-list').innerHTML=names.map((c,i)=>{const x=Object.hasOwn(m,c)&&m[c]||{};return`<div class="rate" role="group" aria-label="${esc(c)}" data-i="${i}"><b>${esc(c)}</b><label>Rating<input type="number" inputmode="decimal" step="0.1" data-r value="${+x.r||''}" placeholder="71.2"></label><label>Slope<input type="number" inputmode="numeric" step="1" data-s value="${+x.s||''}" placeholder="125"></label></div>`}).join('');
+  [...$('rate-list').children].forEach((el,i)=>el._c=names[i]);
+}
+$('rate-list').addEventListener('change',e=>{const row=e.target.closest('.rate');if(!row)return;const c=row._c,a=row.querySelector('[data-r]').value.trim(),b=row.querySelector('[data-s]').value.trim(),r=+a,s=+b,msg=t=>{$('rate-msg').textContent=t;say(t)};
+  const m=ratesAll(),put=()=>{try{localStorage.setItem(RATE_KEY,JSON.stringify(m))}catch{}renderHcp()};
+  if(!a&&!b){delete m[c];put();return msg(`Cleared. ${c} uses its par again.`)}
+  if(a&&!rateOk(r))return msg('That rating doesn’t look right. It’s usually 60 to 80 for 18 holes, or 30 to 40 for 9.');
+  if(b&&!(slopeOk(s)&&Number.isInteger(s)))return msg('That slope doesn’t look right. It’s a whole number from 55 to 155.');
+  if(!a||!b)return msg(a?'Now type the slope.':'Now type the rating.');
+  m[c]={r,s};put();msg(`Saved for ${c}.`)});
 
 /* ---------- ways to play: scramble, best ball, match play, skins and more (free) ---------- */
 // round.game says which one; nothing saved means regular golf. The scores never change with the game: it only
@@ -4616,7 +4645,7 @@ const NAV=[
   ['remove pro|remove pro from this browser|turn off pro|move pro|sign out|log out|log out of pro',()=>{openPro('');if(PRO.on)$('pro-remove').click();else say('Pro isn’t on in this browser.')},''],
   ['refund|get a refund|refund my money|refund pro',()=>{openPro('');if(PRO.on)rfOpen(true);say(PRO.on?'You can get a refund within 1 hour of buying.':'Refunds are for people who bought Pro, within 1 hour of buying.')},''],
   ['past rounds|old rounds|my rounds|round history|history|last rounds',()=>openBox('Past rounds'),'Past rounds.'],
-  ['handicap|my handicap',()=>openBox('My handicap'),'My handicap.'],
+  ['handicap|my handicap',()=>openBox('My estimated handicap'),'My estimated handicap.'],
   ['clubs|my clubs|club distances|my clubs and distances|clubs and distances|my distances|my bag',()=>openBox('My clubs'),'My clubs and distances.'],
   ['round rules|round settings|round rules and settings|adaptive rules|adaptive settings|adaptive rules and settings|adaptive',()=>openBox('Round rules'),'Round rules and settings.'],
   ['backup|back up|back up my rounds|backup my rounds|save a backup|load a backup',()=>openBox('Back up'),'Back up my rounds.'],
@@ -4679,7 +4708,7 @@ function readOut(q){
   if(/^(stats|statistics|overall stats|all time stats)$/.test(q))return()=>liveHid()?tStats():proLocked()?openPro('stats'):tell(statsOf(mine().filter(ownGolf)),'Your stats');
   if(/^(round stats|stats (?:for|from|on) this round|stats this round|this round s stats|round s stats)$/.test(q))return()=>liveHid()?tStats():proLocked()?openPro('roundstats'):tell(statsOf([canon(round)]),'This round');
   if(/^(game|match|skins|scramble|best ball|shamble|stableford) stats$/.test(q))return usedCmd('game stats');
-  if(q==='handicap')return()=>{const sc=hcpScores(mine().filter(ownGolf)),h=hcpOf(sc);say(h?`Your handicap is ${h.v<0?`plus ${(-h.v).toFixed(1)}`:h.v.toFixed(1)}. It’s an estimate from your ${gPl(sc.length,'full round')}.`:`Play ${gPl(3-sc.length,'more full round')} to get a handicap.`)};
+  if(q==='handicap')return()=>{const sc=hcpScores(mine().filter(ownGolf)),h=hcpOf(sc);say(h?`Your estimated handicap is ${h.v<0?`plus ${(-h.v).toFixed(1)}`:h.v.toFixed(1)}. It’s an estimate from your ${gPl(sc.length,'full round')}.`:`Play ${gPl(3-sc.length,'more full round')} to get a handicap.`)};
   if(/^(past|last|old|recent) rounds?$|^round history$/.test(q))return()=>{if(proLocked())return openPro('rounds');const L=rounds.filter(r=>r.id!==round.id&&Array.isArray(r.par)).sort((a,b)=>b.started-a.started).slice(0,5);if(!L.length)return say('No past rounds yet.');
     say(L.map(r=>{const c=canon(r),h=c.strokes.map((v,k)=>[v,c.par[k]]).filter(([v])=>v!=null),d=h.reduce((a,[v,p])=>a+v-p,0);return`${r.course||'A round'}, ${new Date(r.started).toLocaleDateString(undefined,{month:'long',day:'numeric'})}: ${h.length?`${h.reduce((a,[v])=>a+v,0)} strokes, ${sayPar(d)}, ${gPl(h.length,'hole')}`:'no scores'}.`}).join(' '))};
   if(/^(scorecard|score card|scores|hole scores|score on (?:every|each) hole|scores? (?:for|on) (?:every|each) hole)$/.test(q))return()=>{const h=round.strokes.map((v,k)=>v==null?'':`Hole ${k+1}, ${v}.`).filter(Boolean);say(h.length?`${h.join(' ')} ${T.card(h.length,total(),toPar(),Math.max(0,round.mullMax-round.mull))}`:T.cardEmpty())};

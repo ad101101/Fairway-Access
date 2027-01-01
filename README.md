@@ -69,7 +69,7 @@ The main things it does:
 - **Say it to open it**: tap **Say your score or ask anything** and say "stats", "putting drills", "past rounds" or "search for Pebble Beach". Say "read my score" to hear it, or ask what a golf word or rule means
 - **Ask a rules question**, like "can I move leaves in a bunker?" You get a yes or no, and the rule book opens on that rule
 - **Keep screen on** during a round, so your phone doesn't go dark between shots
-- **Past rounds (Pro)**: every round is saved, so you can look back at old scores. On free, save the PDF or share a round to keep it. My handicap still works on free
+- **Past rounds (Pro)**: every round is saved, so you can look back at old scores. On free, save the PDF or share a round to keep it. My estimated handicap still works on free, and you can type in each course's rating and slope from the scorecard to get closer to an official one
 
 ### I have a disability
 Tap **I have a disability** on the **Play** tab and check what fits you, like low vision, playing seated, one arm or shaky hands. The app changes its buttons, voice, drills, rules and course list to fit. It's saved only on your device, and unchecking everything puts the app back the way it was.
