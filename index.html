@@ -3587,9 +3587,11 @@ function renderDay(){
   for(const b of $('drill-mode').children)b.setAttribute('aria-pressed',b.dataset.m==='day');
   const mine=myDrills().filter(x=>!day0.ids.includes(x));
   $('drills-count').textContent=`${day0.ids.length} drill${day0.ids.length===1?'':'s'} · about ${day0.ids.length*5} minutes${mine.length?` · plus ${mine.length} you added`:''}`;
-  $('drills-list').innerHTML=`<p class="dayhead" id="dayhead">${dayHead()}</p>${dayPick()}`+day0.ids.map(dayFind).map(x=>drillCard(x.d,x.id,x.S,true)).join('')
-    +(proLocked()?'<button type="button" class="prolockb" data-pro="plan">🔒 Get a plan built from your own stats with Pro</button>':'')
-    +`<h3 class="myh">Your everyday drills<span>${proLocked()?`${myUsed()} of ${FREE_MY} used, counting today’s plan`:`${myDrills().length} added`}</span></h3>`+(mine.length?mine.map(dayFind).map(x=>drillCard(x.d,x.id,x.S,true)).join(''):`<p class="dayhead">${myDrills().length&&day0.ids.length?'The ones you added are already in today’s plan above.':'Pick your own: open Putting or Chipping and tap the plus next to a drill. It will be here every day.'}</p>`);
+  // Your everyday drills come first, right under the streak, then today's plan
+  $('drills-list').innerHTML=`<p class="dayhead" id="dayhead">${dayHead()}</p>`
+    +`<h3 class="myh">Your everyday drills<span>${proLocked()?`${myUsed()} of ${FREE_MY} used, counting today’s plan`:`${myDrills().length} added`}</span></h3>`+(mine.length?mine.map(dayFind).map(x=>drillCard(x.d,x.id,x.S,true)).join(''):`<p class="dayhead">${myDrills().length&&day0.ids.length?'The ones you added are already in today’s plan below.':'Pick your own: open Putting or Chipping and tap the plus next to a drill. It will be here every day.'}</p>`)
+    +`${dayPick()}`+day0.ids.map(dayFind).map(x=>drillCard(x.d,x.id,x.S,true)).join('')
+    +(proLocked()?'<button type="button" class="prolockb" data-pro="plan">🔒 Get a plan built from your own stats with Pro</button>':'');
 }
 function dayCount(id,done){ // a try, or "done", on a drill that's in today's plan
   dayPlan();id=String(id);const at=x=>x.split(':')[1]===id,plan=day0.ids.some(at);if(!plan&&!myDrills().some(at)||dayDone(id))return'';
