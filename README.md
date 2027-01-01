@@ -34,7 +34,7 @@ The main things it does:
 - **More**: your saved name (type it once and every round uses it), drills, your clubs, stats, past rounds, handicap, backups, mini golf and feedback
 
 ### Voice scorecard
-- **Say your score**: tap the big microphone button once and talk. The mic stops by itself when it hears your score. Tap **How to use the mic** in the app to see this list:
+- **Say your score**: tap the big microphone button once and talk. The mic stops by itself when it hears your score. Tap **How to use the mic** in the app and a popup shows what you can say, like:
 
   | You say | What happens |
   |---|---|
@@ -52,6 +52,7 @@ The main things it does:
 - **Reads it back out loud**: every score is spoken back so you know it's right, without looking at the screen
 - **Mute button**: tap **Voice on / Voice off** on the **Play** tab to stop or start the voice any time
 - **English, Spanish and French**: pick a language on the **Play** tab and the app cheers, reads scores and gives reminders in that language. You can say or type scores in any of the three, like “birdie en el hoyo 2” or “double bogey au trou 5”, and it understands
+- **Light or dark**: tap the button at the top to pick **Auto**, **Light** or **Dark**. Auto follows your phone
 - **Type instead**: prefer not to talk? Type the same words in the box, or use the extra-large **+** and **−** buttons
 - **Moves on for you**: after you score a hole, it jumps to the next one
 - **Live totals**: strokes, score to par, holes played and mulligans used, always on screen
@@ -62,6 +63,7 @@ The main things it does:
 - **Mulligans**: tap **Edit** next to *Mulligans used* and type how many do-overs this round gets (0 to 18), or use the − and + buttons
 - **9 or 18 holes**, and change the par of any hole
 - **Game** button: play a scramble, best ball, shamble, alternate shot, match play, skins or Stableford with friends. The app keeps score for that game and tells you who's winning. Tap or say what happened as you play, like "we used Sam's ball, then mine", "Sam teed off", "I won the hole" or "2 points". Pro shows its stats, like whose ball was used most
+- **Edit players**: tap it next to **Who's hitting?** to rename, add or remove people during a round. Changing a name keeps that person's scores
 - **Say it to open it**: tap **Say your score or ask anything** and say "stats", "putting drills", "past rounds" or "search for Pebble Beach". Say "read my score" to hear it, or ask what a golf word or rule means
 - **Ask a rules question**, like "can I move leaves in a bunker?" You get a yes or no, and the rule book opens on that rule
 - **Keep screen on** during a round, so your phone doesn't go dark between shots
@@ -71,7 +73,7 @@ The main things it does:
 Tap **I have a disability** on the **Play** tab and check what fits you, like low vision, playing seated, one arm or shaky hands. The app changes its buttons, voice, drills, rules and course list to fit. It's saved only on your device, and unchecking everything puts the app back the way it was.
 
 ### Today's practice
-Tap **More**, then **Drills** for a new 20-minute plan every day: 4 putting and chipping drills, with a count of your tries and how many days in a row you've practiced. With Pro, the plan comes from your own stats. Add any drill to **Your everyday drills**: tap the plus next to it, then Yes. Free holds 10 in all, and today's plan counts toward them, so 4 plan drills leave room for 6 of your own. Pro has no limit. The X takes a drill out. You can save today's drills for tomorrow, or get new ones every day that never repeat the day before.
+Tap **More**, then **Drills** for a new 20-minute plan every day: 4 putting and chipping drills, with a count of your tries and how many days in a row you've practiced. With Pro, the plan comes from your own stats. Add any drill to **Your everyday drills**: tap the plus next to it, then Yes. Free holds 10 in all, and today's plan counts toward them, so 4 plan drills leave room for 6 of your own. Pro has no limit. The X takes a drill out. Tired of the popup? Check **Don't ask me again**, and turn it back on any time in **Settings**. You can save today's drills for tomorrow, or get new ones every day that never repeat the day before.
 
 ### One key, one browser
 A Pro key works in one browser at a time. To move it, tap **Pro**, then **Remove Pro from this browser**, and activate the key in the new one. That isn't a refund: you still own Pro. If a browser with Pro isn't opened for 7 days, the key frees up by itself, so a lost phone doesn't lock you out.

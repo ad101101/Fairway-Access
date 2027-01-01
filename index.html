@@ -539,6 +539,7 @@ summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:fl
     <span id="awake-d" class="sr">Stops your screen from going dark during a round. Uses more battery.</span>
     <button id="tourn" type="button" aria-pressed="false" aria-describedby="tourn-d">Tournament mode</button>
     <span id="tourn-d" class="sr">Hides things that aren’t allowed in a competition round, like the club picker.</span>
+    <button id="drask" type="button" aria-pressed="true">Ask before adding or removing drills: on</button>
     <button id="tm-pause" type="button">Pause timer</button>
     <button id="tm-off" type="button">Turn off timer</button>
     <button id="install" type="button" hidden>Add to home screen</button>
@@ -3518,9 +3519,13 @@ const addBtn=(d,m,i,day)=>{const k=m+':'+i,on=myDrills().includes(k);
 const drCount=n=>`${n} drills · ${proLocked()?`${myCount()} used`:`${myCount()} in your everyday drills`}`;
 let addId='';
 const NOASK_KEY='fa-drill-noask',noAsk=()=>{try{return localStorage.getItem(NOASK_KEY)==='1'}catch{return false}};
+// The switch in Settings, so "Don't ask me again" can be turned back off
+function askUI(){const on=!noAsk();$('drask').textContent=`Ask before adding or removing drills: ${on?'on':'off'}`;$('drask').setAttribute('aria-pressed',on)}
+$('drask').onclick=()=>{const on=noAsk();try{if(on)localStorage.removeItem(NOASK_KEY);else localStorage.setItem(NOASK_KEY,'1')}catch{return say('Couldn’t save that on this device.')}askUI();say(on?'I’ll ask before adding or removing drills.':'Drills are added or removed right away, without asking.')};
+askUI();
 function askAdd(id){const f=dayFind(id);if(!f)return;const on=myDrills().includes(id),plan=!on&&dmode==='day';if(!on&&!plan&&myFull()&&!planIds().includes(id))return openPro('mydrills');addId=id;if(noAsk())return addYes();$('addd-noask').checked=false;const q=plan?`Do you want to remove “${f.d.n}” from today’s practice?`:on?`Do you want to remove “${f.d.n}” from your everyday drills?`:`Do you want to add “${f.d.n}” to your everyday drills?`;
   $('addd-h').textContent=q;$('addd-p').textContent=plan?dayKeep()?'It won’t be in your saved drills either.':'It’s just for today. You get new drills tomorrow.':on?'You can add it back any time with the plus button.':'It will be in Today every day, above your practice plan.'+(proLocked()?` You’re using ${myUsed()} of ${FREE_MY}, counting today’s plan.`:'');$('addd-yes').textContent=on||plan?'Yes, remove it':'Yes, add it';$('addd').showModal();$('addd-yes').focus();say(q)}
-function addYes(){if($('addd').open&&$('addd-noask').checked)try{localStorage.setItem(NOASK_KEY,'1')}catch{}
+function addYes(){if($('addd').open&&$('addd-noask').checked){try{localStorage.setItem(NOASK_KEY,'1')}catch{}askUI()}
   const f=dayFind(addId);if($('addd').open)$('addd').close();if(!f)return;const L=mySaved(),on=myDrills().includes(addId),day=dmode==='day';
   if(day&&day0.ids.includes(addId)){day0.ids=day0.ids.filter(x=>x!==addId);day0.done=day0.done.filter(x=>x!==String(f.id));day0.rm=(+day0.rm||0)+1;day0.out=[...(day0.out||[]),addId];const g=dayGoal();if(g.n&&g.n>=g.all)dayCredit();daySave();dayBadge()}
   if(!on&&!day&&myFull()&&!planIds().includes(addId))return openPro('mydrills');
@@ -4995,13 +5000,18 @@ function plPick(n){ // n = how many friends (0 = just you)
 }
 $('pl-num').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;plPick(n);
   say(n===0?'Just you. Have a great round!':`${n} ${n===1?'person':'people'}. Type ${n===1?'their name':'their names'}.`);if(n>0)$('pl-in-0')?.focus()});
-// Keeps scores a friend already has this round when their name stays the same
+// Keeps the scores a friend already has this round, even if their name is changed
 function plApply(){
   const names=[...$('pl-names').querySelectorAll('input')].map((i,k)=>i.value.replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20)||`Person ${k+1}`);
-  setAct(0);const old=frList();
-  change(()=>{round.fr=names.map(n=>{const o=old.find(f=>f.n.toLowerCase()===n.toLowerCase());return o?{...o,n,s:o.s.slice()}:{n,s:Array(round.holes).fill(null)}});round.asked=true;
-    if(Array.isArray(round.used)){const was=['',...old.map(f=>f.n.toLowerCase())],now=['',...names.map(n=>n.toLowerCase())];round.used=round.used.map(a=>Array.isArray(a)?a.map(j=>now.indexOf(was[j])).filter(j=>j>=0):[])}
-    for(const f of GP)if(Array.isArray(round[f])){const was=['',...old.map(f=>f.n.toLowerCase())],now=['',...names.map(n=>n.toLowerCase())];round[f]=round[f].map(j=>{if(j===-1)return j;const q=j==null?-1:now.indexOf(was[j]);return q<0?null:q})}}); // keep each person's shots with them
+  setAct(0);const old=frList(),same=(k,n)=>old[k]&&old[k].n.toLowerCase()===n.toLowerCase();
+  // src[k] = which old player each name is: the same name first, then a new name in the same box (a rename), or -1 for someone new
+  const src=names.map((n,k)=>same(k,n)?k:-1);
+  names.forEach((n,k)=>{if(src[k]<0)src[k]=old.findIndex((f,q)=>same(q,n)&&!src.includes(q))});
+  names.forEach((n,k)=>{if(src[k]<0&&old[k]&&!src.includes(k))src[k]=k});
+  const moved=j=>j===0?0:src.indexOf(j-1)+1||-1; // old player number to new (0 = you, -1 = not playing now)
+  change(()=>{round.fr=names.map((n,k)=>{const o=old[src[k]];return o?{...o,n,s:o.s.slice()}:{n,s:Array(round.holes).fill(null)}});round.asked=true;
+    if(Array.isArray(round.used))round.used=round.used.map(a=>Array.isArray(a)?a.map(moved).filter(j=>j>=0):[]);
+    for(const f of GP)if(Array.isArray(round[f]))round[f]=round[f].map(j=>{if(j===-1)return j;const q=j==null?-1:moved(j);return q<0?null:q})}); // keep each person's shots with them
   const sv=frSaved();names.forEach((n,k)=>{if(!/^(Friend|Person) \d$/.test(n))sv.names[k]=n});
   try{localStorage.setItem('fa-friends',JSON.stringify({n:names.length,names:sv.names.slice(0,FR_MAX)}))}catch{}
   return names;
