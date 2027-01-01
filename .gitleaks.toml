@@ -1,6 +1,6 @@
 # Use gitleaks' normal rules, plus one exception:
-# the old Cloudflare Web Analytics tag (removed 2026-12-27) was a public site tag that every visitor's
-# browser received, not a secret, so lines with data-cf-beacon are safe to ignore.
+# the Cloudflare Web Analytics tag is a public site tag that every visitor's
+# browser receives, not a secret, so lines with data-cf-beacon are safe to ignore.
 [extend]
 useDefault = true
 

@@ -27,7 +27,7 @@ button{min-height:48px;border-radius:12px;border:2px solid #b3261e;background:va
 <a class="back" id="back" href="./"><span aria-hidden="true">←</span> Back</a>
 <script>document.getElementById("back").onclick=function(e){if(history.length>1&&document.referrer.indexOf(location.origin)===0){e.preventDefault();history.back()}}</script>
 <h1>Privacy Data, Cookie Policy, and Refund Policy</h1>
-<p class="mute">Last updated December 30, 2026</p>
+<p class="mute">Last updated January 1, 2027</p>
 
 <div class="box">
 <p style="margin:0"><b>The short version:</b> there are no accounts, no ads and no cookies. Your scores, rounds, clubs and settings stay in your own browser and never get sent to us. We never see your card or bank details. Pro costs $5 one time, and you can get a full refund within 1 hour of buying.</p>
@@ -59,7 +59,7 @@ button{min-height:48px;border-radius:12px;border:2px solid #b3261e;background:va
 <ul>
 <li><b>Local storage instead:</b> the things listed above under “What stays on your device” are saved in your browser’s local storage. This is not a cookie. It’s never sent to us with your visits, and nothing outside the app can read it.</li>
 <li><b>Offline copy:</b> so the app works on the course without signal, your browser keeps a copy of the app’s pages, icons and fonts. This holds no information about you.</li>
-<li><b>Visit counts:</b> the app adds one to a daily total each time it opens. Nothing is saved on your device for this, and nothing about who you are is kept.</li>
+<li><b>Visit counts:</b> Cloudflare Web Analytics counts visits without cookies and without following you to other sites.</li>
 <li><b>Gumroad:</b> if you buy Pro, you pay on Gumroad’s own site, and Gumroad may set its own cookies there. Those are covered by <a href="https://gumroad.com/privacy">Gumroad’s privacy policy</a>.</li>
 </ul>
 <p>To remove everything the app saved, use the <b>Delete everything</b> button above or clear this site’s data in your browser settings.</p>
@@ -73,6 +73,7 @@ button{min-height:48px;border-radius:12px;border:2px solid #b3261e;background:va
 <tr><td>A scrambled code made from your Pro license key (a one-way hash, not the key itself) and whether the key worked</td><td>So Pro turns on quickly without asking Gumroad every time</td><td>6 hours (10 minutes if the key didn’t work). After a refund: 30 days, so the refunded key can’t turn Pro back on.</td></tr>
 <tr><td>If you have Pro: a scrambled code for the browser it’s on in. It doesn’t say who you are or what device you use</td><td>So a key works in one browser at a time</td><td>7 days after your last visit, or right away when you tap <b>Remove Pro from this browser</b></td></tr>
 <tr><td>Daily and monthly totals of course searches (just numbers, nothing about who searched)</td><td>To stay under the free limits of the course search service</td><td>3 days (daily) and 40 days (monthly)</td></tr>
+<tr><td>Visit totals in Cloudflare Web Analytics: the page, country, type of device and browser, and the website that linked here</td><td>To see how many people visit</td><td>Kept by Cloudflare for a limited time</td></tr>
 <tr><td>The total number of likes</td><td>To show the like count</td><td>Kept as one number</td></tr>
 </tbody>
 </table>
@@ -96,6 +97,7 @@ button{min-height:48px;border-radius:12px;border:2px solid #b3261e;background:va
 <li><b>Weather for heat reminders:</b> the US National Weather Service, which gets the map spot of the city or course (not your own location). If a city isn’t on the app’s own list, OpenStreetMap’s Nominatim looks it up.</li>
 <li><b>Google Maps terms:</b> when you search for a course or open directions, the <a href="https://maps.google.com/help/terms_maps/">Google Maps Additional Terms of Service</a> and <a href="https://policies.google.com/privacy">Google Privacy Policy</a> apply too</li>
 <li><b>Voice:</b> the microphone uses your browser’s built-in speech recognition. The app never records or saves audio. Some browsers, like Chrome, send what you say to their own speech service to turn it into text.</li>
+<li><b>Visit counts:</b> Cloudflare Web Analytics counts page visits. It shows us totals, like how many visits came from each country, type of device and website that links here, not who you are. It doesn’t use cookies or track you across sites.</li>
 <li><b>Hosting:</b> Cloudflare Pages and GitHub Pages</li>
 </ul>
 <p><b>Your location:</b> you’re in control. The app uses it for one thing: showing you how many yards are left to the green, a Pro feature called <b>Distance to the green</b>. It’s off until you turn it on, and your phone or browser asks you first. The app does the math on your device, and never saves your location or sends it to us or anyone else. Tap <b>Stop distance</b> any time to turn it off. Everything else, including finding courses, works without your location.</p>
