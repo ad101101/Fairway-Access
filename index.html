@@ -1731,7 +1731,7 @@ function renderPace(){
   // Next to the timer button: round time and this hole's time (the time you typed in, or else the timer). Always shown while the pace timer setting is on.
   const typed=round.hm?.[round.cur],now=round.paused||Date.now(),tot=round.t0?(now-round.t0)/60000:0;
   const here=round.t0?(round.ht?.[round.cur]||0)+(round.hs?(now-round.hs)/60000:0):0;
-  const t=`Round ${tot>12*60?'over 12 hours':paceMins(tot)} · This hole ${paceMins(typed!=null?typed:Math.min(here,90))}${round.paused?' · paused':''}`;
+  const t=[`Round ${tot>12*60?'over 12 hours':paceMins(tot)}`,`This hole ${paceMins(typed!=null?typed:Math.min(here,90))}`,...round.paused?['paused']:[]].map(x=>x.replace(/ /g,'\u00a0')).join(' · '); // each part stays on one line
   $('pace').textContent=t;$('pace').hidden=false;$('pace').closest('.pacerow').hidden=!pacing;
   // Settings: Pause timer (only while the timer is on) and Turn off / Turn on timer
   $('tm-pause').textContent=round.paused?'Resume timer':'Pause timer';$('tm-pause').hidden=!pacing;
@@ -3947,7 +3947,7 @@ $('back-btn').onclick=()=>{const to=backTo();
   if(!to)return;trail.pop();backing=true;location.hash=to;route()};
 $('xtra-btn').onclick=()=>xtraOpen(!$('xtra').classList.contains('open'));
 $('pre-go').onclick=()=>{askStart();if(!$('startd').open){preOff=true;preShow()}};
-$('startd').addEventListener('close',()=>{preShow();if(!document.documentElement.classList.contains('pre'))scrollTo({top:0})});
+$('startd').addEventListener('close',()=>{preShow();if(!document.documentElement.classList.contains('pre')){scrollTo({top:0});const a=document.activeElement;if(!a||a===document.body||!a.getClientRects().length)$('sp').focus({preventScroll:true})}}); // Start round hides itself, so keyboard focus goes to the score
 $('set-btn').addEventListener('click',()=>{if(!$('set-btn').checkVisibility())reveal($('set-btn'))},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tap]');if(!b)return;if($('rmenu').contains(b))roundMenu(false,true);$(b.dataset.tap)?.click()});
 // Putts: shows once the hole has a score. Same saved data as saying "par with 2 putts".
@@ -5072,8 +5072,12 @@ function frSay(k){if(teamBall())return say(gameName()+' has one score for the wh
 function frKey(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 function frCmd(en){
   const fr=frList();if(!fr.length)return null;const t=frKey(en);
-  for(let k=0;k<fr.length;k++){
-    const nm=frKey(fr[k].n);if(!nm)continue;const q=nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let rest=null,m;
+  // Full names first. Then first names alone ("Maxi 5" for Maxi Lopez), but only when no one else has that first name,
+  // so a score never lands on the wrong player
+  const full=fr.map(f=>frKey(f.n)),first=full.map(n=>n.split(' ')[0]),me=frKey(myName()).split(' ')[0];
+  const short=full.map((n,k)=>n.includes(' ')&&first[k]&&first[k]!==me&&!full.includes(first[k])&&first.filter(x=>x===first[k]).length===1?first[k]:'');
+  for(let z=0;z<fr.length*2;z++){
+    const k=z%fr.length,nm=z<fr.length?full[k]:short[k];if(!nm)continue;const q=nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let rest=null,m;
     if(m=t.match(new RegExp(`^(?:how is|how s|hows|what is|what s|whats) ${q}(?: doing| score| s score)?$`)))return()=>frSay(k);
     // "Sam is hitting", "Sam's turn", "Sam is up", "switch to Sam"
     if(new RegExp(`^(?:(?:it s |its |now )?${q}(?: s| is)? (?:hitting|going|up|up next|next|turn|playing|teeing off)|switch to ${q})$`).test(t))return()=>pickP(k+1);
@@ -5088,6 +5092,9 @@ function frCmd(en){
     if(i<0||i>=round.holes)return()=>say(T.badHole(round.holes,r.hole));
     return()=>frSet(k,i,r.term==='ace'?1:r.term!=null?p+r.term:r.strokes);
   }
+  // Two players share this first name: ask which one, instead of scoring it for you
+  const two=first.find((x,k)=>x&&full[k].includes(' ')&&(t===x||t.startsWith(x+' '))&&first.filter(y=>y===x).length>1);
+  if(two&&/\d|\b(par|birdie|bogey|eagle|ace)\b/.test(t))return()=>say(`Which ${fr[first.indexOf(two)].n.split(' ')[0]}? Say their full name, like ${fr[first.indexOf(two)].n} 5.`);
   return null;
 }
 // Under your score: Add friends, and (once friends are added) a "Who's hitting?" menu. Everything on the
